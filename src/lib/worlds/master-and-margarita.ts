@@ -116,66 +116,132 @@ export const masterAndMargaritaWorld: World = {
       name: "Берлиоз",
       role: "председатель МАССОЛИТа",
       unlockedAt: ch(1),
+      portrait: {
+        description:
+          "Плотная фигура в пенсне, редакторский пиджак, уверенный скептик у пруда.",
+        accent: "ink",
+        motif: "spectacles",
+      },
     },
     {
       id: "ivan",
       name: "Иван Бездомный",
       role: "поэт",
       unlockedAt: ch(1),
+      portrait: {
+        description:
+          "Молодой поэт с растрёпанными волосами, бумажный блокнот, беспокойный взгляд.",
+        accent: "mist",
+        motif: "quill",
+      },
     },
     {
       id: "woland",
       name: "Воланд",
       role: "чужак",
       unlockedAt: ch(1),
+      portrait: {
+        description:
+          "Иностранный профессор в тёмном плаще, разные глаза, улыбка знающего гостя.",
+        accent: "ochre",
+        motif: "cloak",
+      },
     },
     {
       id: "korovyev",
       name: "Коровьев",
       role: "свита",
       unlockedAt: ch(1),
+      portrait: {
+        description:
+          "Длинный клетчатый костюм, треснувшее пенсне, насмешливый регент.",
+        accent: "ember",
+        motif: "hat",
+      },
     },
     {
       id: "behemoth",
       name: "Бегемот",
       role: "свита",
       unlockedAt: ch(1),
+      portrait: {
+        description:
+          "Огромный чёрный кот в галстуке-бабочке, с пистолетом и ухмылкой.",
+        accent: "ink",
+        motif: "cat",
+      },
     },
     {
       id: "pilate",
       name: "Понтий Пилат",
       role: "прокуратор",
       unlockedAt: ch(2),
+      portrait: {
+        description:
+          "Римский прокуратор в белом плаще с кровавой подкладкой, усталый профиль.",
+        accent: "blood",
+        motif: "crown",
+      },
     },
     {
       id: "yeshua",
       name: "Иешуа",
       role: "учитель",
       unlockedAt: ch(2),
+      portrait: {
+        description:
+          "Худой странник в истёртом хитоне, светлый взгляд, синяк от удара.",
+        accent: "gold",
+        motif: "wing",
+      },
     },
     {
       id: "master",
       name: "Мастер",
       role: "автор романа",
       unlockedAt: ch(13),
+      portrait: {
+        description:
+          "Человек в шапочке, с рукописью и пепельным лицом после сожжённого романа.",
+        accent: "mist",
+        motif: "quill",
+      },
     },
     {
       id: "margarita",
       name: "Маргарита Николаевна",
       role: "вдохновительница",
       unlockedAt: ch(19),
+      portrait: {
+        description:
+          "Тёмные волосы, чёрная мантия ведьмы, решительный взгляд влюблённой.",
+        accent: "ember",
+        motif: "cloak",
+      },
     },
     {
       id: "azazello",
       name: "Азазелло",
       role: "свита",
       unlockedAt: ch(18),
+      portrait: {
+        description:
+          "Рыжий, коренастый, с клыком и убийственно спокойной улыбкой.",
+        accent: "blood",
+        motif: "mask",
+      },
     },
     {
       id: "hella",
       name: "Гелла",
       role: "свита",
       unlockedAt: ch(19),
+      portrait: {
+        description:
+          "Рыжая вампирша с шрамом на шее, служанка балконных теней.",
+        accent: "gold",
+        motif: "wing",
+      },
     },
   ],
   relations: [

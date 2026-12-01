@@ -46,17 +46,36 @@ describe("cast graph unlock", () => {
     ).toBe(true)
   })
 
-  it("builds a stable circular layout for unlocked nodes", () => {
+  it("keeps locked silhouettes on the graph without revealing names", () => {
     const graph = buildCastGraph(masterAndMargaritaWorld, ch(2), 400)
-    expect(graph.nodes.length).toBeGreaterThanOrEqual(7)
-    expect(graph.edges.length).toBeGreaterThan(0)
+    expect(graph.nodes.length).toBe(masterAndMargaritaWorld.characters.length)
+    expect(graph.unlockedCount).toBeGreaterThanOrEqual(7)
     expect(graph.lockedCharacters).toBeGreaterThan(0)
+
+    const locked = graph.nodes.filter((n) => !n.unlocked)
+    expect(locked.length).toBe(graph.lockedCharacters)
+    for (const node of locked) {
+      expect(node.name).toBe("")
+      expect(node.shortLabel).toBe("")
+    }
+
     const woland = graph.nodes.find((n) => n.id === "woland")
+    expect(woland?.unlocked).toBe(true)
+    expect(woland?.portrait?.motif).toBe("cloak")
     expect(woland?.x).toBeGreaterThan(0)
-    expect(woland?.y).toBeGreaterThan(0)
   })
 
   it("shortens long names for graph labels", () => {
     expect(shortCharacterLabel("Маргарита Николаевна")).toBe("Маргарита")
+  })
+})
+
+describe("curated portraits", () => {
+  it("gives every Master and Margarita character a portrait brief", () => {
+    for (const character of masterAndMargaritaWorld.characters) {
+      expect(character.portrait?.description.length).toBeGreaterThan(12)
+      expect(character.portrait?.accent).toBeTruthy()
+      expect(character.portrait?.motif).toBeTruthy()
+    }
   })
 })

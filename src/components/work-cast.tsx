@@ -1,6 +1,10 @@
 "use client"
 
 import { useEffect, useMemo, useState, type PointerEvent } from "react"
+import {
+  CharacterPortraitMark,
+  CharacterPortraitNode,
+} from "@/components/character-portrait"
 import { buildCastGraph, type CastGraphNode } from "@/lib/cast-graph"
 import type { Bookmark, Work } from "@/lib/types"
 import { getWorld } from "@/lib/worlds"
@@ -50,9 +54,12 @@ export function WorkCast({
 
   const selected: CastGraphNode | null =
     graph.nodes.find((n) => n.id === selectedId) ?? null
-  const selectedEdges = selected
-    ? graph.edges.filter((e) => e.from === selected.id || e.to === selected.id)
-    : []
+  const selectedEdges =
+    selected?.unlocked
+      ? graph.edges.filter(
+          (e) => e.from === selected.id || e.to === selected.id
+        )
+      : []
 
   const nodeAt = (id: string) =>
     positions[id] ?? graph.nodes.find((n) => n.id === id) ?? { x: 0, y: 0 }
@@ -72,8 +79,8 @@ export function WorkCast({
     setPositions((prev) => ({
       ...prev,
       [draggingId]: {
-        x: Math.min(graph.width - 24, Math.max(24, x)),
-        y: Math.min(graph.height - 24, Math.max(24, y)),
+        x: Math.min(graph.width - 28, Math.max(28, x)),
+        y: Math.min(graph.height - 28, Math.max(28, y)),
       },
     }))
   }
@@ -90,12 +97,13 @@ export function WorkCast({
             Герои и связи
           </h3>
           <p className="mt-1 text-sm text-[#d7cbb6]/75">
-            Тяните узлы, нажмите — чтобы увидеть связи до закладки.
+            Портреты в стиле мира. Силуэты — ещё за закладкой; тяните узлы и
+            выбирайте открытых.
           </p>
         </div>
         {graph.lockedCharacters > 0 && (
           <span className="text-sm text-[#d7cbb6]/70">
-            ещё {graph.lockedCharacters} гер. закрыто закладкой
+            ещё {graph.lockedCharacters} в тени
           </span>
         )}
       </div>
@@ -119,7 +127,7 @@ export function WorkCast({
               viewBox={`0 0 ${graph.width} ${graph.height}`}
               className="relative z-[1] h-auto w-full touch-none"
               role="img"
-              aria-label="Граф героев и связей"
+              aria-label="Граф героев с портретами и силуэтами"
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
               onPointerLeave={onPointerUp}
@@ -170,6 +178,7 @@ export function WorkCast({
                 const pos = nodeAt(node.id)
                 const active = selectedId === node.id
                 const linked =
+                  node.unlocked &&
                   selectedId != null &&
                   graph.edges.some(
                     (e) =>
@@ -181,35 +190,32 @@ export function WorkCast({
                     key={node.id}
                     transform={`translate(${pos.x}, ${pos.y})`}
                     className="cast-node-enter cursor-grab active:cursor-grabbing"
-                    style={{ animationDelay: `${index * 40}ms` }}
+                    style={{ animationDelay: `${index * 35}ms` }}
+                    filter={active && node.unlocked ? "url(#cast-glow)" : undefined}
                     onPointerDown={(event) => onPointerDown(node.id, event)}
                   >
-                    <circle
-                      r={active ? 28 : 24}
-                      fill={active ? "#d4a05a" : linked ? "#1d3a30" : "#10241c"}
-                      stroke={
-                        active
-                          ? "#f4efe4"
-                          : linked
-                            ? "#d4a05a"
-                            : "rgba(255,255,255,0.18)"
-                      }
-                      strokeWidth={active ? 2.5 : 1.5}
-                      filter={active ? "url(#cast-glow)" : undefined}
-                      className="transition-all duration-300"
+                    <CharacterPortraitNode
+                      id={node.id}
+                      unlocked={node.unlocked}
+                      portrait={node.portrait}
+                      active={active}
+                      linked={linked}
                     />
-                    <text
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                      fill={active ? "#10241c" : "#f4efe4"}
-                      style={{ fontSize: 13, fontWeight: 500 }}
-                      className="select-none"
-                    >
-                      {node.shortLabel}
-                    </text>
+                    {node.unlocked && (
+                      <text
+                        y={42}
+                        textAnchor="middle"
+                        fill="#f4efe4"
+                        style={{ fontSize: 12, fontWeight: 500 }}
+                        className="select-none"
+                      >
+                        {node.shortLabel}
+                      </text>
+                    )}
                     <title>
-                      {node.name}
-                      {node.role ? ` — ${node.role}` : ""}
+                      {node.unlocked
+                        ? `${node.name}${node.role ? ` — ${node.role}` : ""}`
+                        : "Фигура ещё скрыта закладкой"}
                     </title>
                   </g>
                 )
@@ -218,34 +224,59 @@ export function WorkCast({
           </div>
 
           <aside className="rounded-[1.5rem] border border-white/10 bg-black/20 p-5">
-            {selected ? (
+            {selected?.unlocked ? (
               <div className="space-y-4">
-                <div>
-                  <h4 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
-                    {selected.name}
-                  </h4>
-                  {selected.role && (
-                    <p className="mt-1 text-sm text-[#d4a05a]/90">
-                      {selected.role}
-                    </p>
-                  )}
+                <div className="flex items-start gap-3">
+                  <CharacterPortraitMark
+                    id={`panel-${selected.id}`}
+                    unlocked
+                    portrait={selected.portrait}
+                    active
+                    size={72}
+                  />
+                  <div>
+                    <h4 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
+                      {selected.name}
+                    </h4>
+                    {selected.role && (
+                      <p className="mt-1 text-sm text-[#d4a05a]/90">
+                        {selected.role}
+                      </p>
+                    )}
+                  </div>
                 </div>
+                {selected.portrait?.description && (
+                  <p className="text-sm leading-relaxed text-[#d7cbb6]/85">
+                    {selected.portrait.description}
+                  </p>
+                )}
                 {selectedEdges.length > 0 ? (
                   <ul className="space-y-2 text-sm text-[#d7cbb6]">
                     {selectedEdges.map((edge) => {
                       const otherId =
                         edge.from === selected.id ? edge.to : edge.from
                       const other = graph.nodes.find((n) => n.id === otherId)
+                      if (!other?.unlocked) return null
                       return (
                         <li key={edge.id}>
                           <button
                             type="button"
-                            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-left transition hover:border-[#d4a05a]/40 hover:bg-white/10"
+                            className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-left transition hover:border-[#d4a05a]/40 hover:bg-white/10"
                             onClick={() => setSelectedId(otherId)}
                           >
-                            <span className="text-[#d4a05a]">{edge.relation}</span>
-                            <span className="mt-0.5 block text-[#f4efe4]">
-                              {other?.name ?? otherId}
+                            <CharacterPortraitMark
+                              id={`edge-${other.id}`}
+                              unlocked
+                              portrait={other.portrait}
+                              size={36}
+                            />
+                            <span>
+                              <span className="text-[#d4a05a]">
+                                {edge.relation}
+                              </span>
+                              <span className="mt-0.5 block text-[#f4efe4]">
+                                {other.name}
+                              </span>
                             </span>
                           </button>
                         </li>
@@ -258,10 +289,25 @@ export function WorkCast({
                   </p>
                 )}
               </div>
+            ) : selected ? (
+              <div className="space-y-3">
+                <CharacterPortraitMark
+                  id={`locked-${selected.id}`}
+                  unlocked={false}
+                  size={72}
+                />
+                <h4 className="font-[family-name:var(--font-display)] text-xl text-[#f4efe4]">
+                  В тени
+                </h4>
+                <p className="text-sm leading-relaxed text-[#d7cbb6]/80">
+                  Силуэт уже на графе, но имя и портрет откроются только когда
+                  закладка дойдёт до этой фигуры.
+                </p>
+              </div>
             ) : (
               <p className="text-sm leading-relaxed text-[#d7cbb6]/80">
-                Выберите героя на графе — справа появятся открытые связи.
-                Закрытые имена ждут вашу закладку.
+                Выберите героя — справа портрет по кураторскому описанию и
+                связи. Пунктирные силуэты ждут закладку.
               </p>
             )}
 

@@ -29,11 +29,22 @@ export type World = {
   confusionNodes: ConfusionNode[]
 }
 
+/** Curated portrait brief for a world — one visual language per World. */
+export type CharacterPortrait = {
+  /** Human description used for curation / future image gen. */
+  description: string
+  /** Shared world palette token. */
+  accent: "ink" | "ochre" | "ember" | "mist" | "blood" | "gold"
+  /** Motif revealed after unlock; locked nodes use a generic silhouette. */
+  motif: "cloak" | "hat" | "cat" | "crown" | "quill" | "wing" | "mask" | "spectacles"
+}
+
 export type Character = {
   id: string
   name: string
   role?: string
   unlockedAt: Bookmark
+  portrait?: CharacterPortrait
 }
 
 export type Relation = {
