@@ -5,7 +5,7 @@ describe("unlockHint", () => {
   it("names the chapter for book unlocks", () => {
     expect(
       unlockHint({ kind: "chapter", index: 19, label: "Глава 19" })
-    ).toBe("откроется с главы 19")
+    ).toBe("с главы 19")
   })
 
   it("extracts chapter numbers for atlas rails", () => {

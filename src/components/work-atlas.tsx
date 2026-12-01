@@ -122,8 +122,8 @@ export function WorkAtlas({
                       {pin.unlocked ? pin.name : "В тумане"}
                     </span>
                     {!pin.unlocked ? (
-                      <span className="mt-0.5 block text-[10px] uppercase tracking-[0.12em] text-[#d4a05a]/8">
-                        {unlockHint(pin.unlockedAt)}
+                      <span className="mt-0.5 inline-flex rounded-full bg-black/55 px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-[#f0d7a8] ring-1 ring-[#d4a05a]/35">
+                        откроется {unlockHint(pin.unlockedAt)}
                       </span>
                     ) : null}
                   </span>
@@ -179,7 +179,7 @@ export function WorkAtlas({
                       В тумане
                     </h4>
                     <p className="text-sm leading-relaxed text-[#d7cbb6]/80">
-                      Картина места уже есть. Имя и смысл{" "}
+                      Картина места уже есть. Имя и смысл откроются{" "}
                       {unlockHint(selected.unlockedAt)}.
                     </p>
                   </>

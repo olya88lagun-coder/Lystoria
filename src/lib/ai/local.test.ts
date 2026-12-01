@@ -39,6 +39,7 @@ describe("localAiReply", () => {
       ctx()
     )
     expect(reply).toMatch(/Патриарш|Пилат/)
+    expect(reply).toMatch(/На закладке/)
     expect(reply).not.toMatch(/Читаю с вами/)
   })
 

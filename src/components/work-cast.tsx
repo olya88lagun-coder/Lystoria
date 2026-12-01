@@ -139,7 +139,7 @@ export function WorkCast({
               </span>
               {!node.unlocked ? (
                 <span className="mt-0.5 block text-center text-[10px] uppercase tracking-[0.12em] text-[#d4a05a]/75">
-                  {unlockHint(node.unlockedAt)}
+                  откроется {unlockHint(node.unlockedAt)}
                 </span>
               ) : null}
             </button>
@@ -341,7 +341,7 @@ export function WorkCast({
                   В тени
                 </h4>
                 <p className="text-sm leading-relaxed text-[#d7cbb6]/80">
-                  Силуэт уже на графе. Имя и портрет{" "}
+                  Силуэт уже на графе. Имя и портрет откроются{" "}
                   {unlockHint(selected.unlockedAt)} — двигайте закладку.
                 </p>
               </div>

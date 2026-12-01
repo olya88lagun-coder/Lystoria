@@ -95,7 +95,7 @@ export function localAiReply(
     const lead =
       feature === "explain"
         ? `${confusion.title} — коротко по уже прочитанному.`
-        : `По «${ctx.bookmarkLabel}» вот что уже видно.`
+        : `На закладке «${ctx.bookmarkLabel}» вот что уже видно.`
     return `${lead} ${confusion.summary}`
   }
 

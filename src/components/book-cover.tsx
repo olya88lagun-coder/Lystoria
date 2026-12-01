@@ -40,18 +40,25 @@ export function BookCover({
       )}
       <div className="absolute inset-y-0 left-0 w-[0.7rem] bg-gradient-to-r from-black/35 to-transparent" />
       <div className="absolute inset-y-3 left-[0.7rem] w-px bg-white/15" />
-      <div className="absolute inset-0 flex flex-col justify-between p-5 text-[#f7f1e6]">
-        {author ? (
-          <p className="text-[11px] uppercase tracking-[0.22em] text-white/75 drop-shadow">
-            {author}
-          </p>
-        ) : (
-          <span />
-        )}
-        <h3 className="font-[family-name:var(--font-display)] text-2xl leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
+      {!coverSrc ? (
+        <div className="absolute inset-0 flex flex-col justify-between p-5 text-[#f7f1e6]">
+          {author ? (
+            <p className="text-[11px] uppercase tracking-[0.22em] text-white/75 drop-shadow">
+              {author}
+            </p>
+          ) : (
+            <span />
+          )}
+          <h3 className="font-[family-name:var(--font-display)] text-2xl leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.55)]">
+            {title}
+          </h3>
+        </div>
+      ) : (
+        <span className="sr-only">
           {title}
-        </h3>
-      </div>
+          {author ? ` — ${author}` : ""}
+        </span>
+      )}
     </div>
   )
 }
