@@ -1,0 +1,45 @@
+import type { Metadata } from "next"
+import { Manrope, Cormorant_Garamond, Literata } from "next/font/google"
+import { AppShell } from "@/components/app-shell"
+import { StoreProvider } from "@/lib/store"
+import "./globals.css"
+
+const sans = Manrope({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-sans",
+})
+
+const display = Cormorant_Garamond({
+  subsets: ["latin", "cyrillic"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+})
+
+const reading = Literata({
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-reading",
+})
+
+export const metadata: Metadata = {
+  title: "Эхо — личный книжный мир",
+  description:
+    "Читалка, ИИ-собеседник без спойлеров, слова дня и дневник чтения для личного использования.",
+}
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode
+}>) {
+  return (
+    <html lang="ru">
+      <body
+        className={`${sans.variable} ${display.variable} ${reading.variable} font-[family-name:var(--font-sans)] antialiased`}
+      >
+        <StoreProvider>
+          <AppShell>{children}</AppShell>
+        </StoreProvider>
+      </body>
+    </html>
+  )
+}
