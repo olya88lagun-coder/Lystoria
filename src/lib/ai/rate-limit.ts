@@ -35,7 +35,7 @@ export class BodyTooLargeError extends Error {
  */
 export async function readLimitedJsonBody<T>(
   request: Request,
-  maxBytes = AI_PAYLOAD_LIMITS.maxBodyBytes
+  maxBytes: number = AI_PAYLOAD_LIMITS.maxBodyBytes
 ): Promise<T> {
   const contentLength = request.headers.get("content-length")
   if (contentLength != null) {
