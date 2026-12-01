@@ -31,4 +31,10 @@ describe("atlas board", () => {
       true
     )
   })
+
+  it("ships curated images for every place", () => {
+    for (const place of masterAndMargaritaWorld.places) {
+      expect(place.imageSrc).toMatch(/^\/places\/master-and-margarita\/.+\.jpg$/)
+    }
+  })
 })

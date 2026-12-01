@@ -78,6 +78,8 @@ export type Place = {
   layer?: PlaceLayer
   /** Position on the atlas map board, percent 0–100. */
   map?: { x: number; y: number }
+  /** Curated place vignette, e.g. `/places/<world>/ponds.jpg`. */
+  imageSrc?: string
 }
 
 export type TimelineEvent = {

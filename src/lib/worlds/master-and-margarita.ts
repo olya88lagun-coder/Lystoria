@@ -9,7 +9,13 @@ const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
 const portrait = (id: string) =>
   `/portraits/master-and-margarita/${id}.jpg` as const
 
+const placeImage = (id: string) =>
+  `/places/master-and-margarita/${id}.jpg` as const
+
 export const MASTER_SILHOUETTE_SRC =
+  "/portraits/master-and-margarita/silhouette.jpg"
+
+export const MASTER_PLACE_FOG_SRC =
   "/portraits/master-and-margarita/silhouette.jpg"
 
 export const masterAndMargaritaWorld: World = {
@@ -335,6 +341,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       layer: "moscow",
       map: { x: 28, y: 32 },
+      imageSrc: placeImage("patriarch-ponds"),
     },
     {
       id: "moscow-day",
@@ -343,6 +350,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       layer: "moscow",
       map: { x: 48, y: 58 },
+      imageSrc: placeImage("moscow-day"),
     },
     {
       id: "pilate-layer",
@@ -351,6 +359,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(2),
       layer: "pilate",
       map: { x: 78, y: 38 },
+      imageSrc: placeImage("pilate-layer"),
     },
     {
       id: "apartment",
@@ -359,6 +368,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(7),
       layer: "moscow",
       map: { x: 22, y: 72 },
+      imageSrc: placeImage("apartment"),
     },
     {
       id: "variety-theatre",
@@ -367,6 +377,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(12),
       layer: "moscow",
       map: { x: 58, y: 28 },
+      imageSrc: placeImage("variety-theatre"),
     },
   ],
   timeline: [
