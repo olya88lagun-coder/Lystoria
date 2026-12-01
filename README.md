@@ -40,6 +40,8 @@ Vitest: закладки, мир, AI gateway, store.
 
 **Без ключей** gateway использует локальный режим (`local.ts`): шаблонные ответы по открытой части мира и закладке — приложение полностью рабочее.
 
+С ключами текст сообщений уходит в Yandex Cloud. `/api/ai` и `/api/progress` требуют вход Cursor (private app). Граница спойлера берётся из **серверной** закладки (`work_progress`), а не из тела запроса к ИИ.
+
 ## Стек
 
-Next.js, TypeScript, Tailwind CSS, shadcn/ui.
+Next.js, TypeScript, Tailwind CSS, shadcn/ui, Postgres (на publish) / PGlite локально.

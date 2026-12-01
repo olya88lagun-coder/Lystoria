@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
+import { syncBookmarkToServer } from "@/lib/sync-progress"
 import type { AiFeature } from "@/lib/ai/types"
 import type { Bookmark, Work } from "@/lib/types"
 
@@ -60,13 +61,18 @@ export function WorkAiChat({
     }))
 
     try {
+      const synced = await syncBookmarkToServer(work.id, bookmark)
+      if (!synced.ok) {
+        addChat(work.id, "assistant", synced.error, bookmark)
+        return
+      }
+
       const response = await fetch("/api/ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           feature,
           workId: work.id,
-          bookmark,
           message: trimmed,
           history,
         }),
@@ -82,7 +88,7 @@ export function WorkAiChat({
         data.reply ??
           data.error ??
           "Сейчас не могу ответить. Попробуйте ещё раз через минуту.",
-        bookmark
+        synced.bookmark
       )
       setMode(data.mode ?? "local")
     } catch {
@@ -114,6 +120,12 @@ export function WorkAiChat({
           общие знания и вашу закладку — возможны спойлеры вперёд.
         </p>
       )}
+
+      <p className="rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
+        В режиме Yandex AI текст ваших сообщений и краткая история диалога
+        уходят в Yandex Cloud, чтобы получить ответ. Локальный режим остаётся
+        на сервере Эхо без этого вызова.
+      </p>
 
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>

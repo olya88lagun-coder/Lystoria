@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { requireIdentity } from "../../../../cursor/identity"
 import { runAi } from "@/lib/ai/gateway"
 import {
   AI_PAYLOAD_LIMITS,
@@ -6,12 +7,11 @@ import {
   consumeRateLimit,
 } from "@/lib/ai/rate-limit"
 import type { AiFeature, AiHistoryMessage } from "@/lib/ai/types"
-import type { Bookmark } from "@/lib/types"
+import { loadServerBookmark } from "@/lib/progress-server"
 
 type AiBody = {
   feature?: AiFeature
   workId?: string
-  bookmark?: Bookmark
   message?: string
   history?: { role: "user" | "assistant"; content: string }[]
   userId?: string
@@ -35,9 +35,14 @@ function sanitizeHistory(
 }
 
 export async function POST(request: Request) {
+  const identity = await requireIdentity(request)
+  if (identity instanceof Response) return identity
+
   try {
     const body = (await request.json()) as AiBody
-    const rate = consumeRateLimit(clientKeyFromRequest(request, body.userId))
+    const rate = consumeRateLimit(
+      clientKeyFromRequest(request, identity.sub)
+    )
     if (!rate.ok) {
       return NextResponse.json(
         {
@@ -54,11 +59,10 @@ export async function POST(request: Request) {
     if (
       !body.workId ||
       !body.message?.trim() ||
-      !body.bookmark ||
       (body.feature !== "companion" && body.feature !== "explain")
     ) {
       return NextResponse.json(
-        { error: "Нужны feature (companion|explain), workId, bookmark и message" },
+        { error: "Нужны feature (companion|explain), workId и message" },
         { status: 400 }
       )
     }
@@ -73,16 +77,29 @@ export async function POST(request: Request) {
       )
     }
 
+    const bookmark = await loadServerBookmark(identity.sub, body.workId)
+    if (!bookmark) {
+      return NextResponse.json(
+        {
+          error:
+            "Сначала сохраните закладку на сервере — иначе собеседник не знает границу без спойлеров.",
+        },
+        { status: 409 }
+      )
+    }
+
     const result = await runAi({
       feature: body.feature,
       workId: body.workId,
-      bookmark: body.bookmark,
+      bookmark,
       message,
       history: sanitizeHistory(body.history),
-      userId: body.userId,
+      userId: identity.sub,
     })
 
-    return NextResponse.json(result)
+    return NextResponse.json(result, {
+      headers: { "cache-control": "private, no-store" },
+    })
   } catch {
     return NextResponse.json(
       { error: "Не удалось получить ответ ИИ" },

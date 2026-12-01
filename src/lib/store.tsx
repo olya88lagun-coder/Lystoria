@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react"
 import { defaultState, defaultWorkProgress, loadState, saveState, todayKey } from "@/lib/storage"
+import { syncBookmarkToServer } from "@/lib/sync-progress"
 import type { AppState, Bookmark, ChatMessage, Note, WorkProgress } from "@/lib/types"
 
 type StoreValue = {
@@ -99,6 +100,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           lastActiveAt: new Date().toISOString(),
         })
         markActive()
+        void syncBookmarkToServer(workId, bookmark)
       },
       addNote: (workId, bookmark, text) => {
         const note: Note = {
