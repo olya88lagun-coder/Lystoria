@@ -16,7 +16,8 @@ describe("Friends closed world", () => {
     expect(work?.title).toBe("Друзья")
     expect(work?.kind).toBe("series")
     expect(work?.hasWorld).toBe(true)
-    expect(getWorld("friends")?.episodeGuides?.length).toBe(12)
+    expect(getWorld("friends")?.episodeGuides?.length).toBe(24)
+    expect(getWorld("friends")?.episodeGuides?.at(-1)?.episode).toBe(24)
   })
 
   it("unlocks the six friends in the pilot", () => {
