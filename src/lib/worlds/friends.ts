@@ -111,7 +111,8 @@ export const friendsWorld: World = {
       role: "бариста Central Perk",
       unlockedAt: ep(1, 4),
       portrait: {
-        description: "Платиновые волосы, усталый взгляд из-за стойки, тайная преданность.",
+        description:
+          "Ослепительный перекисный блонд, бледное узкое лицо, чёрная водолазка за стойкой Central Perk.",
         imageSrc: portrait("gunther"),
         accent: "mist",
         motif: "spectacles",
@@ -135,7 +136,8 @@ export const friendsWorld: World = {
       role: "громкая бывшая Чендлера",
       unlockedAt: ep(1, 14),
       portrait: {
-        description: "Крупные кудри, яркий макияж 90-х, смех, который слышно через стену.",
+        description:
+          "Объёмные тёмные кудри, яркий макияж 90-х, громкий смех и «Oh. My. God».",
         imageSrc: portrait("janice"),
         accent: "ember",
         motif: "mask",
@@ -147,7 +149,8 @@ export const friendsWorld: World = {
       role: "учёный, роман Фиби",
       unlockedAt: ep(1, 15),
       portrait: {
-        description: "Мягкий учёный, очки где-то рядом, робкая улыбка и билет в Минск.",
+        description:
+          "Средиземноморские черты, тёмные волосы, робкая улыбка учёного и билет в Минск.",
         imageSrc: portrait("david"),
         accent: "mist",
         motif: "spectacles",
@@ -159,7 +162,8 @@ export const friendsWorld: World = {
       role: "агент Джоуи",
       unlockedAt: ep(1, 6),
       portrait: {
-        description: "Театральная женщина с крупными волосами, тяжёлый макияж, сигаретный голос заботы.",
+        description:
+          "Пожилая агентша с огромным буфантом, тяжёлым макияжем и золотыми цепями.",
         imageSrc: portrait("estelle"),
         accent: "ochre",
         motif: "hat",
@@ -171,7 +175,8 @@ export const friendsWorld: World = {
       role: "подруга Росса",
       unlockedAt: ep(2, 1),
       portrait: {
-        description: "Тёплая улыбка, спокойная сила, чужая для круга — своя для Росса.",
+        description:
+          "Азиатско-американская женщина, тёмные прямые волосы 90-х, тёплая уверенная улыбка.",
         imageSrc: portrait("julie"),
         accent: "gold",
         motif: "wing",
@@ -183,7 +188,8 @@ export const friendsWorld: World = {
       role: "взрослый роман Моники",
       unlockedAt: ep(2, 15),
       portrait: {
-        description: "Серебро в висках, мягкая уверенность, голос без спешки.",
+        description:
+          "Густые тёмные волосы с сединой, классические усы, мягкая взрослая уверенность.",
         imageSrc: portrait("richard"),
         accent: "ochre",
         motif: "hat",
@@ -219,7 +225,8 @@ export const friendsWorld: World = {
       role: "богатый ухажёр Моники",
       unlockedAt: ep(3, 18),
       portrait: {
-        description: "Опрятный тех-предприниматель, жадный до побед оптимизм, дорогой casual.",
+        description:
+          "Плотный тех-миллионер, круглое лицо, жадный до побед оптимизм, не модельная худоба.",
         imageSrc: portrait("pete"),
         accent: "gold",
         motif: "crown",
@@ -291,7 +298,8 @@ export const friendsWorld: World = {
       role: "позже — палеонтолог",
       unlockedAt: ep(9, 6),
       portrait: {
-        description: "Умный взгляд, длинные тёмные волосы, академическая блузка, поздний треугольник.",
+        description:
+          "Афроамериканка-палеонтолог, длинные тёмные волосы, умный уверенный взгляд.",
         imageSrc: portrait("charlie"),
         accent: "ink",
         motif: "spectacles",
