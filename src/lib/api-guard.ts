@@ -1,0 +1,103 @@
+import { NextResponse } from "next/server"
+import {
+  requireIdentity,
+  type VerifiedIdentity,
+} from "../../cursor/identity"
+import {
+  BodyTooLargeError,
+  clientKeyFromRequest,
+  consumeRateLimit,
+  readLimitedJsonBody,
+  type RateLimitConfig,
+} from "@/lib/http-limits"
+
+export type ApiRoutePolicy = {
+  /** Stable id used in rate-limit buckets (`route:<id>:user:...`). */
+  id: string
+  maxBodyBytes: number
+  rateLimit: RateLimitConfig
+  rateLimitMessage: string
+}
+
+/** Canonical policies — every mutating API route must pick one of these. */
+export const API_ROUTE_POLICIES = {
+  ai: {
+    id: "ai",
+    maxBodyBytes: 48_000,
+    rateLimit: { windowMs: 60_000, maxRequests: 20 },
+    rateLimitMessage:
+      "Слишком много запросов к собеседнику. Подождите немного.",
+  },
+  progress: {
+    id: "progress",
+    maxBodyBytes: 8_000,
+    rateLimit: { windowMs: 60_000, maxRequests: 60 },
+    rateLimitMessage:
+      "Слишком много сохранений закладки. Подождите немного.",
+  },
+} as const satisfies Record<string, ApiRoutePolicy>
+
+export type ApiRouteId = keyof typeof API_ROUTE_POLICIES
+
+export type GuardedJsonPost<T> = {
+  identity: VerifiedIdentity
+  body: T
+  policy: ApiRoutePolicy
+}
+
+/**
+ * Shared entry for mutating API routes:
+ * identity → rate limit → bounded JSON body.
+ * Keeps Cursor security review notes from recurring route-by-route.
+ */
+export async function guardJsonPost<T>(
+  request: Request,
+  routeId: ApiRouteId
+): Promise<GuardedJsonPost<T> | Response> {
+  const policy = API_ROUTE_POLICIES[routeId]
+
+  const identity = await requireIdentity(request)
+  if (identity instanceof Response) return identity
+
+  const rateKey = `${policy.id}:${clientKeyFromRequest(request, identity.sub)}`
+  const rate = consumeRateLimit(rateKey, Date.now(), policy.rateLimit)
+  if (!rate.ok) {
+    return NextResponse.json(
+      {
+        error: policy.rateLimitMessage,
+        retryAfterSec: rate.retryAfterSec,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      }
+    )
+  }
+
+  try {
+    const body = await readLimitedJsonBody<T>(request, policy.maxBodyBytes)
+    return { identity, body, policy }
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return NextResponse.json(
+        {
+          error: `Тело запроса слишком большое (максимум ${policy.maxBodyBytes} байт).`,
+        },
+        { status: 413 }
+      )
+    }
+    if (error instanceof SyntaxError) {
+      return NextResponse.json(
+        { error: "Некорректный JSON в теле запроса" },
+        { status: 400 }
+      )
+    }
+    throw error
+  }
+}
+
+export function isGuardResponse<T>(
+  value: GuardedJsonPost<T> | Response
+): value is Response {
+  return value instanceof Response
+}

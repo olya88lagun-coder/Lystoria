@@ -1,0 +1,46 @@
+import { readdirSync, readFileSync, statSync } from "node:fs"
+import { join } from "node:path"
+import { describe, expect, it } from "vitest"
+import { API_ROUTE_POLICIES } from "@/lib/api-guard"
+
+const apiRoot = join(process.cwd(), "src/app/api")
+
+function listRouteFiles(dir: string): string[] {
+  const out: string[] = []
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) {
+      out.push(...listRouteFiles(full))
+      continue
+    }
+    if (name === "route.ts" || name === "route.js") {
+      out.push(full)
+    }
+  }
+  return out
+}
+
+describe("API route policies", () => {
+  it("declares identity + rate limit + body cap for every known route", () => {
+    expect(Object.keys(API_ROUTE_POLICIES).sort()).toEqual(
+      ["ai", "progress"].sort()
+    )
+    for (const policy of Object.values(API_ROUTE_POLICIES)) {
+      expect(policy.maxBodyBytes).toBeGreaterThan(0)
+      expect(policy.rateLimit.maxRequests).toBeGreaterThan(0)
+      expect(policy.rateLimit.windowMs).toBeGreaterThan(0)
+    }
+  })
+
+  it("forces every app/api route through guardJsonPost (no raw request.json)", () => {
+    const routes = listRouteFiles(apiRoot)
+    expect(routes.length).toBeGreaterThan(0)
+
+    for (const file of routes) {
+      const source = readFileSync(file, "utf8")
+      expect(source, file).toContain("guardJsonPost")
+      expect(source, file).not.toMatch(/request\.json\s*\(/)
+      expect(source, file).not.toMatch(/req\.json\s*\(/)
+    }
+  })
+})

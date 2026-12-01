@@ -1,14 +1,8 @@
 import { NextResponse } from "next/server"
-import { requireIdentity } from "../../../../cursor/identity"
 import { runAi } from "@/lib/ai/gateway"
-import {
-  AI_PAYLOAD_LIMITS,
-  BodyTooLargeError,
-  clientKeyFromRequest,
-  consumeRateLimit,
-  readLimitedJsonBody,
-} from "@/lib/ai/rate-limit"
+import { AI_PAYLOAD_LIMITS } from "@/lib/ai/rate-limit"
 import type { AiFeature, AiHistoryMessage } from "@/lib/ai/types"
+import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
 import { loadServerBookmark } from "@/lib/progress-server"
 
 type AiBody = {
@@ -37,26 +31,12 @@ function sanitizeHistory(
 }
 
 export async function POST(request: Request) {
-  const identity = await requireIdentity(request)
-  if (identity instanceof Response) return identity
+  const guarded = await guardJsonPost<AiBody>(request, "ai")
+  if (isGuardResponse(guarded)) return guarded
 
-  const rate = consumeRateLimit(clientKeyFromRequest(request, identity.sub))
-  if (!rate.ok) {
-    return NextResponse.json(
-      {
-        error: "Слишком много запросов к собеседнику. Подождите немного.",
-        retryAfterSec: rate.retryAfterSec,
-      },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rate.retryAfterSec) },
-      }
-    )
-  }
+  const { identity, body } = guarded
 
   try {
-    const body = await readLimitedJsonBody<AiBody>(request)
-
     if (
       !body.workId ||
       !body.message?.trim() ||
@@ -117,21 +97,7 @@ export async function POST(request: Request) {
     return NextResponse.json(result, {
       headers: { "cache-control": "private, no-store" },
     })
-  } catch (error) {
-    if (error instanceof BodyTooLargeError) {
-      return NextResponse.json(
-        {
-          error: `Тело запроса слишком большое (максимум ${AI_PAYLOAD_LIMITS.maxBodyBytes} байт).`,
-        },
-        { status: 413 }
-      )
-    }
-    if (error instanceof SyntaxError) {
-      return NextResponse.json(
-        { error: "Некорректный JSON в теле запроса" },
-        { status: 400 }
-      )
-    }
+  } catch {
     return NextResponse.json(
       { error: "Не удалось получить ответ ИИ" },
       { status: 500 }

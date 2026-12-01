@@ -1,14 +1,7 @@
 import { NextResponse } from "next/server"
-import { requireIdentity } from "../../../../cursor/identity"
-import {
-  BodyTooLargeError,
-  readLimitedJsonBody,
-} from "@/lib/ai/rate-limit"
+import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
 import { saveServerBookmark } from "@/lib/progress-server"
 import type { Bookmark } from "@/lib/types"
-
-/** Bookmark payloads are tiny; keep a hard cap before JSON.parse. */
-const PROGRESS_MAX_BODY_BYTES = 8_000
 
 type ProgressBody = {
   workId?: string
@@ -16,14 +9,12 @@ type ProgressBody = {
 }
 
 export async function POST(request: Request) {
-  const identity = await requireIdentity(request)
-  if (identity instanceof Response) return identity
+  const guarded = await guardJsonPost<ProgressBody>(request, "progress")
+  if (isGuardResponse(guarded)) return guarded
+
+  const { identity, body } = guarded
 
   try {
-    const body = await readLimitedJsonBody<ProgressBody>(
-      request,
-      PROGRESS_MAX_BODY_BYTES
-    )
     if (!body.workId || !body.bookmark) {
       return NextResponse.json(
         { error: "Нужны workId и bookmark" },
@@ -48,21 +39,7 @@ export async function POST(request: Request) {
       { bookmark: saved },
       { headers: { "cache-control": "private, no-store" } }
     )
-  } catch (error) {
-    if (error instanceof BodyTooLargeError) {
-      return NextResponse.json(
-        {
-          error: `Тело запроса слишком большое (максимум ${PROGRESS_MAX_BODY_BYTES} байт).`,
-        },
-        { status: 413 }
-      )
-    }
-    if (error instanceof SyntaxError) {
-      return NextResponse.json(
-        { error: "Некорректный JSON в теле запроса" },
-        { status: 400 }
-      )
-    }
+  } catch {
     return NextResponse.json(
       { error: "Не удалось сохранить закладку" },
       { status: 500 }

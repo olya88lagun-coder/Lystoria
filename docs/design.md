@@ -209,6 +209,16 @@ Axonia решает это для книг (читалка + Кир + карта
 - ИИ: Yandex AI Studio через серверный route/handler.
 - Контент миров: версионируемые данные (TypeScript/JSON) с схемой.
 
+### Правило для API (анти-повторы security review)
+
+Любой новый `POST`/`PUT`/`PATCH` в `src/app/api/**` обязан идти через `guardJsonPost` из `src/lib/api-guard.ts`:
+
+1. `requireIdentity`
+2. rate limit по политике маршрута
+3. `readLimitedJsonBody` с `maxBodyBytes` из политики
+
+Не вызывать `request.json()` напрямую. Политику добавить в `API_ROUTE_POLICIES`. Тест `api-guard.test.ts` ломает сборку, если маршрут обошёл guard.
+
 ## 11. Фазы
 
 ### Фаза 0 — каркас (перенастройка черновика) ✅
