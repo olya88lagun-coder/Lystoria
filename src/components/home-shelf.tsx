@@ -3,33 +3,43 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { BookCover } from "@/components/book-cover"
-import { books } from "@/lib/books"
+import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
+import type { WorkKind } from "@/lib/types"
+import { works } from "@/lib/works"
 import { cn } from "@/lib/utils"
 
 const filters = [
-  { id: "all", label: "Все" },
-  { id: "reading", label: "Читаю" },
-  { id: "want", label: "Хочу" },
-  { id: "finished", label: "Дочитано" },
+  { id: "all", label: "Всё" },
+  { id: "book", label: "Книги" },
+  { id: "film", label: "Фильмы" },
+  { id: "series", label: "Сериалы" },
 ] as const
+
+function bookmarkLabel(
+  bookmark: ReturnType<ReturnType<typeof useStore>["getProgress"]>["bookmark"]
+) {
+  if (bookmark.kind === "chapter" && bookmark.index === 0) {
+    return "Ещё не открыто"
+  }
+  return `Закладка · ${formatBookmark(bookmark)}`
+}
 
 export function HomeShelf() {
   const { ready, getProgress, state } = useStore()
-  const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all")
+  const [filter, setFilter] =
+    useState<(typeof filters)[number]["id"]>("all")
 
   const visible = useMemo(() => {
-    return books.filter((book) => {
-      const progress = getProgress(book.id)
+    return works.filter((work) => {
       if (filter === "all") return true
-      if (filter === "want") {
-        return progress.status === "want" && progress.chapterNumber === 0
-      }
-      return progress.status === filter
+      return work.kind === filter
     })
-  }, [filter, getProgress])
+  }, [filter])
 
-  const readingNow = books.find((book) => getProgress(book.id).status === "reading")
+  const activeWork = works.find(
+    (work) => getProgress(work.id).status === "in_progress"
+  )
 
   return (
     <div className="space-y-10">
@@ -41,24 +51,31 @@ export function HomeShelf() {
               Эхо
             </p>
             <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl leading-[0.95] text-[#f4efe4] sm:text-6xl">
-              Книга продолжает звучать после последней страницы
+              Ваши произведения — с закладкой, а не с читалкой
             </h1>
             <p className="mt-5 max-w-xl text-lg text-[#d7cbb6]/85">
-              Личная полка без подписок: читалка, собеседник без спойлеров,
-              слова дня и дневник мыслей. Всё остаётся у вас в браузере.
+              Полка книг, фильмов и сериалов: собеседник без спойлеров, герои и
+              атлас по закладке, дневник мыслей. Данные остаются у вас в
+              браузере.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href={readingNow ? `/book/${readingNow.id}` : `/book/${books[0].id}`}
+                href={
+                  activeWork
+                    ? `/work/${activeWork.id}`
+                    : `/work/${works[0].id}`
+                }
                 className="rounded-full bg-[#d4a05a] px-5 py-3 text-sm font-medium text-[#10241c] transition hover:bg-[#e0b36f]"
               >
-                {readingNow ? "Продолжить чтение" : "Открыть первую книгу"}
+                {activeWork
+                  ? "Открыть рабочее пространство"
+                  : "Открыть первое произведение"}
               </Link>
               <Link
-                href="/words"
+                href="/stats"
                 className="rounded-full border border-white/15 px-5 py-3 text-sm text-[#f4efe4] transition hover:bg-white/5"
               >
-                10 слов утра
+                Читательский вкус
               </Link>
             </div>
           </div>
@@ -88,13 +105,9 @@ export function HomeShelf() {
                       ).length
                     : "—"}
                 </p>
-                <p className="text-xs">дочитано</p>
+                <p className="text-xs">закончено</p>
               </div>
             </div>
-            <p className="mt-5 text-sm leading-6">
-              Для себя: без подписок, данные в браузере, экспорт дневника и
-              локальный собеседник, если живой ИИ ещё не подключён.
-            </p>
           </div>
         </div>
       </section>
@@ -124,39 +137,35 @@ export function HomeShelf() {
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {visible.map((book, index) => {
-            const progress = getProgress(book.id)
+          {visible.map((work, index) => {
+            const progress = getProgress(work.id)
+            const kindLabel: Record<WorkKind, string> = {
+              book: "книга",
+              film: "фильм",
+              series: "сериал",
+            }
             return (
               <Link
-                key={book.id}
-                href={`/book/${book.id}`}
+                key={work.id}
+                href={`/work/${work.id}`}
                 className="group space-y-3 transition duration-500 hover:-translate-y-1"
                 style={{ animationDelay: `${index * 60}ms` }}
               >
                 <BookCover
-                  title={book.title}
-                  author={book.author}
-                  tone={book.coverTone}
+                  title={work.title}
+                  author={work.author}
+                  tone={work.coverTone ?? "from-[#10241c] to-[#1a3328]"}
                 />
                 <div>
-                  <p className="text-sm text-[#d7cbb6]/75">{book.atmosphere}</p>
+                  <p className="text-sm text-[#d7cbb6]/75">{kindLabel[work.kind]}</p>
                   <p className="mt-1 text-sm text-[#d4a05a]/90">
-                    {progress.chapterNumber > 0
-                      ? `Закладка · гл. ${progress.chapterNumber}`
-                      : "Ещё не открыта"}
+                    {bookmarkLabel(progress.bookmark)}
                   </p>
                 </div>
               </Link>
             )
           })}
         </div>
-
-        {visible.length === 0 && (
-          <p className="rounded-[2rem] border border-dashed border-white/15 p-8 text-[#d7cbb6]">
-            В этом фильтре пока пусто. Откройте книгу с полки «Все» — и она
-            появится здесь.
-          </p>
-        )}
       </section>
     </div>
   )

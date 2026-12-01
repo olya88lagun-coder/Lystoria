@@ -7,23 +7,22 @@ export function isUnlocked(unlockedAt: Bookmark, current: Bookmark): boolean {
     return false
   }
 
-  switch (unlockedAt.kind) {
-    case "chapter":
-      return unlockedAt.index <= current.index
-    case "episode":
-      if (unlockedAt.season !== current.season) {
-        return unlockedAt.season < current.season
-      }
-      return unlockedAt.episode <= current.episode
-    case "timecode":
-      return unlockedAt.seconds <= current.seconds
-    case "moment":
-      return unlockedAt.label === current.label
-    default: {
-      const _exhaustive: never = unlockedAt
-      return _exhaustive
-    }
+  if (unlockedAt.kind === "chapter" && current.kind === "chapter") {
+    return unlockedAt.index <= current.index
   }
+  if (unlockedAt.kind === "episode" && current.kind === "episode") {
+    if (unlockedAt.season !== current.season) {
+      return unlockedAt.season < current.season
+    }
+    return unlockedAt.episode <= current.episode
+  }
+  if (unlockedAt.kind === "timecode" && current.kind === "timecode") {
+    return unlockedAt.seconds <= current.seconds
+  }
+  if (unlockedAt.kind === "moment" && current.kind === "moment") {
+    return unlockedAt.label === current.label
+  }
+  return false
 }
 
 /** Cross-kind compares return 0 (incomparable); same-kind sorts by position fields. */
@@ -32,24 +31,22 @@ export function compareBookmarks(a: Bookmark, b: Bookmark): number {
     return 0
   }
 
-  switch (a.kind) {
-    case "chapter":
-      return a.index - b.index
-    case "episode": {
-      if (a.season !== b.season) {
-        return a.season - b.season
-      }
-      return a.episode - b.episode
-    }
-    case "timecode":
-      return a.seconds - b.seconds
-    case "moment":
-      return a.label.localeCompare(b.label, "ru")
-    default: {
-      const _exhaustive: never = a
-      return _exhaustive
-    }
+  if (a.kind === "chapter" && b.kind === "chapter") {
+    return a.index - b.index
   }
+  if (a.kind === "episode" && b.kind === "episode") {
+    if (a.season !== b.season) {
+      return a.season - b.season
+    }
+    return a.episode - b.episode
+  }
+  if (a.kind === "timecode" && b.kind === "timecode") {
+    return a.seconds - b.seconds
+  }
+  if (a.kind === "moment" && b.kind === "moment") {
+    return a.label.localeCompare(b.label, "ru")
+  }
+  return 0
 }
 
 export function formatBookmark(bookmark: Bookmark): string {
@@ -57,25 +54,20 @@ export function formatBookmark(bookmark: Bookmark): string {
     return bookmark.label
   }
 
-  switch (bookmark.kind) {
-    case "chapter":
-      return `Глава ${bookmark.index}`
-    case "episode":
-      return `S${String(bookmark.season).padStart(2, "0")}E${String(bookmark.episode).padStart(2, "0")}`
-    case "timecode": {
-      const h = Math.floor(bookmark.seconds / 3600)
-      const m = Math.floor((bookmark.seconds % 3600) / 60)
-      const s = bookmark.seconds % 60
-      if (h > 0) {
-        return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
-      }
-      return `${m}:${String(s).padStart(2, "0")}`
-    }
-    case "moment":
-      return bookmark.label
-    default: {
-      const _exhaustive: never = bookmark
-      return _exhaustive
-    }
+  if (bookmark.kind === "chapter") {
+    return `Глава ${bookmark.index}`
   }
+  if (bookmark.kind === "episode") {
+    return `S${String(bookmark.season).padStart(2, "0")}E${String(bookmark.episode).padStart(2, "0")}`
+  }
+  if (bookmark.kind === "timecode") {
+    const h = Math.floor(bookmark.seconds / 3600)
+    const m = Math.floor((bookmark.seconds % 3600) / 60)
+    const s = bookmark.seconds % 60
+    if (h > 0) {
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+    }
+    return `${m}:${String(s).padStart(2, "0")}`
+  }
+  return bookmark.label
 }

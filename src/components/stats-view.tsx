@@ -1,8 +1,9 @@
 "use client"
 
 import { useMemo } from "react"
-import { books } from "@/lib/books"
+import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
+import { works } from "@/lib/works"
 
 function share(values: Record<string, number>) {
   const total = Object.values(values).reduce((sum, value) => sum + value, 0) || 1
@@ -15,45 +16,56 @@ function share(values: Record<string, number>) {
     }))
 }
 
+function touchedProgress(
+  progress: ReturnType<ReturnType<typeof useStore>["getProgress"]>
+) {
+  if (progress.status === "in_progress" || progress.status === "finished") {
+    return true
+  }
+  if (progress.bookmark.kind === "chapter" && progress.bookmark.index > 0) {
+    return true
+  }
+  if (progress.bookmark.kind === "episode" && progress.bookmark.episode > 0) {
+    return true
+  }
+  if (progress.bookmark.kind === "timecode" && progress.bookmark.seconds > 0) {
+    return true
+  }
+  return progress.bookmark.kind === "moment" && progress.bookmark.label.length > 0
+}
+
 export function StatsView() {
-  const { state, ready, resetAll } = useStore()
+  const { state, ready, resetAll, getProgress } = useStore()
 
   const stats = useMemo(() => {
-    const touched = books.filter((book) => {
-      const progress = state.progress[book.id]
-      return progress && progress.chapterNumber > 0
-    })
+    const touched = works.filter((work) => touchedProgress(getProgress(work.id)))
     const finished = touched.filter(
-      (book) => state.progress[book.id]?.status === "finished"
+      (work) => getProgress(work.id).status === "finished"
     )
     const genres: Record<string, number> = {}
     const countries: Record<string, number> = {}
-    const centuries: Record<string, number> = {}
+    const kinds: Record<string, number> = {}
 
-    for (const book of touched.length ? touched : books) {
-      genres[book.genre] = (genres[book.genre] ?? 0) + 1
-      countries[book.country] = (countries[book.country] ?? 0) + 1
-      centuries[`${book.century} век`] = (centuries[`${book.century} век`] ?? 0) + 1
+    for (const work of touched.length ? touched : works) {
+      if (work.genre) genres[work.genre] = (genres[work.genre] ?? 0) + 1
+      if (work.country) countries[work.country] = (countries[work.country] ?? 0) + 1
+      kinds[work.kind] = (kinds[work.kind] ?? 0) + 1
     }
 
-    const blanks = books.filter((book) => {
-      const progress = state.progress[book.id]
-      return !progress || progress.chapterNumber === 0
-    })
+    const blanks = works.filter((work) => !touchedProgress(getProgress(work.id)))
 
     return {
       touched: touched.length,
       finished: finished.length,
       notes: state.notes.length,
-      quotes: state.quotes.length,
       chats: state.chats.filter((item) => item.role === "user").length,
       genres: share(genres),
       countries: share(countries),
-      centuries: share(centuries),
+      kinds: share(kinds),
       blanks,
       sample: touched.length === 0,
     }
-  }, [state])
+  }, [getProgress, state])
 
   return (
     <div className="space-y-6">
@@ -64,16 +76,12 @@ export function StatsView() {
         <h1 className="mt-3 font-[family-name:var(--font-display)] text-4xl text-[#f4efe4] sm:text-5xl">
           Посмотрите на свою полку под микроскопом
         </h1>
-        <p className="mt-4 max-w-2xl text-[#d7cbb6]/85">
-          Жанры, страны и века собираются из ваших закладок. Пока книг мало —
-          Эхо показывает и потенциальный вкус по всей библиотеке.
-        </p>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Открыто", stats.touched],
-          ["Дочитано", stats.finished],
+          ["Закончено", stats.finished],
           ["Заметки", stats.notes],
           ["Разговоры", stats.chats],
         ].map(([label, value]) => (
@@ -91,8 +99,7 @@ export function StatsView() {
 
       {stats.sample && (
         <p className="rounded-[1.5rem] border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
-          Пока нет личной статистики — ниже образец по всей стартовой полке.
-          Откройте любую книгу, и диаграммы станут вашими.
+          Пока нет личной статистики — ниже образец по стартовой полке.
         </p>
       )}
 
@@ -100,7 +107,7 @@ export function StatsView() {
         {[
           ["Жанры", stats.genres],
           ["Страны", stats.countries],
-          ["Века", stats.centuries],
+          ["Форматы", stats.kinds],
         ].map(([title, rows]) => (
           <div
             key={title as string}
@@ -133,21 +140,18 @@ export function StatsView() {
         <h2 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
           Белые пятна
         </h2>
-        <p className="mt-2 text-sm text-[#d7cbb6]/75">
-          Книги на полке, к которым вы ещё не притронулись.
-        </p>
         <div className="mt-4 flex flex-wrap gap-2">
-          {stats.blanks.map((book) => (
+          {stats.blanks.map((work) => (
             <span
-              key={book.id}
+              key={work.id}
               className="rounded-full border border-white/10 px-3 py-1.5 text-sm text-[#f4efe4]"
             >
-              {book.title}
+              {work.title}
+              <span className="ml-2 text-xs text-[#d7cbb6]/60">
+                {formatBookmark(getProgress(work.id).bookmark)}
+              </span>
             </span>
           ))}
-          {stats.blanks.length === 0 && (
-            <p className="text-sm text-[#d7cbb6]">Белых пятен на стартовой полке больше нет.</p>
-          )}
         </div>
       </section>
 

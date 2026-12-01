@@ -2,20 +2,19 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BookOpen, Library, Sparkles, BarChart3 } from "lucide-react"
+import { BookOpen, Library, BarChart3 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/lib/store"
 
 const links = [
   { href: "/", label: "Полка", icon: Library },
-  { href: "/words", label: "Слова", icon: Sparkles },
   { href: "/stats", label: "Вкус", icon: BarChart3 },
 ]
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { state, ready } = useStore()
-  const reading = pathname.startsWith("/book/")
+  const inWork = pathname.startsWith("/work/")
 
   return (
     <div className="min-h-screen text-foreground">
@@ -80,14 +79,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main
         className={cn(
           "mx-auto px-4 py-6 sm:px-6",
-          reading ? "max-w-5xl" : "max-w-6xl"
+          inWork ? "max-w-5xl" : "max-w-6xl"
         )}
       >
         {children}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#07140f]/90 backdrop-blur-xl md:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-3 gap-1 px-2 py-2">
+        <div className="mx-auto grid max-w-lg grid-cols-2 gap-1 px-2 py-2">
           {links.map((link) => {
             const Icon = link.icon
             const active =

@@ -3,39 +3,56 @@
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
-import type { Book } from "@/lib/types"
+import type { AiFeature } from "@/lib/ai/types"
+import type { Bookmark, Work } from "@/lib/types"
 
-const prompts = [
-  "Почему герой поступает именно так?",
-  "Задай 3 вопроса по этой главе",
-  "Какая мысль здесь главная?",
-  "С кем из героев мне поспорить?",
-]
+type Props = {
+  work: Work
+  bookmark: Bookmark
+  feature: AiFeature
+  title: string
+  subtitle: string
+  prompts: string[]
+  noBookmarkHint: string
+  showNoWorldBanner: boolean
+}
 
-export function CompanionChat({
-  book,
-  chapterNumber,
-}: {
-  book: Book
-  chapterNumber: number
-}) {
+function bookmarkReady(bookmark: Bookmark): boolean {
+  if (bookmark.kind === "chapter") return bookmark.index > 0
+  if (bookmark.kind === "episode") return bookmark.episode > 0
+  if (bookmark.kind === "timecode") return bookmark.seconds > 0
+  if (bookmark.kind === "moment") return bookmark.label.length > 0
+  return false
+}
+
+export function WorkAiChat({
+  work,
+  bookmark,
+  feature,
+  title,
+  subtitle,
+  prompts,
+  noBookmarkHint,
+  showNoWorldBanner,
+}: Props) {
   const { state, addChat } = useStore()
   const [message, setMessage] = useState("")
   const [pending, setPending] = useState(false)
-  const [mode, setMode] = useState<"live" | "sample" | null>(null)
+  const [mode, setMode] = useState<"yandex" | "local" | null>(null)
 
   const messages = useMemo(
-    () => state.chats.filter((item) => item.bookId === book.id),
-    [book.id, state.chats]
+    () => state.chats.filter((item) => item.workId === work.id),
+    [work.id, state.chats]
   )
 
   async function send(text: string) {
     const trimmed = text.trim()
-    if (!trimmed || chapterNumber < 1 || pending) return
+    if (!trimmed || !bookmarkReady(bookmark) || pending) return
     setPending(true)
     setMessage("")
-    addChat(book.id, "user", trimmed, chapterNumber)
+    addChat(work.id, "user", trimmed, bookmark)
 
     const history = messages.map((item) => ({
       role: item.role,
@@ -43,66 +60,73 @@ export function CompanionChat({
     }))
 
     try {
-      const response = await fetch("/api/chat", {
+      const response = await fetch("/api/ai", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          bookId: book.id,
-          chapterNumber,
+          feature,
+          workId: work.id,
+          bookmark,
           message: trimmed,
           history,
         }),
       })
       const data = (await response.json()) as {
         reply?: string
-        mode?: "live" | "sample"
+        mode?: "yandex" | "local"
         error?: string
       }
       addChat(
-        book.id,
+        work.id,
         "assistant",
         data.reply ??
           data.error ??
           "Сейчас не могу ответить. Попробуйте ещё раз через минуту.",
-        chapterNumber
+        bookmark
       )
-      setMode(data.mode ?? "sample")
+      setMode(data.mode ?? "local")
     } catch {
       addChat(
-        book.id,
+        work.id,
         "assistant",
-        "Связь оборвалась. Локальный режим тоже бывает молчаливым — отправьте мысль ещё раз.",
-        chapterNumber
+        "Связь оборвалась — отправьте мысль ещё раз.",
+        bookmark
       )
-      setMode("sample")
+      setMode("local")
     } finally {
       setPending(false)
     }
   }
 
-  if (chapterNumber < 1) {
+  if (!bookmarkReady(bookmark)) {
     return (
       <div className="rounded-[2rem] border border-white/10 bg-white/5 p-6 text-[#d7cbb6]">
-        Отметьте первую главу в читалке — и Эхо заговорит строго до вашей
-        закладки, без спойлеров.
+        {noBookmarkHint}
       </div>
     )
   }
 
   return (
     <div className="space-y-4 rounded-[2rem] border border-white/10 bg-white/5 p-4 sm:p-6">
+      {showNoWorldBanner && (
+        <p className="rounded-2xl border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
+          У этого произведения нет курируемого мира Эхо. Ответы опираются на
+          общие знания и вашу закладку — возможны спойлеры вперёд.
+        </p>
+      )}
+
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h3 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
-            Собеседник Эхо
+            {title}
           </h3>
           <p className="text-sm text-[#d7cbb6]/75">
-            Знает «{book.title}» до главы {chapterNumber}. Без забегания вперёд.
+            {subtitle} · {formatBookmark(bookmark)}
           </p>
         </div>
         {mode && (
           <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-[#d7cbb6]">
-            {mode === "live" ? "живой ИИ" : "локальный режим"}
+            {mode === "yandex" ? "Yandex AI" : "локальный режим"}
           </span>
         )}
       </div>
@@ -123,8 +147,8 @@ export function CompanionChat({
       <div className="max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] bg-black/20 p-4">
         {messages.length === 0 && (
           <p className="text-sm text-[#d7cbb6]/70">
-            Спросите о мотиве героя, попросите закрепить главу или принесите
-            цитату — Эхо ответит в рамках уже прочитанного.
+            Спросите о сцене, попросите связать идеи или принесите вопрос без
+            забегания вперёд закладки.
           </p>
         )}
         {messages.map((item) => (
@@ -137,7 +161,7 @@ export function CompanionChat({
             }
           >
             <p className="mb-1 text-[11px] uppercase tracking-[0.18em] opacity-70">
-              {item.role === "user" ? "Вы" : "Эхо"} · гл. {item.chapterNumber}
+              {item.role === "user" ? "Вы" : "Эхо"} · {formatBookmark(item.bookmark)}
             </p>
             <p className="whitespace-pre-wrap text-sm leading-6">{item.content}</p>
           </div>
@@ -151,7 +175,7 @@ export function CompanionChat({
         <Textarea
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          placeholder="О чём поговорим по этой главе?"
+          placeholder="Ваш вопрос…"
           className="min-h-24 border-white/10 bg-black/20 text-[#f4efe4] placeholder:text-[#d7cbb6]/40"
         />
         <Button

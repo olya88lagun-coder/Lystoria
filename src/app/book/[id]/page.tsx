@@ -1,14 +1,10 @@
-import { notFound } from "next/navigation"
-import { BookWorkspace } from "@/components/book-workspace"
-import { getBook } from "@/lib/books"
+import { redirect } from "next/navigation"
 
-export default async function BookPage({
+export default async function BookRedirectPage({
   params,
 }: {
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
-  const book = getBook(id)
-  if (!book) notFound()
-  return <BookWorkspace book={book} />
+  redirect(`/work/${id}`)
 }
