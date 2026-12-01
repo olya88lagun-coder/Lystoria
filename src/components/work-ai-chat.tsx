@@ -17,6 +17,9 @@ type Props = {
   title: string
   subtitle: string
   prompts: string[]
+  promptsLabel: string
+  emptyHint: string
+  placeholder: string
   noBookmarkHint: string
   showNoWorldBanner: boolean
 }
@@ -36,6 +39,9 @@ export function WorkAiChat({
   title,
   subtitle,
   prompts,
+  promptsLabel,
+  emptyHint,
+  placeholder,
   noBookmarkHint,
   showNoWorldBanner,
 }: Props) {
@@ -45,8 +51,13 @@ export function WorkAiChat({
   const [mode, setMode] = useState<"yandex" | "local" | null>(null)
 
   const messages = useMemo(
-    () => state.chats.filter((item) => item.workId === work.id),
-    [work.id, state.chats]
+    () =>
+      state.chats.filter(
+        (item) =>
+          item.workId === work.id &&
+          (item.feature ?? "companion") === feature
+      ),
+    [work.id, state.chats, feature]
   )
 
   async function send(text: string) {
@@ -54,7 +65,7 @@ export function WorkAiChat({
     if (!trimmed || !bookmarkReady(bookmark) || pending) return
     setPending(true)
     setMessage("")
-    addChat(work.id, "user", trimmed, bookmark)
+    addChat(work.id, "user", trimmed, bookmark, feature)
 
     const history = messages.map((item) => ({
       role: item.role,
@@ -64,7 +75,7 @@ export function WorkAiChat({
     try {
       const synced = await syncBookmarkToServer(work.id, bookmark)
       if (!synced.ok) {
-        addChat(work.id, "assistant", synced.error, bookmark)
+        addChat(work.id, "assistant", synced.error, bookmark, feature)
         return
       }
 
@@ -89,7 +100,8 @@ export function WorkAiChat({
         data.reply ??
           data.error ??
           "Сейчас не могу ответить. Попробуйте ещё раз через минуту.",
-        synced.bookmark
+        synced.bookmark,
+        feature
       )
       setMode(data.mode ?? "local")
     } catch {
@@ -97,7 +109,8 @@ export function WorkAiChat({
         work.id,
         "assistant",
         "Связь оборвалась — отправьте мысль ещё раз.",
-        bookmark
+        bookmark,
+        feature
       )
       setMode("local")
     } finally {
@@ -139,33 +152,34 @@ export function WorkAiChat({
         title={title}
         subtitle={`${subtitle} · ${formatBookmark(bookmark)}`}
         aside={
-          mode ? (
-            <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-[#d7cbb6]">
-              {mode === "yandex" ? "Yandex AI" : "локальный режим"}
-            </span>
-          ) : null
+          <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-[#d7cbb6]">
+            {feature === "explain" ? "разбор" : "разговор"}
+            {mode ? ` · ${mode === "yandex" ? "Yandex AI" : "локально"}` : ""}
+          </span>
         }
       />
 
-      <div className="flex flex-wrap gap-2">
-        {prompts.map((prompt) => (
-          <button
-            key={prompt}
-            type="button"
-            onClick={() => send(prompt)}
-            className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-left text-xs text-[#f4efe4] transition hover:border-[#d4a05a]/35 hover:bg-white/10"
-          >
-            {prompt}
-          </button>
-        ))}
+      <div className="space-y-2">
+        <p className="text-[11px] uppercase tracking-[0.16em] text-[#d7cbb6]/55">
+          {promptsLabel}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {prompts.map((prompt) => (
+            <button
+              key={prompt}
+              type="button"
+              onClick={() => send(prompt)}
+              className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-left text-xs text-[#f4efe4] transition hover:border-[#d4a05a]/35 hover:bg-white/10"
+            >
+              {prompt}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
         {messages.length === 0 && (
-          <p className="text-sm text-[#d7cbb6]/70">
-            Спросите о сцене, попросите связать идеи или принесите вопрос без
-            забегания вперёд закладки.
-          </p>
+          <p className="text-sm text-[#d7cbb6]/70">{emptyHint}</p>
         )}
         {messages.map((item) => (
           <div
@@ -177,8 +191,12 @@ export function WorkAiChat({
             }
           >
             <p className="mb-1 text-[11px] uppercase tracking-[0.18em] opacity-70">
-              {item.role === "user" ? "Вы" : "Эхо"} ·{" "}
-              {formatBookmark(item.bookmark)}
+              {item.role === "user"
+                ? "Вы"
+                : feature === "explain"
+                  ? "Эхо · разбор"
+                  : "Эхо · разговор"}{" "}
+              · {formatBookmark(item.bookmark)}
             </p>
             <p className="whitespace-pre-wrap text-sm leading-6">
               {item.content}
@@ -194,7 +212,7 @@ export function WorkAiChat({
         <Textarea
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          placeholder="Ваш вопрос…"
+          placeholder={placeholder}
           className="min-h-24 border-0 bg-transparent text-[#f4efe4] shadow-none placeholder:text-[#d7cbb6]/40 focus-visible:ring-0"
         />
         <div className="flex justify-end">

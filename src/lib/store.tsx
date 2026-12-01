@@ -24,7 +24,8 @@ type StoreValue = {
     workId: string,
     role: "user" | "assistant",
     content: string,
-    bookmark: Bookmark
+    bookmark: Bookmark,
+    feature?: "companion" | "explain"
   ) => ChatMessage
   markActive: () => void
   resetAll: () => void
@@ -122,10 +123,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setState((prev) => ({ ...prev, notes: [note, ...prev.notes] }))
         markActive()
       },
-      addChat: (workId, role, content, bookmark) => {
+      addChat: (workId, role, content, bookmark, feature = "companion") => {
         const message: ChatMessage = {
           id: crypto.randomUUID(),
           workId,
+          feature,
           role,
           content,
           bookmark,

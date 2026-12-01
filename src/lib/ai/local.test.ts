@@ -32,19 +32,21 @@ const ctx = (partial?: Partial<AiContext>): AiContext => ({
 })
 
 describe("localAiReply", () => {
-  it("answers companion chips with curated confusion text", () => {
+  it("answers companion chips as conversation, not a numbered scheme", () => {
     const reply = localAiReply(
       "companion",
       "Как Москва связана с линией Пилата?",
       ctx()
     )
     expect(reply).toMatch(/Патриарш|Пилат/)
-    expect(reply).toMatch(/На закладке/)
-    expect(reply).not.toMatch(/Читаю с вами/)
+    expect(reply).toMatch(/\?/)
+    expect(reply).not.toMatch(/^Разбор:/)
   })
 
-  it("explains Woland without typos or invented names", () => {
+  it("explains confusion as a structured breakdown", () => {
     const reply = localAiReply("explain", "Кто такой Воланд?", ctx())
+    expect(reply).toMatch(/Разбор:/)
+    expect(reply).toMatch(/1\)/)
     expect(reply).toMatch(/разными глазами/)
     expect(reply.toLowerCase()).not.toMatch(/арман|знаящий/)
   })

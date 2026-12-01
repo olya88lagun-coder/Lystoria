@@ -137,9 +137,14 @@ function normalizeChat(raw: unknown): ChatMessage | null {
       ? defaultChapterBookmark(item.chapterNumber)
       : null
   if (!bookmark) return null
+  const feature =
+    item.feature === "explain" || item.feature === "companion"
+      ? item.feature
+      : "companion"
   return {
     id: item.id,
     workId,
+    feature,
     role: item.role,
     content: item.content,
     bookmark,

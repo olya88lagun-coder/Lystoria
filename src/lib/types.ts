@@ -130,6 +130,8 @@ export type Note = {
 export type ChatMessage = {
   id: string
   workId: string
+  /** Which work tab owns this thread — companion and explain stay separate. */
+  feature?: "companion" | "explain"
   role: "user" | "assistant"
   content: string
   bookmark: Bookmark

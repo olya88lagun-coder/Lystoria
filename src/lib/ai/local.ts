@@ -23,7 +23,7 @@ function suggestOpenTopics(ctx: AiContext): string {
     ...ctx.characters.slice(0, 2).map((c) => c.name),
   ].filter(Boolean)
   if (topics.length === 0) {
-    return "Спросите о сцене у пруда или о том, что уже слышно в прочитанных главах."
+    return "Спросите о сцене или герое из уже открытого слоя."
   }
   return `Можно спросить, например: «${topics.slice(0, 3).join("», «")}».`
 }
@@ -46,14 +46,19 @@ function matchConfusion(message: string, ctx: AiContext) {
       (lower.includes("свит") && title.includes("свит")) ||
       (lower.includes("варьете") && title.includes("варьете")) ||
       (lower.includes("сеанс") && title.includes("сеанс")) ||
-      (lower.includes("мастер") && title.includes("мастер"))
+      (lower.includes("мастер") && title.includes("мастер")) ||
+      (lower.includes("легасов") && title.includes("легасов")) ||
+      (lower.includes("графит") && title.includes("графит")) ||
+      (lower.includes("шахт") && title.includes("шахт"))
     )
   })
 }
 
 function matchCharacter(message: string, ctx: AiContext) {
   const lower = message.toLowerCase()
-  return ctx.characters.find((c) => lower.includes(c.name.toLowerCase().slice(0, 5)))
+  return ctx.characters.find((c) =>
+    lower.includes(c.name.toLowerCase().slice(0, 5))
+  )
 }
 
 function matchPlace(message: string, ctx: AiContext) {
@@ -66,13 +71,29 @@ function matchPlace(message: string, ctx: AiContext) {
       (lower.includes("ершалаим") && name.includes("ершалаим")) ||
       (lower.includes("дворец") && name.includes("дворец")) ||
       (lower.includes("варьете") && name.includes("варьете")) ||
-      (lower.includes("квартир") && name.includes("квартир"))
+      (lower.includes("квартир") && name.includes("квартир")) ||
+      (lower.includes("пульт") && name.includes("управлен")) ||
+      (lower.includes("мост") && name.includes("мост"))
     )
   })
 }
 
 function currentGuide(ctx: AiContext) {
   return ctx.chapterGuides.at(-1)
+}
+
+function explainConfusion(
+  title: string,
+  summary: string,
+  bookmarkLabel: string
+): string {
+  return [
+    `Разбор: «${title}»`,
+    ``,
+    `1) Уже ясно до «${bookmarkLabel}»: ${summary}`,
+    `2) Где путаница: не смешивайте открытые факты с тем, что ещё за закладкой.`,
+    `3) Что проверить самому: перечитайте сцену, где узел впервые появляется, и отметьте, что сказано прямо, а что вы додумали.`,
+  ].join("\n")
 }
 
 export function localAiReply(
@@ -85,18 +106,24 @@ export function localAiReply(
 
   if (wantsSpoiler(message)) {
     return [
-      `Держу границу на закладке «${ctx.bookmarkLabel}» — дальше по главам не заглядываю.`,
+      `Держу границу на закладке «${ctx.bookmarkLabel}» — дальше не заглядываю.`,
       suggestOpenTopics(ctx),
     ].join(" ")
   }
 
   const confusion = matchConfusion(message, ctx)
   if (confusion?.summary) {
-    const lead =
-      feature === "explain"
-        ? `${confusion.title} — коротко по уже прочитанному.`
-        : `На закладке «${ctx.bookmarkLabel}» вот что уже видно.`
-    return `${lead} ${confusion.summary}`
+    if (feature === "explain") {
+      return explainConfusion(
+        confusion.title,
+        confusion.summary,
+        ctx.bookmarkLabel
+      )
+    }
+    return [
+      `Если коротко по ощущению сцены: ${confusion.summary}`,
+      `Что в этом вас задевает сильнее — тайна, тон или чья-то уверенность?`,
+    ].join(" ")
   }
 
   const character = matchCharacter(message, ctx)
@@ -108,10 +135,19 @@ export function localAiReply(
       lower.includes("почему") ||
       feature === "companion")
   ) {
+    if (feature === "explain") {
+      return [
+        `Факт до закладки: ${character.name}${character.role ? ` — ${character.role}` : ""}.`,
+        guide ? `Контекст сегмента: ${guide.hint}` : null,
+        `Проверьте в тексте: какие его слова или жесты уже даны прямо, а какие вы сами достраиваете.`,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    }
     return [
       `${character.name}${character.role ? ` — ${character.role}` : ""}.`,
-      guide ? `На вашей главе: ${guide.hint}` : null,
-      `Говорю только до «${ctx.bookmarkLabel}». Что в нём вас цепляет сильнее всего?`,
+      guide ? `Сейчас вокруг: ${guide.hint}` : null,
+      `Что в нём вас цепляет сильнее всего — и с кем бы вы его сравнили из уже открытых?`,
     ]
       .filter(Boolean)
       .join(" ")
@@ -124,7 +160,11 @@ export function localAiReply(
     const node = ctx.confusionNodes.find((n) =>
       n.title.toLowerCase().includes("москв")
     )
-    if (node?.summary) return node.summary
+    if (node?.summary) {
+      return feature === "explain"
+        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
+        : `${node.summary} Вам ближе московский спор или древний допрос?`
+    }
   }
 
   if (
@@ -135,30 +175,44 @@ export function localAiReply(
     const node = ctx.confusionNodes.find((n) =>
       n.title.toLowerCase().includes("варьете")
     )
-    if (node?.summary) return node.summary
-    if (guide?.hint.toLowerCase().includes("варьете")) {
-      return `${guide.hint} Разбираем только то, что уже случилось до «${ctx.bookmarkLabel}».`
+    if (node?.summary) {
+      return feature === "explain"
+        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
+        : `${node.summary} Кого из зала вы бы узнали в жизни?`
     }
   }
 
   const place = matchPlace(message, ctx)
   if (place) {
+    if (feature === "explain") {
+      return [
+        `Место: ${place.name}${place.note ? ` — ${place.note}` : "."}`,
+        `Опора только до «${ctx.bookmarkLabel}». Сверьте: что место показывает само, без будущих глав/серий.`,
+      ].join(" ")
+    }
     return [
       `${place.name}${place.note ? `: ${place.note}` : "."}`,
-      `Опираюсь только на текст до «${ctx.bookmarkLabel}».`,
+      `Какое ощущение от этого места у вас сильнее — страх, ирония или тишина?`,
     ].join(" ")
   }
 
   if (lower.includes("герой") || lower.includes("персонаж") || lower.includes("кто")) {
     const names = ctx.characters.map((c) => c.name).join(", ")
-    return `К закладке уже видны: ${names || "пока никто — откройте первую главу"}. Обсудим любого, но только по событиям до «${ctx.bookmarkLabel}».`
+    if (feature === "explain") {
+      return `Открыты к закладке: ${names || "пока никто"}. Назовите одного — разложу, что о нём уже сказано прямо.`
+    }
+    return `К закладке уже видны: ${names || "пока никто"}. С кем хотите поговорить или поспорить?`
   }
 
   if (feature === "explain") {
     if (guide) {
-      return `На «${guide.label}»: ${guide.hint} Если путаница в другом месте — назовите сцену или героя из уже открытого.`
+      return [
+        `Схема сегмента «${guide.label}»:`,
+        `1) Суть: ${guide.hint}`,
+        `2) Назовите сцену или героя из уже открытого — разберём узел по шагам.`,
+      ].join("\n")
     }
-    return `Объясняю только по уже прочитанному («${ctx.bookmarkLabel}»). Уточните момент — без подглядывания в следующие главы.`
+    return `Режим разбора: только факты до «${ctx.bookmarkLabel}». Уточните момент путаницы.`
   }
 
   if (guide) {
@@ -166,12 +220,12 @@ export function localAiReply(
       `Читаю с вами «${ctx.workTitle}» до «${ctx.bookmarkLabel}».`,
       guide.hint,
       ctx.characters.length
-        ? `Уже на сцене: ${ctx.characters
+        ? `Рядом: ${ctx.characters
             .slice(0, 3)
             .map((c) => c.name)
             .join(", ")}.`
         : null,
-      "Спросите о герое, месте или странном узле — без забегания вперёд.",
+      "О чём вам важнее поговорить — о человеке, месте или странном чувстве сцены?",
     ]
       .filter(Boolean)
       .join(" ")
