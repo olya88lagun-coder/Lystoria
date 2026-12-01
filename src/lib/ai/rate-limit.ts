@@ -17,7 +17,63 @@ export const AI_PAYLOAD_LIMITS = {
   maxMessageChars: 2_000,
   maxHistoryItems: 12,
   maxHistoryItemChars: 1_500,
+  /** Hard cap on raw POST body before JSON.parse (message + history + overhead). */
+  maxBodyBytes: 48_000,
 } as const
+
+export class BodyTooLargeError extends Error {
+  constructor(message = "Request body too large") {
+    super(message)
+    this.name = "BodyTooLargeError"
+  }
+}
+
+/**
+ * Read and parse JSON only after enforcing a byte cap.
+ * Rejects oversized Content-Length early and aborts the stream if the body
+ * exceeds the limit without Content-Length.
+ */
+export async function readLimitedJsonBody<T>(
+  request: Request,
+  maxBytes = AI_PAYLOAD_LIMITS.maxBodyBytes
+): Promise<T> {
+  const contentLength = request.headers.get("content-length")
+  if (contentLength != null) {
+    const declared = Number(contentLength)
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      throw new BodyTooLargeError()
+    }
+  }
+
+  const reader = request.body?.getReader()
+  if (!reader) {
+    throw new SyntaxError("Unexpected end of JSON input")
+  }
+
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    if (!value?.byteLength) continue
+    total += value.byteLength
+    if (total > maxBytes) {
+      await reader.cancel().catch(() => undefined)
+      throw new BodyTooLargeError()
+    }
+    chunks.push(value)
+  }
+
+  const merged = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    merged.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+
+  const text = new TextDecoder("utf-8").decode(merged)
+  return JSON.parse(text) as T
+}
 
 /** In-memory sliding window. Fine for a single Node process / private app. */
 export function consumeRateLimit(

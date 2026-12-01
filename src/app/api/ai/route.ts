@@ -3,8 +3,10 @@ import { requireIdentity } from "../../../../cursor/identity"
 import { runAi } from "@/lib/ai/gateway"
 import {
   AI_PAYLOAD_LIMITS,
+  BodyTooLargeError,
   clientKeyFromRequest,
   consumeRateLimit,
+  readLimitedJsonBody,
 } from "@/lib/ai/rate-limit"
 import type { AiFeature, AiHistoryMessage } from "@/lib/ai/types"
 import { loadServerBookmark } from "@/lib/progress-server"
@@ -38,23 +40,22 @@ export async function POST(request: Request) {
   const identity = await requireIdentity(request)
   if (identity instanceof Response) return identity
 
-  try {
-    const body = (await request.json()) as AiBody
-    const rate = consumeRateLimit(
-      clientKeyFromRequest(request, identity.sub)
+  const rate = consumeRateLimit(clientKeyFromRequest(request, identity.sub))
+  if (!rate.ok) {
+    return NextResponse.json(
+      {
+        error: "Слишком много запросов к собеседнику. Подождите немного.",
+        retryAfterSec: rate.retryAfterSec,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      }
     )
-    if (!rate.ok) {
-      return NextResponse.json(
-        {
-          error: "Слишком много запросов к собеседнику. Подождите немного.",
-          retryAfterSec: rate.retryAfterSec,
-        },
-        {
-          status: 429,
-          headers: { "Retry-After": String(rate.retryAfterSec) },
-        }
-      )
-    }
+  }
+
+  try {
+    const body = await readLimitedJsonBody<AiBody>(request)
 
     if (
       !body.workId ||
@@ -72,6 +73,18 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error: `Сообщение слишком длинное (максимум ${AI_PAYLOAD_LIMITS.maxMessageChars} символов).`,
+        },
+        { status: 413 }
+      )
+    }
+
+    if (
+      Array.isArray(body.history) &&
+      body.history.length > AI_PAYLOAD_LIMITS.maxHistoryItems * 2
+    ) {
+      return NextResponse.json(
+        {
+          error: `История слишком длинная (максимум ${AI_PAYLOAD_LIMITS.maxHistoryItems} сообщений).`,
         },
         { status: 413 }
       )
@@ -104,7 +117,21 @@ export async function POST(request: Request) {
     return NextResponse.json(result, {
       headers: { "cache-control": "private, no-store" },
     })
-  } catch {
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return NextResponse.json(
+        {
+          error: `Тело запроса слишком большое (максимум ${AI_PAYLOAD_LIMITS.maxBodyBytes} байт).`,
+        },
+        { status: 413 }
+      )
+    }
+    if (error instanceof SyntaxError) {
+      return NextResponse.json(
+        { error: "Некорректный JSON в теле запроса" },
+        { status: 400 }
+      )
+    }
     return NextResponse.json(
       { error: "Не удалось получить ответ ИИ" },
       { status: 500 }

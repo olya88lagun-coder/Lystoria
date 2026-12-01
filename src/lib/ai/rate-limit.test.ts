@@ -1,7 +1,10 @@
 import { describe, expect, it, beforeEach } from "vitest"
 import {
+  AI_PAYLOAD_LIMITS,
   AI_RATE_LIMIT,
+  BodyTooLargeError,
   consumeRateLimit,
+  readLimitedJsonBody,
   resetRateLimitsForTests,
 } from "@/lib/ai/rate-limit"
 
@@ -37,6 +40,46 @@ describe("consumeRateLimit", () => {
     }
     expect(consumeRateLimit("ip:c", start + AI_RATE_LIMIT.windowMs + 1).ok).toBe(
       true
+    )
+  })
+})
+
+describe("readLimitedJsonBody", () => {
+  it("parses a small JSON body", async () => {
+    const request = new Request("http://localhost/api/ai", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message: "hi", workId: "w1" }),
+    })
+    await expect(readLimitedJsonBody(request)).resolves.toEqual({
+      message: "hi",
+      workId: "w1",
+    })
+  })
+
+  it("rejects oversized Content-Length before reading", async () => {
+    const request = new Request("http://localhost/api/ai", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        "content-length": String(AI_PAYLOAD_LIMITS.maxBodyBytes + 1),
+      },
+      body: "{}",
+    })
+    await expect(readLimitedJsonBody(request)).rejects.toBeInstanceOf(
+      BodyTooLargeError
+    )
+  })
+
+  it("rejects a streamed body that exceeds the byte cap", async () => {
+    const oversized = "x".repeat(AI_PAYLOAD_LIMITS.maxBodyBytes + 8)
+    const request = new Request("http://localhost/api/ai", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ pad: oversized }),
+    })
+    await expect(readLimitedJsonBody(request, 64)).rejects.toBeInstanceOf(
+      BodyTooLargeError
     )
   })
 })
