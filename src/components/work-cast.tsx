@@ -1,8 +1,9 @@
 "use client"
 
-import { isUnlocked } from "@/lib/bookmark"
+import { useEffect, useMemo, useState, type PointerEvent } from "react"
+import { buildCastGraph, type CastGraphNode } from "@/lib/cast-graph"
 import type { Bookmark, Work } from "@/lib/types"
-import { getUnlockedWorld, getWorld } from "@/lib/worlds"
+import { getWorld } from "@/lib/worlds"
 
 export function WorkCast({
   work,
@@ -12,9 +13,33 @@ export function WorkCast({
   bookmark: Bookmark
 }) {
   const world = getWorld(work.id)
-  const unlocked = getUnlockedWorld(work.id, bookmark)
+  const graph = useMemo(
+    () => (world ? buildCastGraph(world, bookmark, 640) : null),
+    [world, bookmark]
+  )
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [positions, setPositions] = useState<
+    Record<string, { x: number; y: number }>
+  >({})
+  const [draggingId, setDraggingId] = useState<string | null>(null)
 
-  if (!world) {
+  useEffect(() => {
+    if (!graph) {
+      setPositions({})
+      setSelectedId(null)
+      return
+    }
+    const next: Record<string, { x: number; y: number }> = {}
+    for (const node of graph.nodes) {
+      next[node.id] = { x: node.x, y: node.y }
+    }
+    setPositions(next)
+    setSelectedId((prev) =>
+      prev && graph.nodes.some((n) => n.id === prev) ? prev : null
+    )
+  }, [graph])
+
+  if (!world || !graph) {
     return (
       <span className="rounded-[2rem] border border-white/10 bg-white/5 p-6 text-sm text-[#d7cbb6]">
         Для «{work.title}» пока нет курируемого списка героев. Когда мир
@@ -23,65 +48,230 @@ export function WorkCast({
     )
   }
 
-  const relations = world.relations.filter((r) => isUnlocked(r.unlockedAt, bookmark))
-  const lockedChars = world.characters.length - unlocked.characters.length
-  const lockedRel = world.relations.length - relations.length
+  const selected: CastGraphNode | null =
+    graph.nodes.find((n) => n.id === selectedId) ?? null
+  const selectedEdges = selected
+    ? graph.edges.filter((e) => e.from === selected.id || e.to === selected.id)
+    : []
+
+  const nodeAt = (id: string) =>
+    positions[id] ?? graph.nodes.find((n) => n.id === id) ?? { x: 0, y: 0 }
+
+  function onPointerDown(id: string, event: PointerEvent) {
+    ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
+    setSelectedId(id)
+    setDraggingId(id)
+  }
+
+  function onPointerMove(event: PointerEvent<SVGSVGElement>) {
+    if (!draggingId || !graph) return
+    const svg = event.currentTarget
+    const rect = svg.getBoundingClientRect()
+    const x = ((event.clientX - rect.left) / rect.width) * graph.width
+    const y = ((event.clientY - rect.top) / rect.height) * graph.height
+    setPositions((prev) => ({
+      ...prev,
+      [draggingId]: {
+        x: Math.min(graph.width - 24, Math.max(24, x)),
+        y: Math.min(graph.height - 24, Math.max(24, y)),
+      },
+    }))
+  }
+
+  function onPointerUp() {
+    setDraggingId(null)
+  }
 
   return (
-    <div className="space-y-6 rounded-[2rem] border border-white/10 bg-white/5 p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <h3 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
-          Герои и связи
-        </h3>
-        {lockedChars > 0 && (
+    <div className="space-y-6 rounded-[2rem] border border-white/10 bg-white/5 p-4 sm:p-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 px-2">
+        <div>
+          <h3 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
+            Герои и связи
+          </h3>
+          <p className="mt-1 text-sm text-[#d7cbb6]/75">
+            Тяните узлы, нажмите — чтобы увидеть связи до закладки.
+          </p>
+        </div>
+        {graph.lockedCharacters > 0 && (
           <span className="text-sm text-[#d7cbb6]/70">
-            ещё {lockedChars} гер. закрыто закладкой
+            ещё {graph.lockedCharacters} гер. закрыто закладкой
           </span>
         )}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {unlocked.characters.map((character) => (
-          <article
-            key={character.id}
-            className="rounded-2xl border border-white/10 bg-black/20 p-4"
-          >
-            <h4 className="font-[family-name:var(--font-display)] text-xl text-[#f4efe4]">
-              {character.name}
-            </h4>
-            {character.role && (
-              <p className="mt-1 text-sm text-[#d4a05a]/90">{character.role}</p>
-            )}
-            <ul className="mt-3 space-y-1 text-sm text-[#d7cbb6]">
-              {relations
-                .filter((r) => r.from === character.id || r.to === character.id)
-                .map((r) => {
-                  const other =
-                    r.from === character.id
-                      ? unlocked.characters.find((c) => c.id === r.to)
-                      : unlocked.characters.find((c) => c.id === r.from)
-                  if (!other) return null
-                  return (
-                    <li key={`${r.from}-${r.to}-${r.relation}`}>
-                      {r.relation} · {other.name}
-                    </li>
-                  )
-                })}
-            </ul>
-          </article>
-        ))}
-      </div>
-
-      {unlocked.characters.length === 0 && (
-        <p className="text-sm text-[#d7cbb6]/70">
+      {graph.nodes.length === 0 ? (
+        <p className="px-2 text-sm text-[#d7cbb6]/70">
           Двиньте закладку вперёд — герои появятся по мере сюжета.
         </p>
-      )}
+      ) : (
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(16rem,0.8fr)]">
+          <div className="relative overflow-hidden rounded-[1.5rem] border border-white/10 bg-[#07140f]/50">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 opacity-40"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 30% 20%, rgba(212,160,90,0.18), transparent 42%), radial-gradient(circle at 70% 80%, rgba(45,90,70,0.35), transparent 50%)",
+              }}
+            />
+            <svg
+              viewBox={`0 0 ${graph.width} ${graph.height}`}
+              className="relative z-[1] h-auto w-full touch-none"
+              role="img"
+              aria-label="Граф героев и связей"
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerUp}
+              onPointerLeave={onPointerUp}
+            >
+              <defs>
+                <filter id="cast-glow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="4" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
 
-      {lockedRel > 0 && unlocked.characters.length > 0 && (
-        <p className="text-xs text-[#d7cbb6]/60">
-          Связей скрыто: {lockedRel}
-        </p>
+              {graph.edges.map((edge) => {
+                const from = nodeAt(edge.from)
+                const to = nodeAt(edge.to)
+                const active =
+                  selectedId != null &&
+                  (edge.from === selectedId || edge.to === selectedId)
+                const mx = (from.x + to.x) / 2
+                const my = (from.y + to.y) / 2 - 18
+                return (
+                  <g key={edge.id}>
+                    <path
+                      d={`M ${from.x} ${from.y} Q ${mx} ${my} ${to.x} ${to.y}`}
+                      fill="none"
+                      stroke={active ? "#d4a05a" : "rgba(215,203,182,0.28)"}
+                      strokeWidth={active ? 2.4 : 1.4}
+                      className="transition-[stroke,stroke-width] duration-300"
+                    />
+                    {active && (
+                      <text
+                        x={mx}
+                        y={my - 6}
+                        textAnchor="middle"
+                        fill="#d4a05a"
+                        style={{ fontSize: 12 }}
+                      >
+                        {edge.relation}
+                      </text>
+                    )}
+                  </g>
+                )
+              })}
+
+              {graph.nodes.map((node, index) => {
+                const pos = nodeAt(node.id)
+                const active = selectedId === node.id
+                const linked =
+                  selectedId != null &&
+                  graph.edges.some(
+                    (e) =>
+                      (e.from === selectedId && e.to === node.id) ||
+                      (e.to === selectedId && e.from === node.id)
+                  )
+                return (
+                  <g
+                    key={node.id}
+                    transform={`translate(${pos.x}, ${pos.y})`}
+                    className="cast-node-enter cursor-grab active:cursor-grabbing"
+                    style={{ animationDelay: `${index * 40}ms` }}
+                    onPointerDown={(event) => onPointerDown(node.id, event)}
+                  >
+                    <circle
+                      r={active ? 28 : 24}
+                      fill={active ? "#d4a05a" : linked ? "#1d3a30" : "#10241c"}
+                      stroke={
+                        active
+                          ? "#f4efe4"
+                          : linked
+                            ? "#d4a05a"
+                            : "rgba(255,255,255,0.18)"
+                      }
+                      strokeWidth={active ? 2.5 : 1.5}
+                      filter={active ? "url(#cast-glow)" : undefined}
+                      className="transition-all duration-300"
+                    />
+                    <text
+                      textAnchor="middle"
+                      dominantBaseline="central"
+                      fill={active ? "#10241c" : "#f4efe4"}
+                      style={{ fontSize: 13, fontWeight: 500 }}
+                      className="select-none"
+                    >
+                      {node.shortLabel}
+                    </text>
+                    <title>
+                      {node.name}
+                      {node.role ? ` — ${node.role}` : ""}
+                    </title>
+                  </g>
+                )
+              })}
+            </svg>
+          </div>
+
+          <aside className="rounded-[1.5rem] border border-white/10 bg-black/20 p-5">
+            {selected ? (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
+                    {selected.name}
+                  </h4>
+                  {selected.role && (
+                    <p className="mt-1 text-sm text-[#d4a05a]/90">
+                      {selected.role}
+                    </p>
+                  )}
+                </div>
+                {selectedEdges.length > 0 ? (
+                  <ul className="space-y-2 text-sm text-[#d7cbb6]">
+                    {selectedEdges.map((edge) => {
+                      const otherId =
+                        edge.from === selected.id ? edge.to : edge.from
+                      const other = graph.nodes.find((n) => n.id === otherId)
+                      return (
+                        <li key={edge.id}>
+                          <button
+                            type="button"
+                            className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-left transition hover:border-[#d4a05a]/40 hover:bg-white/10"
+                            onClick={() => setSelectedId(otherId)}
+                          >
+                            <span className="text-[#d4a05a]">{edge.relation}</span>
+                            <span className="mt-0.5 block text-[#f4efe4]">
+                              {other?.name ?? otherId}
+                            </span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-[#d7cbb6]/70">
+                    Пока нет открытых связей у этого героя.
+                  </p>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm leading-relaxed text-[#d7cbb6]/80">
+                Выберите героя на графе — справа появятся открытые связи.
+                Закрытые имена ждут вашу закладку.
+              </p>
+            )}
+
+            {graph.lockedRelations > 0 && (
+              <p className="mt-6 text-xs text-[#d7cbb6]/55">
+                Связей скрыто: {graph.lockedRelations}
+              </p>
+            )}
+          </aside>
+        </div>
       )}
     </div>
   )
