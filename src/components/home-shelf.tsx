@@ -26,7 +26,7 @@ function bookmarkLabel(
 }
 
 export function HomeShelf() {
-  const { ready, getProgress, state } = useStore()
+  const { getProgress } = useStore()
   const [filter, setFilter] =
     useState<(typeof filters)[number]["id"]>("all")
 
@@ -40,79 +40,73 @@ export function HomeShelf() {
   const activeWork = works.find(
     (work) => getProgress(work.id).status === "in_progress"
   )
+  const featured = activeWork ?? works.find((w) => w.hasWorld) ?? works[0]
 
   return (
-    <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-[2.5rem] border border-white/10 bg-black/20 px-6 py-10 sm:px-10">
-        <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\\'60\\' height=\\'60\\' viewBox=\\'0 0 60 60\\' xmlns=\\'http://www.w3.org/2000/svg\\'%3E%3Cg fill=\\'none\\' fill-rule=\\'evenodd\\'%3E%3Cg fill=\\'%23d4a05a\\' fill-opacity=\\'0.08\\'%3E%3Cpath d=\\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-60" />
-        <div className="relative grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
-          <div className="max-w-2xl">
-            <p className="text-sm uppercase tracking-[0.28em] text-[#d4a05a]">
+    <div className="space-y-12">
+      <section className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-y border-white/5">
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(212,160,90,0.2),transparent_50%),radial-gradient(ellipse_at_80%_70%,rgba(26,74,62,0.45),transparent_55%),linear-gradient(180deg,#07140f_0%,#0c1c16_100%)]" />
+          <div className="echo-grain absolute inset-0" />
+          <div
+            aria-hidden
+            className="absolute inset-y-0 right-0 hidden w-[48%] lg:block"
+            style={{
+              backgroundImage: featured?.hasWorld
+                ? "url(/portraits/master-and-margarita/woland.jpg)"
+                : undefined,
+              backgroundSize: "cover",
+              backgroundPosition: "center top",
+              maskImage:
+                "linear-gradient(90deg, transparent 0%, black 28%, black 100%)",
+              WebkitMaskImage:
+                "linear-gradient(90deg, transparent 0%, black 28%, black 100%)",
+              opacity: 0.38,
+            }}
+          />
+        </div>
+
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+          <div className="echo-hero-fade max-w-xl">
+            <p className="font-[family-name:var(--font-display)] text-5xl leading-none text-[#d4a05a] sm:text-6xl">
               Эхо
             </p>
-            <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl leading-[0.95] text-[#f4efe4] sm:text-6xl">
-              Комната после книги, фильма или сериала
+            <h1 className="mt-5 font-[family-name:var(--font-display)] text-4xl leading-[0.98] text-[#f4efe4] sm:text-5xl">
+              Комната после впечатления
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-[#d7cbb6]/85">
-              Читаете и смотрите сами — Эхо ждёт на закладке: собеседник без
-              спойлеров, герои и атлас, дневник мыслей. Данные остаются у вас в
-              браузере.
+            <p className="mt-4 max-w-md text-base leading-7 text-[#d7cbb6]/88 sm:text-lg">
+              Читаете и смотрите сами — здесь закладка, разговор без спойлеров и
+              мир, который открывается по мере пути.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href={
-                  activeWork
-                    ? `/work/${activeWork.id}`
-                    : `/work/${works[0].id}`
-                }
-                className="rounded-full bg-[#d4a05a] px-5 py-3 text-sm font-medium text-[#10241c] transition hover:bg-[#e0b36f]"
+                href={`/work/${featured.id}`}
+                className="rounded-full bg-[#d4a05a] px-5 py-3 text-sm font-medium text-[#10241c] shadow-[0_12px_40px_rgba(212,160,90,0.25)] transition hover:bg-[#e0b36f]"
               >
-                {activeWork
-                  ? "Открыть рабочее пространство"
-                  : "Открыть первое произведение"}
+                {activeWork ? "Продолжить" : "Войти в мир"}
               </Link>
-              <Link
-                href="/stats"
+              <a
+                href="#shelf"
                 className="rounded-full border border-white/15 px-5 py-3 text-sm text-[#f4efe4] transition hover:bg-white/5"
               >
-                Читательский вкус
-              </Link>
+                К полке
+              </a>
             </div>
           </div>
 
-          <div className="rounded-[2rem] border border-white/10 bg-[#10241c]/70 p-5 text-[#d7cbb6]">
-            <p className="text-xs uppercase tracking-[0.22em] text-[#d4a05a]/90">
-              сегодня
-            </p>
-            <div className="mt-4 grid grid-cols-3 gap-3 text-center">
-              <div>
-                <p className="font-[family-name:var(--font-display)] text-3xl text-[#f4efe4]">
-                  {ready ? state.streak.count : "—"}
-                </p>
-                <p className="text-xs">серия дней</p>
-              </div>
-              <div>
-                <p className="font-[family-name:var(--font-display)] text-3xl text-[#f4efe4]">
-                  {ready ? state.sparks : "—"}
-                </p>
-                <p className="text-xs">искры</p>
-              </div>
-              <div>
-                <p className="font-[family-name:var(--font-display)] text-3xl text-[#f4efe4]">
-                  {ready
-                    ? Object.values(state.progress).filter(
-                        (item) => item.status === "finished"
-                      ).length
-                    : "—"}
-                </p>
-                <p className="text-xs">закончено</p>
-              </div>
-            </div>
+          <div className="echo-hero-fade-delay relative mx-auto hidden w-full max-w-md lg:block">
+            <div className="absolute -inset-6 rounded-[2.5rem] bg-[#d4a05a]/10 blur-2xl" />
+            <BookCover
+              title={featured.title}
+              author={featured.author}
+              tone={featured.coverTone ?? "from-[#1a3328] to-[#10241c]"}
+              className="relative rotate-2"
+            />
           </div>
         </div>
       </section>
 
-      <section className="space-y-5">
+      <section id="shelf" className="space-y-5 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-[family-name:var(--font-display)] text-3xl text-[#f4efe4]">
             Полка
@@ -136,7 +130,7 @@ export function HomeShelf() {
           </div>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((work, index) => {
             const progress = getProgress(work.id)
             const kindLabel: Record<WorkKind, string> = {
@@ -148,15 +142,17 @@ export function HomeShelf() {
               <Link
                 key={work.id}
                 href={`/work/${work.id}`}
-                className="group space-y-3 transition duration-500 hover:-translate-y-1"
+                className="group space-y-3"
                 style={{ animationDelay: `${index * 60}ms` }}
               >
                 <div className="relative">
-                  <BookCover
-                    title={work.title}
-                    author={work.author}
-                    tone={work.coverTone ?? "from-[#10241c] to-[#1a3328]"}
-                  />
+                  <div className="echo-cover-lift">
+                    <BookCover
+                      title={work.title}
+                      author={work.author}
+                      tone={work.coverTone ?? "from-[#10241c] to-[#1a3328]"}
+                    />
+                  </div>
                   {work.hasWorld ? (
                     <span className="absolute right-3 top-3 rounded-full border border-[#d4a05a]/40 bg-[#10241c]/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#f0d7a8] shadow-lg backdrop-blur-sm">
                       Закрытый мир
@@ -164,7 +160,9 @@ export function HomeShelf() {
                   ) : null}
                 </div>
                 <div>
-                  <p className="text-sm text-[#d7cbb6]/75">{kindLabel[work.kind]}</p>
+                  <p className="text-sm text-[#d7cbb6]/75">
+                    {kindLabel[work.kind]}
+                  </p>
                   <p className="mt-1 text-sm text-[#d4a05a]/90">
                     {bookmarkLabel(progress.bookmark)}
                   </p>

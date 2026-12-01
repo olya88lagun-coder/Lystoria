@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
@@ -26,16 +27,11 @@ export function WorkBookmark({ work }: { work: Work }) {
   }
 
   return (
-    <div className="space-y-6 rounded-[2rem] border border-white/10 bg-white/5 p-6">
-      <div>
-        <h3 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
-          Закладка
-        </h3>
-        <p className="mt-1 text-sm text-[#d7cbb6]/75">
-          Сейчас: {formatBookmark(progress.bookmark)}. Собеседник и атлас
-          видят только то, что уже «открыто» до этой точки.
-        </p>
-      </div>
+    <EchoPanel className="space-y-6">
+      <EchoSectionTitle
+        title="Закладка"
+        subtitle={`Сейчас: ${formatBookmark(progress.bookmark)}. Собеседник и атлас видят только то, что уже «открыто» до этой точки.`}
+      />
 
       {work.kind === "book" && world?.chapterGuides && (
         <div className="space-y-3">
@@ -179,6 +175,6 @@ export function WorkBookmark({ work }: { work: Work }) {
           </Button>
         </div>
       )}
-    </div>
+    </EchoPanel>
   )
 }

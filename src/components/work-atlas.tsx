@@ -1,5 +1,6 @@
 "use client"
 
+import { EchoPanel } from "@/components/echo-surface"
 import type { Bookmark, Work } from "@/lib/types"
 import { getUnlockedWorld, getWorld } from "@/lib/worlds"
 
@@ -15,9 +16,11 @@ export function WorkAtlas({
 
   if (!world) {
     return (
-      <span className="rounded-[2rem] border border-white/10 bg-white/5 p-6 text-sm text-[#d7cbb6]">
-        Атлас для «{work.title}» появится вместе с закрытым миром в каталоге.
-      </span>
+      <EchoPanel>
+        <p className="text-sm text-[#d7cbb6]">
+          Атлас для «{work.title}» появится вместе с закрытым миром в каталоге.
+        </p>
+      </EchoPanel>
     )
   }
 
@@ -25,7 +28,7 @@ export function WorkAtlas({
   const lockedTime = world.timeline.length - unlocked.timeline.length
 
   return (
-    <div className="space-y-8 rounded-[2rem] border border-white/10 bg-white/5 p-6">
+    <EchoPanel className="space-y-8">
       <section className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h3 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
@@ -87,6 +90,6 @@ export function WorkAtlas({
           </p>
         )}
       </section>
-    </div>
+    </EchoPanel>
   )
 }

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
@@ -35,26 +36,22 @@ export function WorkDiary({
   }
 
   return (
-    <div className="space-y-5 rounded-[2rem] border border-white/10 bg-white/5 p-6">
-      <div>
-        <h3 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
-          Дневник
-        </h3>
-        <p className="mt-1 text-sm text-[#d7cbb6]/75">
-          Новые записи привязываются к закладке {formatBookmark(bookmark)}.
-        </p>
-      </div>
+    <EchoPanel className="space-y-5">
+      <EchoSectionTitle
+        title="Дневник"
+        subtitle={`Новые записи привязываются к закладке ${formatBookmark(bookmark)}.`}
+      />
 
       <div className="space-y-3">
         <Textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Мысль, цитата, ощущение от сцены…"
-          className="min-h-28 border-white/10 bg-black/20 text-[#f4efe4] placeholder:text-[#d7cbb6]/40"
+          className="min-h-28 border-white/10 bg-black/25 text-[#f4efe4] placeholder:text-[#d7cbb6]/40"
         />
         <Button
           type="button"
-          className="bg-[#d4a05a] text-[#10241c] hover:bg-[#e0b36f]"
+          className="rounded-full bg-[#d4a05a] text-[#10241c] hover:bg-[#e0b36f]"
           disabled={!text.trim()}
           onClick={save}
         >
@@ -66,7 +63,7 @@ export function WorkDiary({
         {notes.map((note) => (
           <li
             key={note.id}
-            className="rounded-2xl border border-white/10 bg-black/20 p-4"
+            className="rounded-2xl border border-white/10 bg-black/25 p-4"
           >
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7cbb6]/60">
               {formatBookmark(note.bookmark)} ·{" "}
@@ -78,9 +75,11 @@ export function WorkDiary({
           </li>
         ))}
         {notes.length === 0 && (
-          <p className="text-sm text-[#d7cbb6]/70">Пока пусто — первая запись ждёт вас.</p>
+          <p className="text-sm text-[#d7cbb6]/70">
+            Пока пусто — первая запись ждёт вас.
+          </p>
         )}
       </ul>
-    </div>
+    </EchoPanel>
   )
 }

@@ -6,6 +6,7 @@ import {
   CharacterPortraitMark,
   CharacterPortraitNode,
 } from "@/components/character-portrait"
+import { EchoPanel } from "@/components/echo-surface"
 import { buildCastGraph, type CastGraphNode } from "@/lib/cast-graph"
 import type { Bookmark, Work } from "@/lib/types"
 import { getWorld } from "@/lib/worlds"
@@ -46,10 +47,12 @@ export function WorkCast({
 
   if (!world || !graph) {
     return (
-      <span className="rounded-[2rem] border border-white/10 bg-white/5 p-6 text-sm text-[#d7cbb6]">
-        Для «{work.title}» пока нет курируемого списка героев. Когда мир
-        появится в каталоге Эхо, связи откроются по закладке.
-      </span>
+      <EchoPanel>
+        <p className="text-sm text-[#d7cbb6]">
+          Для «{work.title}» пока нет курируемого списка героев. Когда мир
+          появится в каталоге Эхо, связи откроются по закладке.
+        </p>
+      </EchoPanel>
     )
   }
 
@@ -91,8 +94,8 @@ export function WorkCast({
   }
 
   return (
-    <div className="space-y-8 rounded-[2rem] border border-white/10 bg-white/5 p-4 sm:p-6">
-      <div className="flex flex-wrap items-end justify-between gap-3 px-2">
+    <EchoPanel className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
           <h3 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
             Герои и связи
@@ -350,6 +353,6 @@ export function WorkCast({
           </aside>
         </div>
       )}
-    </div>
+    </EchoPanel>
   )
 }

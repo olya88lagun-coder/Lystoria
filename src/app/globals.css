@@ -52,6 +52,12 @@
   --input: rgb(255 255 255 / 12%);
   --ring: #d4a05a;
   --radius: 0.9rem;
+  --echo-ink: #07140f;
+  --echo-moss: #10241c;
+  --echo-leaf: #1a3328;
+  --echo-ochre: #d4a05a;
+  --echo-paper: #f4efe4;
+  --echo-mist: #d7cbb6;
 }
 
 @layer base {
@@ -61,14 +67,71 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    background-image:
-      radial-gradient(ellipse at top, rgba(212, 160, 90, 0.12), transparent 45%),
-      linear-gradient(160deg, #07140f 0%, #10241c 50%, #1a3328 100%);
     min-height: 100vh;
   }
 
   ::selection {
     background: rgba(212, 160, 90, 0.35);
+  }
+}
+
+/* Night room atmosphere — grain + soft lamps */
+.echo-atmosphere {
+  background:
+    radial-gradient(ellipse 80% 55% at 15% -10%, rgba(212, 160, 90, 0.22), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 95% 10%, rgba(47, 107, 87, 0.35), transparent 50%),
+    radial-gradient(ellipse 60% 40% at 50% 100%, rgba(16, 36, 28, 0.9), transparent 60%),
+    linear-gradient(165deg, #06110d 0%, #0c1c16 42%, #152a22 100%);
+}
+
+.echo-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+}
+
+.echo-panel {
+  background:
+    linear-gradient(160deg, rgba(16, 36, 28, 0.72), rgba(7, 20, 15, 0.55));
+  box-shadow:
+    inset 0 1px 0 rgba(244, 239, 228, 0.06),
+    0 24px 60px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(10px);
+}
+
+.echo-panel-sheen {
+  background:
+    radial-gradient(ellipse at top left, rgba(212, 160, 90, 0.12), transparent 45%),
+    radial-gradient(ellipse at bottom right, rgba(47, 107, 87, 0.18), transparent 50%);
+}
+
+.echo-hero-fade {
+  animation: echo-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.echo-hero-fade-delay {
+  animation: echo-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.echo-cover-lift {
+  transition:
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 500ms ease;
+}
+
+.group:hover .echo-cover-lift {
+  transform: translateY(-6px) rotate(-0.6deg);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes echo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -83,4 +146,18 @@
 
 .cast-node-enter {
   animation: cast-node-in 420ms ease both;
+}
+
+@keyframes echo-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.echo-lamp {
+  animation: echo-pulse-soft 7s ease-in-out infinite;
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { BookOpen, Library, BarChart3 } from "lucide-react"
+import { Library, BarChart3 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/lib/store"
 
@@ -11,31 +11,62 @@ const links = [
   { href: "/stats", label: "Вкус", icon: BarChart3 },
 ]
 
+function EchoMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 40 40"
+      className={className}
+      aria-hidden
+      fill="none"
+    >
+      <circle cx="20" cy="20" r="18" fill="#d4a05a" />
+      <path
+        d="M12 22c3.5-6 12.5-6 16 0"
+        stroke="#10241c"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M14.5 18.5c2.6-4.2 8.4-4.2 11 0"
+        stroke="#10241c"
+        strokeWidth="2"
+        strokeLinecap="round"
+        opacity="0.7"
+      />
+      <path
+        d="M17 15.5c1.6-2.4 4.4-2.4 6 0"
+        stroke="#10241c"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
+    </svg>
+  )
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { state, ready } = useStore()
   const inWork = pathname.startsWith("/work/")
 
   return (
-    <div className="min-h-screen text-foreground">
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(212,160,90,0.18),_transparent_55%),radial-gradient(ellipse_at_bottom_right,_rgba(26,74,62,0.55),_transparent_50%),linear-gradient(160deg,#07140f_0%,#10241c_45%,#1a3328_100%)]" />
-        <div className="absolute -left-24 top-24 h-72 w-72 rounded-full bg-[#d4a05a]/10 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-[#2f6b57]/20 blur-3xl" />
+    <div className="relative min-h-screen text-foreground">
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden echo-atmosphere">
+        <div className="echo-grain absolute inset-0" />
+        <div className="echo-lamp absolute -left-28 top-16 h-80 w-80 rounded-full bg-[#d4a05a]/14 blur-3xl" />
+        <div className="absolute bottom-[-10%] right-[-5%] h-[28rem] w-[28rem] rounded-full bg-[#2f6b57]/25 blur-3xl" />
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07140f]/70 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07140f]/65 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="group flex items-center gap-3">
-            <span className="flex size-10 items-center justify-center rounded-2xl bg-[#d4a05a] text-[#10241c] shadow-[0_10px_30px_rgba(212,160,90,0.25)] transition duration-500 group-hover:rotate-3">
-              <BookOpen className="size-5" />
-            </span>
+            <EchoMark className="size-10 shadow-[0_10px_30px_rgba(212,160,90,0.28)] transition duration-500 group-hover:rotate-6" />
             <span className="leading-tight">
               <span className="font-[family-name:var(--font-display)] text-2xl tracking-tight text-[#f4efe4]">
                 Эхо
               </span>
               <span className="block text-xs text-[#d7cbb6]/70">
-                личный книжный мир
+                комната после впечатления
               </span>
             </span>
           </Link>
@@ -85,7 +116,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#07140f]/90 backdrop-blur-xl md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#07140f]/92 backdrop-blur-xl md:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-2 gap-1 px-2 py-2">
           {links.map((link) => {
             const Icon = link.icon
