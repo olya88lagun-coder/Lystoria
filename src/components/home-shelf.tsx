@@ -44,30 +44,30 @@ export function HomeShelf() {
 
   return (
     <div className="space-y-12">
-      <section className="relative left-1/2 w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-y border-white/5">
+      <section className="relative left-1/2 min-h-[min(78vh,40rem)] w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-y border-white/5">
         <div className="absolute inset-0">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_30%_20%,rgba(212,160,90,0.2),transparent_50%),radial-gradient(ellipse_at_80%_70%,rgba(26,74,62,0.45),transparent_55%),linear-gradient(180deg,#07140f_0%,#0c1c16_100%)]" />
+          {featured.coverSrc ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={featured.coverSrc}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover object-[center_20%]"
+            />
+          ) : (
+            <div
+              className={cn(
+                "absolute inset-0 bg-gradient-to-br",
+                featured.coverTone ?? "from-[#1a3328] to-[#10241c]"
+              )}
+            />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07140f] via-[#07140f]/88 to-[#07140f]/25" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07140f] via-transparent to-[#07140f]/35" />
           <div className="echo-grain absolute inset-0" />
-          <div
-            aria-hidden
-            className="absolute inset-y-0 right-0 hidden w-[48%] lg:block"
-            style={{
-              backgroundImage: featured?.hasWorld
-                ? "url(/portraits/master-and-margarita/woland.jpg)"
-                : undefined,
-              backgroundSize: "cover",
-              backgroundPosition: "center top",
-              maskImage:
-                "linear-gradient(90deg, transparent 0%, black 28%, black 100%)",
-              WebkitMaskImage:
-                "linear-gradient(90deg, transparent 0%, black 28%, black 100%)",
-              opacity: 0.38,
-            }}
-          />
         </div>
 
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
-          <div className="echo-hero-fade max-w-xl">
+        <div className="relative mx-auto flex min-h-[min(78vh,40rem)] max-w-6xl items-end px-4 py-16 sm:px-6 sm:py-20">
+          <div className="echo-hero-fade max-w-xl pb-2">
             <p className="font-[family-name:var(--font-display)] text-5xl leading-none text-[#d4a05a] sm:text-6xl">
               Эхо
             </p>
@@ -87,22 +87,11 @@ export function HomeShelf() {
               </Link>
               <a
                 href="#shelf"
-                className="rounded-full border border-white/15 px-5 py-3 text-sm text-[#f4efe4] transition hover:bg-white/5"
+                className="rounded-full border border-white/15 bg-black/20 px-5 py-3 text-sm text-[#f4efe4] backdrop-blur-sm transition hover:bg-white/5"
               >
                 К полке
               </a>
             </div>
-          </div>
-
-          <div className="echo-hero-fade-delay relative mx-auto hidden w-full max-w-md lg:block">
-            <div className="absolute -inset-6 rounded-[2.5rem] bg-[#d4a05a]/10 blur-2xl" />
-            <BookCover
-              title={featured.title}
-              author={featured.author}
-              tone={featured.coverTone ?? "from-[#1a3328] to-[#10241c]"}
-              coverSrc={featured.coverSrc}
-              className="relative rotate-2"
-            />
           </div>
         </div>
       </section>

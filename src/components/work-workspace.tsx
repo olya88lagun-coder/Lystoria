@@ -40,22 +40,6 @@ export function WorkWorkspace({ work }: { work: Work }) {
 
       <section className="echo-panel relative overflow-hidden rounded-[2.2rem] border border-white/10 p-5 sm:p-7">
         <div aria-hidden className="echo-panel-sheen pointer-events-none absolute inset-0" />
-        {work.hasWorld ? (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] opacity-25 sm:block"
-            style={{
-              backgroundImage:
-                "url(/portraits/master-and-margarita/margarita.jpg)",
-              backgroundSize: "cover",
-              backgroundPosition: "center top",
-              maskImage:
-                "linear-gradient(90deg, transparent, black 35%, black 100%)",
-              WebkitMaskImage:
-                "linear-gradient(90deg, transparent, black 35%, black 100%)",
-            }}
-          />
-        ) : null}
         <div className="relative z-[1] grid gap-6 lg:grid-cols-[180px_1fr] lg:items-end">
           <BookCover
             title={work.title}
