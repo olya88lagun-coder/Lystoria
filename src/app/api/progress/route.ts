@@ -24,7 +24,8 @@ export async function POST(request: Request) {
     const saved = await saveServerBookmark(
       identity.sub,
       body.workId,
-      body.bookmark
+      body.bookmark,
+      identity.stage === "preview" ? "preview" : "production"
     )
     if (!saved) {
       return NextResponse.json(

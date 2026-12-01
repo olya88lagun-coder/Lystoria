@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { normalizeBookmarkForWork } from "@/lib/progress-server"
+import {
+  normalizeAppStage,
+  normalizeBookmarkForWork,
+} from "@/lib/progress-server"
 
 describe("normalizeBookmarkForWork", () => {
   it("accepts known Master and Margarita chapters", () => {
@@ -34,5 +37,11 @@ describe("normalizeBookmarkForWork", () => {
         label: "S01E01",
       })
     ).toBeNull()
+  })
+
+  it("normalizes app stage for preview isolation", () => {
+    expect(normalizeAppStage("preview")).toBe("preview")
+    expect(normalizeAppStage("production")).toBe("production")
+    expect(normalizeAppStage("other")).toBe("production")
   })
 })

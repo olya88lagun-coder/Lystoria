@@ -77,7 +77,11 @@ export async function POST(request: Request) {
       )
     }
 
-    const bookmark = await loadServerBookmark(identity.sub, body.workId)
+    const bookmark = await loadServerBookmark(
+      identity.sub,
+      body.workId,
+      identity.stage === "preview" ? "preview" : "production"
+    )
     if (!bookmark) {
       return NextResponse.json(
         {

@@ -67,30 +67,41 @@ export function normalizeBookmarkForWork(
   return null
 }
 
+export type AppStage = "production" | "preview"
+
+export function normalizeAppStage(stage: unknown): AppStage {
+  return stage === "preview" ? "preview" : "production"
+}
+
 export async function saveServerBookmark(
   viewerSub: string,
   workId: string,
-  bookmark: Bookmark
+  bookmark: Bookmark,
+  stage: AppStage
 ): Promise<Bookmark | null> {
   const normalized = normalizeBookmarkForWork(workId, bookmark)
   if (!normalized) return null
+  const appStage = normalizeAppStage(stage)
   await sql(
-    `INSERT INTO work_progress (viewer_sub, work_id, bookmark, updated_at)
-     VALUES ($1, $2, $3::jsonb, NOW())
-     ON CONFLICT (viewer_sub, work_id)
+    `INSERT INTO work_progress (viewer_sub, work_id, app_stage, bookmark, updated_at)
+     VALUES ($1, $2, $3, $4::jsonb, NOW())
+     ON CONFLICT (viewer_sub, work_id, app_stage)
      DO UPDATE SET bookmark = EXCLUDED.bookmark, updated_at = NOW()`,
-    [viewerSub, workId, JSON.stringify(normalized)]
+    [viewerSub, workId, appStage, JSON.stringify(normalized)]
   )
   return normalized
 }
 
 export async function loadServerBookmark(
   viewerSub: string,
-  workId: string
+  workId: string,
+  stage: AppStage
 ): Promise<Bookmark | null> {
+  const appStage = normalizeAppStage(stage)
   const rows = await sql<{ bookmark: Bookmark | string }>(
-    `SELECT bookmark FROM work_progress WHERE viewer_sub = $1 AND work_id = $2`,
-    [viewerSub, workId]
+    `SELECT bookmark FROM work_progress
+     WHERE viewer_sub = $1 AND work_id = $2 AND app_stage = $3`,
+    [viewerSub, workId, appStage]
   )
   const raw = rows[0]?.bookmark
   if (!raw) return null
