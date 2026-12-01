@@ -2,6 +2,11 @@ import { readFile, stat } from "node:fs/promises"
 import path from "node:path"
 import { NextResponse } from "next/server"
 import { loadWorldGrants } from "@/lib/access-server"
+import { API_ROUTE_POLICIES } from "@/lib/api-guard"
+import {
+  clientKeyFromRequest,
+  consumeRateLimitShared,
+} from "@/lib/http-limits"
 import { canReadMediaPath } from "@/lib/media-access"
 import { requireIdentity } from "../../../../../cursor/identity"
 
@@ -17,8 +22,8 @@ const MIME: Record<string, string> = {
 }
 
 /**
- * Serve curated artwork from /public behind identity + closed-world grants.
- * Covers stay readable for the shelf; depth art needs WorldAccess.
+ * Serve curated artwork from content/media (not public/) behind identity,
+ * closed-world grants, and shared rate limits.
  */
 export async function GET(
   request: Request,
@@ -26,6 +31,26 @@ export async function GET(
 ) {
   const identity = await requireIdentity(request)
   if (identity instanceof Response) return identity
+
+  const policy = API_ROUTE_POLICIES.media
+  const rateKey = `${policy.id}:${clientKeyFromRequest(request, identity.sub)}`
+  const rate = await consumeRateLimitShared(
+    rateKey,
+    Date.now(),
+    policy.rateLimit
+  )
+  if (!rate.ok) {
+    return NextResponse.json(
+      {
+        error: policy.rateLimitMessage,
+        retryAfterSec: rate.retryAfterSec,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      }
+    )
+  }
 
   const parts = (await context.params).path ?? []
   if (parts.length === 0 || parts.some((part) => part === ".." || part === ".")) {
@@ -42,9 +67,9 @@ export async function GET(
       )
     }
 
-    const publicRoot = path.resolve(process.cwd(), "public")
-    const filePath = path.resolve(publicRoot, ...parts)
-    if (!filePath.startsWith(publicRoot + path.sep)) {
+    const mediaRoot = path.resolve(process.cwd(), "content/media")
+    const filePath = path.resolve(mediaRoot, ...parts)
+    if (!filePath.startsWith(mediaRoot + path.sep)) {
       return NextResponse.json({ error: "Доступ запрещён" }, { status: 403 })
     }
 

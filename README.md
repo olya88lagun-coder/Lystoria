@@ -42,6 +42,11 @@ Vitest: закладки, мир, AI gateway, store.
 
 С ключами текст сообщений уходит в Yandex Cloud. `/api/ai` и `/api/progress` требуют вход Cursor (private app). Граница спойлера берётся из **серверной** закладки (`work_progress`), а не из тела запроса к ИИ.
 
+## Медиа закрытых миров
+
+Портреты, места, атмосферы и обложки лежат в `content/media/` (не в `public/`).
+Клиент запрашивает их через `GET /api/media/...` после входа и проверки доступа.
+
 ## Стек
 
 Next.js, TypeScript, Tailwind CSS, shadcn/ui, Postgres (на publish) / PGlite локально.

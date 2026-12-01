@@ -56,6 +56,13 @@ export const API_ROUTE_POLICIES = {
     rateLimitMessage:
       "Слишком много запросов к миру. Подождите немного.",
   },
+  media: {
+    id: "media",
+    maxBodyBytes: 0,
+    rateLimit: { windowMs: 60_000, maxRequests: 240 },
+    rateLimitMessage:
+      "Слишком много запросов к изображениям. Подождите немного.",
+  },
 } as const satisfies Record<string, ApiRoutePolicy>
 
 export type ApiRouteId = keyof typeof API_ROUTE_POLICIES

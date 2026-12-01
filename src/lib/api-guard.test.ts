@@ -23,10 +23,12 @@ function listRouteFiles(dir: string): string[] {
 describe("API route policies", () => {
   it("declares identity + rate limit + body cap for every known route", () => {
     expect(Object.keys(API_ROUTE_POLICIES).sort()).toEqual(
-      ["access", "ai", "checkout", "progress", "world"].sort()
+      ["access", "ai", "checkout", "media", "progress", "world"].sort()
     )
-    for (const policy of Object.values(API_ROUTE_POLICIES)) {
-      expect(policy.maxBodyBytes).toBeGreaterThan(0)
+    for (const [id, policy] of Object.entries(API_ROUTE_POLICIES)) {
+      if (id !== "media") {
+        expect(policy.maxBodyBytes).toBeGreaterThan(0)
+      }
       expect(policy.rateLimit.maxRequests).toBeGreaterThan(0)
       expect(policy.rateLimit.windowMs).toBeGreaterThan(0)
     }
