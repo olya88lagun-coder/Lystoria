@@ -51,11 +51,11 @@ export function HomeShelf() {
               Эхо
             </p>
             <h1 className="mt-4 font-[family-name:var(--font-display)] text-5xl leading-[0.95] text-[#f4efe4] sm:text-6xl">
-              Ваши произведения — с закладкой, а не с читалкой
+              Комната после книги, фильма или сериала
             </h1>
             <p className="mt-5 max-w-xl text-lg text-[#d7cbb6]/85">
-              Полка книг, фильмов и сериалов: собеседник без спойлеров, герои и
-              атлас по закладке, дневник мыслей. Данные остаются у вас в
+              Читаете и смотрите сами — Эхо ждёт на закладке: собеседник без
+              спойлеров, герои и атлас, дневник мыслей. Данные остаются у вас в
               браузере.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -151,11 +151,18 @@ export function HomeShelf() {
                 className="group space-y-3 transition duration-500 hover:-translate-y-1"
                 style={{ animationDelay: `${index * 60}ms` }}
               >
-                <BookCover
-                  title={work.title}
-                  author={work.author}
-                  tone={work.coverTone ?? "from-[#10241c] to-[#1a3328]"}
-                />
+                <div className="relative">
+                  <BookCover
+                    title={work.title}
+                    author={work.author}
+                    tone={work.coverTone ?? "from-[#10241c] to-[#1a3328]"}
+                  />
+                  {work.hasWorld ? (
+                    <span className="absolute right-3 top-3 rounded-full border border-[#d4a05a]/40 bg-[#10241c]/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#f0d7a8] shadow-lg backdrop-blur-sm">
+                      Закрытый мир
+                    </span>
+                  ) : null}
+                </div>
                 <div>
                   <p className="text-sm text-[#d7cbb6]/75">{kindLabel[work.kind]}</p>
                   <p className="mt-1 text-sm text-[#d4a05a]/90">

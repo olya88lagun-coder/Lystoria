@@ -3,7 +3,14 @@
 import { useMemo } from "react"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
+import type { WorkKind } from "@/lib/types"
 import { works } from "@/lib/works"
+
+const kindLabels: Record<WorkKind, string> = {
+  book: "Книги",
+  film: "Фильмы",
+  series: "Сериалы",
+}
 
 function share(values: Record<string, number>) {
   const total = Object.values(values).reduce((sum, value) => sum + value, 0) || 1
@@ -49,7 +56,8 @@ export function StatsView() {
     for (const work of touched.length ? touched : works) {
       if (work.genre) genres[work.genre] = (genres[work.genre] ?? 0) + 1
       if (work.country) countries[work.country] = (countries[work.country] ?? 0) + 1
-      kinds[work.kind] = (kinds[work.kind] ?? 0) + 1
+      const kindKey = kindLabels[work.kind]
+      kinds[kindKey] = (kinds[kindKey] ?? 0) + 1
     }
 
     const blanks = works.filter((work) => !touchedProgress(getProgress(work.id)))
