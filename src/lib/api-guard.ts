@@ -76,6 +76,12 @@ export async function guardJsonPost<T>(
   routeId: ApiRouteId
 ): Promise<GuardedJsonPost<T> | Response> {
   const policy = API_ROUTE_POLICIES[routeId]
+  if (!policy) {
+    return NextResponse.json(
+      { error: "Неизвестный маршрут API" },
+      { status: 500 }
+    )
+  }
 
   const identity = await requireIdentity(request)
   if (identity instanceof Response) return identity
