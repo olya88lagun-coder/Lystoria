@@ -1,0 +1,35 @@
+import { describe, expect, it } from "vitest"
+import { canReadMediaPath, workIdFromMediaPath } from "@/lib/media-access"
+
+describe("media access", () => {
+  it("maps artwork paths to work ids", () => {
+    expect(workIdFromMediaPath(["covers", "beartown.jpg"])).toBe("beartown")
+    expect(workIdFromMediaPath(["portraits", "chernobyl", "legasov.jpg"])).toBe(
+      "chernobyl"
+    )
+    expect(workIdFromMediaPath(["places", "friends", "central-perk.jpg"])).toBe(
+      "friends"
+    )
+  })
+
+  it("allows covers without a world grant", () => {
+    const result = canReadMediaPath(["covers", "chernobyl.jpg"], {})
+    expect(result).toEqual({ ok: true })
+  })
+
+  it("blocks closed-world portraits without a grant", () => {
+    const result = canReadMediaPath(
+      ["portraits", "chernobyl", "legasov.jpg"],
+      {}
+    )
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.status).toBe(403)
+  })
+
+  it("allows closed-world depth art with an owned grant", () => {
+    const result = canReadMediaPath(["atmospheres", "beartown.jpg"], {
+      beartown: { access: "owned", source: "personal-beta" },
+    })
+    expect(result).toEqual({ ok: true })
+  })
+})

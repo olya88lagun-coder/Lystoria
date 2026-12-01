@@ -42,6 +42,30 @@ describe("buildWorldPayload", () => {
     expect(payload.companionPrompts.length).toBeGreaterThan(0)
   })
 
+  it("keeps future guide labels but strips their hints", () => {
+    const payload = buildWorldPayload(
+      "friends",
+      {
+        kind: "episode",
+        season: 1,
+        episode: 2,
+        label: "S01E02",
+      },
+      {
+        friends: { access: "owned", source: "personal-beta" },
+      }
+    )
+
+    expect(payload.episodeGuides).toHaveLength(24)
+    expect(
+      payload.episodeGuides.find((g) => g.episode === 2)?.hint.length
+    ).toBeGreaterThan(0)
+    expect(payload.episodeGuides.find((g) => g.episode === 24)?.hint).toBe("")
+    expect(payload.world?.episodeGuides?.find((g) => g.episode === 24)?.hint).toBe(
+      ""
+    )
+  })
+
   it("redacts locked character identity even when access is owned", () => {
     const payload = buildWorldPayload(
       "master-and-margarita",

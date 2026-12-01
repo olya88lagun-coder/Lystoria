@@ -1,6 +1,8 @@
 import { readFile, stat } from "node:fs/promises"
 import path from "node:path"
 import { NextResponse } from "next/server"
+import { loadWorldGrants } from "@/lib/access-server"
+import { canReadMediaPath } from "@/lib/media-access"
 import { requireIdentity } from "../../../../../cursor/identity"
 
 export const runtime = "nodejs"
@@ -15,9 +17,8 @@ const MIME: Record<string, string> = {
 }
 
 /**
- * Serve curated artwork from /public behind the same identity gate as the app.
- * Hosted private apps often fail plain /portraits/... fetches; /api/media keeps
- * cookies on the request and streams the file.
+ * Serve curated artwork from /public behind identity + closed-world grants.
+ * Covers stay readable for the shelf; depth art needs WorldAccess.
  */
 export async function GET(
   request: Request,
@@ -31,13 +32,22 @@ export async function GET(
     return NextResponse.json({ error: "Некорректный путь" }, { status: 400 })
   }
 
-  const publicRoot = path.resolve(process.cwd(), "public")
-  const filePath = path.resolve(publicRoot, ...parts)
-  if (!filePath.startsWith(publicRoot + path.sep)) {
-    return NextResponse.json({ error: "Доступ запрещён" }, { status: 403 })
-  }
-
   try {
+    const grants = await loadWorldGrants(identity.sub)
+    const allowed = canReadMediaPath(parts, grants)
+    if (!allowed.ok) {
+      return NextResponse.json(
+        { error: allowed.error },
+        { status: allowed.status }
+      )
+    }
+
+    const publicRoot = path.resolve(process.cwd(), "public")
+    const filePath = path.resolve(publicRoot, ...parts)
+    if (!filePath.startsWith(publicRoot + path.sep)) {
+      return NextResponse.json({ error: "Доступ запрещён" }, { status: 403 })
+    }
+
     const info = await stat(filePath)
     if (!info.isFile()) {
       return NextResponse.json({ error: "Не найдено" }, { status: 404 })

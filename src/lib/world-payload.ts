@@ -9,6 +9,10 @@ import {
 } from "@/lib/work-prompts"
 import type { Bookmark } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
+import {
+  redactChapterGuides,
+  redactEpisodeGuides,
+} from "@/lib/guide-redact"
 import { getWork } from "@/lib/works"
 import { emptyUnlockedWorld, getUnlockedWorld, getWorld } from "@/lib/worlds"
 import { redactWorldForBookmark } from "@/lib/world-redact"
@@ -50,11 +54,13 @@ export function buildWorldPayload(
 
   const unlocked = getUnlockedWorld(workId, bookmark)
   const clientWorld = redactWorldForBookmark(world, bookmark)
+  const chapterGuides = redactChapterGuides(world.chapterGuides, bookmark)
+  const episodeGuides = redactEpisodeGuides(world.episodeGuides, bookmark)
   const guide =
     bookmark.kind === "chapter"
-      ? world.chapterGuides?.find((g) => g.index === bookmark.index)
+      ? chapterGuides.find((g) => g.index === bookmark.index)
       : bookmark.kind === "episode"
-        ? world.episodeGuides?.find(
+        ? episodeGuides.find(
             (g) =>
               g.season === bookmark.season && g.episode === bookmark.episode
           )
@@ -68,7 +74,7 @@ export function buildWorldPayload(
         : [
             `Открыто героев: ${unlocked.characters.length} из ${world.characters.length}.`,
             `Мест: ${unlocked.places.length} из ${world.places.length}.`,
-            guide?.hint,
+            guide?.hint || undefined,
           ]
             .filter(Boolean)
             .join(" "),
@@ -82,9 +88,13 @@ export function buildWorldPayload(
     silhouetteSrc: world.silhouetteSrc,
     placeFogSrc: world.placeFogSrc,
     layerLabels: world.layerLabels,
-    chapterGuides: world.chapterGuides ?? [],
-    episodeGuides: world.episodeGuides ?? [],
-    world: clientWorld,
+    chapterGuides,
+    episodeGuides,
+    world: {
+      ...clientWorld,
+      chapterGuides,
+      episodeGuides,
+    },
     unlocked,
     totals: {
       characters: world.characters.length,

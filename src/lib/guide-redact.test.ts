@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest"
+import {
+  redactChapterGuides,
+  redactEpisodeGuides,
+} from "@/lib/guide-redact"
+import { getWorld } from "@/lib/worlds"
+
+describe("guide redact", () => {
+  it("keeps future chapter labels but clears their hints", () => {
+    const world = getWorld("beartown")!
+    const guides = redactChapterGuides(world.chapterGuides, {
+      kind: "chapter",
+      index: 3,
+      label: "Глава 3",
+    })
+
+    const open = guides.find((g) => g.index === 3)
+    const future = guides.find((g) => g.index === 24)
+    expect(open?.hint.length).toBeGreaterThan(0)
+    expect(future?.label).toMatch(/Цена/)
+    expect(future?.hint).toBe("")
+  })
+
+  it("keeps future episode labels but clears their hints", () => {
+    const world = getWorld("friends")!
+    const guides = redactEpisodeGuides(world.episodeGuides, {
+      kind: "episode",
+      season: 1,
+      episode: 2,
+      label: "S01E02",
+    })
+
+    expect(guides).toHaveLength(24)
+    expect(guides.find((g) => g.episode === 2)?.hint.length).toBeGreaterThan(0)
+    expect(guides.find((g) => g.episode === 24)?.hint).toBe("")
+  })
+})

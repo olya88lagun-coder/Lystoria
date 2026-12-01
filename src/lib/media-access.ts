@@ -1,0 +1,61 @@
+import "server-only"
+
+import {
+  canUseClosedDepth,
+  resolveWorldAccess,
+} from "@/lib/access"
+import type { StoredGrant } from "@/lib/access-server"
+import { getWork } from "@/lib/works"
+
+/**
+ * Map a public/ media path to the work it belongs to, if any.
+ * Covers stay browsable on the shelf; depth art requires a world grant.
+ */
+export function workIdFromMediaPath(parts: string[]): string | null {
+  if (parts.length === 0) return null
+  const [root, second] = parts
+  if (!root || !second) return null
+
+  if (root === "covers" || root === "atmospheres") {
+    return second.replace(/\.[^.]+$/, "")
+  }
+  if (root === "portraits" || root === "places") {
+    return second
+  }
+  return null
+}
+
+export function canReadMediaPath(
+  parts: string[],
+  grants: Record<string, StoredGrant>
+): { ok: true } | { ok: false; status: 403 | 404; error: string } {
+  const workId = workIdFromMediaPath(parts)
+  if (!workId) {
+    // Shared/non-work assets under public are allowed once identity is known.
+    return { ok: true }
+  }
+
+  const work = getWork(workId)
+  if (!work) {
+    return { ok: false, status: 404, error: "Не найдено" }
+  }
+
+  // Shelf covers must stay visible for locked closed worlds in the catalog.
+  if (parts[0] === "covers") {
+    return { ok: true }
+  }
+
+  if (!work.hasWorld) {
+    return { ok: true }
+  }
+
+  const access = resolveWorldAccess(workId, grants)
+  if (!canUseClosedDepth(access)) {
+    return {
+      ok: false,
+      status: 403,
+      error: "Нужен доступ к закрытому миру",
+    }
+  }
+  return { ok: true }
+}

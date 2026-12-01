@@ -1,6 +1,10 @@
 import "server-only"
 
 import { isUnlocked } from "@/lib/bookmark"
+import {
+  redactChapterGuides,
+  redactEpisodeGuides,
+} from "@/lib/guide-redact"
 import type { Bookmark, Character, Place, TimelineEvent, World } from "@/lib/types"
 
 /** Locked cast node — silhouette only, no spoiler identity. */
@@ -57,8 +61,8 @@ export function redactWorldForBookmark(
     silhouetteSrc: world.silhouetteSrc,
     placeFogSrc: world.placeFogSrc,
     layerLabels: world.layerLabels,
-    chapterGuides: world.chapterGuides,
-    episodeGuides: world.episodeGuides,
+    chapterGuides: redactChapterGuides(world.chapterGuides, bookmark),
+    episodeGuides: redactEpisodeGuides(world.episodeGuides, bookmark),
     characters,
     relations: world.relations.filter(
       (relation) =>
