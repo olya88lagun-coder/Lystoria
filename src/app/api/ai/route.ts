@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server"
 import { runAi } from "@/lib/ai/gateway"
-import type { AiFeature } from "@/lib/ai/types"
+import {
+  AI_PAYLOAD_LIMITS,
+  clientKeyFromRequest,
+  consumeRateLimit,
+} from "@/lib/ai/rate-limit"
+import type { AiFeature, AiHistoryMessage } from "@/lib/ai/types"
 import type { Bookmark } from "@/lib/types"
 
 type AiBody = {
@@ -12,9 +17,39 @@ type AiBody = {
   userId?: string
 }
 
+function sanitizeHistory(
+  history: AiBody["history"]
+): AiHistoryMessage[] {
+  if (!history?.length) return []
+  return history
+    .slice(-AI_PAYLOAD_LIMITS.maxHistoryItems)
+    .filter(
+      (item): item is { role: "user" | "assistant"; content: string } =>
+        (item.role === "user" || item.role === "assistant") &&
+        typeof item.content === "string"
+    )
+    .map((item) => ({
+      role: item.role,
+      content: item.content.slice(0, AI_PAYLOAD_LIMITS.maxHistoryItemChars),
+    }))
+}
+
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as AiBody
+    const rate = consumeRateLimit(clientKeyFromRequest(request, body.userId))
+    if (!rate.ok) {
+      return NextResponse.json(
+        {
+          error: "Слишком много запросов к собеседнику. Подождите немного.",
+          retryAfterSec: rate.retryAfterSec,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSec) },
+        }
+      )
+    }
 
     if (
       !body.workId ||
@@ -28,12 +63,22 @@ export async function POST(request: Request) {
       )
     }
 
+    const message = body.message.trim()
+    if (message.length > AI_PAYLOAD_LIMITS.maxMessageChars) {
+      return NextResponse.json(
+        {
+          error: `Сообщение слишком длинное (максимум ${AI_PAYLOAD_LIMITS.maxMessageChars} символов).`,
+        },
+        { status: 413 }
+      )
+    }
+
     const result = await runAi({
       feature: body.feature,
       workId: body.workId,
       bookmark: body.bookmark,
-      message: body.message.trim(),
-      history: body.history ?? [],
+      message,
+      history: sanitizeHistory(body.history),
       userId: body.userId,
     })
 
