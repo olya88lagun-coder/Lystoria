@@ -15,7 +15,8 @@ export const FRIENDS_SILHOUETTE_SRC = "/portraits/friends/silhouette.jpg"
 
 /**
  * «Друзья» (Friends) — sitcom closed-world.
- * Multi-season grid S01–S03 as the long-series bookmark template.
+ * Multi-season grid S01–S04 as the long-series bookmark template,
+ * with recurring faces drawn ahead for later seasons.
  */
 export const friendsWorld: World = {
   workId: "friends",
@@ -111,9 +112,57 @@ export const friendsWorld: World = {
       unlockedAt: ep(1, 4),
       portrait: {
         description: "Платиновые волосы, усталый взгляд из-за стойки, тайная преданность.",
-        imageSrc: FRIENDS_SILHOUETTE_SRC,
+        imageSrc: portrait("gunther"),
         accent: "mist",
         motif: "spectacles",
+      },
+    },
+    {
+      id: "carol",
+      name: "Кэрол",
+      role: "бывшая жена Росса",
+      unlockedAt: ep(1, 2),
+      portrait: {
+        description: "Спокойная блондинка, мягкий взгляд, материнская ясность без драмы круга.",
+        imageSrc: portrait("carol"),
+        accent: "gold",
+        motif: "wing",
+      },
+    },
+    {
+      id: "janice",
+      name: "Дженис",
+      role: "громкая бывшая Чендлера",
+      unlockedAt: ep(1, 14),
+      portrait: {
+        description: "Крупные кудри, яркий макияж 90-х, смех, который слышно через стену.",
+        imageSrc: portrait("janice"),
+        accent: "ember",
+        motif: "mask",
+      },
+    },
+    {
+      id: "david",
+      name: "Дэвид",
+      role: "учёный, роман Фиби",
+      unlockedAt: ep(1, 15),
+      portrait: {
+        description: "Мягкий учёный, очки где-то рядом, робкая улыбка и билет в Минск.",
+        imageSrc: portrait("david"),
+        accent: "mist",
+        motif: "spectacles",
+      },
+    },
+    {
+      id: "estelle",
+      name: "Эстель",
+      role: "агент Джоуи",
+      unlockedAt: ep(1, 6),
+      portrait: {
+        description: "Театральная женщина с крупными волосами, тяжёлый макияж, сигаретный голос заботы.",
+        imageSrc: portrait("estelle"),
+        accent: "ochre",
+        motif: "hat",
       },
     },
     {
@@ -123,7 +172,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(2, 1),
       portrait: {
         description: "Тёплая улыбка, спокойная сила, чужая для круга — своя для Росса.",
-        imageSrc: FRIENDS_SILHOUETTE_SRC,
+        imageSrc: portrait("julie"),
         accent: "gold",
         motif: "wing",
       },
@@ -135,7 +184,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(2, 15),
       portrait: {
         description: "Серебро в висках, мягкая уверенность, голос без спешки.",
-        imageSrc: FRIENDS_SILHOUETTE_SRC,
+        imageSrc: portrait("richard"),
         accent: "ochre",
         motif: "hat",
       },
@@ -147,7 +196,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(2, 15),
       portrait: {
         description: "Нервная улыбка, слишком близкий взгляд, соседство без границ.",
-        imageSrc: FRIENDS_SILHOUETTE_SRC,
+        imageSrc: portrait("eddie"),
         accent: "ember",
         motif: "mask",
       },
@@ -159,9 +208,93 @@ export const friendsWorld: World = {
       unlockedAt: ep(3, 5),
       portrait: {
         description: "Юная энергия, растрёпанные волосы, семья, которую Фиби не выбирала.",
-        imageSrc: FRIENDS_SILHOUETTE_SRC,
+        imageSrc: portrait("frank-jr"),
         accent: "mist",
         motif: "quill",
+      },
+    },
+    {
+      id: "pete",
+      name: "Пит Беккер",
+      role: "богатый ухажёр Моники",
+      unlockedAt: ep(3, 18),
+      portrait: {
+        description: "Опрятный тех-предприниматель, жадный до побед оптимизм, дорогой casual.",
+        imageSrc: portrait("pete"),
+        accent: "gold",
+        motif: "crown",
+      },
+    },
+    {
+      id: "kathy",
+      name: "Кэти",
+      role: "актриса, роман Чендлера",
+      unlockedAt: ep(4, 8),
+      portrait: {
+        description: "Тёмные волосы, творческий взгляд, чёрная водолазка, downtown-энергия.",
+        imageSrc: portrait("kathy"),
+        accent: "ink",
+        motif: "mask",
+      },
+    },
+    {
+      id: "joshua",
+      name: "Джошуа",
+      role: "тихий покупатель Рэйчел",
+      unlockedAt: ep(4, 10),
+      portrait: {
+        description: "Сдержанная улыбка, аккуратные волосы, пальто, тихий роман магазина.",
+        imageSrc: portrait("joshua"),
+        accent: "mist",
+        motif: "spectacles",
+      },
+    },
+    {
+      id: "emily",
+      name: "Эмили",
+      role: "невеста Росса",
+      unlockedAt: ep(4, 12),
+      portrait: {
+        description: "Британская собранность, тёмные волосы, вежливая сталь в улыбке.",
+        imageSrc: portrait("emily"),
+        accent: "blood",
+        motif: "crown",
+      },
+    },
+    {
+      id: "mona",
+      name: "Мона",
+      role: "позже — подруга Росса",
+      unlockedAt: ep(8, 1),
+      portrait: {
+        description: "Светлая чёлка, открытая улыбка, кардиган, поздние сезоны без спешки.",
+        imageSrc: portrait("mona"),
+        accent: "gold",
+        motif: "wing",
+      },
+    },
+    {
+      id: "mike",
+      name: "Майк Хэнниган",
+      role: "позже — партнёр Фиби",
+      unlockedAt: ep(9, 1),
+      portrait: {
+        description: "Добрая улыбка, короткостриженные волосы, пианино где-то рядом.",
+        imageSrc: portrait("mike"),
+        accent: "ochre",
+        motif: "quill",
+      },
+    },
+    {
+      id: "charlie",
+      name: "Чарли",
+      role: "позже — палеонтолог",
+      unlockedAt: ep(9, 6),
+      portrait: {
+        description: "Умный взгляд, длинные тёмные волосы, академическая блузка, поздний треугольник.",
+        imageSrc: portrait("charlie"),
+        accent: "ink",
+        motif: "spectacles",
       },
     },
   ],
@@ -238,6 +371,60 @@ export const friendsWorld: World = {
       relation: "дружба после чужого разрыва",
       unlockedAt: ep(3, 16),
     },
+    {
+      from: "ross",
+      to: "carol",
+      relation: "бывшие, связанные ребёнком",
+      unlockedAt: ep(1, 2),
+    },
+    {
+      from: "chandler",
+      to: "janice",
+      relation: "громкий бывший роман",
+      unlockedAt: ep(1, 14),
+    },
+    {
+      from: "phoebe",
+      to: "david",
+      relation: "нежность с билетом далеко",
+      unlockedAt: ep(1, 15),
+    },
+    {
+      from: "joey",
+      to: "estelle",
+      relation: "актёр и агент",
+      unlockedAt: ep(1, 6),
+    },
+    {
+      from: "monica",
+      to: "pete",
+      relation: "роман с победителем",
+      unlockedAt: ep(3, 18),
+    },
+    {
+      from: "chandler",
+      to: "kathy",
+      relation: "новый треугольник чувств",
+      unlockedAt: ep(4, 8),
+    },
+    {
+      from: "rachel",
+      to: "joshua",
+      relation: "тихий роман после разрыва",
+      unlockedAt: ep(4, 10),
+    },
+    {
+      from: "ross",
+      to: "emily",
+      relation: "лондонская помолвка",
+      unlockedAt: ep(4, 12),
+    },
+    {
+      from: "phoebe",
+      to: "mike",
+      relation: "позже — партнёрство",
+      unlockedAt: ep(9, 1),
+    },
   ],
   places: [
     {
@@ -256,6 +443,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1, 1),
       layer: "home",
       map: { x: 68, y: 48 },
+      imageSrc: placeImage("monica-apt"),
     },
     {
       id: "guys-apt",
@@ -264,6 +452,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1, 1),
       layer: "home",
       map: { x: 78, y: 62 },
+      imageSrc: placeImage("guys-apt"),
     },
     {
       id: "museum",
@@ -272,6 +461,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1, 2),
       layer: "work",
       map: { x: 28, y: 70 },
+      imageSrc: placeImage("museum"),
     },
     {
       id: "balcony",
@@ -280,6 +470,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1, 3),
       layer: "home",
       map: { x: 55, y: 30 },
+      imageSrc: placeImage("balcony"),
     },
     {
       id: "bloomingdales",
@@ -288,6 +479,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1, 20),
       layer: "work",
       map: { x: 22, y: 42 },
+      imageSrc: placeImage("bloomingdales"),
     },
     {
       id: "coffee-counter",
@@ -296,6 +488,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(2, 1),
       layer: "coffee",
       map: { x: 36, y: 52 },
+      imageSrc: placeImage("coffee-counter"),
     },
     {
       id: "beach-house",
@@ -304,6 +497,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(3, 22),
       layer: "home",
       map: { x: 84, y: 28 },
+      imageSrc: placeImage("beach-house"),
     },
   ],
   timeline: [
@@ -421,6 +615,24 @@ export const friendsWorld: World = {
       axis: "home",
       unlockedAt: ep(3, 23),
     },
+    {
+      id: "kathy-arrives",
+      label: "Кэти входит в орбиту Чендлера",
+      axis: "home",
+      unlockedAt: ep(4, 8),
+    },
+    {
+      id: "joshua-store",
+      label: "Рэйчел встречает Джошуа в магазине",
+      axis: "work",
+      unlockedAt: ep(4, 10),
+    },
+    {
+      id: "london-emily",
+      label: "Лондон и Эмили рядом с Россом",
+      axis: "work",
+      unlockedAt: ep(4, 12),
+    },
   ],
   confusionNodes: [
     {
@@ -485,6 +697,20 @@ export const friendsWorld: World = {
       summary:
         "К третьему сезону боль Росса и Рэйчел уже не маскируется покером. На пляже легче сказать правду — и легче ошибиться.",
       unlockedAt: ep(3, 22),
+    },
+    {
+      id: "kathy-triangle",
+      title: "Кэти — свобода Чендлера или новая путаница?",
+      summary:
+        "Четвёртый сезон добавляет Кэти в орбиту парней. Не смешивайте дружбу Джоуи с тем, что Чендлер уже чувствует вслух.",
+      unlockedAt: ep(4, 8),
+    },
+    {
+      id: "emily-london",
+      title: "Эмили — побег Росса или новый путь?",
+      summary:
+        "Лондон и Эмили выглядят как чистый старт. Важно отделить свадебный сюжет от того, что круг ещё не сказал о Рэйчел.",
+      unlockedAt: ep(4, 12),
     },
   ],
 }
