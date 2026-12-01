@@ -59,6 +59,8 @@ export function CharacterPortraitImage({
         !unlocked && "opacity-80 saturate-50",
         className
       )}
+      decoding="async"
+      loading="lazy"
       draggable={false}
     />
   )

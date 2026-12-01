@@ -52,6 +52,8 @@ export function HomeShelf() {
               src={featured.coverSrc}
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-[center_20%]"
+              decoding="async"
+              fetchPriority="high"
             />
           ) : (
             <div

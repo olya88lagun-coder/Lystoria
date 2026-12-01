@@ -11,6 +11,7 @@ import type { Bookmark } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 import { getWork } from "@/lib/works"
 import { emptyUnlockedWorld, getUnlockedWorld, getWorld } from "@/lib/worlds"
+import { redactWorldForBookmark } from "@/lib/world-redact"
 
 export type { WorldClientPayload } from "@/lib/world-payload-types"
 
@@ -48,6 +49,7 @@ export function buildWorldPayload(
   }
 
   const unlocked = getUnlockedWorld(workId, bookmark)
+  const clientWorld = redactWorldForBookmark(world, bookmark)
   const guide =
     bookmark.kind === "chapter"
       ? world.chapterGuides?.find((g) => g.index === bookmark.index)
@@ -82,7 +84,7 @@ export function buildWorldPayload(
     layerLabels: world.layerLabels,
     chapterGuides: world.chapterGuides ?? [],
     episodeGuides: world.episodeGuides ?? [],
-    world,
+    world: clientWorld,
     unlocked,
     totals: {
       characters: world.characters.length,

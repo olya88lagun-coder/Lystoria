@@ -1,12 +1,12 @@
 /**
- * Mock checkout may write paid grants only in local/dev or when explicitly armed.
- * Published hosts without ECHO_MOCK_CHECKOUT must not invent entitlements.
+ * Mock checkout may write paid grants only on a bare local/dev process.
+ * Published hosts (Cursor apps / Vercel) never invent entitlements — even if
+ * someone sets ECHO_MOCK_CHECKOUT on the host.
  */
 export function isMockCheckoutArmed(): boolean {
-  if (process.env.ECHO_MOCK_CHECKOUT?.trim() === "1") return true
-  // Same hosted signals as cursor/identity local-sim path.
   const hosted =
     Boolean(process.env.CURSOR_APP_ID?.trim()) ||
     Boolean(process.env.VERCEL?.trim())
-  return !hosted
+  if (hosted) return false
+  return true
 }

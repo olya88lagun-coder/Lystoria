@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server"
 import { loadWorldGrants } from "@/lib/access-server"
 import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
-import { loadServerBookmark } from "@/lib/progress-server"
+import {
+  loadServerBookmark,
+  normalizeBookmarkForWork,
+} from "@/lib/progress-server"
 import type { Bookmark } from "@/lib/types"
 import { getWork } from "@/lib/works"
 import { buildWorldPayload } from "@/lib/world-payload"
@@ -33,7 +36,10 @@ export async function POST(request: Request) {
       body.workId,
       stage
     )
-    const bookmark = serverBookmark ?? body.bookmark
+    const rawBookmark = serverBookmark ?? body.bookmark
+    const bookmark = rawBookmark
+      ? normalizeBookmarkForWork(body.workId, rawBookmark)
+      : null
     if (!bookmark) {
       return NextResponse.json(
         {

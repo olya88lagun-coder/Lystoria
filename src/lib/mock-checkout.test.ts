@@ -28,9 +28,16 @@ describe("isMockCheckoutArmed", () => {
     expect(isMockCheckoutArmed()).toBe(false)
   })
 
-  it("allows mock checkout when explicitly armed", () => {
+  it("ignores ECHO_MOCK_CHECKOUT on hosted apps", () => {
     process.env.CURSOR_APP_ID = "app_test"
     process.env.ECHO_MOCK_CHECKOUT = "1"
-    expect(isMockCheckoutArmed()).toBe(true)
+    expect(isMockCheckoutArmed()).toBe(false)
+  })
+
+  it("blocks mock checkout when Vercel marks the host", () => {
+    delete process.env.CURSOR_APP_ID
+    process.env.VERCEL = "1"
+    process.env.ECHO_MOCK_CHECKOUT = "1"
+    expect(isMockCheckoutArmed()).toBe(false)
   })
 })

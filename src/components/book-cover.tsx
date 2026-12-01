@@ -27,6 +27,8 @@ export function BookCover({
             src={coverSrc}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
+            decoding="async"
+            loading="lazy"
             draggable={false}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/10" />

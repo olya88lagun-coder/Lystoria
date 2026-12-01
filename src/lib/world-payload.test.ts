@@ -42,6 +42,35 @@ describe("buildWorldPayload", () => {
     expect(payload.companionPrompts.length).toBeGreaterThan(0)
   })
 
+  it("redacts locked character identity even when access is owned", () => {
+    const payload = buildWorldPayload(
+      "master-and-margarita",
+      chapter(1),
+      {
+        "master-and-margarita": {
+          access: "owned",
+          source: "personal-beta",
+        },
+      }
+    )
+
+    const locked = payload.world?.characters.filter((c) => !c.name) ?? []
+    expect(locked.length).toBeGreaterThan(0)
+    for (const character of locked) {
+      expect(character.portrait).toBeUndefined()
+      expect(character.role).toBeUndefined()
+    }
+    const openNames = (payload.world?.characters ?? [])
+      .filter((c) => c.name)
+      .map((c) => c.name)
+    expect(openNames.length).toBe(payload.unlocked.characters.length)
+    expect(
+      payload.world?.confusionNodes.every((node) =>
+        payload.unlocked.confusionNodes.some((u) => u.id === node.id)
+      )
+    ).toBe(true)
+  })
+
   it("keeps thin works without curated graphs", () => {
     const payload = buildWorldPayload("stalker", chapter(1), {})
     expect(payload.depth).toBe(false)

@@ -19,6 +19,8 @@ export function WorldAtmosphere({ atmosphere }: { atmosphere: Atmosphere }) {
           src={atmosphere.imageSrc}
           alt=""
           className="absolute inset-0 h-full w-full scale-[1.03] object-cover object-center"
+          decoding="async"
+          fetchPriority="high"
         />
       ) : (
         <div
