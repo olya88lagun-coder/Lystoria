@@ -40,6 +40,7 @@ describe("Beartown closed world", () => {
     expect(world.characters.find((c) => c.id === "benji")?.portrait?.description).toMatch(
       /красив/i
     )
+    expect(world.places.every((p) => p.imageSrc)).toBe(true)
     expect(world.places.find((p) => p.id === "rink")?.imageSrc).toBeTruthy()
   })
 })

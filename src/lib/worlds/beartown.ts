@@ -266,6 +266,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(1),
       layer: "town",
       map: { x: 28, y: 55 },
+      imageSrc: placeImage("main-street"),
     },
     {
       id: "andersson-house",
@@ -274,6 +275,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(3),
       layer: "town",
       map: { x: 62, y: 58 },
+      imageSrc: placeImage("andersson-house"),
     },
     {
       id: "club-office",
@@ -282,6 +284,16 @@ export const beartownWorld: World = {
       unlockedAt: ch(2),
       layer: "club",
       map: { x: 40, y: 72 },
+      imageSrc: placeImage("club-office"),
+    },
+    {
+      id: "bear-bar",
+      name: "Бар «Медведь»",
+      note: "После матча здесь говорят громче, чем на арене — и тише, чем дома.",
+      unlockedAt: ch(8),
+      layer: "town",
+      map: { x: 52, y: 70 },
+      imageSrc: placeImage("bear-bar"),
     },
     {
       id: "forest-road",
@@ -290,6 +302,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(12),
       layer: "town",
       map: { x: 78, y: 40 },
+      imageSrc: placeImage("forest-road"),
     },
   ],
   timeline: [

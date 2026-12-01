@@ -1,20 +1,18 @@
 import { NextResponse } from "next/server"
 import { loadWorldGrants } from "@/lib/access-server"
 import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
-import {
-  loadServerBookmark,
-  normalizeBookmarkForWork,
-} from "@/lib/progress-server"
-import type { Bookmark } from "@/lib/types"
+import { loadServerBookmark } from "@/lib/progress-server"
 import { getWork } from "@/lib/works"
 import { buildWorldPayload } from "@/lib/world-payload"
 
 type WorldBody = {
   workId?: string
-  bookmark?: Bookmark
 }
 
-/** Return curated world depth only after identity + WorldAccess checks. */
+/**
+ * Curated world depth uses only the server-stored bookmark boundary.
+ * Clients must POST /api/progress first — never trust a body.bookmark here.
+ */
 export async function POST(request: Request) {
   const guarded = await guardJsonPost<WorldBody>(request, "world")
   if (isGuardResponse(guarded)) return guarded
@@ -31,20 +29,16 @@ export async function POST(request: Request) {
 
   try {
     const stage = identity.stage === "preview" ? "preview" : "production"
-    const serverBookmark = await loadServerBookmark(
+    const bookmark = await loadServerBookmark(
       identity.sub,
       body.workId,
       stage
     )
-    const rawBookmark = serverBookmark ?? body.bookmark
-    const bookmark = rawBookmark
-      ? normalizeBookmarkForWork(body.workId, rawBookmark)
-      : null
     if (!bookmark) {
       return NextResponse.json(
         {
           error:
-            "Сначала сохраните закладку — мир открывается от серверной границы.",
+            "Сначала сохраните закладку — мир открывается только от серверной границы.",
         },
         { status: 409 }
       )

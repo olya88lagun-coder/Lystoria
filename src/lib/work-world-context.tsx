@@ -21,15 +21,27 @@ type WorkWorldValue = {
 
 const WorkWorldContext = createContext<WorkWorldValue | null>(null)
 
+function bookmarkKey(bookmark: Bookmark): string {
+  if (bookmark.kind === "chapter") return `chapter:${bookmark.index}`
+  if (bookmark.kind === "episode") {
+    return `episode:${bookmark.season}:${bookmark.episode}`
+  }
+  if (bookmark.kind === "timecode") return `timecode:${bookmark.seconds}`
+  return `moment:${bookmark.label}`
+}
+
 async function fetchWorldPayload(
   workId: string,
   bookmark: Bookmark
 ): Promise<WorldClientPayload> {
-  await syncBookmarkToServer(workId, bookmark)
+  const synced = await syncBookmarkToServer(workId, bookmark)
+  if (!synced.ok) {
+    throw new Error(synced.error)
+  }
   const response = await fetch("/api/world", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ workId, bookmark }),
+    body: JSON.stringify({ workId }),
   })
   const data = (await response.json()) as WorldClientPayload & {
     error?: string
@@ -55,6 +67,7 @@ export function WorkWorldProvider({
   const [payload, setPayload] = useState<WorldClientPayload | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const key = bookmarkKey(bookmark)
 
   const refresh = useMemo(
     () => async () => {
@@ -90,7 +103,7 @@ export function WorkWorldProvider({
     return () => {
       cancelled = true
     }
-  }, [work.id, bookmark, depthOpen])
+  }, [work.id, key, depthOpen, bookmark])
 
   const value = useMemo(
     () => ({ ready, error, payload, refresh }),

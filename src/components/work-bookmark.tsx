@@ -14,13 +14,21 @@ function episodeKey(season: number, episode: number) {
   return `${season}-${episode}`
 }
 
+const selectClass =
+  "w-full rounded-2xl border border-white/10 bg-[#0c1a14] px-4 py-3 text-[#f4efe4] outline-none [color-scheme:dark]"
+
+const optionClass = "bg-[#0c1a14] text-[#f4efe4]"
+
 export function WorkBookmark({ work }: { work: Work }) {
   const { getProgress, setBookmark } = useStore()
   const { ready, payload } = useWorkWorld()
   const progress = getProgress(work.id)
   const [draft, setDraft] = useState<Bookmark>(() => progress.bookmark)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const chapterGuides = payload?.chapterGuides ?? []
   const episodeGuides = payload?.episodeGuides ?? []
+  const chapterSteps = [0, ...chapterGuides.map((guide) => guide.index)]
   const maxChapter = chapterGuides.length
     ? Math.max(...chapterGuides.map((g) => g.index))
     : 0
@@ -28,12 +36,20 @@ export function WorkBookmark({ work }: { work: Work }) {
 
   useEffect(() => {
     setDraft(getProgress(work.id).bookmark)
-  }, [work.id, getProgress])
+  }, [work.id, getProgress, progress.bookmark])
 
   async function save(patch: Bookmark) {
-    setDraft(patch)
-    setBookmark(work.id, patch)
-    void syncBookmarkToServer(work.id, patch)
+    setSaving(true)
+    setSaveError(null)
+    const synced = await syncBookmarkToServer(work.id, patch)
+    if (!synced.ok) {
+      setSaveError(synced.error)
+      setSaving(false)
+      return
+    }
+    setDraft(synced.bookmark)
+    setBookmark(work.id, synced.bookmark)
+    setSaving(false)
   }
 
   if (!ready && work.hasWorld) {
@@ -50,11 +66,28 @@ export function WorkBookmark({ work }: { work: Work }) {
       return
     }
     const guide = chapterGuides.find((g) => g.index === index)
+    if (!guide) {
+      setSaveError("Этой главы нет в сетке мира — выберите из списка.")
+      return
+    }
     void save({
       kind: "chapter",
-      index,
-      label: guide?.label ?? `Глава ${index}`,
+      index: guide.index,
+      label: guide.label,
     })
+  }
+
+  function stepChapter(delta: number) {
+    const current = draft.kind === "chapter" ? draft.index : 0
+    let at = chapterSteps.indexOf(current)
+    if (at < 0) {
+      at = chapterSteps.findIndex((step) => step > current)
+      if (at < 0) at = chapterSteps.length - 1
+      else if (delta < 0) at = Math.max(0, at - 1)
+    }
+    const next = chapterSteps[Math.max(0, Math.min(chapterSteps.length - 1, at + delta))]
+    if (next == null) return
+    saveChapter(next)
   }
 
   function saveEpisode(season: number, episode: number) {
@@ -65,13 +98,15 @@ export function WorkBookmark({ work }: { work: Work }) {
     const guide = episodeGuides.find(
       (g) => g.season === season && g.episode === episode
     )
+    if (!guide) {
+      setSaveError("Этой серии нет в сетке мира — выберите из списка.")
+      return
+    }
     void save({
       kind: "episode",
-      season,
-      episode,
-      label:
-        guide?.label ??
-        `S${String(season).padStart(2, "0")}E${String(episode).padStart(2, "0")}`,
+      season: guide.season,
+      episode: guide.episode,
+      label: guide.label,
     })
   }
 
@@ -95,8 +130,11 @@ export function WorkBookmark({ work }: { work: Work }) {
           (g) => g.season === draft.season && g.episode === draft.episode
         ) + 1
       : 0
+  const chapterStepIndex = Math.max(0, chapterSteps.indexOf(currentChapter))
   const chapterPct =
-    maxChapter > 0 ? Math.round((currentChapter / maxChapter) * 100) : 0
+    chapterSteps.length > 1
+      ? Math.round((chapterStepIndex / (chapterSteps.length - 1)) * 100)
+      : 0
   const episodePct =
     episodeCount > 0 ? Math.round((episodeIndex / episodeCount) * 100) : 0
   const selectValue =
@@ -111,6 +149,12 @@ export function WorkBookmark({ work }: { work: Work }) {
         subtitle="Отметьте, где вы сейчас. Собеседник, герои и атлас откроют только то, что уже позади."
       />
 
+      {saveError ? (
+        <p className="rounded-2xl border border-rose-400/30 bg-rose-950/30 px-4 py-3 text-sm text-[#f0d7a8]">
+          {saveError}
+        </p>
+      ) : null}
+
       {work.kind === "book" && chapterGuides.length > 0 && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -119,7 +163,7 @@ export function WorkBookmark({ work }: { work: Work }) {
               <p className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
                 {currentChapter === 0
                   ? "Ещё не начали"
-                  : `Глава ${currentChapter} из ${maxChapter}`}
+                  : `Глава ${currentChapter} · шаг ${chapterStepIndex} из ${chapterSteps.length - 1}`}
               </p>
             </div>
             <span className="rounded-full border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-3 py-1 text-sm text-[#f0d7a8]">
@@ -139,16 +183,16 @@ export function WorkBookmark({ work }: { work: Work }) {
               type="button"
               variant="outline"
               className="rounded-full border-white/15 bg-black/20 text-[#f4efe4] hover:bg-white/10"
-              disabled={currentChapter <= 0}
-              onClick={() => saveChapter(currentChapter - 1)}
+              disabled={saving || chapterStepIndex <= 0}
+              onClick={() => stepChapter(-1)}
             >
               ← Предыдущая
             </Button>
             <Button
               type="button"
               className="rounded-full bg-[#d4a05a] text-[#10241c] hover:bg-[#e0b36f]"
-              disabled={currentChapter >= maxChapter}
-              onClick={() => saveChapter(currentChapter + 1)}
+              disabled={saving || currentChapter >= maxChapter}
+              onClick={() => stepChapter(1)}
             >
               {currentChapter === 0 ? "Открыть главу 1" : "Следующая →"}
             </Button>
@@ -164,18 +208,19 @@ export function WorkBookmark({ work }: { work: Work }) {
           <div className="space-y-3">
             <label className="block text-sm text-[#d7cbb6]">Или выбрать главу</label>
             <select
-              className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-[#f4efe4] outline-none"
-              value={currentChapter}
+              className={selectClass}
+              value={chapterSteps.includes(currentChapter) ? currentChapter : 0}
+              disabled={saving}
               onChange={(e) => saveChapter(Number(e.target.value))}
             >
-              <option value={0} className="text-black">
+              <option value={0} className={optionClass}>
                 Начало — ещё не открыто
               </option>
               {chapterGuides.map((guide) => (
                 <option
                   key={guide.index}
                   value={guide.index}
-                  className="text-black"
+                  className={optionClass}
                 >
                   {guide.label}
                 </option>
@@ -238,7 +283,7 @@ export function WorkBookmark({ work }: { work: Work }) {
               type="button"
               variant="outline"
               className="rounded-full border-white/15 bg-black/20 text-[#f4efe4] hover:bg-white/10"
-              disabled={episodeIndex <= 0}
+              disabled={saving || episodeIndex <= 0}
               onClick={() => saveEpisodeByIndex(episodeIndex - 1)}
             >
               ← Предыдущая
@@ -246,7 +291,7 @@ export function WorkBookmark({ work }: { work: Work }) {
             <Button
               type="button"
               className="rounded-full bg-[#d4a05a] text-[#10241c] hover:bg-[#e0b36f]"
-              disabled={episodeIndex >= episodeCount}
+              disabled={saving || episodeIndex >= episodeCount}
               onClick={() => saveEpisodeByIndex(episodeIndex + 1)}
             >
               {episodeIndex === 0 ? "Открыть серию 1" : "Следующая →"}
@@ -263,8 +308,9 @@ export function WorkBookmark({ work }: { work: Work }) {
           <div className="space-y-3">
             <label className="block text-sm text-[#d7cbb6]">Или выбрать серию</label>
             <select
-              className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-[#f4efe4] outline-none"
+              className={selectClass}
               value={selectValue}
+              disabled={saving}
               onChange={(e) => {
                 const value = e.target.value
                 if (value === "0") {
@@ -275,14 +321,14 @@ export function WorkBookmark({ work }: { work: Work }) {
                 void saveEpisode(Number(seasonRaw), Number(episodeRaw))
               }}
             >
-              <option value="0" className="text-black">
+              <option value="0" className={optionClass}>
                 Начало — ещё не открыто
               </option>
               {episodeGuides.map((guide) => (
                 <option
                   key={episodeKey(guide.season, guide.episode)}
                   value={episodeKey(guide.season, guide.episode)}
-                  className="text-black"
+                  className={optionClass}
                 >
                   {guide.label}
                 </option>
