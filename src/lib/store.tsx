@@ -9,55 +9,32 @@ import {
   useState,
   type ReactNode,
 } from "react"
-import { books } from "@/lib/books"
-import { defaultState, loadState, saveState, todayKey } from "@/lib/storage"
-import type {
-  AppState,
-  BookProgress,
-  BookStatus,
-  ChatMessage,
-  Note,
-  Quote,
-} from "@/lib/types"
+import { defaultState, defaultWorkProgress, loadState, saveState, todayKey } from "@/lib/storage"
+import type { AppState, Bookmark, ChatMessage, Note, WorkProgress } from "@/lib/types"
 
 type StoreValue = {
   ready: boolean
   state: AppState
-  getProgress: (bookId: string) => BookProgress
-  setStatus: (bookId: string, status: BookStatus) => void
-  setChapter: (bookId: string, chapterNumber: number) => void
-  setRating: (bookId: string, rating: number | null) => void
-  toggleLike: (bookId: string) => void
-  addNote: (bookId: string, chapterNumber: number, text: string) => void
-  addQuote: (bookId: string, chapterNumber: number, text: string) => void
+  getProgress: (workId: string) => WorkProgress
+  setBookmark: (workId: string, bookmark: Bookmark) => void
+  addNote: (workId: string, bookmark: Bookmark, text: string) => void
   addChat: (
-    bookId: string,
+    workId: string,
     role: "user" | "assistant",
     content: string,
-    chapterNumber: number
+    bookmark: Bookmark
   ) => ChatMessage
-  answerWord: (wordId: string, known: boolean) => void
   markActive: () => void
-  exportMarkdown: (bookId: string) => string
   resetAll: () => void
 }
 
 const StoreContext = createContext<StoreValue | null>(null)
 
 function ensureProgress(
-  progress: Record<string, BookProgress>,
-  bookId: string
-): BookProgress {
-  return (
-    progress[bookId] ?? {
-      bookId,
-      status: "want",
-      chapterNumber: 0,
-      rating: null,
-      liked: false,
-      lastReadAt: null,
-    }
-  )
+  progress: Record<string, WorkProgress>,
+  workId: string
+): WorkProgress {
+  return progress[workId] ?? defaultWorkProgress(workId)
 }
 
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -92,14 +69,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const updateProgress = useCallback(
-    (bookId: string, patch: Partial<BookProgress>) => {
+    (workId: string, patch: Partial<WorkProgress>) => {
       setState((prev) => {
-        const current = ensureProgress(prev.progress, bookId)
+        const current = ensureProgress(prev.progress, workId)
         return {
           ...prev,
           progress: {
             ...prev.progress,
-            [bookId]: { ...current, ...patch, bookId },
+            [workId]: { ...current, ...patch, workId },
           },
         }
       })
@@ -111,41 +88,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       state,
-      getProgress: (bookId) => ensureProgress(state.progress, bookId),
-      setStatus: (bookId, status) => {
-        updateProgress(bookId, {
-          status,
-          lastReadAt: new Date().toISOString(),
-          chapterNumber:
-            status === "reading"
-              ? Math.max(ensureProgress(state.progress, bookId).chapterNumber, 1)
-              : ensureProgress(state.progress, bookId).chapterNumber,
+      getProgress: (workId) => ensureProgress(state.progress, workId),
+      setBookmark: (workId, bookmark) => {
+        updateProgress(workId, {
+          bookmark,
+          status:
+            ensureProgress(state.progress, workId).status === "want"
+              ? "in_progress"
+              : ensureProgress(state.progress, workId).status,
+          lastActiveAt: new Date().toISOString(),
         })
         markActive()
       },
-      setChapter: (bookId, chapterNumber) => {
-        const book = books.find((item) => item.id === bookId)
-        const finished = book ? chapterNumber >= book.chapters.length : false
-        updateProgress(bookId, {
-          chapterNumber,
-          status: finished ? "finished" : "reading",
-          lastReadAt: new Date().toISOString(),
-        })
-        markActive()
-        if (finished) {
-          setState((prev) => ({ ...prev, sparks: prev.sparks + 5 }))
-        }
-      },
-      setRating: (bookId, rating) => updateProgress(bookId, { rating }),
-      toggleLike: (bookId) => {
-        const current = ensureProgress(state.progress, bookId)
-        updateProgress(bookId, { liked: !current.liked })
-      },
-      addNote: (bookId, chapterNumber, text) => {
+      addNote: (workId, bookmark, text) => {
         const note: Note = {
           id: crypto.randomUUID(),
-          bookId,
-          chapterNumber,
+          workId,
+          bookmark,
           text: text.trim(),
           createdAt: new Date().toISOString(),
         }
@@ -153,82 +112,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setState((prev) => ({ ...prev, notes: [note, ...prev.notes] }))
         markActive()
       },
-      addQuote: (bookId, chapterNumber, text) => {
-        const quote: Quote = {
-          id: crypto.randomUUID(),
-          bookId,
-          chapterNumber,
-          text: text.trim(),
-          createdAt: new Date().toISOString(),
-        }
-        if (!quote.text) return
-        setState((prev) => ({
-          ...prev,
-          quotes: [quote, ...prev.quotes],
-          sparks: prev.sparks + 1,
-        }))
-        markActive()
-      },
-      addChat: (bookId, role, content, chapterNumber) => {
+      addChat: (workId, role, content, bookmark) => {
         const message: ChatMessage = {
           id: crypto.randomUUID(),
-          bookId,
+          workId,
           role,
           content,
-          chapterNumber,
+          bookmark,
           createdAt: new Date().toISOString(),
         }
         setState((prev) => ({ ...prev, chats: [...prev.chats, message] }))
         if (role === "user") markActive()
         return message
       },
-      answerWord: (wordId, known) => {
-        setState((prev) => {
-          const without = prev.words.filter((item) => item.wordId !== wordId)
-          return {
-            ...prev,
-            words: [
-              ...without,
-              { wordId, known, answeredAt: new Date().toISOString() },
-            ],
-            sparks: prev.sparks + (known ? 2 : 0),
-          }
-        })
-        markActive()
-      },
       markActive,
-      exportMarkdown: (bookId) => {
-        const book = books.find((item) => item.id === bookId)
-        if (!book) return ""
-        const progress = ensureProgress(state.progress, bookId)
-        const notes = state.notes.filter((item) => item.bookId === bookId)
-        const quotes = state.quotes.filter((item) => item.bookId === bookId)
-        const chats = state.chats.filter((item) => item.bookId === bookId)
-        return [
-          `# ${book.title}`,
-          `Автор: ${book.author}`,
-          `Прогресс: глава ${progress.chapterNumber} / ${book.chapters.length}`,
-          progress.rating ? `Оценка: ${progress.rating}/10` : "",
-          "",
-          "## Заметки",
-          ...notes.map(
-            (note) => `- [гл. ${note.chapterNumber}] ${note.text}`
-          ),
-          "",
-          "## Цитаты",
-          ...quotes.map(
-            (quote) => `> ${quote.text}\n>\n> — гл. ${quote.chapterNumber}`
-          ),
-          "",
-          "## Диалоги с Эхо",
-          ...chats.map(
-            (message) =>
-              `**${message.role === "user" ? "Я" : "Эхо"}** (гл. ${message.chapterNumber}): ${message.content}`
-          ),
-        ]
-          .filter(Boolean)
-          .join("\n")
-      },
       resetAll: () => setState(defaultState),
     }),
     [markActive, ready, state, updateProgress]
