@@ -9,10 +9,12 @@ import { WorkCast } from "@/components/work-cast"
 import { WorkCompanion } from "@/components/work-companion"
 import { WorkConfusion } from "@/components/work-confusion"
 import { WorkDiary } from "@/components/work-diary"
+import { WorldAtmosphere } from "@/components/world-atmosphere"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Work } from "@/lib/types"
 import { cn } from "@/lib/utils"
+import { getWorld } from "@/lib/worlds"
 
 const tabs = [
   { id: "bookmark", label: "Закладка" },
@@ -28,9 +30,13 @@ export function WorkWorkspace({ work }: { work: Work }) {
   const progress = getProgress(work.id)
   const bookmark = progress.bookmark
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("bookmark")
+  const world = getWorld(work.id)
 
   return (
     <div className="space-y-7">
+      {world?.atmosphere ? (
+        <WorldAtmosphere atmosphere={world.atmosphere} />
+      ) : null}
       <Link
         href="/"
         className="inline-flex text-sm text-[#d7cbb6]/80 transition hover:text-[#f4efe4]"

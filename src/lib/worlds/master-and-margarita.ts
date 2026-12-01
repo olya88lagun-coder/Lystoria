@@ -14,6 +14,10 @@ export const MASTER_SILHOUETTE_SRC =
 
 export const masterAndMargaritaWorld: World = {
   workId: "master-and-margarita",
+  atmosphere: {
+    imageSrc: "/atmospheres/master-and-margarita.jpg",
+    glow: "rgba(212, 160, 90, 0.16)",
+  },
   chapterGuides: [
     {
       index: 1,

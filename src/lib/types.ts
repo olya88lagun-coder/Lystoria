@@ -21,8 +21,17 @@ export type Bookmark =
   | { kind: "timecode"; seconds: number; label: string }
   | { kind: "moment"; label: string }
 
+/** Quiet page wash for a closed world — image + heavy scrim, no faces in frame. */
+export type WorldAtmosphere = {
+  imageSrc: string
+  /** Optional CSS accent for soft lamp glow, e.g. rgba ochre. */
+  glow?: string
+}
+
 export type World = {
   workId: string
+  /** Thematic background on the work page (closed worlds only). */
+  atmosphere?: WorldAtmosphere
   chapterGuides?: { index: number; label: string; hint: string }[]
   characters: Character[]
   relations: Relation[]

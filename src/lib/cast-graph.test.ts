@@ -81,4 +81,10 @@ describe("curated portraits", () => {
       )
     }
   })
+
+  it("defines a closed-world atmosphere wash without requiring faces", () => {
+    expect(masterAndMargaritaWorld.atmosphere?.imageSrc).toMatch(
+      /^\/atmospheres\/.+\.jpg$/
+    )
+  })
 })
