@@ -112,6 +112,64 @@ const CHERNOBYL_COMPANION_BY_EPISODE: {
   },
 ]
 
+const BEARTOWN_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] =
+  [
+    {
+      minChapter: 1,
+      prompts: [
+        "Почему этот город так держится за хоккей?",
+        "Что слышно в доме Андерссонов?",
+        "Какое чувство от арены сильнее — гордость или страх?",
+      ],
+    },
+    {
+      minChapter: 5,
+      prompts: [
+        "Чем Кевин отличается от Амата?",
+        "Что дружба Бенджамина уже говорит о клубе?",
+        "Где здесь давление взрослых?",
+      ],
+    },
+    {
+      minChapter: 12,
+      prompts: [
+        "Кому в городе легче поверить — и почему?",
+        "Что ломается в дружбе после той ночи?",
+        "Где хоккей мешает слышать человека?",
+      ],
+    },
+  ]
+
+const FRIENDS_COMPANION_BY_EPISODE: {
+  minEpisode: number
+  prompts: string[]
+}[] = [
+  {
+    minEpisode: 1,
+    prompts: [
+      "Почему Рэйчел остаётся у Моники?",
+      "Что Росс не говорит вслух в пилоте?",
+      "Чем Central Perk держит эту шестёрку?",
+    ],
+  },
+  {
+    minEpisode: 3,
+    prompts: [
+      "Кому вы больше верите в истории с воровством?",
+      "Как квартира становится героем сериала?",
+      "Где шутка Чендлера спасает, а где мешает?",
+    ],
+  },
+  {
+    minEpisode: 6,
+    prompts: [
+      "Что Джоуи понимает лучше остальных?",
+      "Какая неловкость здесь самая честная?",
+      "С кем из шестерых вам ближе поспорить?",
+    ],
+  },
+]
+
 export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
   if (work.id === "master-and-margarita") {
     const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
@@ -123,6 +181,20 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
   if (work.id === "chernobyl") {
     const episode = bookmark.kind === "episode" ? bookmark.episode : 0
     const matched = [...CHERNOBYL_COMPANION_BY_EPISODE]
+      .reverse()
+      .find((row) => episode >= row.minEpisode)
+    return matched?.prompts ?? DEFAULT_COMPANION
+  }
+  if (work.id === "beartown") {
+    const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
+    const matched = [...BEARTOWN_COMPANION_BY_STAGE]
+      .reverse()
+      .find((row) => chapter >= row.minChapter)
+    return matched?.prompts ?? DEFAULT_COMPANION
+  }
+  if (work.id === "friends") {
+    const episode = bookmark.kind === "episode" ? bookmark.episode : 0
+    const matched = [...FRIENDS_COMPANION_BY_EPISODE]
       .reverse()
       .find((row) => episode >= row.minEpisode)
     return matched?.prompts ?? DEFAULT_COMPANION
@@ -146,6 +218,20 @@ export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
     return [
       "Что взорвалось на станции?",
       "Где наука, а где власть?",
+      "Что здесь ещё путается?",
+    ]
+  }
+  if (work.id === "beartown") {
+    return [
+      "Почему хоккей держит весь город?",
+      "Кому здесь можно верить?",
+      "Что здесь ещё путается?",
+    ]
+  }
+  if (work.id === "friends") {
+    return [
+      "Кто кому нравится в пилоте?",
+      "Почему Рэйчел «одна из них»?",
       "Что здесь ещё путается?",
     ]
   }

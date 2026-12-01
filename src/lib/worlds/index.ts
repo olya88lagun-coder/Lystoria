@@ -1,7 +1,9 @@
 import { isUnlocked } from "@/lib/bookmark"
 import { getWork } from "@/lib/works"
 import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
+import { beartownWorld } from "@/lib/worlds/beartown"
 import { chernobylWorld } from "@/lib/worlds/chernobyl"
+import { friendsWorld } from "@/lib/worlds/friends"
 import { masterAndMargaritaWorld } from "@/lib/worlds/master-and-margarita"
 
 export { getWork } from "@/lib/works"
@@ -10,6 +12,8 @@ export { works } from "@/lib/works"
 const worldsByWorkId: Record<string, World> = {
   "master-and-margarita": masterAndMargaritaWorld,
   chernobyl: chernobylWorld,
+  beartown: beartownWorld,
+  friends: friendsWorld,
 }
 
 export function getWorld(workId: string): World | undefined {

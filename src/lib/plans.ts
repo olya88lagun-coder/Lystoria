@@ -46,5 +46,5 @@ export function getPlan(id: string): PlanOffer | undefined {
 
 /** Worlds still gifted in personal beta without checkout. */
 export function personalBetaWorldIds(): string[] {
-  return ["master-and-margarita"]
+  return ["master-and-margarita", "beartown", "friends"]
 }

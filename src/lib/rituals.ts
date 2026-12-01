@@ -107,6 +107,44 @@ export const RITUAL_MOTIFS: RitualMotif[] = [
       label: "S01E05",
     },
   },
+  {
+    id: "bt-ice",
+    workId: "beartown",
+    word: "Лёд",
+    prompt: "Что для вас страшнее в Медвежьем углу — проиграть матч или потерять лицо города?",
+    unlockedAt: { kind: "chapter", index: 1, label: "Глава 1" },
+  },
+  {
+    id: "bt-club",
+    workId: "beartown",
+    word: "Клуб",
+    prompt: "Чью боль город слышит громче — звезды или человека без свитера?",
+    unlockedAt: { kind: "chapter", index: 12, label: "Глава 12" },
+  },
+  {
+    id: "fr-sofa",
+    workId: "friends",
+    word: "Диван",
+    prompt: "С кем из шестерых вы бы сели на оранжевый диван первым — и о чём спросили?",
+    unlockedAt: {
+      kind: "episode",
+      season: 1,
+      episode: 1,
+      label: "S01E01",
+    },
+  },
+  {
+    id: "fr-joke",
+    workId: "friends",
+    word: "Шутка",
+    prompt: "Какая шутка Чендлера сегодня прячет правду, а какая — лечит?",
+    unlockedAt: {
+      kind: "episode",
+      season: 1,
+      episode: 6,
+      label: "S01E06",
+    },
+  },
 ]
 
 function daySeed(date = new Date()): number {

@@ -53,6 +53,32 @@ export const works: Work[] = [
     synopsis: "Короткие главы — удобно для ритуала, мир пока не курируется.",
     hasWorld: false,
   },
+  {
+    id: "beartown",
+    kind: "book",
+    title: "Медвежий угол",
+    author: "Фредрик Бакман",
+    year: 2016,
+    country: "Швеция",
+    genre: "Драма",
+    coverTone: "from-[#142028] via-[#2a3d48] to-[#8fa3ad]",
+    synopsis:
+      "Хоккейный городок зимой: лёд, клуб и цена победы. Закрытый мир Эхо ведёт по главам — город, арена и семьи без спойлеров вперёд.",
+    hasWorld: true,
+  },
+  {
+    id: "friends",
+    kind: "series",
+    title: "Друзья",
+    author: "Марта Кауффман, Дэвид Крейн",
+    year: 1994,
+    country: "США",
+    genre: "Ситком",
+    coverTone: "from-[#1c1520] via-[#3a2a45] to-[#d4a05a]",
+    synopsis:
+      "Шестеро в Нью-Йорке и оранжевый диван. Закрытый мир сезона 1: Central Perk, квартиры и лёгкий разговор без спойлеров сезонов вперёд.",
+    hasWorld: true,
+  },
 ]
 
 export function getWork(id: string): Work | undefined {
