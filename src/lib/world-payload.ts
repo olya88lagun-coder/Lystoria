@@ -1,0 +1,95 @@
+import "server-only"
+
+import { canUseClosedDepth, resolveWorldAccess } from "@/lib/access"
+import type { StoredGrant } from "@/lib/access-server"
+import {
+  companionPrompts,
+  confusionPrompts,
+  DEFAULT_COMPANION,
+} from "@/lib/work-prompts"
+import type { Bookmark } from "@/lib/types"
+import type { WorldClientPayload } from "@/lib/world-payload-types"
+import { getWork } from "@/lib/works"
+import { emptyUnlockedWorld, getUnlockedWorld, getWorld } from "@/lib/worlds"
+
+export type { WorldClientPayload } from "@/lib/world-payload-types"
+
+export function buildWorldPayload(
+  workId: string,
+  bookmark: Bookmark,
+  grants: Record<string, StoredGrant>
+): WorldClientPayload {
+  const work = getWork(workId)
+  const access = resolveWorldAccess(workId, grants)
+  const depth = canUseClosedDepth(access)
+  const world = getWorld(workId)
+
+  if (!work || !world || !depth) {
+    const thin =
+      work && !work.hasWorld
+        ? companionPrompts(work, bookmark)
+        : [...DEFAULT_COMPANION]
+    return {
+      workId,
+      depth: false,
+      access,
+      atmosphere: null,
+      chapterGuides: [],
+      episodeGuides: [],
+      world: null,
+      unlocked: emptyUnlockedWorld(),
+      totals: { characters: 0, places: 0 },
+      companionPrompts: thin,
+      confusionPrompts: [],
+      dossierSummary: work?.hasWorld
+        ? "Курируемый мир закрыт доступом — откройте его в каталоге или на странице планов."
+        : "Тонкий слой: закладка и заметки есть, курируемого мира пока нет.",
+    }
+  }
+
+  const unlocked = getUnlockedWorld(workId, bookmark)
+  const guide =
+    bookmark.kind === "chapter"
+      ? world.chapterGuides?.find((g) => g.index === bookmark.index)
+      : bookmark.kind === "episode"
+        ? world.episodeGuides?.find(
+            (g) =>
+              g.season === bookmark.season && g.episode === bookmark.episode
+          )
+        : undefined
+
+  const dossierSummary = [
+    bookmark.kind === "chapter" && bookmark.index === 0
+      ? "Мир ещё закрыт — поставьте первую главу, и досье наполнится."
+      : bookmark.kind === "episode" && bookmark.episode === 0
+        ? "Мир ещё закрыт — отметьте первую серию, и досье наполнится."
+        : [
+            `Открыто героев: ${unlocked.characters.length} из ${world.characters.length}.`,
+            `Мест: ${unlocked.places.length} из ${world.places.length}.`,
+            guide?.hint,
+          ]
+            .filter(Boolean)
+            .join(" "),
+  ].join("")
+
+  return {
+    workId,
+    depth: true,
+    access,
+    atmosphere: world.atmosphere ?? null,
+    silhouetteSrc: world.silhouetteSrc,
+    placeFogSrc: world.placeFogSrc,
+    layerLabels: world.layerLabels,
+    chapterGuides: world.chapterGuides ?? [],
+    episodeGuides: world.episodeGuides ?? [],
+    world,
+    unlocked,
+    totals: {
+      characters: world.characters.length,
+      places: world.places.length,
+    },
+    companionPrompts: companionPrompts(work, bookmark),
+    confusionPrompts: confusionPrompts(work, bookmark),
+    dossierSummary,
+  }
+}

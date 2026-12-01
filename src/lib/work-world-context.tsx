@@ -1,0 +1,113 @@
+"use client"
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react"
+import type { Bookmark, Work } from "@/lib/types"
+import type { WorldClientPayload } from "@/lib/world-payload-types"
+import { syncBookmarkToServer } from "@/lib/sync-progress"
+
+type WorkWorldValue = {
+  ready: boolean
+  error: string | null
+  payload: WorldClientPayload | null
+  refresh: () => Promise<void>
+}
+
+const WorkWorldContext = createContext<WorkWorldValue | null>(null)
+
+async function fetchWorldPayload(
+  workId: string,
+  bookmark: Bookmark
+): Promise<WorldClientPayload> {
+  await syncBookmarkToServer(workId, bookmark)
+  const response = await fetch("/api/world", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ workId, bookmark }),
+  })
+  const data = (await response.json()) as WorldClientPayload & {
+    error?: string
+  }
+  if (!response.ok) {
+    throw new Error(data.error ?? "Не удалось загрузить мир")
+  }
+  return data
+}
+
+export function WorkWorldProvider({
+  work,
+  bookmark,
+  depthOpen,
+  children,
+}: {
+  work: Work
+  bookmark: Bookmark
+  /** Re-fetch when access flips so locked → owned unlocks curated layers. */
+  depthOpen?: boolean
+  children: ReactNode
+}) {
+  const [payload, setPayload] = useState<WorldClientPayload | null>(null)
+  const [ready, setReady] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const refresh = useMemo(
+    () => async () => {
+      try {
+        setError(null)
+        const next = await fetchWorldPayload(work.id, bookmark)
+        setPayload(next)
+        setReady(true)
+      } catch (err) {
+        setError(err instanceof Error ? err.message : "Ошибка загрузки мира")
+        setReady(true)
+      }
+    },
+    [work.id, bookmark]
+  )
+
+  useEffect(() => {
+    let cancelled = false
+    setReady(false)
+    void fetchWorldPayload(work.id, bookmark)
+      .then((next) => {
+        if (cancelled) return
+        setPayload(next)
+        setError(null)
+        setReady(true)
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        setError(err instanceof Error ? err.message : "Ошибка загрузки мира")
+        setPayload(null)
+        setReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [work.id, bookmark, depthOpen])
+
+  const value = useMemo(
+    () => ({ ready, error, payload, refresh }),
+    [ready, error, payload, refresh]
+  )
+
+  return (
+    <WorkWorldContext.Provider value={value}>
+      {children}
+    </WorkWorldContext.Provider>
+  )
+}
+
+export function useWorkWorld() {
+  const value = useContext(WorkWorldContext)
+  if (!value) {
+    throw new Error("useWorkWorld must be used within WorkWorldProvider")
+  }
+  return value
+}

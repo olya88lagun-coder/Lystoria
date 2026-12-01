@@ -11,7 +11,7 @@ import { buildCastGraph, type CastGraphNode } from "@/lib/cast-graph"
 import { portraitStyleForWorld } from "@/lib/portraits"
 import { unlockHint } from "@/lib/unlock-hint"
 import type { Bookmark, Work } from "@/lib/types"
-import { getWorld } from "@/lib/worlds"
+import { useWorkWorld } from "@/lib/work-world-context"
 
 export function WorkCast({
   work,
@@ -20,7 +20,8 @@ export function WorkCast({
   work: Work
   bookmark: Bookmark
 }) {
-  const world = getWorld(work.id)
+  const { ready, payload } = useWorkWorld()
+  const world = payload?.world ?? null
   const graph = useMemo(
     () => (world ? buildCastGraph(world, bookmark, 640) : null),
     [world, bookmark]
@@ -46,6 +47,14 @@ export function WorkCast({
       prev && graph.nodes.some((n) => n.id === prev) ? prev : null
     )
   }, [graph])
+
+  if (!ready) {
+    return (
+      <EchoPanel>
+        <p className="text-sm text-[#d7cbb6]">Загружаем героев…</p>
+      </EchoPanel>
+    )
+  }
 
   if (!world || !graph) {
     return (

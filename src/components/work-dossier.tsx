@@ -5,41 +5,12 @@ import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work, WorkProgressStatus } from "@/lib/types"
-import { getUnlockedWorld, getWorld } from "@/lib/worlds"
+import { useWorkWorld } from "@/lib/work-world-context"
 
 const STATUS_LABEL: Record<WorkProgressStatus, string> = {
   want: "В планах",
   in_progress: "В пути",
   finished: "Завершено",
-}
-
-function summarize(work: Work, bookmark: Bookmark): string {
-  const world = getWorld(work.id)
-  if (!world) {
-    return "Тонкий слой: закладка и заметки есть, курируемого мира пока нет."
-  }
-  if (bookmark.kind === "chapter" && bookmark.index === 0) {
-    return "Мир ещё закрыт — поставьте первую главу, и досье наполнится."
-  }
-  if (bookmark.kind === "episode" && bookmark.episode === 0) {
-    return "Мир ещё закрыт — отметьте первую серию, и досье наполнится."
-  }
-  const unlocked = getUnlockedWorld(work.id, bookmark)
-  const guide =
-    bookmark.kind === "chapter"
-      ? world.chapterGuides?.find((g) => g.index === bookmark.index)
-      : bookmark.kind === "episode"
-        ? world.episodeGuides?.find(
-            (g) =>
-              g.season === bookmark.season && g.episode === bookmark.episode
-          )
-        : undefined
-  const bits = [
-    `Открыто героев: ${unlocked.characters.length} из ${world.characters.length}.`,
-    `Мест: ${unlocked.places.length} из ${world.places.length}.`,
-    guide?.hint,
-  ].filter(Boolean)
-  return bits.join(" ")
 }
 
 export function WorkDossier({
@@ -50,13 +21,22 @@ export function WorkDossier({
   bookmark: Bookmark
 }) {
   const { state, getProgress, patchProgress } = useStore()
+  const { ready, payload } = useWorkWorld()
   const progress = getProgress(work.id)
   const notes = state.notes.filter((n) => n.workId === work.id)
   const chats = state.chats.filter(
     (c) => c.workId === work.id && c.role === "user"
   )
-  const unlocked = getUnlockedWorld(work.id, bookmark)
+  const unlocked = payload?.unlocked
   const status = progress.status ?? "want"
+
+  if (!ready) {
+    return (
+      <EchoPanel>
+        <p className="text-sm text-[#d7cbb6]">Собираем досье…</p>
+      </EchoPanel>
+    )
+  }
 
   return (
     <EchoPanel className="space-y-6">
@@ -87,19 +67,20 @@ export function WorkDossier({
       </div>
 
       <p className="rounded-[1.35rem] border border-white/10 bg-black/20 px-4 py-4 text-sm leading-relaxed text-[#d7cbb6]">
-        {summarize(work, bookmark)}
+        {payload?.dossierSummary ??
+          "Тонкий слой: закладка и заметки есть, курируемого мира пока нет."}
       </p>
 
-      {work.hasWorld ? (
+      {work.hasWorld && payload?.depth ? (
         <div className="rounded-[1.35rem] border border-white/10 bg-black/20 px-4 py-4">
           <p className="text-xs uppercase tracking-[0.16em] text-[#d4a05a]/85">
             Открытый слой
           </p>
           <p className="mt-2 text-sm text-[#f4efe4]">
             Герои:{" "}
-            {unlocked.characters.map((c) => c.name).join(", ") || "пока никто"}
+            {unlocked?.characters.map((c) => c.name).join(", ") || "пока никто"}
           </p>
-          {unlocked.confusionNodes[0] ? (
+          {unlocked?.confusionNodes[0] ? (
             <p className="mt-2 text-sm text-[#d7cbb6]/85">
               Узел путаницы: {unlocked.confusionNodes.at(-1)?.title}
             </p>

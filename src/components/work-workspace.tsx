@@ -17,7 +17,7 @@ import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Work } from "@/lib/types"
 import { cn } from "@/lib/utils"
-import { getWorld } from "@/lib/worlds"
+import { WorkWorldProvider, useWorkWorld } from "@/lib/work-world-context"
 
 const tabs = [
   { id: "bookmark", label: "Закладка", depth: false },
@@ -29,20 +29,21 @@ const tabs = [
   { id: "dossier", label: "Досье", depth: true },
 ] as const
 
-export function WorkWorkspace({ work }: { work: Work }) {
+function WorkWorkspaceBody({ work }: { work: Work }) {
   const { getProgress } = useStore()
   const { canAccessDepth, resolve } = useAccess()
+  const { ready, error, payload } = useWorkWorld()
   const progress = getProgress(work.id)
   const bookmark = progress.bookmark
   const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("bookmark")
-  const world = getWorld(work.id)
   const depthOpen = canAccessDepth(work.id)
   const access = resolve(work.id)
+  const atmosphere = payload?.atmosphere ?? null
 
   return (
     <div className="relative z-10 space-y-5 pb-4">
-      {world?.atmosphere && depthOpen ? (
-        <WorldAtmosphere atmosphere={world.atmosphere} />
+      {atmosphere && depthOpen ? (
+        <WorldAtmosphere atmosphere={atmosphere} />
       ) : null}
       <Link
         href="/"
@@ -93,13 +94,27 @@ export function WorkWorkspace({ work }: { work: Work }) {
               </span>
               {access.kind === "owned" ? (
                 <span className="inline-block rounded-full border border-white/10 bg-black/25 px-3 py-1 text-sm text-[#d7cbb6]">
-                  доступ · {access.source === "personal-beta" ? "личный этап" : access.access}
+                  доступ ·{" "}
+                  {access.source === "personal-beta"
+                    ? "личный этап"
+                    : access.access}
                 </span>
               ) : null}
             </div>
           </div>
         </div>
       </section>
+
+      {!ready ? (
+        <p className="rounded-[1.4rem] border border-white/10 bg-black/25 px-4 py-3 text-sm text-[#d7cbb6]">
+          Загружаем слой мира…
+        </p>
+      ) : null}
+      {ready && error ? (
+        <p className="rounded-[1.4rem] border border-rose-400/30 bg-rose-950/30 px-4 py-3 text-sm text-[#f0d7a8]">
+          {error}
+        </p>
+      ) : null}
 
       <div className="sticky top-[4.25rem] z-30 -mx-1 flex flex-wrap gap-2 rounded-[1.6rem] border border-white/10 bg-[#07140f]/88 p-2 backdrop-blur-xl">
         {tabs.map((item) => (
@@ -150,5 +165,18 @@ export function WorkWorkspace({ work }: { work: Work }) {
           <WorldAccessGate title="Досье" />
         ))}
     </div>
+  )
+}
+
+export function WorkWorkspace({ work }: { work: Work }) {
+  const { getProgress } = useStore()
+  const { canAccessDepth } = useAccess()
+  const bookmark = getProgress(work.id).bookmark
+  const depthOpen = canAccessDepth(work.id)
+
+  return (
+    <WorkWorldProvider work={work} bookmark={bookmark} depthOpen={depthOpen}>
+      <WorkWorkspaceBody work={work} />
+    </WorkWorldProvider>
   )
 }

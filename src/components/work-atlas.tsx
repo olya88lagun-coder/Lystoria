@@ -9,11 +9,9 @@ import {
   unlockHint,
 } from "@/lib/unlock-hint"
 import type { Bookmark, Work } from "@/lib/types"
-import { getWorld } from "@/lib/worlds"
-import { MASTER_PLACE_FOG_SRC } from "@/lib/worlds/master-and-margarita"
+import { DEFAULT_PLACE_FOG_SRC } from "@/lib/world-assets"
+import { useWorkWorld } from "@/lib/work-world-context"
 import { cn } from "@/lib/utils"
-
-const DEFAULT_FOG = MASTER_PLACE_FOG_SRC
 
 function eventStamp(unlockedAt: Bookmark, index: number): string {
   if (unlockedAt.kind === "episode") {
@@ -30,7 +28,8 @@ export function WorkAtlas({
   work: Work
   bookmark: Bookmark
 }) {
-  const world = getWorld(work.id)
+  const { ready, payload } = useWorkWorld()
+  const world = payload?.world ?? null
   const pins = useMemo(
     () => (world ? buildAtlasPins(world, bookmark) : []),
     [world, bookmark]
@@ -40,6 +39,14 @@ export function WorkAtlas({
     [world, bookmark]
   )
   const [selectedId, setSelectedId] = useState<string | null>(null)
+
+  if (!ready) {
+    return (
+      <EchoPanel>
+        <p className="text-sm text-[#d7cbb6]">Загружаем атлас…</p>
+      </EchoPanel>
+    )
+  }
 
   if (!world) {
     return (
@@ -56,8 +63,11 @@ export function WorkAtlas({
     pins.find((pin) => pin.unlocked) ??
     null
   const lockedPlaces = pins.filter((pin) => !pin.unlocked).length
-  const fogSrc = world.placeFogSrc ?? DEFAULT_FOG
-  const planeNames = Object.values(world.layerLabels ?? {}).join(" · ")
+  const fogSrc =
+    world.placeFogSrc ?? payload?.placeFogSrc ?? DEFAULT_PLACE_FOG_SRC
+  const planeNames = Object.values(
+    world.layerLabels ?? payload?.layerLabels ?? {}
+  ).join(" · ")
 
   return (
     <EchoPanel className="space-y-8">

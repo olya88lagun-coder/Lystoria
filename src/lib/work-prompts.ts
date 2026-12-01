@@ -1,7 +1,9 @@
+import "server-only"
+
 import type { Bookmark, Work } from "@/lib/types"
 import { getUnlockedWorld } from "@/lib/worlds"
 
-const DEFAULT_COMPANION = [
+export const DEFAULT_COMPANION = [
   "Почему герой поступает именно так?",
   "Задай 3 вопроса по этому месту",
   "Какая мысль здесь главная?",

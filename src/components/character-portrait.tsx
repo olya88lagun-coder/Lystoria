@@ -6,7 +6,7 @@ import {
   type PortraitStyle,
 } from "@/lib/portraits"
 import type { CharacterPortrait } from "@/lib/types"
-import { MASTER_SILHOUETTE_SRC } from "@/lib/worlds/master-and-margarita"
+import { DEFAULT_SILHOUETTE_SRC } from "@/lib/world-assets"
 import { cn } from "@/lib/utils"
 
 type PortraitVisualProps = {
@@ -35,7 +35,7 @@ const sizeClass = {
 export function CharacterPortraitImage({
   unlocked,
   portrait,
-  silhouetteSrc = MASTER_SILHOUETTE_SRC,
+  silhouetteSrc = DEFAULT_SILHOUETTE_SRC,
   active = false,
   className,
   size = "md",
@@ -69,7 +69,7 @@ export function CharacterPortraitNode({
   id,
   unlocked,
   portrait,
-  silhouetteSrc = MASTER_SILHOUETTE_SRC,
+  silhouetteSrc = DEFAULT_SILHOUETTE_SRC,
   style = MASTER_PORTRAIT_STYLE,
   active = false,
   linked = false,

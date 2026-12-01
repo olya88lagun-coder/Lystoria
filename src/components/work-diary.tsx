@@ -7,7 +7,7 @@ import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
-import { getWorld } from "@/lib/worlds"
+import { useWorkWorld } from "@/lib/work-world-context"
 
 export function WorkDiary({
   work,
@@ -17,14 +17,14 @@ export function WorkDiary({
   bookmark: Bookmark
 }) {
   const { state, addNote } = useStore()
+  const { payload } = useWorkWorld()
   const [text, setText] = useState("")
-  const world = getWorld(work.id)
 
   const chapterHint =
     bookmark.kind === "chapter" && bookmark.index > 0
-      ? world?.chapterGuides?.find((g) => g.index === bookmark.index)?.hint
+      ? payload?.chapterGuides?.find((g) => g.index === bookmark.index)?.hint
       : bookmark.kind === "episode" && bookmark.episode > 0
-        ? world?.episodeGuides?.find(
+        ? payload?.episodeGuides?.find(
             (g) =>
               g.season === bookmark.season && g.episode === bookmark.episode
           )?.hint

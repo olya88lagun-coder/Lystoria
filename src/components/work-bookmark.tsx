@@ -7,7 +7,7 @@ import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
-import { getWorld } from "@/lib/worlds"
+import { useWorkWorld } from "@/lib/work-world-context"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
 
 function episodeKey(season: number, episode: number) {
@@ -16,11 +16,11 @@ function episodeKey(season: number, episode: number) {
 
 export function WorkBookmark({ work }: { work: Work }) {
   const { getProgress, setBookmark } = useStore()
+  const { ready, payload } = useWorkWorld()
   const progress = getProgress(work.id)
-  const world = getWorld(work.id)
   const [draft, setDraft] = useState<Bookmark>(() => progress.bookmark)
-  const chapterGuides = world?.chapterGuides ?? []
-  const episodeGuides = world?.episodeGuides ?? []
+  const chapterGuides = payload?.chapterGuides ?? []
+  const episodeGuides = payload?.episodeGuides ?? []
   const maxChapter = chapterGuides.length
     ? Math.max(...chapterGuides.map((g) => g.index))
     : 0
@@ -34,6 +34,14 @@ export function WorkBookmark({ work }: { work: Work }) {
     setDraft(patch)
     setBookmark(work.id, patch)
     void syncBookmarkToServer(work.id, patch)
+  }
+
+  if (!ready && work.hasWorld) {
+    return (
+      <EchoPanel>
+        <p className="text-sm text-[#d7cbb6]">Загружаем сетку закладки…</p>
+      </EchoPanel>
+    )
   }
 
   function saveChapter(index: number) {

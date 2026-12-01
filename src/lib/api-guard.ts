@@ -49,6 +49,13 @@ export const API_ROUTE_POLICIES = {
     rateLimitMessage:
       "Слишком много попыток оплаты. Подождите немного.",
   },
+  world: {
+    id: "world",
+    maxBodyBytes: 8_000,
+    rateLimit: { windowMs: 60_000, maxRequests: 60 },
+    rateLimitMessage:
+      "Слишком много запросов к миру. Подождите немного.",
+  },
 } as const satisfies Record<string, ApiRoutePolicy>
 
 export type ApiRouteId = keyof typeof API_ROUTE_POLICIES

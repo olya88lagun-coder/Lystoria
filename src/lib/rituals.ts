@@ -1,6 +1,6 @@
 import { isUnlocked } from "@/lib/bookmark"
 import type { Bookmark, Work } from "@/lib/types"
-import { getWork, getWorld, works } from "@/lib/worlds"
+import { getWork, works } from "@/lib/works"
 
 export type RitualMotif = {
   id: string
@@ -161,7 +161,7 @@ export function unlockedMotifs(
 ): RitualMotif[] {
   return RITUAL_MOTIFS.filter((motif) => {
     const work = getWork(motif.workId)
-    if (!work?.hasWorld || !getWorld(motif.workId)) return false
+    if (!work?.hasWorld) return false
     const bookmark = bookmarks[motif.workId]
     if (!bookmark) return false
     return isUnlocked(motif.unlockedAt, bookmark)
