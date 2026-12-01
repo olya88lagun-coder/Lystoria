@@ -100,6 +100,7 @@ export function HomeShelf() {
               title={featured.title}
               author={featured.author}
               tone={featured.coverTone ?? "from-[#1a3328] to-[#10241c]"}
+              coverSrc={featured.coverSrc}
               className="relative rotate-2"
             />
           </div>
@@ -151,6 +152,7 @@ export function HomeShelf() {
                       title={work.title}
                       author={work.author}
                       tone={work.coverTone ?? "from-[#10241c] to-[#1a3328]"}
+                      coverSrc={work.coverSrc}
                     />
                   </div>
                   {work.hasWorld ? (

@@ -61,6 +61,7 @@ export function WorkWorkspace({ work }: { work: Work }) {
             title={work.title}
             author={work.author}
             tone={work.coverTone ?? "from-[#1a3328] to-[#10241c]"}
+            coverSrc={work.coverSrc}
             className="max-w-[180px]"
           />
           <div className="space-y-3">

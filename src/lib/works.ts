@@ -10,6 +10,7 @@ export const works: Work[] = [
     country: "Россия",
     genre: "Мистический роман",
     coverTone: "from-[#1a1f3d] via-[#3d2a4a] to-[#c9a227]",
+    coverSrc: "/covers/master-and-margarita.jpg",
     synopsis:
       "Москва 1930-х и роман о Понтии Пилате — два плана, один Воланд. Закрытый мир Эхо ведёт от Патриарших до варьете без спойлеров вперёд.",
     hasWorld: true,

@@ -9,6 +9,8 @@ export type Work = {
   country?: string
   genre?: string
   coverTone?: string
+  /** Curated cover art path, e.g. `/covers/master-and-margarita.jpg`. */
+  coverSrc?: string
   synopsis?: string
   hasWorld?: boolean
 }
