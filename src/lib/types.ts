@@ -67,11 +67,17 @@ export type Relation = {
   unlockedAt: Bookmark
 }
 
+export type PlaceLayer = "moscow" | "pilate"
+
 export type Place = {
   id: string
   name: string
   note?: string
   unlockedAt: Bookmark
+  /** Which story plane the place belongs to. */
+  layer?: PlaceLayer
+  /** Position on the atlas map board, percent 0–100. */
+  map?: { x: number; y: number }
 }
 
 export type TimelineEvent = {
