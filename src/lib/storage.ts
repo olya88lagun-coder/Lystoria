@@ -17,8 +17,12 @@ export const defaultState: AppState = {
   sparks: 0,
 }
 
+const defaultProgressCache = new Map<string, WorkProgress>()
+
 export function defaultWorkProgress(workId: string): WorkProgress {
-  return {
+  const cached = defaultProgressCache.get(workId)
+  if (cached) return cached
+  const created: WorkProgress = {
     workId,
     bookmark: defaultChapterBookmark(0),
     status: "want",
@@ -26,6 +30,8 @@ export function defaultWorkProgress(workId: string): WorkProgress {
     liked: false,
     lastActiveAt: null,
   }
+  defaultProgressCache.set(workId, created)
+  return created
 }
 
 function isBookmark(value: unknown): value is Bookmark {

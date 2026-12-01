@@ -12,11 +12,13 @@ export function WorkBookmark({ work }: { work: Work }) {
   const { getProgress, setBookmark } = useStore()
   const progress = getProgress(work.id)
   const world = getWorld(work.id)
-  const [draft, setDraft] = useState<Bookmark>(progress.bookmark)
+  const [draft, setDraft] = useState<Bookmark>(() => progress.bookmark)
 
+  // Sync only when switching works — do not depend on bookmark object identity
+  // (getProgress may allocate a fresh default each render before first save).
   useEffect(() => {
-    setDraft(progress.bookmark)
-  }, [progress.bookmark])
+    setDraft(getProgress(work.id).bookmark)
+  }, [work.id, getProgress])
 
   function save(patch: Bookmark) {
     setDraft(patch)
