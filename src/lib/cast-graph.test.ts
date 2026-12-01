@@ -5,6 +5,7 @@ import {
   unlockedCharacters,
   unlockedRelations,
 } from "@/lib/cast-graph"
+import { chernobylWorld } from "@/lib/worlds/chernobyl"
 import { masterAndMargaritaWorld } from "@/lib/worlds/master-and-margarita"
 
 const ch = (index: number) =>
@@ -86,5 +87,18 @@ describe("curated portraits", () => {
     expect(masterAndMargaritaWorld.atmosphere?.imageSrc).toMatch(
       /^\/atmospheres\/.+\.jpg$/
     )
+  })
+})
+
+describe("Chernobyl series exemplar visuals", () => {
+  it("gives every Chernobyl character a portrait image", () => {
+    for (const character of chernobylWorld.characters) {
+      expect(character.portrait?.imageSrc).toMatch(
+        /^\/portraits\/chernobyl\/.+\.jpg$/
+      )
+    }
+    expect(chernobylWorld.atmosphere?.imageSrc).toMatch(/^\/atmospheres\/.+\.jpg$/)
+    expect(chernobylWorld.places.every((p) => p.imageSrc)).toBe(true)
+    expect(chernobylWorld.silhouetteSrc).toMatch(/chernobyl\/silhouette/)
   })
 })

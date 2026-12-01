@@ -25,6 +25,8 @@ export const masterAndMargaritaWorld: World = {
     imageSrc: "/atmospheres/master-and-margarita.jpg",
     glow: "rgba(212, 160, 90, 0.16)",
   },
+  silhouetteSrc: MASTER_SILHOUETTE_SRC,
+  placeFogSrc: MASTER_PLACE_FOG_SRC,
   layerLabels: {
     moscow: "Москва",
     pilate: "Ершалаим",

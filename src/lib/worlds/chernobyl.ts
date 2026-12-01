@@ -7,16 +7,31 @@ const ep = (episode: number, label = `S01E0${episode}`): Bookmark => ({
   label,
 })
 
+const portrait = (id: string) =>
+  `/portraits/chernobyl/${id}.jpg` as const
+
+const placeImage = (id: string) =>
+  `/places/chernobyl/${id}.jpg` as const
+
+export const CHERNOBYL_SILHOUETTE_SRC =
+  "/portraits/chernobyl/silhouette.jpg"
+
+export const CHERNOBYL_PLACE_FOG_SRC =
+  "/portraits/chernobyl/silhouette.jpg"
+
 /**
- * HBO «Чернобыль» — Phase 2 series closed-world template.
- * Episode unlocks; axes scale to longer multi-season titles later.
+ * HBO «Чернобыль» — series closed-world exemplar.
+ * Episode unlocks + curated visuals; template for longer multi-season titles.
  */
 export const chernobylWorld: World = {
   workId: "chernobyl",
   atmosphere: {
+    imageSrc: "/atmospheres/chernobyl.jpg",
     tint: "#1a2428",
     glow: "rgba(180, 190, 160, 0.14)",
   },
+  silhouetteSrc: CHERNOBYL_SILHOUETTE_SRC,
+  placeFogSrc: CHERNOBYL_PLACE_FOG_SRC,
   layerLabels: {
     plant: "АЭС",
     pripyat: "Припять",
@@ -27,30 +42,30 @@ export const chernobylWorld: World = {
       season: 1,
       episode: 1,
       label: "S01E01. 1:23:45",
-      hint: "Ночь взрыва: блок управления, Дятлов, первые пожарные и Припять ещё не эвакуирована.",
+      hint: "Ночь взрыва: блок управления, Дятлов, первые пожарные; Припять ещё смотрит на зарево.",
     },
     {
       season: 1,
       episode: 2,
-      label: "S01E02. Please Remain Calm",
+      label: "S01E02. Сохраняйте спокойствие",
       hint: "Легасов и Щербина прибывают; учёные спорят о графите и масштабе, пока город дышит пеплом.",
     },
     {
       season: 1,
       episode: 3,
-      label: "S01E03. Open Wide, O Earth",
+      label: "S01E03. Откройся, земля",
       hint: "Шахтёры, могильник и цена «сдерживания» — земля принимает то, что нельзя показать.",
     },
     {
       season: 1,
       episode: 4,
-      label: "S01E04. The Happiness of All Mankind",
+      label: "S01E04. Счастье всего человечества",
       hint: "Ликвидаторы, зачистка и звери; человечность сталкивается с приказом.",
     },
     {
       season: 1,
       episode: 5,
-      label: "S01E05. Vichnaya Pamyat",
+      label: "S01E05. Вічная пам'ять",
       hint: "Суд, правда о эксперименте и память — кто виноват и что остаётся после цифр.",
     },
   ],
@@ -63,6 +78,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Мужчина средних лет, жёсткий взгляд, редкие волосы, лабораторный халат поверх рубашки, тень пультовой.",
+        imageSrc: portrait("dyatlov"),
         accent: "ink",
         motif: "spectacles",
       },
@@ -75,6 +91,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Молодая женщина, тёмные волосы, тревожные глаза, пальто поверх простого платья, ночь Припяти.",
+        imageSrc: portrait("lyudmilla"),
         accent: "mist",
         motif: "cloak",
       },
@@ -87,6 +104,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Молодой пожарный, коротко стрижен, копоть на лице, каска и куртка, усталая решимость.",
+        imageSrc: portrait("vasily"),
         accent: "ember",
         motif: "mask",
       },
@@ -99,6 +117,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Учёный 50-х, очки, седеющие волосы, мятый костюм, блокнот, взгляд человека, который считает риск.",
+        imageSrc: portrait("legasov"),
         accent: "ochre",
         motif: "spectacles",
       },
@@ -111,6 +130,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Плотный чиновник, седые волосы, жёсткая челюсть, тёмное пальто, привычка командовать.",
+        imageSrc: portrait("shcherbina"),
         accent: "blood",
         motif: "hat",
       },
@@ -123,6 +143,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Женщина-учёный, короткие светлые волосы, острый взгляд, практичный пиджак, папка с расчётами.",
+        imageSrc: portrait("khomyuk"),
         accent: "gold",
         motif: "quill",
       },
@@ -135,6 +156,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Коренастый шахтёр, угольная пыль на лице, каска с фонарём, насмешливая усталость.",
+        imageSrc: portrait("miners-lead"),
         accent: "ink",
         motif: "hat",
       },
@@ -147,6 +169,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Молодой солдат в свинцовом фартуке и респираторе, глаза над маской, секунды на крыше.",
+        imageSrc: portrait("liquidator"),
         accent: "mist",
         motif: "mask",
       },
@@ -159,6 +182,7 @@ export const chernobylWorld: World = {
       portrait: {
         description:
           "Мужчина с фирменной отметиной на лбу, серый костюм, сдержанное лицо власти на трибуне.",
+        imageSrc: portrait("gorbachev"),
         accent: "ochre",
         motif: "crown",
       },
@@ -222,6 +246,7 @@ export const chernobylWorld: World = {
       unlockedAt: ep(1),
       layer: "plant",
       map: { x: 32, y: 40 },
+      imageSrc: placeImage("control-room"),
     },
     {
       id: "reactor-roof",
@@ -230,6 +255,7 @@ export const chernobylWorld: World = {
       unlockedAt: ep(1),
       layer: "plant",
       map: { x: 48, y: 28 },
+      imageSrc: placeImage("reactor-roof"),
     },
     {
       id: "pripyat-bridge",
@@ -238,6 +264,7 @@ export const chernobylWorld: World = {
       unlockedAt: ep(1),
       layer: "pripyat",
       map: { x: 72, y: 48 },
+      imageSrc: placeImage("pripyat-bridge"),
     },
     {
       id: "hospital",
@@ -246,6 +273,7 @@ export const chernobylWorld: World = {
       unlockedAt: ep(2),
       layer: "pripyat",
       map: { x: 78, y: 68 },
+      imageSrc: placeImage("hospital"),
     },
     {
       id: "moscow-office",
@@ -254,6 +282,7 @@ export const chernobylWorld: World = {
       unlockedAt: ep(2),
       layer: "power",
       map: { x: 22, y: 70 },
+      imageSrc: placeImage("moscow-office"),
     },
     {
       id: "mine-tunnel",
@@ -262,6 +291,7 @@ export const chernobylWorld: World = {
       unlockedAt: ep(3),
       layer: "plant",
       map: { x: 40, y: 62 },
+      imageSrc: placeImage("mine-tunnel"),
     },
     {
       id: "trial-hall",
@@ -270,6 +300,7 @@ export const chernobylWorld: World = {
       unlockedAt: ep(5),
       layer: "power",
       map: { x: 58, y: 78 },
+      imageSrc: placeImage("trial-hall"),
     },
   ],
   timeline: [

@@ -46,6 +46,10 @@ export type World = {
   workId: string
   /** Thematic background on the work page (closed worlds only). */
   atmosphere?: WorldAtmosphere
+  /** Locked cast silhouette for this world. */
+  silhouetteSrc?: string
+  /** Fog placeholder for locked atlas places. */
+  placeFogSrc?: string
   chapterGuides?: ChapterGuide[]
   /** Ordered episode grid for series closed worlds. */
   episodeGuides?: EpisodeGuide[]

@@ -13,6 +13,8 @@ import { getWorld } from "@/lib/worlds"
 import { MASTER_PLACE_FOG_SRC } from "@/lib/worlds/master-and-margarita"
 import { cn } from "@/lib/utils"
 
+const DEFAULT_FOG = MASTER_PLACE_FOG_SRC
+
 function eventStamp(unlockedAt: Bookmark, index: number): string {
   if (unlockedAt.kind === "episode") {
     return `S${String(unlockedAt.season).padStart(2, "0")}E${String(unlockedAt.episode).padStart(2, "0")}`
@@ -54,7 +56,7 @@ export function WorkAtlas({
     pins.find((pin) => pin.unlocked) ??
     null
   const lockedPlaces = pins.filter((pin) => !pin.unlocked).length
-  const fogSrc = MASTER_PLACE_FOG_SRC
+  const fogSrc = world.placeFogSrc ?? DEFAULT_FOG
   const planeNames = Object.values(world.layerLabels ?? {}).join(" · ")
 
   return (

@@ -59,6 +59,7 @@ export function WorkCast({
 
   const selected: CastGraphNode | null =
     graph.nodes.find((n) => n.id === selectedId) ?? null
+  const silhouetteSrc = world.silhouetteSrc
   const selectedEdges =
     selected?.unlocked
       ? graph.edges.filter(
@@ -129,6 +130,7 @@ export function WorkCast({
                 id={node.id}
                 unlocked={node.unlocked}
                 portrait={node.portrait}
+                silhouetteSrc={silhouetteSrc}
                 active={selectedId === node.id}
                 size="hero"
                 alt={node.name}
@@ -237,6 +239,7 @@ export function WorkCast({
                       id={node.id}
                       unlocked={node.unlocked}
                       portrait={node.portrait}
+                      silhouetteSrc={silhouetteSrc}
                       active={active}
                       linked={linked}
                     />
@@ -269,6 +272,7 @@ export function WorkCast({
                   id={`panel-${selected.id}`}
                   unlocked
                   portrait={selected.portrait}
+                  silhouetteSrc={silhouetteSrc}
                   active
                   size="hero"
                   alt={selected.name}
@@ -307,6 +311,7 @@ export function WorkCast({
                               id={`edge-${other.id}`}
                               unlocked
                               portrait={other.portrait}
+                              silhouetteSrc={silhouetteSrc}
                               size="sm"
                               alt={other.name}
                             />
@@ -334,6 +339,7 @@ export function WorkCast({
                 <CharacterPortraitImage
                   id={`locked-${selected.id}`}
                   unlocked={false}
+                  silhouetteSrc={silhouetteSrc}
                   size="hero"
                   className="max-h-56 border border-dashed border-white/15"
                 />

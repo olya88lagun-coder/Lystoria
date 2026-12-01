@@ -12,6 +12,8 @@ type PortraitVisualProps = {
   id: string
   unlocked: boolean
   portrait?: CharacterPortrait
+  /** World-specific locked silhouette; falls back to Master exemplar. */
+  silhouetteSrc?: string
   active?: boolean
   linked?: boolean
   className?: string
@@ -30,6 +32,7 @@ const sizeClass = {
 export function CharacterPortraitImage({
   unlocked,
   portrait,
+  silhouetteSrc = MASTER_SILHOUETTE_SRC,
   active = false,
   className,
   size = "md",
@@ -38,7 +41,7 @@ export function CharacterPortraitImage({
   const src =
     unlocked && portrait?.imageSrc
       ? portrait.imageSrc
-      : MASTER_SILHOUETTE_SRC
+      : silhouetteSrc
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -63,12 +66,14 @@ export function CharacterPortraitNode({
   id,
   unlocked,
   portrait,
+  silhouetteSrc = MASTER_SILHOUETTE_SRC,
   active = false,
   linked = false,
 }: {
   id: string
   unlocked: boolean
   portrait?: CharacterPortrait
+  silhouetteSrc?: string
   active?: boolean
   linked?: boolean
 }) {
@@ -78,7 +83,7 @@ export function CharacterPortraitNode({
   const imageHref =
     unlocked && portrait?.imageSrc
       ? portrait.imageSrc
-      : MASTER_SILHOUETTE_SRC
+      : silhouetteSrc
 
   if (portrait?.imageSrc || !unlocked) {
     const clipId = `cast-clip-${id}`
@@ -165,6 +170,7 @@ export function CharacterPortraitMark(props: PortraitVisualProps) {
         id={props.id}
         unlocked={props.unlocked}
         portrait={props.portrait}
+        silhouetteSrc={props.silhouetteSrc}
         active={props.active}
         linked={props.linked}
       />
