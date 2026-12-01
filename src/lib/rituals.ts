@@ -115,11 +115,25 @@ export const RITUAL_MOTIFS: RitualMotif[] = [
     unlockedAt: { kind: "chapter", index: 1, label: "Глава 1" },
   },
   {
+    id: "bt-family",
+    workId: "beartown",
+    word: "Кухня",
+    prompt: "Что в доме Андерссонов звучит громче хоккея — любовь или долг?",
+    unlockedAt: { kind: "chapter", index: 3, label: "Глава 3" },
+  },
+  {
     id: "bt-club",
     workId: "beartown",
     word: "Клуб",
     prompt: "Чью боль город слышит громче — звезды или человека без свитера?",
     unlockedAt: { kind: "chapter", index: 12, label: "Глава 12" },
+  },
+  {
+    id: "bt-silence",
+    workId: "beartown",
+    word: "Молчание",
+    prompt: "Какое молчание в углу для вас удобное — и чья это цена?",
+    unlockedAt: { kind: "chapter", index: 20, label: "Глава 20" },
   },
   {
     id: "fr-sofa",
@@ -143,6 +157,30 @@ export const RITUAL_MOTIFS: RitualMotif[] = [
       season: 1,
       episode: 6,
       label: "S01E06",
+    },
+  },
+  {
+    id: "fr-list",
+    workId: "friends",
+    word: "Список",
+    prompt: "Что бы вы написали в списке плюсов и минусов о человеке, которого любите?",
+    unlockedAt: {
+      kind: "episode",
+      season: 2,
+      episode: 8,
+      label: "S02E08",
+    },
+  },
+  {
+    id: "fr-beach",
+    workId: "friends",
+    word: "Пляж",
+    prompt: "Какую правду легче сказать у моря, чем в Central Perk?",
+    unlockedAt: {
+      kind: "episode",
+      season: 3,
+      episode: 22,
+      label: "S03E22",
     },
   },
 ]

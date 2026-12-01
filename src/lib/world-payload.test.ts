@@ -56,14 +56,22 @@ describe("buildWorldPayload", () => {
       }
     )
 
-    expect(payload.episodeGuides).toHaveLength(24)
+    expect(payload.episodeGuides.length).toBeGreaterThan(24)
     expect(
-      payload.episodeGuides.find((g) => g.episode === 2)?.hint.length
+      payload.episodeGuides.find((g) => g.season === 1 && g.episode === 2)?.hint
+        .length
     ).toBeGreaterThan(0)
-    expect(payload.episodeGuides.find((g) => g.episode === 24)?.hint).toBe("")
-    expect(payload.world?.episodeGuides?.find((g) => g.episode === 24)?.hint).toBe(
-      ""
-    )
+    expect(
+      payload.episodeGuides.find((g) => g.season === 1 && g.episode === 24)?.hint
+    ).toBe("")
+    expect(
+      payload.world?.episodeGuides?.find(
+        (g) => g.season === 1 && g.episode === 24
+      )?.hint
+    ).toBe("")
+    expect(
+      payload.episodeGuides.find((g) => g.season === 2 && g.episode === 1)?.hint
+    ).toBe("")
   })
 
   it("redacts locked character identity even when access is owned", () => {

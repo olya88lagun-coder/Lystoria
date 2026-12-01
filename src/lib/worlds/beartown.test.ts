@@ -6,12 +6,16 @@ const ch = (index: number) =>
   ({ kind: "chapter" as const, index, label: `Глава ${index}` })
 
 describe("Beartown closed world", () => {
-  it("marks Медвежий угол as a book closed world", () => {
+  it("marks Медвежий угол as a dense book closed world", () => {
     const work = getWork("beartown")
+    const world = getWorld("beartown")
     expect(work?.title).toBe("Медвежий угол")
     expect(work?.kind).toBe("book")
     expect(work?.hasWorld).toBe(true)
-    expect(getWorld("beartown")?.chapterGuides?.length).toBeGreaterThan(5)
+    expect(world?.chapterGuides?.length).toBeGreaterThanOrEqual(16)
+    expect(world?.timeline.length).toBeGreaterThanOrEqual(12)
+    expect(world?.confusionNodes.length).toBeGreaterThanOrEqual(6)
+    expect(world?.placeFogSrc).toMatch(/atmospheres\/beartown/)
   })
 
   it("unlocks club pressure before the night fracture", () => {
@@ -20,6 +24,11 @@ describe("Beartown closed world", () => {
     expect(early.confusionNodes.some((n) => n.id === "what-happened-night")).toBe(
       false
     )
+    const mid = getUnlockedWorld("beartown", ch(12))
+    expect(mid.confusionNodes.some((n) => n.id === "what-happened-night")).toBe(
+      true
+    )
+    expect(mid.timeline.some((t) => t.id === "fracture")).toBe(true)
   })
 
   it("serves Beartown companion chips by chapter", () => {

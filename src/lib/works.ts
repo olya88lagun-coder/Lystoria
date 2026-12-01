@@ -78,7 +78,7 @@ export const works: Work[] = [
     coverTone: "from-[#1c1520] via-[#3a2a45] to-[#d4a05a]",
     coverSrc: "/covers/friends.jpg",
     synopsis:
-      "Шестеро в Нью-Йорке и оранжевый диван. Закрытый мир сезона 1: Central Perk, квартиры и лёгкий разговор без спойлеров сезонов вперёд.",
+      "Шестеро в Нью-Йорке и оранжевый диван. Закрытый мир сезонов 1–3: Central Perk, квартиры и закладка SxxExx без спойлеров вперёд.",
     hasWorld: true,
   },
 ]

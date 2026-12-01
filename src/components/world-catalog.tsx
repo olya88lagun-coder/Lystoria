@@ -56,20 +56,21 @@ export function WorldCatalog() {
     <div className="space-y-8">
       <EchoPanel className="space-y-3">
         <p className="text-sm uppercase tracking-[0.22em] text-[#d4a05a]/90">
-          Каталог миров
+          Личная библиотека
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-4xl text-[#f4efe4] sm:text-5xl">
-          Закрытые миры Эхо
+          Каталог миров Эхо
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85 sm:text-base">
-          Полка — ваши закладки. Каталог — курируемые миры. На личном этапе
-          открыты МиМ, «Медвежий угол» и «Друзья»; «Чернобыль» — через демо-оплату.
+          Полка — ваши закладки. Здесь — курируемые миры для себя: МиМ,
+          «Чернобыль», «Медвежий угол» и «Друзья» уже открыты. «Скоро» — очередь
+          на следующие тайтлы, без запуска в массы.
         </p>
         <Link
-          href="/plans"
+          href="/"
           className="inline-flex rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c] transition hover:bg-[#e0b36f]"
         >
-          Смотреть планы
+          К полке
         </Link>
       </EchoPanel>
 

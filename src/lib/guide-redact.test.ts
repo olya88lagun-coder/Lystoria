@@ -30,8 +30,15 @@ describe("guide redact", () => {
       label: "S01E02",
     })
 
-    expect(guides).toHaveLength(24)
-    expect(guides.find((g) => g.episode === 2)?.hint.length).toBeGreaterThan(0)
-    expect(guides.find((g) => g.episode === 24)?.hint).toBe("")
+    expect(guides.length).toBeGreaterThan(24)
+    expect(
+      guides.find((g) => g.season === 1 && g.episode === 2)?.hint.length
+    ).toBeGreaterThan(0)
+    expect(
+      guides.find((g) => g.season === 1 && g.episode === 24)?.hint
+    ).toBe("")
+    expect(
+      guides.find((g) => g.season === 2 && g.episode === 1)?.hint
+    ).toBe("")
   })
 })

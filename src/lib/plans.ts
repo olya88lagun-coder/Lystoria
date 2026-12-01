@@ -44,7 +44,7 @@ export function getPlan(id: string): PlanOffer | undefined {
   return PLAN_OFFERS.find((plan) => plan.id === id)
 }
 
-/** Worlds still gifted in personal beta without checkout. */
+/** Worlds gifted for personal library use without checkout. */
 export function personalBetaWorldIds(): string[] {
-  return ["master-and-margarita", "beartown", "friends"]
+  return ["master-and-margarita", "chernobyl", "beartown", "friends"]
 }

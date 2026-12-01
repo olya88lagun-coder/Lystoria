@@ -28,13 +28,13 @@ describe("world access", () => {
     expect(canUseClosedDepth(resolved)).toBe(true)
   })
 
-  it("seeds personal beta for gifted worlds, not Chernobyl", () => {
+  it("seeds personal library grants for all live closed worlds", () => {
     const grants = personalBetaGrants()
     expect(Object.keys(grants).sort()).toEqual(personalBetaWorldIds().sort())
     expect(grants["master-and-margarita"]?.source).toBe("personal-beta")
     expect(grants.beartown?.source).toBe("personal-beta")
     expect(grants.friends?.source).toBe("personal-beta")
-    expect(grants.chernobyl).toBeUndefined()
+    expect(grants.chernobyl?.source).toBe("personal-beta")
   })
 })
 

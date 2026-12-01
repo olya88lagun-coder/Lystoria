@@ -133,6 +133,14 @@ const BEARTOWN_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] =
       ],
     },
     {
+      minChapter: 10,
+      prompts: [
+        "Чей слух громче факта в баре и на арене?",
+        "Что меняется в доме Андерссонов после ночи?",
+        "Где город уже выбирает сторону молча?",
+      ],
+    },
+    {
       minChapter: 12,
       prompts: [
         "Кому в городе легче поверить — и почему?",
@@ -140,13 +148,23 @@ const BEARTOWN_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] =
         "Где хоккей мешает слышать человека?",
       ],
     },
+    {
+      minChapter: 18,
+      prompts: [
+        "Чью боль угол согласен слышать?",
+        "Сколько стоит удобное молчание?",
+        "Что останется от клуба, если убрать свитера?",
+      ],
+    },
   ]
 
-const FRIENDS_COMPANION_BY_EPISODE: {
+const FRIENDS_COMPANION_BY_STAGE: {
+  season: number
   minEpisode: number
   prompts: string[]
 }[] = [
   {
+    season: 1,
     minEpisode: 1,
     prompts: [
       "Почему Рэйчел остаётся у Моники?",
@@ -155,6 +173,7 @@ const FRIENDS_COMPANION_BY_EPISODE: {
     ],
   },
   {
+    season: 1,
     minEpisode: 3,
     prompts: [
       "Кому вы больше верите в истории с воровством?",
@@ -163,6 +182,7 @@ const FRIENDS_COMPANION_BY_EPISODE: {
     ],
   },
   {
+    season: 1,
     minEpisode: 6,
     prompts: [
       "Что Джоуи понимает лучше остальных?",
@@ -171,6 +191,7 @@ const FRIENDS_COMPANION_BY_EPISODE: {
     ],
   },
   {
+    season: 1,
     minEpisode: 12,
     prompts: [
       "Где лояльность друзей сильнее романтики?",
@@ -179,6 +200,7 @@ const FRIENDS_COMPANION_BY_EPISODE: {
     ],
   },
   {
+    season: 1,
     minEpisode: 18,
     prompts: [
       "Кто блефует за покерным столом — и в жизни?",
@@ -187,6 +209,7 @@ const FRIENDS_COMPANION_BY_EPISODE: {
     ],
   },
   {
+    season: 1,
     minEpisode: 24,
     prompts: [
       "Что меняет знание Рэйчел о чувствах Росса?",
@@ -194,7 +217,65 @@ const FRIENDS_COMPANION_BY_EPISODE: {
       "С кем из шестерых спорить после финала?",
     ],
   },
+  {
+    season: 2,
+    minEpisode: 1,
+    prompts: [
+      "Как круг встречает Джули — и что это говорит о Рэйчел?",
+      "Где ревность друзей громче их заботы?",
+      "Что Росс уже выбрал — а что только прячет?",
+    ],
+  },
+  {
+    season: 2,
+    minEpisode: 7,
+    prompts: [
+      "Что меняет знание Росса о чувствах Рэйчел?",
+      "Список плюсов и минусов — любовь или трусость?",
+      "С кем из шестерых вам ближе поспорить во втором сезоне?",
+    ],
+  },
+  {
+    season: 2,
+    minEpisode: 17,
+    prompts: [
+      "Ричард — зрелость Моники или её побег?",
+      "Чем взрослый роман отличается от круга на диване?",
+      "Где шутка Чендлера уже не спасает Эдди?",
+    ],
+  },
+  {
+    season: 3,
+    minEpisode: 5,
+    prompts: [
+      "Что семья Фиби делает с кругом друзей?",
+      "Где флэшбек объясняет сегодняшние шутки?",
+      "Кто из шестерых взрослеет быстрее сюжета?",
+    ],
+  },
+  {
+    season: 3,
+    minEpisode: 16,
+    prompts: [
+      "Где после разрыва кончается шутка?",
+      "Чью сторону круг выбирает — и надо ли выбирать?",
+      "Что больница и пляж делают с масками друзей?",
+    ],
+  },
+  {
+    season: 3,
+    minEpisode: 22,
+    prompts: [
+      "Что пляж снимает с Росса и Рэйчел?",
+      "Где помощь друзей становится слишком близкой?",
+      "Какой момент разрыва вы унесёте без спойлеров дальше?",
+    ],
+  },
 ]
+
+function friendsStageKey(season: number, episode: number) {
+  return season * 100 + episode
+}
 
 export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
   if (work.id === "master-and-margarita") {
@@ -219,10 +300,13 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
     return matched?.prompts ?? DEFAULT_COMPANION
   }
   if (work.id === "friends") {
-    const episode = bookmark.kind === "episode" ? bookmark.episode : 0
-    const matched = [...FRIENDS_COMPANION_BY_EPISODE]
+    if (bookmark.kind !== "episode") return DEFAULT_COMPANION
+    const key = friendsStageKey(bookmark.season, bookmark.episode)
+    const matched = [...FRIENDS_COMPANION_BY_STAGE]
       .reverse()
-      .find((row) => episode >= row.minEpisode)
+      .find(
+        (row) => key >= friendsStageKey(row.season, row.minEpisode)
+      )
     return matched?.prompts ?? DEFAULT_COMPANION
   }
   return DEFAULT_COMPANION
