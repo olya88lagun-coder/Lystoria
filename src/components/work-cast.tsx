@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type PointerEvent } from "react"
 import {
+  CharacterPortraitImage,
   CharacterPortraitMark,
   CharacterPortraitNode,
 } from "@/components/character-portrait"
@@ -90,15 +91,15 @@ export function WorkCast({
   }
 
   return (
-    <div className="space-y-6 rounded-[2rem] border border-white/10 bg-white/5 p-4 sm:p-6">
+    <div className="space-y-8 rounded-[2rem] border border-white/10 bg-white/5 p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-3 px-2">
         <div>
           <h3 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
             Герои и связи
           </h3>
           <p className="mt-1 text-sm text-[#d7cbb6]/75">
-            Портреты в стиле мира. Силуэты — ещё за закладкой; тяните узлы и
-            выбирайте открытых.
+            Портреты по описанию внешности. Силуэты ждут закладку; граф показывает
+            открытые связи.
           </p>
         </div>
         {graph.lockedCharacters > 0 && (
@@ -107,6 +108,35 @@ export function WorkCast({
           </span>
         )}
       </div>
+
+      <section className="space-y-3 px-1">
+        <h4 className="text-sm uppercase tracking-[0.18em] text-[#d4a05a]/85">
+          Галерея
+        </h4>
+        <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6">
+          {graph.nodes.map((node) => (
+            <button
+              key={`gallery-${node.id}`}
+              type="button"
+              onClick={() => setSelectedId(node.id)}
+              className="group text-left transition"
+            >
+              <CharacterPortraitImage
+                id={node.id}
+                unlocked={node.unlocked}
+                portrait={node.portrait}
+                active={selectedId === node.id}
+                size="hero"
+                alt={node.name}
+                className="border border-white/10 shadow-[0_12px_40px_rgba(0,0,0,0.35)] transition group-hover:border-[#d4a05a]/40"
+              />
+              <span className="mt-2 block text-center text-xs text-[#d7cbb6]">
+                {node.unlocked ? node.name : "В тени"}
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {graph.nodes.length === 0 ? (
         <p className="px-2 text-sm text-[#d7cbb6]/70">
@@ -203,7 +233,7 @@ export function WorkCast({
                     />
                     {node.unlocked && (
                       <text
-                        y={42}
+                        y={44}
                         textAnchor="middle"
                         fill="#f4efe4"
                         style={{ fontSize: 12, fontWeight: 500 }}
@@ -226,24 +256,24 @@ export function WorkCast({
           <aside className="rounded-[1.5rem] border border-white/10 bg-black/20 p-5">
             {selected?.unlocked ? (
               <div className="space-y-4">
-                <div className="flex items-start gap-3">
-                  <CharacterPortraitMark
-                    id={`panel-${selected.id}`}
-                    unlocked
-                    portrait={selected.portrait}
-                    active
-                    size={72}
-                  />
-                  <div>
-                    <h4 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
-                      {selected.name}
-                    </h4>
-                    {selected.role && (
-                      <p className="mt-1 text-sm text-[#d4a05a]/90">
-                        {selected.role}
-                      </p>
-                    )}
-                  </div>
+                <CharacterPortraitImage
+                  id={`panel-${selected.id}`}
+                  unlocked
+                  portrait={selected.portrait}
+                  active
+                  size="hero"
+                  alt={selected.name}
+                  className="max-h-64 border border-white/10"
+                />
+                <div>
+                  <h4 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
+                    {selected.name}
+                  </h4>
+                  {selected.role && (
+                    <p className="mt-1 text-sm text-[#d4a05a]/90">
+                      {selected.role}
+                    </p>
+                  )}
                 </div>
                 {selected.portrait?.description && (
                   <p className="text-sm leading-relaxed text-[#d7cbb6]/85">
@@ -268,7 +298,8 @@ export function WorkCast({
                               id={`edge-${other.id}`}
                               unlocked
                               portrait={other.portrait}
-                              size={36}
+                              size="sm"
+                              alt={other.name}
                             />
                             <span>
                               <span className="text-[#d4a05a]">
@@ -291,10 +322,11 @@ export function WorkCast({
               </div>
             ) : selected ? (
               <div className="space-y-3">
-                <CharacterPortraitMark
+                <CharacterPortraitImage
                   id={`locked-${selected.id}`}
                   unlocked={false}
-                  size={72}
+                  size="hero"
+                  className="max-h-56 border border-dashed border-white/15"
                 />
                 <h4 className="font-[family-name:var(--font-display)] text-xl text-[#f4efe4]">
                   В тени
@@ -306,8 +338,7 @@ export function WorkCast({
               </div>
             ) : (
               <p className="text-sm leading-relaxed text-[#d7cbb6]/80">
-                Выберите героя — справа портрет по кураторскому описанию и
-                связи. Пунктирные силуэты ждут закладку.
+                Выберите героя в галерее или на графе — справа портрет и связи.
               </p>
             )}
 

@@ -71,11 +71,14 @@ describe("cast graph unlock", () => {
 })
 
 describe("curated portraits", () => {
-  it("gives every Master and Margarita character a portrait brief", () => {
+  it("gives every Master and Margarita character a portrait brief and image", () => {
     for (const character of masterAndMargaritaWorld.characters) {
       expect(character.portrait?.description.length).toBeGreaterThan(12)
       expect(character.portrait?.accent).toBeTruthy()
       expect(character.portrait?.motif).toBeTruthy()
+      expect(character.portrait?.imageSrc).toMatch(
+        /^\/portraits\/master-and-margarita\/.+\.jpg$/
+      )
     }
   })
 })

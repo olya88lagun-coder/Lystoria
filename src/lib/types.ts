@@ -31,11 +31,13 @@ export type World = {
 
 /** Curated portrait brief for a world — one visual language per World. */
 export type CharacterPortrait = {
-  /** Human description used for curation / future image gen. */
+  /** Appearance text used to author the illustration prompt. */
   description: string
-  /** Shared world palette token. */
+  /** Public path to curated image, e.g. `/portraits/<world>/woland.jpg`. */
+  imageSrc?: string
+  /** Shared world palette token (SVG fallback / accents). */
   accent: "ink" | "ochre" | "ember" | "mist" | "blood" | "gold"
-  /** Motif revealed after unlock; locked nodes use a generic silhouette. */
+  /** Motif for SVG fallback when imageSrc is missing. */
   motif: "cloak" | "hat" | "cat" | "crown" | "quill" | "wing" | "mask" | "spectacles"
 }
 

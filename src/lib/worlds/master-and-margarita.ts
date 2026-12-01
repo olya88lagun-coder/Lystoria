@@ -6,6 +6,12 @@ const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   label,
 })
 
+const portrait = (id: string) =>
+  `/portraits/master-and-margarita/${id}.jpg` as const
+
+export const MASTER_SILHOUETTE_SRC =
+  "/portraits/master-and-margarita/silhouette.jpg"
+
 export const masterAndMargaritaWorld: World = {
   workId: "master-and-margarita",
   chapterGuides: [
@@ -118,7 +124,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Плотная фигура в пенсне, редакторский пиджак, уверенный скептик у пруда.",
+          "Плотный мужчина средних лет, круглое лицо, аккуратная борода, круглые пенсне, тёмный пиджак редактора 1930-х.",
+        imageSrc: portrait("berlioz"),
         accent: "ink",
         motif: "spectacles",
       },
@@ -130,7 +137,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Молодой поэт с растрёпанными волосами, бумажный блокнот, беспокойный взгляд.",
+          "Молодой поэт около 25, тёмные растрёпанные волосы, беспокойные глаза, худые черты, потёртый пиджак, блокнот у груди.",
+        imageSrc: portrait("ivan"),
         accent: "mist",
         motif: "quill",
       },
@@ -142,7 +150,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Иностранный профессор в тёмном плаще, разные глаза, улыбка знающего гостя.",
+          "Иностранный профессор 40–50 лет, разные глаза, тонкая улыбка, тёмный плащ поверх костюма, седина у висков.",
+        imageSrc: portrait("woland"),
         accent: "ochre",
         motif: "cloak",
       },
@@ -154,7 +163,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Длинный клетчатый костюм, треснувшее пенсне, насмешливый регент.",
+          "Очень высокий худой мужчина, треснувшее пенсне, насмешливая ухмылка, клетчатый пиджак, жокейская кепка.",
+        imageSrc: portrait("korovyev"),
         accent: "ember",
         motif: "hat",
       },
@@ -166,7 +176,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Огромный чёрный кот в галстуке-бабочке, с пистолетом и ухмылкой.",
+          "Огромный антропоморфный чёрный кот, белая рубашка и бабочка, жёлто-зелёные глаза, озорная ухмылка.",
+        imageSrc: portrait("behemoth"),
         accent: "ink",
         motif: "cat",
       },
@@ -178,7 +189,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(2),
       portrait: {
         description:
-          "Римский прокуратор в белом плаще с кровавой подкладкой, усталый профиль.",
+          "Римский прокуратор, усталое лицо с морщинами, короткие седеющие волосы, белый плащ с пунцовой подкладкой поверх доспеха.",
+        imageSrc: portrait("pilate"),
         accent: "blood",
         motif: "crown",
       },
@@ -190,7 +202,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(2),
       portrait: {
         description:
-          "Худой странник в истёртом хитоне, светлый взгляд, синяк от удара.",
+          "Худой молодой человек, синяк на щеке, мягкий взгляд, светло-каштановые волосы и борода, истёртый хитон.",
+        imageSrc: portrait("yeshua"),
         accent: "gold",
         motif: "wing",
       },
@@ -202,7 +215,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(13),
       portrait: {
         description:
-          "Человек в шапочке, с рукописью и пепельным лицом после сожжённого романа.",
+          "Исхудалый мужчина 35–40 лет, пепельное лицо, чёрная шапочка с буквой М, тёмный плащ, свиток рукописи.",
+        imageSrc: portrait("master"),
         accent: "mist",
         motif: "quill",
       },
@@ -214,7 +228,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(19),
       portrait: {
         description:
-          "Тёмные волосы, чёрная мантия ведьмы, решительный взгляд влюблённой.",
+          "Красивая женщина с тёмными волнистыми волосами, решительный взгляд, чёрная мантия ведьмы с высоким воротом.",
+        imageSrc: portrait("margarita"),
         accent: "ember",
         motif: "cloak",
       },
@@ -226,7 +241,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(18),
       portrait: {
         description:
-          "Рыжий, коренастый, с клыком и убийственно спокойной улыбкой.",
+          "Коренастый рыжий мужчина, огненная борода, клык в спокойной улыбке, косой взгляд, рыжеватый плащ.",
+        imageSrc: portrait("azazello"),
         accent: "blood",
         motif: "mask",
       },
@@ -238,7 +254,8 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(19),
       portrait: {
         description:
-          "Рыжая вампирша с шрамом на шее, служанка балконных теней.",
+          "Рыжие волнистые волосы, бледная кожа, шрам на шее, зеленоватые глаза, тёмное платье служанки с высоким воротом.",
+        imageSrc: portrait("hella"),
         accent: "gold",
         motif: "wing",
       },
