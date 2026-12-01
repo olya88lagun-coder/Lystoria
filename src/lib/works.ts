@@ -33,11 +33,12 @@ export const works: Work[] = [
     title: "Чернобыль",
     author: "Крейг Мейзин",
     year: 2019,
-    country: "США",
+    country: "США / Великобритания",
     genre: "Историческая драма",
     coverTone: "from-[#1c2a33] via-[#3d4f5c] to-[#9aa5ad]",
-    synopsis: "Мини-сериал о аварии. Закладка по сериям — без закрытого мира.",
-    hasWorld: false,
+    synopsis:
+      "Пять серий о ночи взрыва и цене правды. Закрытый мир Эхо ведёт по сериям: станция, Припять и власть — без спойлеров вперёд.",
+    hasWorld: true,
   },
   {
     id: "little-prince",

@@ -53,8 +53,37 @@ export function normalizeBookmarkForWork(
 
   if (work.kind === "series") {
     if (bookmark.kind !== "episode") return null
-    if (bookmark.season < 1 || bookmark.episode < 1) return null
-    if (bookmark.season > 50 || bookmark.episode > 100) return null
+    if (bookmark.season < 1 || bookmark.season > 50) return null
+    if (bookmark.episode < 0 || bookmark.episode > 100) return null
+    const world = getWorld(workId)
+    if (world?.episodeGuides?.length) {
+      if (bookmark.episode === 0) {
+        return {
+          kind: "episode",
+          season: bookmark.season,
+          episode: 0,
+          label: "Начало",
+        }
+      }
+      const guide = world.episodeGuides.find(
+        (g) => g.season === bookmark.season && g.episode === bookmark.episode
+      )
+      if (!guide) return null
+      return {
+        kind: "episode",
+        season: guide.season,
+        episode: guide.episode,
+        label: guide.label,
+      }
+    }
+    if (bookmark.episode === 0) {
+      return {
+        kind: "episode",
+        season: bookmark.season,
+        episode: 0,
+        label: "Начало",
+      }
+    }
     return bookmark
   }
 

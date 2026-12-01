@@ -66,13 +66,68 @@ const MIM_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] = [
   },
 ]
 
+const CHERNOBYL_COMPANION_BY_EPISODE: {
+  minEpisode: number
+  prompts: string[]
+}[] = [
+  {
+    minEpisode: 1,
+    prompts: [
+      "Что произошло в пультовой этой ночью?",
+      "Почему пожарные идут на крышу?",
+      "Что видят жители с моста?",
+    ],
+  },
+  {
+    minEpisode: 2,
+    prompts: [
+      "Зачем Легасов рядом со Щербиной?",
+      "Почему слово «графит» так важно?",
+      "Чем Хомюк отличается от кабинетов?",
+    ],
+  },
+  {
+    minEpisode: 3,
+    prompts: [
+      "Зачем шахтёры под реактором?",
+      "Какую цену называют «сдерживанием»?",
+      "Где здесь героизм, а где приказ?",
+    ],
+  },
+  {
+    minEpisode: 4,
+    prompts: [
+      "Что стоит секунда на крыше?",
+      "Почему роботы не справляются?",
+      "Как зачистка ломает человека?",
+    ],
+  },
+  {
+    minEpisode: 5,
+    prompts: [
+      "Кто виноват по суду — и шире?",
+      "Что Легасов хочет сказать системе?",
+      "Чем заканчивается память об аварии?",
+    ],
+  },
+]
+
 export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
-  if (work.id !== "master-and-margarita") return DEFAULT_COMPANION
-  const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
-  const matched = [...MIM_COMPANION_BY_STAGE]
-    .reverse()
-    .find((row) => chapter >= row.minChapter)
-  return matched?.prompts ?? DEFAULT_COMPANION
+  if (work.id === "master-and-margarita") {
+    const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
+    const matched = [...MIM_COMPANION_BY_STAGE]
+      .reverse()
+      .find((row) => chapter >= row.minChapter)
+    return matched?.prompts ?? DEFAULT_COMPANION
+  }
+  if (work.id === "chernobyl") {
+    const episode = bookmark.kind === "episode" ? bookmark.episode : 0
+    const matched = [...CHERNOBYL_COMPANION_BY_EPISODE]
+      .reverse()
+      .find((row) => episode >= row.minEpisode)
+    return matched?.prompts ?? DEFAULT_COMPANION
+  }
+  return DEFAULT_COMPANION
 }
 
 export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
@@ -84,6 +139,13 @@ export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
     return [
       "Кто такой Воланд?",
       "Как связаны два сюжета?",
+      "Что здесь ещё путается?",
+    ]
+  }
+  if (work.id === "chernobyl") {
+    return [
+      "Что взорвалось на станции?",
+      "Где наука, а где власть?",
       "Что здесь ещё путается?",
     ]
   }

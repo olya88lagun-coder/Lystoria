@@ -1,4 +1,5 @@
 import type { AppState, Bookmark, Note, ChatMessage, WorkProgress } from "@/lib/types"
+import { getWork } from "@/lib/works"
 
 export const STORAGE_KEY = "echo-state-v2"
 export const LEGACY_STORAGE_KEY = "echo-reading-state-v1"
@@ -8,6 +9,26 @@ const defaultChapterBookmark = (index: number): Bookmark => ({
   index,
   label: index > 0 ? `Глава ${index}` : "Начало",
 })
+
+const defaultEpisodeBookmark = (): Bookmark => ({
+  kind: "episode",
+  season: 1,
+  episode: 0,
+  label: "Начало",
+})
+
+const defaultTimecodeBookmark = (): Bookmark => ({
+  kind: "timecode",
+  seconds: 0,
+  label: "Начало",
+})
+
+export function defaultBookmarkForWork(workId: string): Bookmark {
+  const work = getWork(workId)
+  if (work?.kind === "series") return defaultEpisodeBookmark()
+  if (work?.kind === "film") return defaultTimecodeBookmark()
+  return defaultChapterBookmark(0)
+}
 
 export const defaultState: AppState = {
   progress: {},
@@ -24,7 +45,7 @@ export function defaultWorkProgress(workId: string): WorkProgress {
   if (cached) return cached
   const created: WorkProgress = {
     workId,
-    bookmark: defaultChapterBookmark(0),
+    bookmark: defaultBookmarkForWork(workId),
     status: "want",
     rating: null,
     liked: false,
@@ -58,7 +79,7 @@ function normalizeProgress(
     const workId = typeof item.workId === "string" ? item.workId : key
     const bookmark = isBookmark(item.bookmark)
       ? item.bookmark
-      : defaultChapterBookmark(0)
+      : defaultBookmarkForWork(workId)
   const status = item.status
     const normalizedStatus =
       status === "in_progress" || status === "finished" || status === "want"

@@ -21,18 +21,36 @@ export type Bookmark =
   | { kind: "timecode"; seconds: number; label: string }
   | { kind: "moment"; label: string }
 
-/** Quiet page wash for a closed world — image + heavy scrim, no faces in frame. */
+/** Quiet page wash for a closed world — image and/or tint, no faces in frame. */
 export type WorldAtmosphere = {
-  imageSrc: string
+  /** Optional photo wash; without it the page uses tint only. */
+  imageSrc?: string
   /** Optional CSS accent for soft lamp glow, e.g. rgba ochre. */
   glow?: string
+  /** Base wash color when image is absent. */
+  tint?: string
+}
+
+/** Segment guide for books (chapters). */
+export type ChapterGuide = { index: number; label: string; hint: string }
+
+/** Segment guide for series — scales to multi-season titles. */
+export type EpisodeGuide = {
+  season: number
+  episode: number
+  label: string
+  hint: string
 }
 
 export type World = {
   workId: string
   /** Thematic background on the work page (closed worlds only). */
   atmosphere?: WorldAtmosphere
-  chapterGuides?: { index: number; label: string; hint: string }[]
+  chapterGuides?: ChapterGuide[]
+  /** Ordered episode grid for series closed worlds. */
+  episodeGuides?: EpisodeGuide[]
+  /** Display labels for atlas/timeline axes (layer id → title). */
+  layerLabels?: Record<string, string>
   characters: Character[]
   relations: Relation[]
   places: Place[]
@@ -67,7 +85,8 @@ export type Relation = {
   unlockedAt: Bookmark
 }
 
-export type PlaceLayer = "moscow" | "pilate"
+/** Story plane / atlas axis id — free string so worlds can define their own. */
+export type PlaceLayer = string
 
 export type Place = {
   id: string

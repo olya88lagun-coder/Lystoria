@@ -21,11 +21,18 @@ export type AtlasTimelineRail = {
   events: TimelineEvent[]
   lockedCount: number
   nextUnlockChapter: number | null
+  nextUnlockLabel: string | null
 }
 
-const AXIS_LABEL: Record<PlaceLayer, string> = {
-  moscow: "Москва",
-  pilate: "Ершалаим",
+export function layerLabel(world: World, layer: PlaceLayer): string {
+  return world.layerLabels?.[layer] ?? layer
+}
+
+export function collectAxes(world: World): PlaceLayer[] {
+  const fromLabels = Object.keys(world.layerLabels ?? {})
+  const fromPlaces = world.places.map((p) => p.layer ?? "main")
+  const fromTimeline = world.timeline.map((e) => e.axis ?? "main")
+  return [...new Set([...fromLabels, ...fromPlaces, ...fromTimeline])]
 }
 
 export function buildAtlasPins(
@@ -33,9 +40,9 @@ export function buildAtlasPins(
   bookmark: Bookmark
 ): AtlasPlacePin[] {
   return world.places.map((place, index) => {
-    const layer = place.layer ?? "moscow"
-    const fallbackX = layer === "moscow" ? 25 + (index % 3) * 12 : 70 + (index % 2) * 10
-    const fallbackY = 28 + (index % 4) * 16
+    const layer = place.layer ?? "main"
+    const fallbackX = 20 + (index % 4) * 18
+    const fallbackY = 24 + (index % 5) * 14
     return {
       ...place,
       layer,
@@ -58,20 +65,47 @@ export function nextTimelineUnlockChapter(
   return locked[0] ?? null
 }
 
+function nextTimelineUnlockLabel(
+  events: TimelineEvent[],
+  bookmark: Bookmark
+): string | null {
+  const locked = events
+    .filter((event) => !isUnlocked(event.unlockedAt, bookmark))
+    .sort((a, b) => {
+      const ac = chapterFromBookmark(a.unlockedAt)
+      const bc = chapterFromBookmark(b.unlockedAt)
+      if (ac != null && bc != null) return ac - bc
+      if (a.unlockedAt.kind === "episode" && b.unlockedAt.kind === "episode") {
+        if (a.unlockedAt.season !== b.unlockedAt.season) {
+          return a.unlockedAt.season - b.unlockedAt.season
+        }
+        return a.unlockedAt.episode - b.unlockedAt.episode
+      }
+      return 0
+    })
+  const next = locked[0]
+  if (!next) return null
+  if (next.unlockedAt.kind === "episode") {
+    return `S${String(next.unlockedAt.season).padStart(2, "0")}E${String(next.unlockedAt.episode).padStart(2, "0")}`
+  }
+  const chapter = chapterFromBookmark(next.unlockedAt)
+  return chapter ? `гл. ${chapter}` : null
+}
+
 export function buildAtlasRails(
   world: World,
   bookmark: Bookmark
 ): AtlasTimelineRail[] {
-  const axes: PlaceLayer[] = ["moscow", "pilate"]
-  return axes.map((axis) => {
-    const all = world.timeline.filter((event) => (event.axis ?? "moscow") === axis)
+  return collectAxes(world).map((axis) => {
+    const all = world.timeline.filter((event) => (event.axis ?? "main") === axis)
     const events = all.filter((event) => isUnlocked(event.unlockedAt, bookmark))
     return {
       axis,
-      label: AXIS_LABEL[axis],
+      label: layerLabel(world, axis),
       events,
       lockedCount: all.length - events.length,
       nextUnlockChapter: nextTimelineUnlockChapter(all, bookmark),
+      nextUnlockLabel: nextTimelineUnlockLabel(all, bookmark),
     }
   })
 }

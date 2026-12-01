@@ -10,10 +10,10 @@ describe("works catalog", () => {
     expect(work?.kind).toBe("book")
   })
 
-  it("includes thin film and series without worlds", () => {
+  it("includes thin film without world and keeps at least one thin title", () => {
     const thin = works.filter((w) => !w.hasWorld)
     expect(thin.some((w) => w.kind === "film")).toBe(true)
-    expect(thin.some((w) => w.kind === "series")).toBe(true)
+    expect(thin.length).toBeGreaterThan(0)
     expect(getWorld(thin[0]!.id)).toBeUndefined()
   })
 })

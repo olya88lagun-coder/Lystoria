@@ -23,7 +23,12 @@ export function WorkDiary({
   const chapterHint =
     bookmark.kind === "chapter" && bookmark.index > 0
       ? world?.chapterGuides?.find((g) => g.index === bookmark.index)?.hint
-      : undefined
+      : bookmark.kind === "episode" && bookmark.episode > 0
+        ? world?.episodeGuides?.find(
+            (g) =>
+              g.season === bookmark.season && g.episode === bookmark.episode
+          )?.hint
+        : undefined
 
   const notes = useMemo(
     () =>

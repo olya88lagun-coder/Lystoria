@@ -4,20 +4,34 @@ import type { WorldAtmosphere as Atmosphere } from "@/lib/types"
 
 /**
  * Thematic wash for a closed-world work page.
- * Image stays clearly visible; light edge scrims protect the content column.
+ * Image stays clearly visible when present; tint-only worlds still get atmosphere.
  */
 export function WorldAtmosphere({ atmosphere }: { atmosphere: Atmosphere }) {
+  const tint = atmosphere.tint ?? "#07140f"
   return (
     <div
       aria-hidden
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={atmosphere.imageSrc}
-        alt=""
-        className="absolute inset-0 h-full w-full scale-[1.03] object-cover object-center"
-      />
+      {atmosphere.imageSrc ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={atmosphere.imageSrc}
+          alt=""
+          className="absolute inset-0 h-full w-full scale-[1.03] object-cover object-center"
+        />
+      ) : (
+        <div
+          className="absolute inset-0"
+          style={{
+            background: `
+              radial-gradient(ellipse 70% 50% at 70% 20%, ${atmosphere.glow ?? "rgba(167,184,138,0.18)"}, transparent 60%),
+              radial-gradient(ellipse 50% 40% at 15% 80%, rgba(90,110,100,0.25), transparent 55%),
+              linear-gradient(160deg, ${tint}, #07140f 70%)
+            `,
+          }}
+        />
+      )}
       <div
         className="absolute inset-0"
         style={{

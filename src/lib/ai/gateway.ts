@@ -23,10 +23,16 @@ function buildContext(workId: string, bookmark: AiRequest["bookmark"]): AiContex
       role: c.role,
     })),
     places: world.places.map((p) => ({ name: p.name, note: p.note })),
-    chapterGuides: world.chapterGuides.map((g) => ({
-      label: g.label,
-      hint: g.hint,
-    })),
+    chapterGuides: [
+      ...(world.chapterGuides ?? []).map((g) => ({
+        label: g.label,
+        hint: g.hint,
+      })),
+      ...(world.episodeGuides ?? []).map((g) => ({
+        label: g.label,
+        hint: g.hint,
+      })),
+    ],
     confusionNodes: world.confusionNodes.map((n) => ({
       title: n.title,
       summary: n.summary,

@@ -1,6 +1,7 @@
 import { isUnlocked } from "@/lib/bookmark"
 import { getWork } from "@/lib/works"
-import type { Bookmark, World } from "@/lib/types"
+import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
+import { chernobylWorld } from "@/lib/worlds/chernobyl"
 import { masterAndMargaritaWorld } from "@/lib/worlds/master-and-margarita"
 
 export { getWork } from "@/lib/works"
@@ -8,6 +9,7 @@ export { works } from "@/lib/works"
 
 const worldsByWorkId: Record<string, World> = {
   "master-and-margarita": masterAndMargaritaWorld,
+  chernobyl: chernobylWorld,
 }
 
 export function getWorld(workId: string): World | undefined {
@@ -24,6 +26,7 @@ export type UnlockedWorldView = {
   timeline: World["timeline"]
   confusionNodes: World["confusionNodes"]
   chapterGuides: NonNullable<World["chapterGuides"]>
+  episodeGuides: EpisodeGuide[]
 }
 
 export function getUnlockedWorld(
@@ -38,6 +41,7 @@ export function getUnlockedWorld(
       timeline: [],
       confusionNodes: [],
       chapterGuides: [],
+      episodeGuides: [],
     }
   }
 
@@ -45,6 +49,19 @@ export function getUnlockedWorld(
     world.chapterGuides?.filter((guide) =>
       isUnlocked(
         { kind: "chapter", index: guide.index, label: guide.label },
+        bookmark
+      )
+    ) ?? []
+
+  const episodeGuides =
+    world.episodeGuides?.filter((guide) =>
+      isUnlocked(
+        {
+          kind: "episode",
+          season: guide.season,
+          episode: guide.episode,
+          label: guide.label,
+        },
         bookmark
       )
     ) ?? []
@@ -57,5 +74,6 @@ export function getUnlockedWorld(
       isUnlocked(n.unlockedAt, bookmark)
     ),
     chapterGuides,
+    episodeGuides,
   }
 }
