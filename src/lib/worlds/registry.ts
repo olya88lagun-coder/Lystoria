@@ -6,6 +6,7 @@ import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
 import { beartownWorld } from "@/lib/worlds/beartown"
 import { chernobylWorld } from "@/lib/worlds/chernobyl"
 import { friendsWorld } from "@/lib/worlds/friends"
+import { littlePrinceWorld } from "@/lib/worlds/little-prince"
 import { masterAndMargaritaWorld } from "@/lib/worlds/master-and-margarita"
 
 const worldsByWorkId: Record<string, World> = {
@@ -13,6 +14,7 @@ const worldsByWorkId: Record<string, World> = {
   chernobyl: chernobylWorld,
   beartown: beartownWorld,
   friends: friendsWorld,
+  "little-prince": littlePrinceWorld,
 }
 
 export function getWorld(workId: string): World | undefined {

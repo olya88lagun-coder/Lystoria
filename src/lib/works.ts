@@ -50,8 +50,10 @@ export const works: Work[] = [
     country: "Франция",
     genre: "Философская сказка",
     coverTone: "from-[#1a2a4a] via-[#3d5a80] to-[#f2c14e]",
-    synopsis: "Короткие главы — удобно для ритуала, мир пока не курируется.",
-    hasWorld: false,
+    coverSrc: "/covers/little-prince.jpg",
+    synopsis:
+      "Сахара, Б-612 и узы приручения. Закрытый мир Эхо ведёт по главам: астероиды, лис и колодец — без спойлеров вперёд.",
+    hasWorld: true,
   },
   {
     id: "beartown",

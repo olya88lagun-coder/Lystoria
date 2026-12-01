@@ -39,10 +39,19 @@ export const FRIENDS_PORTRAIT_STYLE = {
   rim: "rgba(212, 160, 90, 0.4)",
 } as const
 
+/** Soft desert dusk rim for The Little Prince. */
+export const LITTLE_PRINCE_PORTRAIT_STYLE = {
+  worldId: "little-prince",
+  paper: "#f2e8d4",
+  ink: "#1a2438",
+  rim: "rgba(242, 193, 78, 0.42)",
+} as const
+
 export function portraitStyleForWorld(workId?: string): PortraitStyle {
   if (workId === "chernobyl") return CHERNOBYL_PORTRAIT_STYLE
   if (workId === "beartown") return BEARTOWN_PORTRAIT_STYLE
   if (workId === "friends") return FRIENDS_PORTRAIT_STYLE
+  if (workId === "little-prince") return LITTLE_PRINCE_PORTRAIT_STYLE
   return MASTER_PORTRAIT_STYLE
 }
 
