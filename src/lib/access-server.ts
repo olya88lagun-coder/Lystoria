@@ -1,5 +1,5 @@
 import { personalBetaGrants } from "@/lib/access"
-import { liveClosedWorldIds } from "@/lib/catalog"
+import { personalBetaWorldIds } from "@/lib/plans"
 import { sql } from "@/lib/db"
 import type { WorldAccess } from "@/lib/types"
 
@@ -14,12 +14,17 @@ export type StoredGrant = {
   source: string
 }
 
-/** Load grants and seed personal-beta owned rows for live closed worlds. */
+type PlanRow = {
+  plan_id: string
+  status: string
+  ends_at: string | null
+}
+
+/** Load grants and seed personal-beta rows for gifted exemplar worlds. */
 export async function loadWorldGrants(
   viewerSub: string
 ): Promise<Record<string, StoredGrant>> {
-  const beta = personalBetaGrants()
-  for (const workId of liveClosedWorldIds()) {
+  for (const workId of personalBetaWorldIds()) {
     await sql(
       `INSERT INTO world_access (viewer_sub, work_id, access, source)
        VALUES ($1, $2, $3, $4)
@@ -33,11 +38,78 @@ export async function loadWorldGrants(
     [viewerSub]
   )
 
-  const grants: Record<string, StoredGrant> = { ...beta }
+  const grants: Record<string, StoredGrant> = { ...personalBetaGrants() }
   for (const row of rows) {
     if (row.access === "owned" || row.access === "plan") {
       grants[row.work_id] = { access: row.access, source: row.source }
     }
   }
   return grants
+}
+
+export async function grantWorldAccess(
+  viewerSub: string,
+  workId: string,
+  access: "owned" | "plan",
+  source: string
+): Promise<void> {
+  await sql(
+    `INSERT INTO world_access (viewer_sub, work_id, access, source, updated_at)
+     VALUES ($1, $2, $3, $4, NOW())
+     ON CONFLICT (viewer_sub, work_id) DO UPDATE
+       SET access = EXCLUDED.access,
+           source = EXCLUDED.source,
+           updated_at = NOW()`,
+    [viewerSub, workId, access, source]
+  )
+}
+
+export async function savePlanEntitlement(
+  viewerSub: string,
+  planId: string,
+  source: string,
+  endsAt: Date | null
+): Promise<void> {
+  await sql(
+    `INSERT INTO plan_entitlements (viewer_sub, plan_id, status, source, ends_at, updated_at)
+     VALUES ($1, $2, 'active', $3, $4, NOW())
+     ON CONFLICT (viewer_sub, plan_id) DO UPDATE
+       SET status = 'active',
+           source = EXCLUDED.source,
+           ends_at = EXCLUDED.ends_at,
+           starts_at = NOW(),
+           updated_at = NOW()`,
+    [viewerSub, planId, source, endsAt?.toISOString() ?? null]
+  )
+}
+
+export async function listActivePlans(viewerSub: string): Promise<PlanRow[]> {
+  return sql<PlanRow>(
+    `SELECT plan_id, status, ends_at::text
+     FROM plan_entitlements
+     WHERE viewer_sub = $1
+       AND status = 'active'
+       AND (ends_at IS NULL OR ends_at > NOW())`,
+    [viewerSub]
+  )
+}
+
+export async function addWaitlist(
+  viewerSub: string,
+  catalogId: string
+): Promise<void> {
+  await sql(
+    `INSERT INTO catalog_waitlist (viewer_sub, catalog_id)
+     VALUES ($1, $2)
+     ON CONFLICT (viewer_sub, catalog_id) DO NOTHING`,
+    [viewerSub, catalogId]
+  )
+}
+
+export async function listWaitlist(viewerSub: string): Promise<string[]> {
+  const rows = await sql<{ catalog_id: string }>(
+    `SELECT catalog_id FROM catalog_waitlist WHERE viewer_sub = $1`,
+    [viewerSub]
+  )
+  return rows.map((row) => row.catalog_id)
 }

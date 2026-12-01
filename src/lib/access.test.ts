@@ -5,6 +5,7 @@ import {
   resolveWorldAccess,
 } from "@/lib/access"
 import { catalogEntries, liveClosedWorldIds } from "@/lib/catalog"
+import { getPlan, personalBetaWorldIds, PLAN_OFFERS } from "@/lib/plans"
 
 describe("world access", () => {
   it("treats thin shelf works as free", () => {
@@ -21,16 +22,17 @@ describe("world access", () => {
 
   it("opens closed worlds with owned grant", () => {
     const resolved = resolveWorldAccess("chernobyl", {
-      chernobyl: { access: "owned", source: "personal-beta" },
+      chernobyl: { access: "owned", source: "mock-checkout" },
     })
     expect(resolved.kind).toBe("owned")
     expect(canUseClosedDepth(resolved)).toBe(true)
   })
 
-  it("seeds personal beta for every live closed world", () => {
+  it("seeds personal beta only for the free exemplar book", () => {
     const grants = personalBetaGrants()
-    expect(Object.keys(grants).sort()).toEqual(liveClosedWorldIds().sort())
+    expect(Object.keys(grants)).toEqual(personalBetaWorldIds())
     expect(grants["master-and-margarita"]?.source).toBe("personal-beta")
+    expect(grants.chernobyl).toBeUndefined()
   })
 })
 
@@ -43,5 +45,13 @@ describe("catalog", () => {
     expect(entries.some((e) => e.status === "soon" && e.title.includes("престолов"))).toBe(
       true
     )
+  })
+})
+
+describe("plans", () => {
+  it("sells Chernobyl world and a club covering live worlds", () => {
+    expect(getPlan("world-chernobyl")?.workIds).toEqual(["chernobyl"])
+    expect(getPlan("echo-club")?.workIds.sort()).toEqual(liveClosedWorldIds().sort())
+    expect(PLAN_OFFERS.every((p) => p.priceRub > 0)).toBe(true)
   })
 })

@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server"
-import { loadWorldGrants } from "@/lib/access-server"
+import {
+  listActivePlans,
+  listWaitlist,
+  loadWorldGrants,
+} from "@/lib/access-server"
 import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
 import { catalogEntries } from "@/lib/catalog"
+import { PLAN_OFFERS } from "@/lib/plans"
 
 type AccessBody = Record<string, never>
 
@@ -13,10 +18,17 @@ export async function POST(request: Request) {
   const { identity } = guarded
 
   try {
-    const grants = await loadWorldGrants(identity.sub)
+    const [grants, plans, waitlist] = await Promise.all([
+      loadWorldGrants(identity.sub),
+      listActivePlans(identity.sub),
+      listWaitlist(identity.sub),
+    ])
     return NextResponse.json(
       {
         grants,
+        plans,
+        waitlist,
+        offers: PLAN_OFFERS,
         catalog: catalogEntries(),
       },
       { headers: { "cache-control": "private, no-store" } }

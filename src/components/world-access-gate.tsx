@@ -17,12 +17,20 @@ export function WorldAccessGate({
         Закладка, дневник и тонкий собеседник остаются. Курируемый слой — из
         каталога миров.
       </p>
-      <Link
-        href="/catalog"
-        className="inline-flex rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c] transition hover:bg-[#e0b36f]"
-      >
-        Открыть каталог
-      </Link>
+      <div className="flex flex-wrap gap-2">
+        <Link
+          href="/plans"
+          className="inline-flex rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c] transition hover:bg-[#e0b36f]"
+        >
+          Открыть доступ
+        </Link>
+        <Link
+          href="/catalog"
+          className="inline-flex rounded-full border border-white/15 px-4 py-2 text-sm text-[#f4efe4] transition hover:bg-white/5"
+        >
+          Каталог
+        </Link>
+      </div>
     </EchoPanel>
   )
 }

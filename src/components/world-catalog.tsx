@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useState } from "react"
 import { BookCover } from "@/components/book-cover"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { useAccess } from "@/lib/access-context"
@@ -17,8 +18,7 @@ function statusBadge(entry: CatalogEntry, owned: boolean) {
   if (entry.status === "soon") {
     return {
       label: "Скоро",
-      className:
-        "border-white/15 bg-black/35 text-[#d7cbb6]",
+      className: "border-white/15 bg-black/35 text-[#d7cbb6]",
     }
   }
   if (owned) {
@@ -35,8 +35,22 @@ function statusBadge(entry: CatalogEntry, owned: boolean) {
 }
 
 export function WorldCatalog() {
-  const { canAccessDepth, ready } = useAccess()
+  const { canAccessDepth, followSoon, ready, waitlist } = useAccess()
+  const [pendingSoon, setPendingSoon] = useState<string | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
   const entries = catalogEntries()
+
+  async function onWaitlist(catalogId: string) {
+    setPendingSoon(catalogId)
+    setMessage(null)
+    const result = await followSoon(catalogId)
+    setPendingSoon(null)
+    setMessage(
+      result.ok
+        ? "Записали интерес — сообщим, когда мир появится."
+        : result.error ?? "Не удалось записаться"
+    )
+  }
 
   return (
     <div className="space-y-8">
@@ -48,10 +62,15 @@ export function WorldCatalog() {
           Закрытые миры Эхо
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85 sm:text-base">
-          Полка — ваши закладки. Каталог — курируемые миры: герои, атлас и
-          разбор без спойлеров. Личный этап открывает живые миры сразу; оплата
-          появится позже.
+          Полка — ваши закладки. Каталог — курируемые миры. «Мастер и Маргарита»
+          открыт на личном этапе; «Чернобыль» — первый мир с демо-оплатой.
         </p>
+        <Link
+          href="/plans"
+          className="inline-flex rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c] transition hover:bg-[#e0b36f]"
+        >
+          Смотреть планы
+        </Link>
       </EchoPanel>
 
       <section className="grid gap-6 sm:grid-cols-2">
@@ -61,6 +80,7 @@ export function WorldCatalog() {
               ? canAccessDepth(entry.workId)
               : false
           const badge = statusBadge(entry, owned)
+          const waiting = waitlist.includes(entry.id)
           const body = (
             <>
               <div className="relative">
@@ -96,29 +116,62 @@ export function WorldCatalog() {
 
           if (entry.status === "live" && entry.workId) {
             return (
-              <Link
+              <div
                 key={entry.id}
-                href={`/work/${entry.workId}`}
-                className="group space-y-4 rounded-[1.6rem] border border-white/10 bg-black/20 p-4 transition hover:border-[#d4a05a]/35 hover:bg-black/30"
+                className="space-y-4 rounded-[1.6rem] border border-white/10 bg-black/20 p-4"
               >
-                {body}
-              </Link>
+                <Link href={`/work/${entry.workId}`} className="group block space-y-4">
+                  {body}
+                </Link>
+                <div className="flex flex-wrap gap-2 px-1">
+                  {owned ? (
+                    <Link
+                      href={`/work/${entry.workId}`}
+                      className="rounded-full border border-[#d4a05a]/35 bg-[#d4a05a]/10 px-3 py-1.5 text-xs text-[#f0d7a8]"
+                    >
+                      Войти в мир
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/plans"
+                      className="rounded-full bg-[#d4a05a] px-3 py-1.5 text-xs text-[#10241c]"
+                    >
+                      Открыть доступ · 490 ₽
+                    </Link>
+                  )}
+                </div>
+              </div>
             )
           }
 
           return (
             <div
               key={entry.id}
-              className="space-y-4 rounded-[1.6rem] border border-dashed border-white/15 bg-black/15 p-4 opacity-90"
+              className="space-y-4 rounded-[1.6rem] border border-dashed border-white/15 bg-black/15 p-4"
             >
               {body}
-              <p className="px-1 text-xs uppercase tracking-[0.16em] text-[#d7cbb6]/55">
-                В очереди каталога — без оплаты пока
-              </p>
+              <div className="flex flex-wrap gap-2 px-1">
+                <button
+                  type="button"
+                  disabled={!ready || waiting || pendingSoon === entry.id}
+                  onClick={() => void onWaitlist(entry.id)}
+                  className="rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-xs text-[#f4efe4] transition hover:bg-white/5 disabled:opacity-60"
+                >
+                  {waiting
+                    ? "Уже в листе ожидания"
+                    : pendingSoon === entry.id
+                      ? "Записываем…"
+                      : "В лист ожидания"}
+                </button>
+              </div>
             </div>
           )
         })}
       </section>
+
+      {message ? (
+        <p className="text-sm text-[#d7cbb6]">{message}</p>
+      ) : null}
 
       {!ready ? (
         <p className="text-sm text-[#d7cbb6]/70">Сверяем доступ…</p>
@@ -135,7 +188,11 @@ export function WorldCatalog() {
               Эхо.
             </li>
             <li>
-              Сейчас личный этап: живые миры открыты вам автоматически.
+              Демо-оплата без карты уже работает на странице{" "}
+              <Link href="/plans" className="text-[#f0d7a8] underline-offset-2 hover:underline">
+                Планы
+              </Link>
+              .
             </li>
           </ul>
         </EchoPanel>

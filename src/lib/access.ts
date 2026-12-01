@@ -1,4 +1,4 @@
-import { liveClosedWorldIds } from "@/lib/catalog"
+import { personalBetaWorldIds } from "@/lib/plans"
 import type { WorldAccess } from "@/lib/types"
 import { getWork } from "@/lib/works"
 
@@ -43,13 +43,13 @@ export function canUseClosedDepth(resolved: ResolvedAccess): boolean {
   return resolved.kind === "owned" || resolved.kind === "free"
 }
 
-/** Personal beta: every live closed world is owned for a signed-in viewer. */
+/** Personal beta seed: free exemplar book world only. */
 export function personalBetaGrants(): Record<
   string,
   { access: "owned"; source: "personal-beta" }
 > {
   return Object.fromEntries(
-    liveClosedWorldIds().map((id) => [
+    personalBetaWorldIds().map((id) => [
       id,
       { access: "owned" as const, source: "personal-beta" as const },
     ])

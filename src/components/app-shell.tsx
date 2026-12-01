@@ -2,13 +2,20 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Library, BarChart3, Sparkles, Compass } from "lucide-react"
+import {
+  Library,
+  BarChart3,
+  Sparkles,
+  Compass,
+  CircleDollarSign,
+} from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/lib/store"
 
 const links = [
   { href: "/", label: "Полка", icon: Library },
   { href: "/catalog", label: "Каталог", icon: Compass },
+  { href: "/plans", label: "Планы", icon: CircleDollarSign },
   { href: "/stats", label: "Вкус", icon: BarChart3 },
   { href: "/words", label: "Ритуал", icon: Sparkles },
 ]
@@ -123,7 +130,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#07140f]/92 backdrop-blur-xl md:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-4 gap-1 px-2 py-2">
+        <div className="mx-auto grid max-w-lg grid-cols-5 gap-1 px-1 py-2">
           {links.map((link) => {
             const Icon = link.icon
             const active =
