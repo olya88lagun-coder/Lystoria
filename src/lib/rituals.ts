@@ -1,0 +1,135 @@
+import { isUnlocked } from "@/lib/bookmark"
+import type { Bookmark, Work } from "@/lib/types"
+import { getWork, getWorld, works } from "@/lib/worlds"
+
+export type RitualMotif = {
+  id: string
+  workId: string
+  word: string
+  prompt: string
+  unlockedAt: Bookmark
+}
+
+/** Curated mind-ritual motifs — only surface when unlocked by bookmark. */
+export const RITUAL_MOTIFS: RitualMotif[] = [
+  {
+    id: "mim-pond",
+    workId: "master-and-margarita",
+    word: "Неизвестный",
+    prompt: "Кого вы ещё не назвали вслух — и почему избегаете имени?",
+    unlockedAt: { kind: "chapter", index: 1, label: "Глава 1" },
+  },
+  {
+    id: "mim-pilate",
+    workId: "master-and-margarita",
+    word: "Совесть",
+    prompt: "Где в уже прочитанном совесть звучит громче власти?",
+    unlockedAt: { kind: "chapter", index: 2, label: "Глава 2" },
+  },
+  {
+    id: "mim-apartment",
+    workId: "master-and-margarita",
+    word: "Квартира",
+    prompt: "Какой бытовой предмет в Москве внезапно стал страшным?",
+    unlockedAt: { kind: "chapter", index: 7, label: "Глава 7" },
+  },
+  {
+    id: "mim-variety",
+    workId: "master-and-margarita",
+    word: "Разоблачение",
+    prompt: "Что сеанс разоблачил в зрителях — не в фокуснике?",
+    unlockedAt: { kind: "chapter", index: 12, label: "Глава 12" },
+  },
+  {
+    id: "mim-master",
+    workId: "master-and-margarita",
+    word: "Рукопись",
+    prompt: "Какую строку вы бы спасли из огня — и зачем?",
+    unlockedAt: { kind: "chapter", index: 13, label: "Глава 13" },
+  },
+  {
+    id: "ch-graphite",
+    workId: "chernobyl",
+    word: "Графит",
+    prompt: "Какое одно слово сегодня нельзя произнести вслух — и кому?",
+    unlockedAt: {
+      kind: "episode",
+      season: 1,
+      episode: 2,
+      label: "S01E02",
+    },
+  },
+  {
+    id: "ch-dose",
+    workId: "chernobyl",
+    word: "Доза",
+    prompt: "Где героизм кончается и начинается единица измерения?",
+    unlockedAt: {
+      kind: "episode",
+      season: 1,
+      episode: 4,
+      label: "S01E04",
+    },
+  },
+  {
+    id: "ch-truth",
+    workId: "chernobyl",
+    word: "Правда",
+    prompt: "Кому вы бы доложили правду первой — учёному или власти?",
+    unlockedAt: {
+      kind: "episode",
+      season: 1,
+      episode: 5,
+      label: "S01E05",
+    },
+  },
+  {
+    id: "ch-night",
+    workId: "chernobyl",
+    word: "Зарево",
+    prompt: "Что вы увидели бы с моста — красоту или предупреждение?",
+    unlockedAt: {
+      kind: "episode",
+      season: 1,
+      episode: 1,
+      label: "S01E01",
+    },
+  },
+]
+
+function daySeed(date = new Date()): number {
+  const key = date.toISOString().slice(0, 10)
+  let hash = 0
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) >>> 0
+  }
+  return hash
+}
+
+export function unlockedMotifs(
+  bookmarks: Record<string, Bookmark>
+): RitualMotif[] {
+  return RITUAL_MOTIFS.filter((motif) => {
+    const work = getWork(motif.workId)
+    if (!work?.hasWorld || !getWorld(motif.workId)) return false
+    const bookmark = bookmarks[motif.workId]
+    if (!bookmark) return false
+    return isUnlocked(motif.unlockedAt, bookmark)
+  })
+}
+
+export function ritualForToday(
+  bookmarks: Record<string, Bookmark>,
+  date = new Date()
+): { motif: RitualMotif; work: Work } | null {
+  const open = unlockedMotifs(bookmarks)
+  if (open.length === 0) return null
+  const motif = open[daySeed(date) % open.length]!
+  const work = getWork(motif.workId)
+  if (!work) return null
+  return { motif, work }
+}
+
+export function closedWorldWorks(): Work[] {
+  return works.filter((work) => work.hasWorld)
+}

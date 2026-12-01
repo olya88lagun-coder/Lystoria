@@ -43,11 +43,21 @@ describe("normalizeAppState", () => {
 })
 
 describe("defaultWorkProgress", () => {
-  it("starts at chapter zero bookmark", () => {
-    const p = defaultWorkProgress("some-work")
-    expect(p.workId).toBe("some-work")
+  it("starts at chapter zero bookmark for books", () => {
+    const p = defaultWorkProgress("master-and-margarita")
+    expect(p.workId).toBe("master-and-margarita")
     expect(p.bookmark).toEqual(chapter(0))
     expect(p.status).toBe("want")
+  })
+
+  it("starts at episode zero for series", () => {
+    const p = defaultWorkProgress("chernobyl")
+    expect(p.bookmark).toEqual({
+      kind: "episode",
+      season: 1,
+      episode: 0,
+      label: "Начало",
+    })
   })
 })
 

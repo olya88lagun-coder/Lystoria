@@ -18,6 +18,7 @@ type StoreValue = {
   state: AppState
   getProgress: (workId: string) => WorkProgress
   setBookmark: (workId: string, bookmark: Bookmark) => void
+  patchProgress: (workId: string, patch: Partial<WorkProgress>) => void
   addNote: (workId: string, bookmark: Bookmark, text: string) => void
   addChat: (
     workId: string,
@@ -101,6 +102,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         })
         markActive()
         void syncBookmarkToServer(workId, bookmark)
+      },
+      patchProgress: (workId, patch) => {
+        updateProgress(workId, {
+          ...patch,
+          lastActiveAt: new Date().toISOString(),
+        })
+        markActive()
       },
       addNote: (workId, bookmark, text) => {
         const note: Note = {

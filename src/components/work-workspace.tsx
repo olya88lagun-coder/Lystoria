@@ -9,6 +9,7 @@ import { WorkCast } from "@/components/work-cast"
 import { WorkCompanion } from "@/components/work-companion"
 import { WorkConfusion } from "@/components/work-confusion"
 import { WorkDiary } from "@/components/work-diary"
+import { WorkDossier } from "@/components/work-dossier"
 import { WorldAtmosphere } from "@/components/world-atmosphere"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
@@ -23,6 +24,7 @@ const tabs = [
   { id: "cast", label: "Герои" },
   { id: "atlas", label: "Атлас" },
   { id: "diary", label: "Дневник" },
+  { id: "dossier", label: "Досье" },
 ] as const
 
 export function WorkWorkspace({ work }: { work: Work }) {
@@ -111,6 +113,7 @@ export function WorkWorkspace({ work }: { work: Work }) {
       {tab === "cast" && <WorkCast work={work} bookmark={bookmark} />}
       {tab === "atlas" && <WorkAtlas work={work} bookmark={bookmark} />}
       {tab === "diary" && <WorkDiary work={work} bookmark={bookmark} />}
+      {tab === "dossier" && <WorkDossier work={work} bookmark={bookmark} />}
     </div>
   )
 }
