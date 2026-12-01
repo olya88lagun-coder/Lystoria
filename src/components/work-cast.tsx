@@ -8,6 +8,7 @@ import {
 } from "@/components/character-portrait"
 import { EchoPanel } from "@/components/echo-surface"
 import { buildCastGraph, type CastGraphNode } from "@/lib/cast-graph"
+import { unlockHint } from "@/lib/unlock-hint"
 import type { Bookmark, Work } from "@/lib/types"
 import { getWorld } from "@/lib/worlds"
 
@@ -136,6 +137,11 @@ export function WorkCast({
               <span className="mt-2 block text-center text-xs text-[#d7cbb6]">
                 {node.unlocked ? node.name : "В тени"}
               </span>
+              {!node.unlocked ? (
+                <span className="mt-0.5 block text-center text-[10px] uppercase tracking-[0.12em] text-[#d4a05a]/75">
+                  {unlockHint(node.unlockedAt)}
+                </span>
+              ) : null}
             </button>
           ))}
         </div>
@@ -335,8 +341,8 @@ export function WorkCast({
                   В тени
                 </h4>
                 <p className="text-sm leading-relaxed text-[#d7cbb6]/80">
-                  Силуэт уже на графе, но имя и портрет откроются только когда
-                  закладка дойдёт до этой фигуры.
+                  Силуэт уже на графе. Имя и портрет{" "}
+                  {unlockHint(selected.unlockedAt)} — двигайте закладку.
                 </p>
               </div>
             ) : (

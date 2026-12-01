@@ -39,7 +39,11 @@ export async function POST(request: Request) {
       { bookmark: saved },
       { headers: { "cache-control": "private, no-store" } }
     )
-  } catch {
+  } catch (error) {
+    console.error(
+      "[api/progress]",
+      error instanceof Error ? error.message : error
+    )
     return NextResponse.json(
       { error: "Не удалось сохранить закладку" },
       { status: 500 }

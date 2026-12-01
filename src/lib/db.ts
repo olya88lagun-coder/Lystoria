@@ -19,17 +19,41 @@ export async function sql<T = Record<string, unknown>>(
     local = undefined
     throw error
   })
-  return (await (await local).query<T>(text, params)).rows
+  const db = await local
+  // Re-check pending migrations on a long-lived Next process that booted
+  // before newer SQL files existed.
+  await applyPendingMigrations(db)
+  return (await db.query<T>(text, params)).rows
 }
 
 async function startLocal(): Promise<PGlite> {
   const db = new PGlite()
+  await applyPendingMigrations(db)
+  return db
+}
+
+async function applyPendingMigrations(db: PGlite): Promise<void> {
+  await db.exec(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      id TEXT PRIMARY KEY,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `)
+
   const dir = path.join(process.cwd(), "migrations")
   const files = (await readdir(dir).catch(() => []))
     .filter((file) => file.endsWith(".sql"))
     .sort()
+
+  const applied = await db.query<{ id: string }>(
+    "SELECT id FROM schema_migrations"
+  )
+  const appliedIds = new Set(applied.rows.map((row) => row.id))
+
   for (const file of files) {
-    await db.exec(await readFile(path.join(dir, file), "utf8"))
+    if (appliedIds.has(file)) continue
+    const sqlText = await readFile(path.join(dir, file), "utf8")
+    await db.exec(sqlText)
+    await db.query("INSERT INTO schema_migrations (id) VALUES ($1)", [file])
   }
-  return db
 }

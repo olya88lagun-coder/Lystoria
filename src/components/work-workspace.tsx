@@ -19,7 +19,7 @@ import { getWorld } from "@/lib/worlds"
 const tabs = [
   { id: "bookmark", label: "Закладка" },
   { id: "companion", label: "Собеседник" },
-  { id: "confusion", label: "Путаница" },
+  { id: "confusion", label: "Разобраться" },
   { id: "cast", label: "Герои" },
   { id: "atlas", label: "Атлас" },
   { id: "diary", label: "Дневник" },

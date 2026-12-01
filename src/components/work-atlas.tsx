@@ -3,6 +3,10 @@
 import { useMemo, useState } from "react"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { buildAtlasPins, buildAtlasRails } from "@/lib/atlas"
+import {
+  chapterFromBookmark,
+  unlockHint,
+} from "@/lib/unlock-hint"
 import type { Bookmark, PlaceLayer, Work } from "@/lib/types"
 import { getWorld } from "@/lib/worlds"
 import { MASTER_PLACE_FOG_SRC } from "@/lib/worlds/master-and-margarita"
@@ -112,8 +116,15 @@ export function WorkAtlas({
                   >
                     {LAYER_TONE[pin.layer].label}
                   </span>
-                  <span className="absolute inset-x-0 bottom-0 p-2.5 text-sm text-[#f4efe4]">
-                    {pin.unlocked ? pin.name : "В тумане"}
+                  <span className="absolute inset-x-0 bottom-0 p-2.5">
+                    <span className="block text-sm text-[#f4efe4]">
+                      {pin.unlocked ? pin.name : "В тумане"}
+                    </span>
+                    {!pin.unlocked ? (
+                      <span className="mt-0.5 block text-[10px] uppercase tracking-[0.12em] text-[#d4a05a]/8">
+                        {unlockHint(pin.unlockedAt)}
+                      </span>
+                    ) : null}
                   </span>
                 </div>
               </button>
@@ -167,8 +178,8 @@ export function WorkAtlas({
                       В тумане
                     </h4>
                     <p className="text-sm leading-relaxed text-[#d7cbb6]/80">
-                      Картина места уже есть, но имя и смысл откроются дальше по
-                      закладке.
+                      Картина места уже есть. Имя и смысл{" "}
+                      {unlockHint(selected.unlockedAt)}.
                     </p>
                   </>
                 )}
@@ -221,7 +232,9 @@ export function WorkAtlas({
                         }}
                       />
                       <p className="text-[11px] uppercase tracking-[0.16em] text-[#d7cbb6]/55">
-                        {index + 1}
+                        {chapterFromBookmark(event.unlockedAt)
+                          ? `Глава ${chapterFromBookmark(event.unlockedAt)}`
+                          : `${index + 1}`}
                       </p>
                       <p className="mt-1 text-sm leading-6 text-[#f4efe4]">
                         {event.label}

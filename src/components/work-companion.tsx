@@ -1,14 +1,8 @@
 "use client"
 
 import { WorkAiChat } from "@/components/work-ai-chat"
+import { companionPrompts } from "@/lib/work-prompts"
 import type { Bookmark, Work } from "@/lib/types"
-
-const prompts = [
-  "Почему герой поступает именно так?",
-  "Задай 3 вопроса по этому месту",
-  "Какая мысль здесь главная?",
-  "С кем из героев мне поспорить?",
-]
 
 export function WorkCompanion({
   work,
@@ -24,7 +18,7 @@ export function WorkCompanion({
       feature="companion"
       title="Собеседник"
       subtitle={`Знает «${work.title}» только до вашей закладки`}
-      prompts={prompts}
+      prompts={companionPrompts(work, bookmark)}
       noBookmarkHint="Поставьте закладку на вкладке «Закладка» — тогда Эхо сможет говорить строго до неё, без спойлеров."
       showNoWorldBanner={!work.hasWorld}
     />

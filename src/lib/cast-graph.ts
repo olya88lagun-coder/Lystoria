@@ -14,6 +14,7 @@ export type CastGraphNode = {
   shortLabel: string
   role?: string
   portrait?: CharacterPortrait
+  unlockedAt: Bookmark
   x: number
   y: number
 }
@@ -112,6 +113,7 @@ export function buildCastGraph(
         unlocked: false,
         name: "",
         shortLabel: "",
+        unlockedAt: { kind: "moment", label: "" },
         x: pos.x,
         y: pos.y,
       }
@@ -124,6 +126,7 @@ export function buildCastGraph(
       shortLabel: unlocked ? shortCharacterLabel(character.name) : "",
       role: unlocked ? character.role : undefined,
       portrait: character.portrait,
+      unlockedAt: character.unlockedAt,
       x: pos.x,
       y: pos.y,
     }
