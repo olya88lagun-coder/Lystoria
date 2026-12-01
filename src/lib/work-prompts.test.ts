@@ -19,4 +19,10 @@ describe("MiM prompts", () => {
       expect.arrayContaining(["Кто такой Воланд?", "Как связаны Москва и Пилат?"])
     )
   })
+
+  it("shifts companion chips toward variety by chapter 12", () => {
+    const work = getWork("master-and-margarita")!
+    const prompts = companionPrompts(work, ch(12))
+    expect(prompts.some((p) => p.toLowerCase().includes("варьете"))).toBe(true)
+  })
 })

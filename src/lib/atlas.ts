@@ -1,4 +1,5 @@
 import { isUnlocked } from "@/lib/bookmark"
+import { chapterFromBookmark } from "@/lib/unlock-hint"
 import type {
   Bookmark,
   Place,
@@ -19,6 +20,7 @@ export type AtlasTimelineRail = {
   label: string
   events: TimelineEvent[]
   lockedCount: number
+  nextUnlockChapter: number | null
 }
 
 const AXIS_LABEL: Record<PlaceLayer, string> = {
@@ -44,6 +46,18 @@ export function buildAtlasPins(
   })
 }
 
+export function nextTimelineUnlockChapter(
+  events: TimelineEvent[],
+  bookmark: Bookmark
+): number | null {
+  const locked = events
+    .filter((event) => !isUnlocked(event.unlockedAt, bookmark))
+    .map((event) => chapterFromBookmark(event.unlockedAt))
+    .filter((n): n is number => n != null)
+    .sort((a, b) => a - b)
+  return locked[0] ?? null
+}
+
 export function buildAtlasRails(
   world: World,
   bookmark: Bookmark
@@ -57,6 +71,7 @@ export function buildAtlasRails(
       label: AXIS_LABEL[axis],
       events,
       lockedCount: all.length - events.length,
+      nextUnlockChapter: nextTimelineUnlockChapter(all, bookmark),
     }
   })
 }

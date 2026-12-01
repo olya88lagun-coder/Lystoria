@@ -7,6 +7,7 @@ import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
+import { getWorld } from "@/lib/worlds"
 
 export function WorkDiary({
   work,
@@ -17,6 +18,12 @@ export function WorkDiary({
 }) {
   const { state, addNote } = useStore()
   const [text, setText] = useState("")
+  const world = getWorld(work.id)
+
+  const chapterHint =
+    bookmark.kind === "chapter" && bookmark.index > 0
+      ? world?.chapterGuides?.find((g) => g.index === bookmark.index)?.hint
+      : undefined
 
   const notes = useMemo(
     () =>
@@ -35,12 +42,39 @@ export function WorkDiary({
     setText("")
   }
 
+  function usePrompt(prompt: string) {
+    setText((prev) => (prev.trim() ? prev : prompt))
+  }
+
   return (
     <EchoPanel className="space-y-5">
       <EchoSectionTitle
         title="Дневник"
         subtitle={`Новые записи привязываются к закладке ${formatBookmark(bookmark)}.`}
       />
+
+      {chapterHint ? (
+        <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-relaxed text-[#d7cbb6]/85">
+          Опора главы: {chapterHint}
+        </p>
+      ) : null}
+
+      <div className="flex flex-wrap gap-2">
+        {[
+          "Что меня зацепило в этой сцене?",
+          "Какую фразу хочу запомнить?",
+          "Где я ещё путаюсь?",
+        ].map((prompt) => (
+          <button
+            key={prompt}
+            type="button"
+            onClick={() => usePrompt(prompt)}
+            className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-left text-xs text-[#f4efe4] transition hover:border-[#d4a05a]/35"
+          >
+            {prompt}
+          </button>
+        ))}
+      </div>
 
       <div className="space-y-3">
         <Textarea
@@ -76,7 +110,7 @@ export function WorkDiary({
         ))}
         {notes.length === 0 && (
           <p className="text-sm text-[#d7cbb6]/70">
-            Пока пусто — первая запись ждёт вас.
+            Пока пусто — возьмите подсказку выше или запишите ощущение от главы.
           </p>
         )}
       </ul>

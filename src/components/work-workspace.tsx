@@ -33,7 +33,7 @@ export function WorkWorkspace({ work }: { work: Work }) {
   const world = getWorld(work.id)
 
   return (
-    <div className="relative z-10 space-y-7">
+    <div className="relative z-10 space-y-5 pb-4">
       {world?.atmosphere ? (
         <WorldAtmosphere atmosphere={world.atmosphere} />
       ) : null}
@@ -44,18 +44,18 @@ export function WorkWorkspace({ work }: { work: Work }) {
         ← На полку
       </Link>
 
-      <section className="echo-panel relative overflow-hidden rounded-[2.2rem] border border-white/10 p-5 sm:p-7">
+      <section className="echo-panel relative overflow-hidden rounded-[1.8rem] border border-white/10 p-4 sm:p-5">
         <div aria-hidden className="echo-panel-sheen pointer-events-none absolute inset-0" />
-        <div className="relative z-[1] grid gap-6 lg:grid-cols-[180px_1fr] lg:items-end">
+        <div className="relative z-[1] grid gap-4 sm:grid-cols-[112px_1fr] sm:items-center">
           <BookCover
             title={work.title}
             author={work.author}
             tone={work.coverTone ?? "from-[#1a3328] to-[#10241c]"}
             coverSrc={work.coverSrc}
-            className="max-w-[180px]"
+            className="max-w-[112px]"
           />
-          <div className="space-y-3">
-            <p className="text-sm uppercase tracking-[0.22em] text-[#d4a05a]/90">
+          <div className="space-y-2">
+            <p className="text-[11px] uppercase tracking-[0.2em] text-[#d4a05a]/90">
               {work.kind === "book"
                 ? "Книга"
                 : work.kind === "film"
@@ -65,14 +65,16 @@ export function WorkWorkspace({ work }: { work: Work }) {
               {work.year ? ` · ${work.year}` : ""}
               {work.hasWorld ? " · закрытый мир" : ""}
             </p>
-            <h1 className="font-[family-name:var(--font-display)] text-4xl leading-tight text-[#f4efe4] sm:text-5xl">
+            <h1 className="font-[family-name:var(--font-display)] text-3xl leading-tight text-[#f4efe4] sm:text-4xl">
               {work.title}
             </h1>
             {work.author && (
-              <p className="text-lg text-[#d7cbb6]">{work.author}</p>
+              <p className="text-base text-[#d7cbb6]">{work.author}</p>
             )}
             {work.synopsis && (
-              <p className="max-w-2xl text-[#d7cbb6]/85">{work.synopsis}</p>
+              <p className="hidden max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85 md:block">
+                {work.synopsis}
+              </p>
             )}
             <span className="inline-block rounded-full border border-[#d4a05a]/25 bg-[#d4a05a]/10 px-3 py-1 text-sm text-[#f0d7a8]">
               закладка: {formatBookmark(bookmark)}
@@ -81,14 +83,14 @@ export function WorkWorkspace({ work }: { work: Work }) {
         </div>
       </section>
 
-      <div className="flex flex-wrap gap-2 rounded-[2rem] border border-white/10 bg-black/20 p-2 backdrop-blur-sm">
+      <div className="sticky top-[4.25rem] z-30 -mx-1 flex flex-wrap gap-2 rounded-[1.6rem] border border-white/10 bg-[#07140f]/88 p-2 backdrop-blur-xl">
         {tabs.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
             className={cn(
-              "rounded-full px-4 py-2 text-sm transition",
+              "rounded-full px-3.5 py-2 text-sm transition sm:px-4",
               tab === item.id
                 ? "bg-[#f4efe4] text-[#10241c] shadow-[0_8px_24px_rgba(244,239,228,0.12)]"
                 : "text-[#d7cbb6] hover:bg-white/5 hover:text-[#f4efe4]"

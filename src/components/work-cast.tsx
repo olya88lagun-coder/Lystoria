@@ -201,10 +201,10 @@ export function WorkCast({
                     {active && (
                       <text
                         x={mx}
-                        y={my - 6}
+                        y={my - 14}
                         textAnchor="middle"
                         fill="#d4a05a"
-                        style={{ fontSize: 12 }}
+                        style={{ fontSize: 10, letterSpacing: "0.04em" }}
                       >
                         {edge.relation}
                       </text>

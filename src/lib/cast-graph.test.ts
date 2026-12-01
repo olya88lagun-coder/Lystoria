@@ -11,12 +11,12 @@ const ch = (index: number) =>
   ({ kind: "chapter" as const, index, label: `Глава ${index}` })
 
 describe("cast graph unlock", () => {
-  it("opens early Moscow cast by chapter 1", () => {
+  it("opens only pond cast by chapter 1 — no suite spoilers", () => {
     const chars = unlockedCharacters(masterAndMargaritaWorld.characters, ch(1))
     const ids = chars.map((c) => c.id)
-    expect(ids).toEqual(
-      expect.arrayContaining(["berlioz", "ivan", "woland", "korovyev", "behemoth"])
-    )
+    expect(ids).toEqual(expect.arrayContaining(["berlioz", "ivan", "woland"]))
+    expect(ids).not.toContain("korovyev")
+    expect(ids).not.toContain("behemoth")
     expect(ids).not.toContain("master")
     expect(ids).not.toContain("margarita")
   })
@@ -34,7 +34,7 @@ describe("cast graph unlock", () => {
     const late = unlockedRelations(
       masterAndMargaritaWorld.relations,
       masterAndMargaritaWorld.characters,
-      ch(19)
+      ch(22)
     )
     expect(
       late.some(
@@ -49,7 +49,7 @@ describe("cast graph unlock", () => {
   it("keeps locked silhouettes on the graph without revealing names", () => {
     const graph = buildCastGraph(masterAndMargaritaWorld, ch(2), 400)
     expect(graph.nodes.length).toBe(masterAndMargaritaWorld.characters.length)
-    expect(graph.unlockedCount).toBeGreaterThanOrEqual(7)
+    expect(graph.unlockedCount).toBe(5)
     expect(graph.lockedCharacters).toBeGreaterThan(0)
 
     const locked = graph.nodes.filter((n) => !n.unlocked)

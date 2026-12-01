@@ -122,11 +122,18 @@ export function WorkAiChat({
         </p>
       )}
 
-      <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
-        В режиме Yandex AI текст ваших сообщений и краткая история диалога
-        уходят в Yandex Cloud, чтобы получить ответ. Локальный режим остаётся
-        на сервере Эхо без этого вызова.
-      </p>
+      {mode === "yandex" ? (
+        <p className="rounded-2xl border border-[#d4a05a]/25 bg-[#d4a05a]/10 px-4 py-3 text-xs leading-5 text-[#f0d7a8]">
+          Сейчас Yandex AI: текст сообщений и краткая история уходят в Yandex
+          Cloud, чтобы получить ответ.
+        </p>
+      ) : (
+        <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
+          {mode === "local"
+            ? "Сейчас локальный режим: ответ собирается на сервере Эхо из открытого слоя мира, без вызова внешнего AI."
+            : "Если подключён Yandex AI — сообщения уйдут в Yandex Cloud. Иначе Эхо ответит локально по открытому слою мира."}
+        </p>
+      )}
 
       <EchoSectionTitle
         title={title}

@@ -89,10 +89,11 @@ export function WorkAtlas({
                 key={pin.id}
                 type="button"
                 onClick={() => setSelectedId(pin.id)}
+                aria-pressed={active}
                 className={cn(
                   "group overflow-hidden rounded-[1.25rem] border text-left transition",
                   active
-                    ? "border-[#d4a05a]/55 shadow-[0_16px_40px_rgba(212,160,90,0.18)]"
+                    ? "border-[#d4a05a]/55 ring-1 ring-[#d4a05a]/35 shadow-[0_16px_40px_rgba(212,160,90,0.18)]"
                     : "border-white/10 hover:border-white/25"
                 )}
               >
@@ -213,6 +214,9 @@ export function WorkAtlas({
                 {rail.lockedCount > 0 ? (
                   <span className="text-xs text-[#d7cbb6]/60">
                     +{rail.lockedCount} скрыто
+                    {rail.nextUnlockChapter
+                      ? ` · дальше с гл. ${rail.nextUnlockChapter}`
+                      : ""}
                   </span>
                 ) : null}
               </div>

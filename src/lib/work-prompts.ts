@@ -33,17 +33,35 @@ const MIM_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] = [
     ],
   },
   {
-    minChapter: 12,
+    minChapter: 7,
     prompts: [
-      "Зачем Воланду сеанс в варьете?",
-      "Что разоблачает чёрная магия в зрителях?",
+      "Что не так с квартирой №50?",
+      "Зачем Воланду свита?",
+      "Почему Москва боится бытовых чудес?",
     ],
   },
   {
-    minChapter: 14,
+    minChapter: 12,
     prompts: [
-      "Почему рукописи так важны для Мастера?",
+      "Что разоблачает сеанс в варьете?",
+      "Зачем Воланду сцена перед залом?",
+      "Какую жадность показывает публика?",
+    ],
+  },
+  {
+    minChapter: 13,
+    prompts: [
+      "Кто такой Мастер на этом этапе?",
       "Как роман Мастера рифмуется с Пилатом?",
+      "Почему рукопись важнее славы?",
+    ],
+  },
+  {
+    minChapter: 19,
+    prompts: [
+      "Почему Маргарита принимает знак?",
+      "Чем её любовь отличается от страха Москвы?",
+      "Какую цену она уже готова платить?",
     ],
   },
 ]
@@ -60,7 +78,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
 export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
   const unlocked = getUnlockedWorld(work.id, bookmark)
   if (unlocked.confusionNodes.length > 0) {
-    return unlocked.confusionNodes.map((node) => node.title)
+    return unlocked.confusionNodes.slice(-3).map((node) => node.title)
   }
   if (work.id === "master-and-margarita") {
     return [
