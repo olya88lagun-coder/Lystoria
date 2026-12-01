@@ -33,13 +33,13 @@ export function WorkWorkspace({ work }: { work: Work }) {
   const world = getWorld(work.id)
 
   return (
-    <div className="space-y-7">
+    <div className="relative z-10 space-y-7">
       {world?.atmosphere ? (
         <WorldAtmosphere atmosphere={world.atmosphere} />
       ) : null}
       <Link
         href="/"
-        className="inline-flex text-sm text-[#d7cbb6]/80 transition hover:text-[#f4efe4]"
+        className="inline-flex rounded-full border border-white/10 bg-black/35 px-3 py-1.5 text-sm text-[#f4efe4] backdrop-blur-sm transition hover:bg-black/50"
       >
         ← На полку
       </Link>

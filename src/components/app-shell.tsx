@@ -51,11 +51,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="relative min-h-screen text-foreground">
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden echo-atmosphere">
-        <div className="echo-grain absolute inset-0" />
-        <div className="echo-lamp absolute -left-28 top-16 h-80 w-80 rounded-full bg-[#d4a05a]/14 blur-3xl" />
-        <div className="absolute bottom-[-10%] right-[-5%] h-[28rem] w-[28rem] rounded-full bg-[#2f6b57]/25 blur-3xl" />
-      </div>
+      {!inWork ? (
+        <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden echo-atmosphere">
+          <div className="echo-grain absolute inset-0" />
+          <div className="echo-lamp absolute -left-28 top-16 h-80 w-80 rounded-full bg-[#d4a05a]/14 blur-3xl" />
+          <div className="absolute bottom-[-10%] right-[-5%] h-[28rem] w-[28rem] rounded-full bg-[#2f6b57]/25 blur-3xl" />
+        </div>
+      ) : (
+        <div className="pointer-events-none fixed inset-0 -z-10 bg-[#07140f]" />
+      )}
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07140f]/65 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
