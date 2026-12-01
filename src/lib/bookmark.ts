@@ -2,12 +2,9 @@ import type { Bookmark } from "@/lib/types"
 
 /** Cross-kind bookmarks are not unlockable against each other unless both are `moment` with the same label. */
 export function isUnlocked(unlockedAt: Bookmark, current: Bookmark): boolean {
+  // Unequal kinds never unlock (moment equality is handled in the same-kind branch).
   if (unlockedAt.kind !== current.kind) {
-    return (
-      unlockedAt.kind === "moment" &&
-      current.kind === "moment" &&
-      unlockedAt.label === current.label
-    )
+    return false
   }
 
   switch (unlockedAt.kind) {
