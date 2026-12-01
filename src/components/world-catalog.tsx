@@ -74,7 +74,7 @@ export function WorldCatalog() {
         </Link>
       </EchoPanel>
 
-      <section className="grid gap-6 sm:grid-cols-2">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {entries.map((entry) => {
           const owned =
             entry.status === "live" && entry.workId
@@ -90,25 +90,26 @@ export function WorldCatalog() {
                   author={entry.author}
                   tone={entry.coverTone}
                   coverSrc={entry.coverSrc}
+                  compact
                 />
                 <span
-                  className={`absolute right-3 top-3 rounded-full border px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] backdrop-blur-sm ${badge.className}`}
+                  className={`absolute right-2 top-2 rounded-full border px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm ${badge.className}`}
                 >
                   {badge.label}
                 </span>
               </div>
-              <div className="space-y-2 px-1">
-                <p className="text-sm text-[#d7cbb6]/75">
+              <div className="space-y-1 px-0.5">
+                <p className="text-[11px] text-[#d7cbb6]/75">
                   {kindLabel[entry.kind]}
                   {entry.year ? ` · ${entry.year}` : ""}
                 </p>
-                <h2 className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
+                <h2 className="font-[family-name:var(--font-display)] text-base leading-snug text-[#f4efe4] sm:text-lg">
                   {entry.title}
                 </h2>
                 {entry.author ? (
-                  <p className="text-sm text-[#d4a05a]/90">{entry.author}</p>
+                  <p className="text-xs text-[#d4a05a]/90">{entry.author}</p>
                 ) : null}
-                <p className="text-sm leading-6 text-[#d7cbb6]/85">
+                <p className="line-clamp-2 text-xs leading-5 text-[#d7cbb6]/85">
                   {entry.blurb}
                 </p>
               </div>
@@ -119,25 +120,25 @@ export function WorldCatalog() {
             return (
               <div
                 key={entry.id}
-                className="space-y-4 rounded-[1.6rem] border border-white/10 bg-black/20 p-4"
+                className="space-y-2.5 rounded-2xl border border-white/10 bg-black/20 p-2.5 sm:p-3"
               >
-                <Link href={`/work/${entry.workId}`} className="group block space-y-4">
+                <Link href={`/work/${entry.workId}`} className="group block space-y-2.5">
                   {body}
                 </Link>
-                <div className="flex flex-wrap gap-2 px-1">
+                <div className="flex flex-wrap gap-2 px-0.5">
                   {owned ? (
                     <Link
                       href={`/work/${entry.workId}`}
-                      className="rounded-full border border-[#d4a05a]/35 bg-[#d4a05a]/10 px-3 py-1.5 text-xs text-[#f0d7a8]"
+                      className="rounded-full border border-[#d4a05a]/35 bg-[#d4a05a]/10 px-2.5 py-1 text-[11px] text-[#f0d7a8]"
                     >
                       Войти в мир
                     </Link>
                   ) : (
                     <Link
                       href="/plans"
-                      className="rounded-full bg-[#d4a05a] px-3 py-1.5 text-xs text-[#10241c]"
+                      className="rounded-full bg-[#d4a05a] px-2.5 py-1 text-[11px] text-[#10241c]"
                     >
-                      Открыть доступ · 490 ₽
+                      Открыть · 490 ₽
                     </Link>
                   )}
                 </div>
@@ -148,18 +149,18 @@ export function WorldCatalog() {
           return (
             <div
               key={entry.id}
-              className="space-y-4 rounded-[1.6rem] border border-dashed border-white/15 bg-black/15 p-4"
+              className="space-y-2.5 rounded-2xl border border-dashed border-white/15 bg-black/15 p-2.5 sm:p-3"
             >
               {body}
-              <div className="flex flex-wrap gap-2 px-1">
+              <div className="flex flex-wrap gap-2 px-0.5">
                 <button
                   type="button"
                   disabled={!ready || waiting || pendingSoon === entry.id}
                   onClick={() => void onWaitlist(entry.id)}
-                  className="rounded-full border border-white/15 bg-black/25 px-3 py-1.5 text-xs text-[#f4efe4] transition hover:bg-white/5 disabled:opacity-60"
+                  className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[11px] text-[#f4efe4] transition hover:bg-white/5 disabled:opacity-60"
                 >
                   {waiting
-                    ? "Уже в листе ожидания"
+                    ? "В листе ожидания"
                     : pendingSoon === entry.id
                       ? "Записываем…"
                       : "В лист ожидания"}

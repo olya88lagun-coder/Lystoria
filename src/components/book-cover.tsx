@@ -7,17 +7,21 @@ export function BookCover({
   tone,
   coverSrc,
   className,
+  compact = false,
 }: {
   title: string
   author?: string
   tone: string
   coverSrc?: string
   className?: string
+  /** Smaller type and padding for dense grids (catalog). */
+  compact?: boolean
 }) {
   return (
     <div
       className={cn(
-        "relative aspect-[3/4] overflow-hidden rounded-[1.35rem] border border-white/12 shadow-[0_22px_55px_rgba(0,0,0,0.4)]",
+        "relative aspect-[3/4] overflow-hidden border border-white/12 shadow-[0_22px_55px_rgba(0,0,0,0.4)]",
+        compact ? "rounded-2xl shadow-[0_12px_28px_rgba(0,0,0,0.35)]" : "rounded-[1.35rem]",
         className
       )}
     >
@@ -43,15 +47,30 @@ export function BookCover({
       )}
       <div className="absolute inset-y-0 left-0 w-[0.7rem] bg-gradient-to-r from-black/35 to-transparent" />
       <div className="absolute inset-y-3 left-[0.7rem] w-px bg-white/15" />
-      <div className="absolute inset-0 flex flex-col justify-between p-5 text-[#f7f1e6]">
+      <div
+        className={cn(
+          "absolute inset-0 flex flex-col justify-between text-[#f7f1e6]",
+          compact ? "p-3" : "p-5"
+        )}
+      >
         {author ? (
-          <p className="text-[11px] uppercase tracking-[0.22em] text-white/80 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]">
+          <p
+            className={cn(
+              "uppercase tracking-[0.22em] text-white/80 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]",
+              compact ? "text-[9px] tracking-[0.16em]" : "text-[11px]"
+            )}
+          >
             {author}
           </p>
         ) : (
           <span />
         )}
-        <h3 className="font-[family-name:var(--font-display)] text-2xl leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]">
+        <h3
+          className={cn(
+            "font-[family-name:var(--font-display)] leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]",
+            compact ? "text-base sm:text-lg" : "text-2xl"
+          )}
+        >
           {title}
         </h3>
       </div>
