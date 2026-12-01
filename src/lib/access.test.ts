@@ -5,7 +5,14 @@ import {
   resolveWorldAccess,
 } from "@/lib/access"
 import { catalogEntries, liveClosedWorldIds } from "@/lib/catalog"
-import { getPlan, personalBetaWorldIds, PLAN_OFFERS } from "@/lib/plans"
+import { isLibraryOwner } from "@/lib/library-owner"
+import {
+  freePersonalBetaWorldIds,
+  getPlan,
+  ownerLibraryWorldIds,
+  PLAN_OFFERS,
+  seededLibraryWorldIds,
+} from "@/lib/plans"
 
 describe("world access", () => {
   it("treats thin shelf works as free", () => {
@@ -28,13 +35,29 @@ describe("world access", () => {
     expect(canUseClosedDepth(resolved)).toBe(true)
   })
 
-  it("seeds personal library grants for all live closed worlds", () => {
-    const grants = personalBetaGrants()
-    expect(Object.keys(grants).sort()).toEqual(personalBetaWorldIds().sort())
+  it("gifts free beta worlds to any viewer, not Chernobyl", () => {
+    const grants = personalBetaGrants(false)
+    expect(Object.keys(grants).sort()).toEqual(freePersonalBetaWorldIds().sort())
     expect(grants["master-and-margarita"]?.source).toBe("personal-beta")
     expect(grants.beartown?.source).toBe("personal-beta")
     expect(grants.friends?.source).toBe("personal-beta")
+    expect(grants.chernobyl).toBeUndefined()
+  })
+
+  it("gifts the full library only to the owner", () => {
+    const grants = personalBetaGrants(true)
+    expect(Object.keys(grants).sort()).toEqual(ownerLibraryWorldIds().sort())
     expect(grants.chernobyl?.source).toBe("personal-beta")
+    expect(seededLibraryWorldIds(true).sort()).toEqual(liveClosedWorldIds().sort())
+  })
+})
+
+describe("library owner", () => {
+  it("recognizes the personal library owner email", () => {
+    expect(isLibraryOwner("olya88lagun@gmail.com")).toBe(true)
+    expect(isLibraryOwner("Olya88Lagun@gmail.com")).toBe(true)
+    expect(isLibraryOwner("someone.else@example.com")).toBe(false)
+    expect(isLibraryOwner("")).toBe(false)
   })
 })
 

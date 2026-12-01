@@ -44,7 +44,25 @@ export function getPlan(id: string): PlanOffer | undefined {
   return PLAN_OFFERS.find((plan) => plan.id === id)
 }
 
-/** Worlds gifted for personal library use without checkout. */
+/**
+ * Free personal-beta worlds gifted to any signed-in viewer (no checkout).
+ * Paid exemplars like Chernobyl are NOT in this list.
+ */
+export function freePersonalBetaWorldIds(): string[] {
+  return ["master-and-margarita", "beartown", "friends"]
+}
+
+/** @deprecated Use freePersonalBetaWorldIds or owner seed via isLibraryOwner. */
 export function personalBetaWorldIds(): string[] {
-  return ["master-and-margarita", "chernobyl", "beartown", "friends"]
+  return freePersonalBetaWorldIds()
+}
+
+/** Full personal library for the owner — every live closed world. */
+export function ownerLibraryWorldIds(): string[] {
+  return liveClosedWorldIds()
+}
+
+/** Worlds to seed for this viewer without checkout. */
+export function seededLibraryWorldIds(isOwner: boolean): string[] {
+  return isOwner ? ownerLibraryWorldIds() : freePersonalBetaWorldIds()
 }

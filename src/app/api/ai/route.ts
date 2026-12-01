@@ -89,7 +89,9 @@ export async function POST(request: Request) {
     }
 
     const work = getWork(body.workId)
-    const grants = await loadWorldGrants(identity.sub)
+    const grants = await loadWorldGrants(identity.sub, {
+      email: identity.email,
+    })
     const access = resolveWorldAccess(body.workId, grants)
     const depthOpen = canUseClosedDepth(access)
 

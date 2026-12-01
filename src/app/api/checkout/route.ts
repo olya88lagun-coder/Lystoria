@@ -91,7 +91,9 @@ export async function POST(request: Request) {
       await grantWorldAccess(identity.sub, workId, plan.access, source)
     }
 
-    const grants = await loadWorldGrants(identity.sub)
+    const grants = await loadWorldGrants(identity.sub, {
+      email: identity.email,
+    })
     const plans = await listActivePlans(identity.sub)
 
     return NextResponse.json(

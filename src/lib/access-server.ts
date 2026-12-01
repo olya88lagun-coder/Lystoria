@@ -1,5 +1,6 @@
 import { personalBetaGrants } from "@/lib/access"
-import { personalBetaWorldIds } from "@/lib/plans"
+import { isLibraryOwner } from "@/lib/library-owner"
+import { freePersonalBetaWorldIds, seededLibraryWorldIds } from "@/lib/plans"
 import { sql } from "@/lib/db"
 import type { WorldAccess } from "@/lib/types"
 
@@ -20,11 +21,37 @@ type PlanRow = {
   ends_at: string | null
 }
 
-/** Load grants and seed personal-beta rows for gifted exemplar worlds. */
+type LoadGrantsOptions = {
+  /** Viewer email from verified identity — used for owner library. */
+  email?: string | null
+}
+
+/**
+ * Load grants and seed personal-library rows.
+ * Owner email gets every live closed world; other viewers only free beta
+ * (Chernobyl and other paid worlds stay locked until checkout).
+ */
 export async function loadWorldGrants(
-  viewerSub: string
+  viewerSub: string,
+  options: LoadGrantsOptions = {}
 ): Promise<Record<string, StoredGrant>> {
-  for (const workId of personalBetaWorldIds()) {
+  const owner = isLibraryOwner(options.email)
+  const seedIds = seededLibraryWorldIds(owner)
+
+  if (!owner) {
+    // Drop earlier mistaken personal-beta gifts of paid worlds (e.g. Chernobyl).
+    const free = freePersonalBetaWorldIds()
+    const placeholders = free.map((_, index) => `$${index + 2}`).join(", ")
+    await sql(
+      `DELETE FROM world_access
+       WHERE viewer_sub = $1
+         AND source = 'personal-beta'
+         AND work_id NOT IN (${placeholders})`,
+      [viewerSub, ...free]
+    )
+  }
+
+  for (const workId of seedIds) {
     await sql(
       `INSERT INTO world_access (viewer_sub, work_id, access, source)
        VALUES ($1, $2, $3, $4)
@@ -38,7 +65,7 @@ export async function loadWorldGrants(
     [viewerSub]
   )
 
-  const grants: Record<string, StoredGrant> = { ...personalBetaGrants() }
+  const grants: Record<string, StoredGrant> = { ...personalBetaGrants(owner) }
   for (const row of rows) {
     if (row.access === "owned" || row.access === "plan") {
       grants[row.work_id] = { access: row.access, source: row.source }

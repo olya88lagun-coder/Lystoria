@@ -58,7 +58,9 @@ export async function GET(
   }
 
   try {
-    const grants = await loadWorldGrants(identity.sub)
+    const grants = await loadWorldGrants(identity.sub, {
+      email: identity.email,
+    })
     const allowed = canReadMediaPath(parts, grants)
     if (!allowed.ok) {
       return NextResponse.json(

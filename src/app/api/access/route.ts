@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
   try {
     const [grants, plans, waitlist] = await Promise.all([
-      loadWorldGrants(identity.sub),
+      loadWorldGrants(identity.sub, { email: identity.email }),
       listActivePlans(identity.sub),
       listWaitlist(identity.sub),
     ])

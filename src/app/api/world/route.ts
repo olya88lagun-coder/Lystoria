@@ -44,7 +44,9 @@ export async function POST(request: Request) {
       )
     }
 
-    const grants = await loadWorldGrants(identity.sub)
+    const grants = await loadWorldGrants(identity.sub, {
+      email: identity.email,
+    })
     const payload = buildWorldPayload(body.workId, bookmark, grants)
     return NextResponse.json(payload, {
       headers: { "cache-control": "private, no-store" },
