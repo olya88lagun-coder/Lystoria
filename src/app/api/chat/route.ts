@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { companionReply } from "@/lib/ai"
 
+/** Legacy chat endpoint — prefer POST /api/ai */
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as {

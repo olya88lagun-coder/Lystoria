@@ -1,0 +1,133 @@
+import { localAiReply } from "@/lib/ai/local"
+import type { AiContext, AiRequest, AiResponse } from "@/lib/ai/types"
+import { isYandexConfigured, yandexChat } from "@/lib/ai/yandex"
+import { getUnlockedWorld } from "@/lib/worlds"
+import { getWork } from "@/lib/works"
+import type { UsageEvent } from "@/lib/types"
+
+function buildContext(workId: string, bookmark: AiRequest["bookmark"]): AiContext {
+  const work = getWork(workId)
+  const world = getUnlockedWorld(workId, bookmark)
+  const bookmarkLabel =
+    bookmark.kind === "chapter"
+      ? bookmark.label
+      : bookmark.kind === "episode"
+        ? bookmark.label
+        : bookmark.label
+
+  return {
+    workTitle: work?.title ?? workId,
+    bookmarkLabel,
+    characters: world.characters.map((c) => ({
+      name: c.name,
+      role: c.role,
+    })),
+    places: world.places.map((p) => ({ name: p.name, note: p.note })),
+    chapterGuides: world.chapterGuides.map((g) => ({
+      label: g.label,
+      hint: g.hint,
+    })),
+    confusionNodes: world.confusionNodes.map((n) => ({
+      title: n.title,
+      summary: n.summary,
+    })),
+  }
+}
+
+function buildSystemPrompt(
+  feature: AiRequest["feature"],
+  ctx: AiContext
+): string {
+  const characters = ctx.characters
+    .map((c) => `- ${c.name}${c.role ? ` (${c.role})` : ""}`)
+    .join("\n")
+  const places = ctx.places.map((p) => `- ${p.name}`).join("\n")
+  const guides = ctx.chapterGuides
+    .map((g) => `- ${g.label}: ${g.hint}`)
+    .join("\n")
+  const nodes = ctx.confusionNodes
+    .map((n) => `- ${n.title}: ${n.summary ?? ""}`)
+    .join("\n")
+
+  const role =
+    feature === "explain"
+      ? "Ты объясняешь запутанные узлы сюжета ясно и без мистификации."
+      : "Ты — Эхо, тёплый книжный собеседник для внимательного чтения."
+
+  return `${role} Говори по-русски, коротко и живо.
+
+Произведение: «${ctx.workTitle}»
+Закладка читателя: ${ctx.bookmarkLabel}
+Строго запрещено спойлерить события после этой закладки. Опирайся только на факты ниже.
+
+Персонажи (уже открыты):
+${characters || "(пока никого)"}
+
+Места:
+${places || "(пока нет)"}
+
+Подсказки прочитанных глав:
+${guides || "(нет)"}
+
+Узлы путаницы:
+${nodes || "(нет)"}`
+}
+
+function createUsage(
+  input: AiRequest,
+  mode: AiResponse["mode"],
+  model?: string,
+  tokensIn?: number,
+  tokensOut?: number
+): UsageEvent {
+  return {
+    id: `usage-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+    userId: input.userId,
+    workId: input.workId,
+    feature: input.feature,
+    model: mode === "yandex" ? model : "local-stub",
+    tokensIn,
+    tokensOut,
+    estimate:
+      tokensIn !== undefined && tokensOut !== undefined
+        ? tokensIn * 0.000_001 + tokensOut * 0.000_002
+        : undefined,
+    createdAt: new Date().toISOString(),
+  }
+}
+
+export async function runAi(input: AiRequest): Promise<AiResponse> {
+  const ctx = buildContext(input.workId, input.bookmark)
+  const system = buildSystemPrompt(input.feature, ctx)
+
+  if (isYandexConfigured()) {
+    try {
+      const yandex = await yandexChat({
+        feature: input.feature,
+        system,
+        message: input.message,
+        history: input.history,
+      })
+      return {
+        reply: yandex.reply,
+        mode: "yandex",
+        usage: createUsage(
+          input,
+          "yandex",
+          yandex.model,
+          yandex.tokensIn,
+          yandex.tokensOut
+        ),
+      }
+    } catch {
+      // fall through to local
+    }
+  }
+
+  const reply = localAiReply(input.feature, input.message, ctx)
+  return {
+    reply,
+    mode: "local",
+    usage: createUsage(input, "local"),
+  }
+}
