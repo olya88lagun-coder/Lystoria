@@ -6,6 +6,7 @@ import {
   type PortraitStyle,
 } from "@/lib/portraits"
 import type { CharacterPortrait } from "@/lib/types"
+import { mediaUrl } from "@/lib/media-url"
 import { DEFAULT_SILHOUETTE_SRC } from "@/lib/world-assets"
 import { cn } from "@/lib/utils"
 
@@ -42,9 +43,9 @@ export function CharacterPortraitImage({
   alt = "",
 }: PortraitVisualProps & { alt?: string }) {
   const src =
-    unlocked && portrait?.imageSrc
-      ? portrait.imageSrc
-      : silhouetteSrc
+    mediaUrl(
+      unlocked && portrait?.imageSrc ? portrait.imageSrc : silhouetteSrc
+    ) ?? silhouetteSrc
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
@@ -88,9 +89,9 @@ export function CharacterPortraitNode({
   const radius = active ? 30 : 26
   const gradId = `cast-grad-${id}`
   const imageHref =
-    unlocked && portrait?.imageSrc
-      ? portrait.imageSrc
-      : silhouetteSrc
+    mediaUrl(
+      unlocked && portrait?.imageSrc ? portrait.imageSrc : silhouetteSrc
+    ) ?? silhouetteSrc
 
   if (portrait?.imageSrc || !unlocked) {
     const clipId = `cast-clip-${id}`

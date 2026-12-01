@@ -32,12 +32,17 @@ describe("API route policies", () => {
     }
   })
 
-  it("forces every app/api route through guardJsonPost (no raw request.json)", () => {
+  it("forces mutating app/api routes through guardJsonPost (no raw request.json)", () => {
     const routes = listRouteFiles(apiRoot)
     expect(routes.length).toBeGreaterThan(0)
 
     for (const file of routes) {
       const source = readFileSync(file, "utf8")
+      // GET media stream uses requireIdentity instead of JSON body guard.
+      if (file.includes(`${join("api", "media")}`)) {
+        expect(source, file).toContain("requireIdentity")
+        continue
+      }
       expect(source, file).toContain("guardJsonPost")
       expect(source, file).not.toMatch(/request\.json\s*\(/)
       expect(source, file).not.toMatch(/req\.json\s*\(/)

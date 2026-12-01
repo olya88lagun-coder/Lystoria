@@ -6,6 +6,7 @@ import { BookCover } from "@/components/book-cover"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { WorkKind } from "@/lib/types"
+import { mediaUrl } from "@/lib/media-url"
 import { works } from "@/lib/works"
 import { cn } from "@/lib/utils"
 
@@ -49,7 +50,7 @@ export function HomeShelf() {
           {featured.coverSrc ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={featured.coverSrc}
+              src={mediaUrl(featured.coverSrc) ?? featured.coverSrc}
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-[center_20%]"
               decoding="async"

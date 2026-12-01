@@ -145,6 +145,19 @@ export const beartownWorld: World = {
       },
     },
     {
+      id: "ana",
+      name: "Ана",
+      role: "лучшая подруга Майи",
+      unlockedAt: ch(3),
+      portrait: {
+        description:
+          "Подруга с веснушками и открытым лицом, коса, зимний свитер, смелость рядом с лесом.",
+        imageSrc: portrait("ana"),
+        accent: "ember",
+        motif: "wing",
+      },
+    },
+    {
       id: "amsa",
       name: "Амат",
       role: "юный игрок с окраины",
@@ -166,6 +179,18 @@ export const beartownWorld: World = {
         imageSrc: portrait("sune"),
         accent: "ink",
         motif: "hat",
+      },
+    },
+    {
+      id: "david",
+      name: "Дэвид",
+      role: "тренер юниоров",
+      unlockedAt: ch(5),
+      portrait: {
+        description: "Жёсткий тренер у борта, короткий взгляд, куртка клуба, жажда победы.",
+        imageSrc: portrait("david"),
+        accent: "blood",
+        motif: "crown",
       },
     },
     {
@@ -213,10 +238,22 @@ export const beartownWorld: World = {
       unlockedAt: ch(3),
     },
     {
+      from: "ana",
+      to: "maya",
+      relation: "лучшие подруги",
+      unlockedAt: ch(3),
+    },
+    {
       from: "sune",
       to: "peter",
       relation: "тренер и менеджер",
       unlockedAt: ch(2),
+    },
+    {
+      from: "david",
+      to: "kevin",
+      relation: "тренер и звезда",
+      unlockedAt: ch(5),
     },
     {
       from: "kevin",
@@ -234,6 +271,12 @@ export const beartownWorld: World = {
       from: "amsa",
       to: "kevin",
       relation: "место в составе",
+      unlockedAt: ch(8),
+    },
+    {
+      from: "david",
+      to: "amsa",
+      relation: "шанс в составе",
       unlockedAt: ch(8),
     },
     {

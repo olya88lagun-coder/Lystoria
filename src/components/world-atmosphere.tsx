@@ -1,5 +1,6 @@
 "use client"
 
+import { mediaUrl } from "@/lib/media-url"
 import type { WorldAtmosphere as Atmosphere } from "@/lib/types"
 
 /**
@@ -16,7 +17,7 @@ export function WorldAtmosphere({ atmosphere }: { atmosphere: Atmosphere }) {
       {atmosphere.imageSrc ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={atmosphere.imageSrc}
+          src={mediaUrl(atmosphere.imageSrc) ?? atmosphere.imageSrc}
           alt=""
           className="absolute inset-0 h-full w-full scale-[1.03] object-cover object-center"
           decoding="async"

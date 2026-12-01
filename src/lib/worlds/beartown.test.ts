@@ -35,11 +35,28 @@ describe("Beartown closed world", () => {
     const world = getWorld("beartown")!
     expect(work.coverSrc).toMatch(/covers\/beartown/)
     expect(world.atmosphere?.imageSrc).toMatch(/atmospheres\/beartown/)
-    expect(world.characters.length).toBeGreaterThanOrEqual(9)
+    expect(world.characters.length).toBeGreaterThanOrEqual(12)
+    expect(world.characters.map((c) => c.id)).toEqual(
+      expect.arrayContaining([
+        "maya",
+        "peter",
+        "kira",
+        "leo",
+        "ana",
+        "kevin",
+        "benji",
+        "amsa",
+        "sune",
+        "david",
+        "ramona",
+        "fatima",
+      ])
+    )
     expect(world.characters.every((c) => c.portrait?.imageSrc)).toBe(true)
     expect(world.characters.find((c) => c.id === "benji")?.portrait?.description).toMatch(
       /красив/i
     )
+    expect(world.characters.find((c) => c.id === "ana")?.name).toBe("Ана")
     expect(world.places.every((p) => p.imageSrc)).toBe(true)
     expect(world.places.find((p) => p.id === "rink")?.imageSrc).toBeTruthy()
   })

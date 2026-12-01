@@ -1,3 +1,4 @@
+import { mediaUrl } from "@/lib/media-url"
 import { cn } from "@/lib/utils"
 
 export function BookCover({
@@ -24,7 +25,7 @@ export function BookCover({
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={coverSrc}
+            src={mediaUrl(coverSrc) ?? coverSrc}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
             decoding="async"

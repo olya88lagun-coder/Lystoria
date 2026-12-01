@@ -9,6 +9,7 @@ import {
   unlockHint,
 } from "@/lib/unlock-hint"
 import type { Bookmark, Work } from "@/lib/types"
+import { mediaUrl } from "@/lib/media-url"
 import { DEFAULT_PLACE_FOG_SRC } from "@/lib/world-assets"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { cn } from "@/lib/utils"
@@ -64,7 +65,9 @@ export function WorkAtlas({
     null
   const lockedPlaces = pins.filter((pin) => !pin.unlocked).length
   const fogSrc =
-    world.placeFogSrc ?? payload?.placeFogSrc ?? DEFAULT_PLACE_FOG_SRC
+    mediaUrl(
+      world.placeFogSrc ?? payload?.placeFogSrc ?? DEFAULT_PLACE_FOG_SRC
+    ) ?? DEFAULT_PLACE_FOG_SRC
   const planeNames = Object.values(
     world.layerLabels ?? payload?.layerLabels ?? {}
   ).join(" · ")
@@ -111,7 +114,7 @@ export function WorkAtlas({
                     <>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
-                        src={hasImage ? pin.imageSrc! : fogSrc}
+                        src={hasImage ? mediaUrl(pin.imageSrc)! : fogSrc}
                         alt=""
                         className={cn(
                           "h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]",
@@ -162,7 +165,7 @@ export function WorkAtlas({
                 {selected.unlocked && selected.imageSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={selected.imageSrc}
+                    src={mediaUrl(selected.imageSrc) ?? selected.imageSrc}
                     alt=""
                     className="h-full w-full object-cover"
                     decoding="async"
