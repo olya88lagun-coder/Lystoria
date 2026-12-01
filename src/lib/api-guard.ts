@@ -35,6 +35,13 @@ export const API_ROUTE_POLICIES = {
     rateLimitMessage:
       "Слишком много сохранений закладки. Подождите немного.",
   },
+  access: {
+    id: "access",
+    maxBodyBytes: 2_000,
+    rateLimit: { windowMs: 60_000, maxRequests: 30 },
+    rateLimitMessage:
+      "Слишком много запросов к каталогу доступа. Подождите немного.",
+  },
 } as const satisfies Record<string, ApiRoutePolicy>
 
 export type ApiRouteId = keyof typeof API_ROUTE_POLICIES

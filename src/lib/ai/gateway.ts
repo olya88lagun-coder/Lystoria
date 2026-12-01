@@ -5,15 +5,31 @@ import { getUnlockedWorld } from "@/lib/worlds"
 import { getWork } from "@/lib/works"
 import type { UsageEvent } from "@/lib/types"
 
-function buildContext(workId: string, bookmark: AiRequest["bookmark"]): AiContext {
+function buildContext(
+  workId: string,
+  bookmark: AiRequest["bookmark"],
+  thinWorld = false
+): AiContext {
   const work = getWork(workId)
-  const world = getUnlockedWorld(workId, bookmark)
   const bookmarkLabel =
     bookmark.kind === "chapter"
       ? bookmark.label
       : bookmark.kind === "episode"
         ? bookmark.label
         : bookmark.label
+
+  if (thinWorld) {
+    return {
+      workTitle: work?.title ?? workId,
+      bookmarkLabel,
+      characters: [],
+      places: [],
+      chapterGuides: [],
+      confusionNodes: [],
+    }
+  }
+
+  const world = getUnlockedWorld(workId, bookmark)
 
   return {
     workTitle: work?.title ?? workId,
@@ -103,7 +119,7 @@ function createUsage(
 }
 
 export async function runAi(input: AiRequest): Promise<AiResponse> {
-  const ctx = buildContext(input.workId, input.bookmark)
+  const ctx = buildContext(input.workId, input.bookmark, input.thinWorld)
   const system = buildSystemPrompt(input.feature, ctx)
 
   if (isYandexConfigured()) {

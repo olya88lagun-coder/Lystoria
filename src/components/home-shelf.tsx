@@ -91,6 +91,12 @@ export function HomeShelf() {
               >
                 К полке
               </a>
+              <Link
+                href="/catalog"
+                className="rounded-full border border-white/15 bg-black/20 px-5 py-3 text-sm text-[#f4efe4] backdrop-blur-sm transition hover:bg-white/5"
+              >
+                Каталог миров
+              </Link>
             </div>
           </div>
         </div>

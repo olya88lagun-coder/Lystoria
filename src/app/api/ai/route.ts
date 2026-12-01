@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server"
+import { canUseClosedDepth, resolveWorldAccess } from "@/lib/access"
+import { loadWorldGrants } from "@/lib/access-server"
 import { runAi } from "@/lib/ai/gateway"
 import { AI_PAYLOAD_LIMITS } from "@/lib/ai/rate-limit"
 import type { AiFeature, AiHistoryMessage } from "@/lib/ai/types"
 import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
 import { loadServerBookmark } from "@/lib/progress-server"
+import { getWork } from "@/lib/works"
 
 type AiBody = {
   feature?: AiFeature
@@ -85,6 +88,21 @@ export async function POST(request: Request) {
       )
     }
 
+    const work = getWork(body.workId)
+    const grants = await loadWorldGrants(identity.sub)
+    const access = resolveWorldAccess(body.workId, grants)
+    const depthOpen = canUseClosedDepth(access)
+
+    if (work?.hasWorld && !depthOpen && body.feature === "explain") {
+      return NextResponse.json(
+        {
+          error:
+            "Режим «Разобраться» открывается с доступом к закрытому миру. Смотрите каталог.",
+        },
+        { status: 403 }
+      )
+    }
+
     const result = await runAi({
       feature: body.feature,
       workId: body.workId,
@@ -92,6 +110,8 @@ export async function POST(request: Request) {
       message,
       history: sanitizeHistory(body.history),
       userId: identity.sub,
+      /** Thin companion when closed depth is locked. */
+      thinWorld: Boolean(work?.hasWorld && !depthOpen),
     })
 
     return NextResponse.json(result, {

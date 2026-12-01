@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Manrope, Cormorant_Garamond, Literata } from "next/font/google"
 import { AppShell } from "@/components/app-shell"
+import { AccessProvider } from "@/lib/access-context"
 import { StoreProvider } from "@/lib/store"
 import "./globals.css"
 
@@ -37,7 +38,9 @@ export default function RootLayout({
         className={`${sans.variable} ${display.variable} ${reading.variable} font-[family-name:var(--font-sans)] antialiased`}
       >
         <StoreProvider>
-          <AppShell>{children}</AppShell>
+          <AccessProvider>
+            <AppShell>{children}</AppShell>
+          </AccessProvider>
         </StoreProvider>
       </body>
     </html>

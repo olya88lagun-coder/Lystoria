@@ -14,6 +14,8 @@ export type AiRequest = {
   message: string
   history?: AiHistoryMessage[]
   userId?: string
+  /** When true, strip curated world depth (locked closed world). */
+  thinWorld?: boolean
 }
 
 export type AiMode = "yandex" | "local"
