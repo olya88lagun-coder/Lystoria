@@ -10,6 +10,11 @@ const ep = (
   label,
 })
 
+const portrait = (id: string) => `/portraits/friends/${id}.jpg` as const
+const placeImage = (id: string) => `/places/friends/${id}.jpg` as const
+
+export const FRIENDS_SILHOUETTE_SRC = "/portraits/friends/silhouette.jpg"
+
 /**
  * «Друзья» (Friends) — sitcom closed-world v1.
  * Season 1 grid as template for later multi-season unlocks.
@@ -17,9 +22,11 @@ const ep = (
 export const friendsWorld: World = {
   workId: "friends",
   atmosphere: {
+    imageSrc: "/atmospheres/friends.jpg",
     tint: "#1c1824",
     glow: "rgba(212, 160, 90, 0.12)",
   },
+  silhouetteSrc: FRIENDS_SILHOUETTE_SRC,
   layerLabels: {
     coffee: "Кофейня",
     home: "Квартиры",
@@ -74,6 +81,30 @@ export const friendsWorld: World = {
       label: "S01E08. Бабушка",
       hint: "Семейные визиты и секреты прошлого — друзья узнают друг друга глубже.",
     },
+    {
+      season: 1,
+      episode: 9,
+      label: "S01E09. Фальшивые вечеринки",
+      hint: "Две вечеринки в одну ночь. Кто кого зовёт — и кого забывают.",
+    },
+    {
+      season: 1,
+      episode: 10,
+      label: "S01E10. Обезьянка",
+      hint: "Росс приносит домой неожиданного соседа. Квартира снова становится сценой.",
+    },
+    {
+      season: 1,
+      episode: 11,
+      label: "S01E11. Госпожа Ковальски",
+      hint: "Соседка снизу и правила дома. Дружба учится жить рядом с чужими границами.",
+    },
+    {
+      season: 1,
+      episode: 12,
+      label: "S01E12. Десять песо",
+      hint: "Джоуи между работой и друзьями. Деньги и лояльность спорят за один вечер.",
+    },
   ],
   characters: [
     {
@@ -83,6 +114,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1),
       portrait: {
         description: "Молодая женщина, уложенные волосы 90-х, растерянная решимость.",
+        imageSrc: portrait("rachel"),
         accent: "gold",
         motif: "cloak",
       },
@@ -94,6 +126,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1),
       portrait: {
         description: "Спортивная, собранная, контрольный блеск в глазах, фартук недалеко.",
+        imageSrc: portrait("monica"),
         accent: "ochre",
         motif: "hat",
       },
@@ -105,6 +138,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1),
       portrait: {
         description: "Светлые кудри, лёгкая странность, гитара и добрый хаос.",
+        imageSrc: portrait("phoebe"),
         accent: "mist",
         motif: "quill",
       },
@@ -116,6 +150,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1),
       portrait: {
         description: "Уверенная улыбка, кожаная куртка, аппетит к жизни и ролям.",
+        imageSrc: portrait("joey"),
         accent: "ember",
         motif: "mask",
       },
@@ -127,6 +162,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1),
       portrait: {
         description: "Саркастичный взгляд, офисный свитер, шутка как щит.",
+        imageSrc: portrait("chandler"),
         accent: "ink",
         motif: "spectacles",
       },
@@ -138,6 +174,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1),
       portrait: {
         description: "Кудри, нервная нежность, музейный бейдж где-то рядом.",
+        imageSrc: portrait("ross"),
         accent: "blood",
         motif: "crown",
       },
@@ -183,6 +220,7 @@ export const friendsWorld: World = {
       unlockedAt: ep(1),
       layer: "coffee",
       map: { x: 42, y: 40 },
+      imageSrc: placeImage("central-perk"),
     },
     {
       id: "monica-apt",

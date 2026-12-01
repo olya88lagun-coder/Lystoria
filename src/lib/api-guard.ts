@@ -6,7 +6,7 @@ import {
 import {
   BodyTooLargeError,
   clientKeyFromRequest,
-  consumeRateLimit,
+  consumeRateLimitShared,
   readLimitedJsonBody,
   type RateLimitConfig,
 } from "@/lib/http-limits"
@@ -74,7 +74,11 @@ export async function guardJsonPost<T>(
   if (identity instanceof Response) return identity
 
   const rateKey = `${policy.id}:${clientKeyFromRequest(request, identity.sub)}`
-  const rate = consumeRateLimit(rateKey, Date.now(), policy.rateLimit)
+  const rate = await consumeRateLimitShared(
+    rateKey,
+    Date.now(),
+    policy.rateLimit
+  )
   if (!rate.ok) {
     return NextResponse.json(
       {

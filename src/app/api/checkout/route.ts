@@ -9,6 +9,7 @@ import {
 } from "@/lib/access-server"
 import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
 import { catalogEntries } from "@/lib/catalog"
+import { isMockCheckoutArmed } from "@/lib/mock-checkout"
 import { getPlan, type PlanId } from "@/lib/plans"
 
 type CheckoutBody = {
@@ -18,8 +19,9 @@ type CheckoutBody = {
 }
 
 /**
- * Mock checkout — no card, no ЮKassa yet.
- * Grants worlds / club plan or records waitlist interest.
+ * Waitlist always works.
+ * Purchase grants only when mock checkout is armed (local / explicit flag).
+ * Hosted apps without arming get a clear «payment coming» response — no fake paid access.
  */
 export async function POST(request: Request) {
   const guarded = await guardJsonPost<CheckoutBody>(request, "checkout")
@@ -61,7 +63,23 @@ export async function POST(request: Request) {
       )
     }
 
-    // Mock payment always succeeds in personal/public-beta without secrets.
+    if (!isMockCheckoutArmed()) {
+      return NextResponse.json(
+        {
+          ok: false,
+          mode: "unavailable",
+          plan: {
+            id: plan.id,
+            title: plan.title,
+            priceRub: plan.priceRub,
+          },
+          error:
+            "Оплата ещё не подключена. Доступ к платным мирам появится с ЮKassa — без демо-грантов на сервере.",
+        },
+        { status: 503 }
+      )
+    }
+
     const source = "mock-checkout"
     const endsAt =
       plan.durationDays != null
@@ -89,7 +107,7 @@ export async function POST(request: Request) {
         grants,
         plans,
         notice:
-          "Демо-оплата без карты: доступ записан. ЮKassa подключим отдельным шагом.",
+          "Локальный mock-checkout: доступ записан только потому что сервер явно разрешил демо-оплату.",
       },
       { headers: { "cache-control": "private, no-store" } }
     )

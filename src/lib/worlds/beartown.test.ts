@@ -29,4 +29,13 @@ describe("Beartown closed world", () => {
       true
     )
   })
+
+  it("ships cover, portraits and rink art", () => {
+    const work = getWork("beartown")!
+    const world = getWorld("beartown")!
+    expect(work.coverSrc).toMatch(/covers\/beartown/)
+    expect(world.atmosphere?.imageSrc).toMatch(/atmospheres\/beartown/)
+    expect(world.characters.every((c) => c.portrait?.imageSrc)).toBe(true)
+    expect(world.places.find((p) => p.id === "rink")?.imageSrc).toBeTruthy()
+  })
 })

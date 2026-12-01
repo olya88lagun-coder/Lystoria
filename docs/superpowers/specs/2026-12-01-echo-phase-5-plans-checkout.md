@@ -10,10 +10,11 @@
 ## Состав
 
 1. **Планы** `/plans` — разово «Чернобыль» (490 ₽) и клуб миров на 30 дней (990 ₽).
-2. **Mock checkout** `/api/checkout` — без карты, пишет `world_access` + `plan_entitlements`.
-3. **Personal beta** — только «Мастер и Маргарита» остаётся бесплатным exemplar.
+2. **Checkout** `/api/checkout` — waitlist всегда; purchase-гранты только если mock armed (local / `ECHO_MOCK_CHECKOUT=1`). На hosted без флага — 503, без записи paid access.
+3. **Personal beta** — МиМ, «Медвежий угол», «Друзья» gifted; «Чернобыль» через план/оплату.
 4. **Лист ожидания** — тизеры GoT/TBBT в каталоге.
 5. **Гейты** — без гранта Чернобыль: тонкий слой + CTA на планы.
+6. **Rate limits** — при `DATABASE_URL` скользящее окно в Postgres (`rate_limit_hits`), иначе in-memory.
 
 ## Вне скоупа
 

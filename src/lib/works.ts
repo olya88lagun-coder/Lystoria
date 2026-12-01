@@ -62,6 +62,7 @@ export const works: Work[] = [
     country: "Швеция",
     genre: "Драма",
     coverTone: "from-[#142028] via-[#2a3d48] to-[#8fa3ad]",
+    coverSrc: "/covers/beartown.jpg",
     synopsis:
       "Хоккейный городок зимой: лёд, клуб и цена победы. Закрытый мир Эхо ведёт по главам — город, арена и семьи без спойлеров вперёд.",
     hasWorld: true,
@@ -75,6 +76,7 @@ export const works: Work[] = [
     country: "США",
     genre: "Ситком",
     coverTone: "from-[#1c1520] via-[#3a2a45] to-[#d4a05a]",
+    coverSrc: "/covers/friends.jpg",
     synopsis:
       "Шестеро в Нью-Йорке и оранжевый диван. Закрытый мир сезона 1: Central Perk, квартиры и лёгкий разговор без спойлеров сезонов вперёд.",
     hasWorld: true,

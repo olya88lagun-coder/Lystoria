@@ -16,7 +16,7 @@ describe("Friends closed world", () => {
     expect(work?.title).toBe("Друзья")
     expect(work?.kind).toBe("series")
     expect(work?.hasWorld).toBe(true)
-    expect(getWorld("friends")?.episodeGuides?.length).toBe(8)
+    expect(getWorld("friends")?.episodeGuides?.length).toBe(12)
   })
 
   it("unlocks the six friends in the pilot", () => {
@@ -33,5 +33,16 @@ describe("Friends closed world", () => {
     expect(prompts.some((p) => p.includes("Рэйчел") || p.includes("Моник"))).toBe(
       true
     )
+  })
+
+  it("ships cover, portraits and Central Perk art", () => {
+    const work = getWork("friends")!
+    const world = getWorld("friends")!
+    expect(work.coverSrc).toMatch(/covers\/friends/)
+    expect(world.atmosphere?.imageSrc).toMatch(/atmospheres\/friends/)
+    expect(world.characters.every((c) => c.portrait?.imageSrc)).toBe(true)
+    expect(
+      world.places.find((p) => p.id === "central-perk")?.imageSrc
+    ).toBeTruthy()
   })
 })

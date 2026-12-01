@@ -6,6 +6,11 @@ const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   label,
 })
 
+const portrait = (id: string) => `/portraits/beartown/${id}.jpg` as const
+const placeImage = (id: string) => `/places/beartown/${id}.jpg` as const
+
+export const BEARTOWN_SILHOUETTE_SRC = "/portraits/beartown/silhouette.jpg"
+
 /**
  * Фредрик Бакман — «Медвежий угол» (Beartown).
  * Light closed-world v1: town / ice / club axes, spoiler-gated unlocks.
@@ -13,9 +18,11 @@ const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
 export const beartownWorld: World = {
   workId: "beartown",
   atmosphere: {
+    imageSrc: "/atmospheres/beartown.jpg",
     tint: "#1a2428",
     glow: "rgba(140, 170, 190, 0.12)",
   },
+  silhouetteSrc: BEARTOWN_SILHOUETTE_SRC,
   layerLabels: {
     town: "Город",
     ice: "Лёд",
@@ -71,6 +78,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description: "Подросток, тёмные волосы, внимательный взгляд, гитара рядом.",
+        imageSrc: portrait("maya"),
         accent: "mist",
         motif: "quill",
       },
@@ -82,6 +90,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description: "Бывший игрок, усталые глаза, куртка клуба, привычка нести город.",
+        imageSrc: portrait("peter"),
         accent: "ink",
         motif: "hat",
       },
@@ -93,6 +102,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(3),
       portrait: {
         description: "Собранная женщина, острый ум, пальто поверх усталости.",
+        imageSrc: portrait("kira"),
         accent: "ochre",
         motif: "spectacles",
       },
@@ -104,6 +114,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(5),
       portrait: {
         description: "Юный хоккеист, уверенная улыбка, номер на свитере, давление славы.",
+        imageSrc: portrait("kevin"),
         accent: "gold",
         motif: "crown",
       },
@@ -115,6 +126,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(5),
       portrait: {
         description: "Дикий взгляд, короткие волосы, преданность сильнее правил.",
+        imageSrc: portrait("benji"),
         accent: "ember",
         motif: "mask",
       },
@@ -126,6 +138,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(8),
       portrait: {
         description: "Худой подросток, быстрые ноги, голод доказать себя на льду.",
+        imageSrc: portrait("amat"),
         accent: "mist",
         motif: "wing",
       },
@@ -171,6 +184,7 @@ export const beartownWorld: World = {
       unlockedAt: ch(1),
       layer: "ice",
       map: { x: 48, y: 36 },
+      imageSrc: placeImage("rink"),
     },
     {
       id: "main-street",

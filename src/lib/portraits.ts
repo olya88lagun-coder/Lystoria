@@ -23,8 +23,26 @@ export type PortraitStyle = {
   rim: string
 }
 
+/** Cool winter rim for Beartown cast. */
+export const BEARTOWN_PORTRAIT_STYLE = {
+  worldId: "beartown",
+  paper: "#e2e8ec",
+  ink: "#141c22",
+  rim: "rgba(150, 175, 190, 0.4)",
+} as const
+
+/** Warm sitcom rim for Friends cast. */
+export const FRIENDS_PORTRAIT_STYLE = {
+  worldId: "friends",
+  paper: "#f4e6d4",
+  ink: "#1c1520",
+  rim: "rgba(212, 160, 90, 0.4)",
+} as const
+
 export function portraitStyleForWorld(workId?: string): PortraitStyle {
   if (workId === "chernobyl") return CHERNOBYL_PORTRAIT_STYLE
+  if (workId === "beartown") return BEARTOWN_PORTRAIT_STYLE
+  if (workId === "friends") return FRIENDS_PORTRAIT_STYLE
   return MASTER_PORTRAIT_STYLE
 }
 

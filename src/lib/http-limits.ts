@@ -1,3 +1,5 @@
+import { sql } from "@/lib/db"
+
 export type RateLimitResult =
   | { ok: true }
   | { ok: false; retryAfterSec: number }
@@ -12,6 +14,7 @@ type Bucket = {
 }
 
 const buckets = new Map<string, Bucket>()
+const databaseUrl = process.env.DATABASE_URL?.trim() ?? ""
 
 export class BodyTooLargeError extends Error {
   constructor(message = "Request body too large") {
@@ -67,7 +70,7 @@ export async function readLimitedJsonBody<T>(
   return JSON.parse(text) as T
 }
 
-/** In-memory sliding window. Fine for a single Node process / private app. */
+/** In-memory sliding window — used in tests and when DATABASE_URL is unset. */
 export function consumeRateLimit(
   key: string,
   now = Date.now(),
@@ -89,6 +92,59 @@ export function consumeRateLimit(
 
   bucket.timestamps.push(now)
   buckets.set(key, bucket)
+  return { ok: true }
+}
+
+/**
+ * Shared sliding window across host instances when Postgres is configured.
+ * Falls back to in-memory for local/tests without DATABASE_URL.
+ */
+export async function consumeRateLimitShared(
+  key: string,
+  now = Date.now(),
+  limits: RateLimitConfig
+): Promise<RateLimitResult> {
+  if (!databaseUrl) {
+    return consumeRateLimit(key, now, limits)
+  }
+
+  const windowStart = new Date(now - limits.windowMs)
+  await sql(
+    `DELETE FROM rate_limit_hits
+     WHERE bucket_key = $1 AND hit_at < $2`,
+    [key, windowStart.toISOString()]
+  )
+
+  const rows = await sql<{ count: string }>(
+    `SELECT COUNT(*)::text AS count
+     FROM rate_limit_hits
+     WHERE bucket_key = $1 AND hit_at >= $2`,
+    [key, windowStart.toISOString()]
+  )
+  const count = Number(rows[0]?.count ?? 0)
+  if (count >= limits.maxRequests) {
+    const oldestRows = await sql<{ hit_at: string }>(
+      `SELECT hit_at::text
+       FROM rate_limit_hits
+       WHERE bucket_key = $1 AND hit_at >= $2
+       ORDER BY hit_at ASC
+       LIMIT 1`,
+      [key, windowStart.toISOString()]
+    )
+    const oldestMs = oldestRows[0]?.hit_at
+      ? Date.parse(oldestRows[0].hit_at)
+      : now
+    const retryAfterSec = Math.max(
+      1,
+      Math.ceil((oldestMs + limits.windowMs - now) / 1000)
+    )
+    return { ok: false, retryAfterSec }
+  }
+
+  await sql(
+    `INSERT INTO rate_limit_hits (bucket_key, hit_at) VALUES ($1, $2)`,
+    [key, new Date(now).toISOString()]
+  )
   return { ok: true }
 }
 

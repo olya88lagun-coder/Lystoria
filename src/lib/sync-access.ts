@@ -70,9 +70,17 @@ export async function purchasePlan(planId: string): Promise<{
     grants?: Record<string, ClientGrant>
     plans?: ClientPlan[]
     notice?: string
+    mode?: string
   }
-  if (!response.ok) {
-    return { ok: false, error: data.error ?? "Оформление не удалось" }
+  if (!response.ok || data.ok === false) {
+    return {
+      ok: false,
+      error:
+        data.error ??
+        (response.status === 503
+          ? "Оплата ещё не подключена"
+          : "Оформление не удалось"),
+    }
   }
   return {
     ok: true,
