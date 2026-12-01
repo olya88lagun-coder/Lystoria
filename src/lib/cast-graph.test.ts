@@ -100,5 +100,6 @@ describe("Chernobyl series exemplar visuals", () => {
     expect(chernobylWorld.atmosphere?.imageSrc).toMatch(/^\/atmospheres\/.+\.jpg$/)
     expect(chernobylWorld.places.every((p) => p.imageSrc)).toBe(true)
     expect(chernobylWorld.silhouetteSrc).toMatch(/chernobyl\/silhouette/)
+    expect(chernobylWorld.placeFogSrc).toMatch(/places\/chernobyl\/fog/)
   })
 })

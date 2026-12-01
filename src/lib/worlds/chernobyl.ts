@@ -1,6 +1,9 @@
 import type { Bookmark, World } from "@/lib/types"
 
-const ep = (episode: number, label = `S01E0${episode}`): Bookmark => ({
+const ep = (
+  episode: number,
+  label = `S01E${String(episode).padStart(2, "0")}`
+): Bookmark => ({
   kind: "episode",
   season: 1,
   episode,
@@ -16,8 +19,7 @@ const placeImage = (id: string) =>
 export const CHERNOBYL_SILHOUETTE_SRC =
   "/portraits/chernobyl/silhouette.jpg"
 
-export const CHERNOBYL_PLACE_FOG_SRC =
-  "/portraits/chernobyl/silhouette.jpg"
+export const CHERNOBYL_PLACE_FOG_SRC = "/places/chernobyl/fog.jpg"
 
 /**
  * HBO «Чернобыль» — series closed-world exemplar.
@@ -93,7 +95,7 @@ export const chernobylWorld: World = {
           "Молодая женщина, тёмные волосы, тревожные глаза, пальто поверх простого платья, ночь Припяти.",
         imageSrc: portrait("lyudmilla"),
         accent: "mist",
-        motif: "cloak",
+        motif: "wing",
       },
     },
     {
@@ -145,7 +147,7 @@ export const chernobylWorld: World = {
           "Женщина-учёный, короткие светлые волосы, острый взгляд, практичный пиджак, папка с расчётами.",
         imageSrc: portrait("khomyuk"),
         accent: "gold",
-        motif: "quill",
+        motif: "spectacles",
       },
     },
     {
@@ -184,7 +186,7 @@ export const chernobylWorld: World = {
           "Мужчина с фирменной отметиной на лбу, серый костюм, сдержанное лицо власти на трибуне.",
         imageSrc: portrait("gorbachev"),
         accent: "ochre",
-        motif: "crown",
+        motif: "hat",
       },
     },
   ],
@@ -292,6 +294,15 @@ export const chernobylWorld: World = {
       layer: "plant",
       map: { x: 40, y: 62 },
       imageSrc: placeImage("mine-tunnel"),
+    },
+    {
+      id: "pripyat-yard",
+      name: "Двор Припяти",
+      note: "Пустые дворы после приказа: зачистка людей и зверей.",
+      unlockedAt: ep(4),
+      layer: "pripyat",
+      map: { x: 68, y: 58 },
+      imageSrc: placeImage("pripyat-yard"),
     },
     {
       id: "trial-hall",

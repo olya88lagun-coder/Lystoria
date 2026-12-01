@@ -60,4 +60,64 @@ describe("localAiReply", () => {
     expect(reply.toLowerCase()).toMatch(/заклад|вперёд|глав/)
     expect(reply).toMatch(/Можно спросить/)
   })
+
+  it("answers Chernobyl graphite as structured explain", () => {
+    const reply = localAiReply(
+      "explain",
+      "Почему все спорят про графит?",
+      ctx({
+        workTitle: "Чернобыль",
+        bookmarkLabel: "S01E02. Сохраняйте спокойствие",
+        characters: [
+          { name: "Валерий Легасов", role: "академик" },
+          { name: "Борис Щербина", role: "зампред" },
+        ],
+        places: [{ name: "Крыша реактора", note: "Графит и жар." }],
+        chapterGuides: [
+          {
+            label: "S01E02. Сохраняйте спокойствие",
+            hint: "Учёные спорят о графите.",
+          },
+        ],
+        confusionNodes: [
+          {
+            title: "Что взорвалось на станции?",
+            summary:
+              "Ночью на четвёртом блоке сорвало крышу. В пультовой спорят о графите.",
+          },
+        ],
+      })
+    )
+    expect(reply).toMatch(/Разбор:/)
+    expect(reply).toMatch(/графит/)
+  })
+
+  it("talks Chernobyl liquidators as companion, not a scheme", () => {
+    const reply = localAiReply(
+      "companion",
+      "Что стоит зачистка для ликвидаторов?",
+      ctx({
+        workTitle: "Чернобыль",
+        bookmarkLabel: "S01E04",
+        characters: [{ name: "Ликвидатор", role: "зачистка крыши" }],
+        places: [{ name: "Двор Припяти", note: "Пустые дворы." }],
+        chapterGuides: [
+          {
+            label: "S01E04",
+            hint: "Ликвидаторы и зачистка.",
+          },
+        ],
+        confusionNodes: [
+          {
+            title: "Что стоит «зачистка»?",
+            summary:
+              "Секунды на крыше и приказ убрать то, чего машины не берут.",
+          },
+        ],
+      })
+    )
+    expect(reply).toMatch(/крыше|доз|приказ/i)
+    expect(reply).toMatch(/\?/)
+    expect(reply).not.toMatch(/^Разбор:/)
+  })
 })

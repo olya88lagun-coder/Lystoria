@@ -8,6 +8,7 @@ import {
 } from "@/components/character-portrait"
 import { EchoPanel } from "@/components/echo-surface"
 import { buildCastGraph, type CastGraphNode } from "@/lib/cast-graph"
+import { portraitStyleForWorld } from "@/lib/portraits"
 import { unlockHint } from "@/lib/unlock-hint"
 import type { Bookmark, Work } from "@/lib/types"
 import { getWorld } from "@/lib/worlds"
@@ -60,6 +61,7 @@ export function WorkCast({
   const selected: CastGraphNode | null =
     graph.nodes.find((n) => n.id === selectedId) ?? null
   const silhouetteSrc = world.silhouetteSrc
+  const portraitStyle = portraitStyleForWorld(work.id)
   const selectedEdges =
     selected?.unlocked
       ? graph.edges.filter(
@@ -240,6 +242,7 @@ export function WorkCast({
                       unlocked={node.unlocked}
                       portrait={node.portrait}
                       silhouetteSrc={silhouetteSrc}
+                      style={portraitStyle}
                       active={active}
                       linked={linked}
                     />
@@ -312,6 +315,7 @@ export function WorkCast({
                               unlocked
                               portrait={other.portrait}
                               silhouetteSrc={silhouetteSrc}
+                              style={portraitStyle}
                               size="sm"
                               alt={other.name}
                             />

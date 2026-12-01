@@ -37,4 +37,18 @@ describe("rituals", () => {
     expect(a?.motif.id).toBe(b?.motif.id)
     expect(a?.work.id).toBe("chernobyl")
   })
+
+  it("unlocks a Chernobyl motif for every episode beat", () => {
+    const open = unlockedMotifs({
+      chernobyl: {
+        kind: "episode",
+        season: 1,
+        episode: 5,
+        label: "S01E05",
+      },
+    })
+    expect(open.map((m) => m.word).sort()).toEqual(
+      ["Графит", "Доза", "Зарево", "Земля", "Правда"].sort()
+    )
+  })
 })

@@ -3,6 +3,7 @@ import {
   MASTER_PORTRAIT_STYLE,
   MOTIF_PATHS,
   portraitColors,
+  type PortraitStyle,
 } from "@/lib/portraits"
 import type { CharacterPortrait } from "@/lib/types"
 import { MASTER_SILHOUETTE_SRC } from "@/lib/worlds/master-and-margarita"
@@ -14,6 +15,8 @@ type PortraitVisualProps = {
   portrait?: CharacterPortrait
   /** World-specific locked silhouette; falls back to Master exemplar. */
   silhouetteSrc?: string
+  /** Graph/chrome colors; defaults to Master ink/paper. */
+  style?: PortraitStyle
   active?: boolean
   linked?: boolean
   className?: string
@@ -67,6 +70,7 @@ export function CharacterPortraitNode({
   unlocked,
   portrait,
   silhouetteSrc = MASTER_SILHOUETTE_SRC,
+  style = MASTER_PORTRAIT_STYLE,
   active = false,
   linked = false,
 }: {
@@ -74,6 +78,7 @@ export function CharacterPortraitNode({
   unlocked: boolean
   portrait?: CharacterPortrait
   silhouetteSrc?: string
+  style?: PortraitStyle
   active?: boolean
   linked?: boolean
 }) {
@@ -98,11 +103,7 @@ export function CharacterPortraitNode({
           r={radius + 1.5}
           fill="none"
           stroke={
-            active
-              ? MASTER_PORTRAIT_STYLE.paper
-              : linked
-                ? colors.glow
-                : MASTER_PORTRAIT_STYLE.rim
+            active ? style.paper : linked ? colors.glow : style.rim
           }
           strokeWidth={active ? 2.6 : 1.5}
           strokeDasharray={unlocked ? undefined : "3.5 3"}
@@ -127,25 +128,21 @@ export function CharacterPortraitNode({
         <radialGradient id={gradId} cx="35%" cy="30%">
           <stop offset="0%" stopColor={colors.glow} stopOpacity="0.9" />
           <stop offset="65%" stopColor={colors.fill} />
-          <stop offset="100%" stopColor={MASTER_PORTRAIT_STYLE.ink} />
+          <stop offset="100%" stopColor={style.ink} />
         </radialGradient>
       </defs>
       <circle
         r={radius}
         fill={`url(#${gradId})`}
         stroke={
-          active
-            ? MASTER_PORTRAIT_STYLE.paper
-            : linked
-              ? colors.glow
-              : MASTER_PORTRAIT_STYLE.rim
+          active ? style.paper : linked ? colors.glow : style.rim
         }
         strokeWidth={active ? 2.6 : 1.6}
       />
       <g transform="translate(-12,-13)">
         <path
           d={MOTIF_PATHS[motif]}
-          fill={MASTER_PORTRAIT_STYLE.paper}
+          fill={style.paper}
           fillOpacity={0.94}
         />
       </g>
@@ -171,6 +168,7 @@ export function CharacterPortraitMark(props: PortraitVisualProps) {
         unlocked={props.unlocked}
         portrait={props.portrait}
         silhouetteSrc={props.silhouetteSrc}
+        style={props.style}
         active={props.active}
         linked={props.linked}
       />

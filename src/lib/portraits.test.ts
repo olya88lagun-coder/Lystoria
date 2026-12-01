@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
 import {
+  CHERNOBYL_PORTRAIT_STYLE,
   LOCKED_SILHOUETTE_PATH,
   MOTIF_PATHS,
   portraitColors,
+  portraitStyleForWorld,
 } from "@/lib/portraits"
 
 describe("portrait style kit", () => {
@@ -18,5 +20,10 @@ describe("portrait style kit", () => {
     expect(Object.keys(MOTIF_PATHS)).toEqual(
       expect.arrayContaining(["cloak", "cat", "quill", "spectacles"])
     )
+  })
+
+  it("gives Chernobyl its own cool ash portrait chrome", () => {
+    expect(portraitStyleForWorld("chernobyl")).toEqual(CHERNOBYL_PORTRAIT_STYLE)
+    expect(CHERNOBYL_PORTRAIT_STYLE.rim).toMatch(/rgba/)
   })
 })

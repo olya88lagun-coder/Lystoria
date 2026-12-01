@@ -8,6 +8,26 @@ export const MASTER_PORTRAIT_STYLE = {
   rim: "rgba(244,239,228,0.35)",
 } as const
 
+/** Cool ash / sodium / teal rim for Chernobyl series cast. */
+export const CHERNOBYL_PORTRAIT_STYLE = {
+  worldId: "chernobyl",
+  paper: "#d7e0e4",
+  ink: "#121a1e",
+  rim: "rgba(160, 190, 185, 0.38)",
+} as const
+
+export type PortraitStyle = {
+  worldId: string
+  paper: string
+  ink: string
+  rim: string
+}
+
+export function portraitStyleForWorld(workId?: string): PortraitStyle {
+  if (workId === "chernobyl") return CHERNOBYL_PORTRAIT_STYLE
+  return MASTER_PORTRAIT_STYLE
+}
+
 export const PORTRAIT_ACCENTS: Record<
   CharacterPortrait["accent"],
   { fill: string; glow: string }

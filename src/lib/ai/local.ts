@@ -48,17 +48,32 @@ function matchConfusion(message: string, ctx: AiContext) {
       (lower.includes("сеанс") && title.includes("сеанс")) ||
       (lower.includes("мастер") && title.includes("мастер")) ||
       (lower.includes("легасов") && title.includes("легасов")) ||
-      (lower.includes("графит") && title.includes("графит")) ||
-      (lower.includes("шахт") && title.includes("шахт"))
+      (lower.includes("щарбин") && title.includes("щербин")) ||
+      (lower.includes("щербин") && title.includes("щербин")) ||
+      ((lower.includes("графит") || lower.includes("взорв")) &&
+        title.includes("взорв")) ||
+      (lower.includes("шахт") && title.includes("шахт")) ||
+      (lower.includes("дятлов") &&
+        (title.includes("дятлов") || title.includes("виноват"))) ||
+      (lower.includes("хомюк") &&
+        (title.includes("хомюк") || title.includes("виноват"))) ||
+      ((lower.includes("зачист") || lower.includes("ликвидатор")) &&
+        title.includes("зачист")) ||
+      (lower.includes("суд") && title.includes("суду"))
     )
   })
 }
 
 function matchCharacter(message: string, ctx: AiContext) {
   const lower = message.toLowerCase()
-  return ctx.characters.find((c) =>
-    lower.includes(c.name.toLowerCase().slice(0, 5))
-  )
+  return ctx.characters.find((c) => {
+    const name = c.name.toLowerCase()
+    const parts = name.split(/\s+/).filter((part) => part.length > 3)
+    return (
+      lower.includes(name.slice(0, 5)) ||
+      parts.some((part) => lower.includes(part.slice(0, 5)))
+    )
+  })
 }
 
 function matchPlace(message: string, ctx: AiContext) {
@@ -73,7 +88,16 @@ function matchPlace(message: string, ctx: AiContext) {
       (lower.includes("варьете") && name.includes("варьете")) ||
       (lower.includes("квартир") && name.includes("квартир")) ||
       (lower.includes("пульт") && name.includes("управлен")) ||
-      (lower.includes("мост") && name.includes("мост"))
+      (lower.includes("мост") && name.includes("мост")) ||
+      (lower.includes("крыш") && name.includes("крыш")) ||
+      (lower.includes("больниц") && name.includes("больниц")) ||
+      ((lower.includes("москв") || lower.includes("кабинет")) &&
+        name.includes("москв")) ||
+      ((lower.includes("шахт") || lower.includes("под реактор")) &&
+        name.includes("реактор")) ||
+      ((lower.includes("двор") || lower.includes("припят")) &&
+        name.includes("припят")) ||
+      (lower.includes("суд") && name.includes("суд"))
     )
   })
 }
@@ -92,7 +116,7 @@ function explainConfusion(
     ``,
     `1) Уже ясно до «${bookmarkLabel}»: ${summary}`,
     `2) Где путаница: не смешивайте открытые факты с тем, что ещё за закладкой.`,
-    `3) Что проверить самому: перечитайте сцену, где узел впервые появляется, и отметьте, что сказано прямо, а что вы додумали.`,
+    `3) Что проверить самому: вернитесь к сцене, где узел впервые появляется, и отметьте, что сказано прямо, а что вы додумали.`,
   ].join("\n")
 }
 
@@ -139,7 +163,7 @@ export function localAiReply(
       return [
         `Факт до закладки: ${character.name}${character.role ? ` — ${character.role}` : ""}.`,
         guide ? `Контекст сегмента: ${guide.hint}` : null,
-        `Проверьте в тексте: какие его слова или жесты уже даны прямо, а какие вы сами достраиваете.`,
+        `Проверьте в уже открытом: какие его слова или жесты даны прямо, а какие вы сами достраиваете.`,
       ]
         .filter(Boolean)
         .join(" ")
@@ -179,6 +203,46 @@ export function localAiReply(
       return feature === "explain"
         ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
         : `${node.summary} Кого из зала вы бы узнали в жизни?`
+    }
+  }
+
+  if (
+    lower.includes("графит") ||
+    (lower.includes("взорв") && lower.includes("станц"))
+  ) {
+    const node = ctx.confusionNodes.find((n) =>
+      n.title.toLowerCase().includes("взорв")
+    )
+    if (node?.summary) {
+      return feature === "explain"
+        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
+        : `${node.summary} Что для вас страшнее — незнание или чужая уверенность в пультовой?`
+    }
+  }
+
+  if (lower.includes("шахт") || lower.includes("под реактор")) {
+    const node = ctx.confusionNodes.find((n) =>
+      n.title.toLowerCase().includes("шахт")
+    )
+    if (node?.summary) {
+      return feature === "explain"
+        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
+        : `${node.summary} Кому вы бы доверили этот расчёт — учёному или бригадиру?`
+    }
+  }
+
+  if (
+    lower.includes("зачист") ||
+    lower.includes("ликвидатор") ||
+    lower.includes("доз")
+  ) {
+    const node = ctx.confusionNodes.find((n) =>
+      n.title.toLowerCase().includes("зачист")
+    )
+    if (node?.summary) {
+      return feature === "explain"
+        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
+        : `${node.summary} Где для вас кончается героизм и начинается приказ?`
     }
   }
 

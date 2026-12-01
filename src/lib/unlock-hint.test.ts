@@ -13,4 +13,15 @@ describe("unlockHint", () => {
       chapterFromBookmark({ kind: "chapter", index: 8, label: "Глава 8" })
     ).toBe(8)
   })
+
+  it("formats series unlocks as SxxExx", () => {
+    expect(
+      unlockHint({
+        kind: "episode",
+        season: 1,
+        episode: 4,
+        label: "S01E04",
+      })
+    ).toBe("с S01E04")
+  })
 })

@@ -48,6 +48,18 @@ export const RITUAL_MOTIFS: RitualMotif[] = [
     unlockedAt: { kind: "chapter", index: 13, label: "Глава 13" },
   },
   {
+    id: "ch-night",
+    workId: "chernobyl",
+    word: "Зарево",
+    prompt: "Что вы увидели бы с моста — красоту или предупреждение?",
+    unlockedAt: {
+      kind: "episode",
+      season: 1,
+      episode: 1,
+      label: "S01E01",
+    },
+  },
+  {
     id: "ch-graphite",
     workId: "chernobyl",
     word: "Графит",
@@ -57,6 +69,18 @@ export const RITUAL_MOTIFS: RitualMotif[] = [
       season: 1,
       episode: 2,
       label: "S01E02",
+    },
+  },
+  {
+    id: "ch-earth",
+    workId: "chernobyl",
+    word: "Земля",
+    prompt: "Что вы готовы отдать земле, чтобы сдержать то, чего не видно?",
+    unlockedAt: {
+      kind: "episode",
+      season: 1,
+      episode: 3,
+      label: "S01E03",
     },
   },
   {
@@ -81,18 +105,6 @@ export const RITUAL_MOTIFS: RitualMotif[] = [
       season: 1,
       episode: 5,
       label: "S01E05",
-    },
-  },
-  {
-    id: "ch-night",
-    workId: "chernobyl",
-    word: "Зарево",
-    prompt: "Что вы увидели бы с моста — красоту или предупреждение?",
-    unlockedAt: {
-      kind: "episode",
-      season: 1,
-      episode: 1,
-      label: "S01E01",
     },
   },
 ]

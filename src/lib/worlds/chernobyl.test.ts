@@ -50,4 +50,20 @@ describe("Chernobyl closed world", () => {
     const prompts = companionPrompts(work, ep(2))
     expect(prompts.some((p) => p.includes("Легасов"))).toBe(true)
   })
+
+  it("opens a new Pripyat place on episode 4", () => {
+    const mid = getUnlockedWorld("chernobyl", ep(3))
+    expect(mid.places.some((p) => p.id === "pripyat-yard")).toBe(false)
+    const late = getUnlockedWorld("chernobyl", ep(4))
+    expect(late.places.some((p) => p.id === "pripyat-yard")).toBe(true)
+    expect(late.confusionNodes.some((n) => n.id === "liquidators-cost")).toBe(
+      true
+    )
+  })
+
+  it("uses dedicated fog and pads episode labels", () => {
+    const world = getWorld("chernobyl")!
+    expect(world.placeFogSrc).toMatch(/places\/chernobyl\/fog/)
+    expect(world.episodeGuides?.[4]?.label).toMatch(/^S01E05/)
+  })
 })

@@ -10,6 +10,10 @@ import type { Bookmark, Work } from "@/lib/types"
 import { getWorld } from "@/lib/worlds"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
 
+function episodeKey(season: number, episode: number) {
+  return `${season}-${episode}`
+}
+
 export function WorkBookmark({ work }: { work: Work }) {
   const { getProgress, setBookmark } = useStore()
   const progress = getProgress(work.id)
@@ -20,9 +24,7 @@ export function WorkBookmark({ work }: { work: Work }) {
   const maxChapter = chapterGuides.length
     ? Math.max(...chapterGuides.map((g) => g.index))
     : 0
-  const maxEpisode = episodeGuides.length
-    ? Math.max(...episodeGuides.map((g) => g.episode))
-    : 0
+  const episodeCount = episodeGuides.length
 
   useEffect(() => {
     setDraft(getProgress(work.id).bookmark)
@@ -47,7 +49,7 @@ export function WorkBookmark({ work }: { work: Work }) {
     })
   }
 
-  function saveEpisode(episode: number, season = 1) {
+  function saveEpisode(season: number, episode: number) {
     if (episode <= 0) {
       void save({ kind: "episode", season, episode: 0, label: "Начало" })
       return
@@ -59,17 +61,40 @@ export function WorkBookmark({ work }: { work: Work }) {
       kind: "episode",
       season,
       episode,
-      label: guide?.label ?? `Сезон ${season}, серия ${episode}`,
+      label:
+        guide?.label ??
+        `S${String(season).padStart(2, "0")}E${String(episode).padStart(2, "0")}`,
     })
+  }
+
+  function saveEpisodeByIndex(index: number) {
+    if (index <= 0) {
+      const season = draft.kind === "episode" ? draft.season : 1
+      void save({ kind: "episode", season, episode: 0, label: "Начало" })
+      return
+    }
+    const guide = episodeGuides[index - 1]
+    if (!guide) return
+    void saveEpisode(guide.season, guide.episode)
   }
 
   const currentChapter = draft.kind === "chapter" ? draft.index : 0
   const currentEpisode = draft.kind === "episode" ? draft.episode : 0
   const currentSeason = draft.kind === "episode" ? draft.season : 1
+  const episodeIndex =
+    draft.kind === "episode" && draft.episode > 0
+      ? episodeGuides.findIndex(
+          (g) => g.season === draft.season && g.episode === draft.episode
+        ) + 1
+      : 0
   const chapterPct =
     maxChapter > 0 ? Math.round((currentChapter / maxChapter) * 100) : 0
   const episodePct =
-    maxEpisode > 0 ? Math.round((currentEpisode / maxEpisode) * 100) : 0
+    episodeCount > 0 ? Math.round((episodeIndex / episodeCount) * 100) : 0
+  const selectValue =
+    episodeIndex > 0
+      ? episodeKey(currentSeason, currentEpisode)
+      : "0"
 
   return (
     <EchoPanel className="space-y-6">
@@ -183,9 +208,9 @@ export function WorkBookmark({ work }: { work: Work }) {
             <div>
               <p className="text-sm text-[#d7cbb6]/75">Прогресс по миру</p>
               <p className="font-[family-name:var(--font-display)] text-2xl text-[#f4efe4]">
-                {currentEpisode === 0
+                {episodeIndex === 0
                   ? "Ещё не начали"
-                  : `Серия ${currentEpisode} из ${maxEpisode}`}
+                  : `Серия ${episodeIndex} из ${episodeCount}`}
               </p>
             </div>
             <span className="rounded-full border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-3 py-1 text-sm text-[#f0d7a8]">
@@ -205,22 +230,22 @@ export function WorkBookmark({ work }: { work: Work }) {
               type="button"
               variant="outline"
               className="rounded-full border-white/15 bg-black/20 text-[#f4efe4] hover:bg-white/10"
-              disabled={currentEpisode <= 0}
-              onClick={() => saveEpisode(currentEpisode - 1, currentSeason)}
+              disabled={episodeIndex <= 0}
+              onClick={() => saveEpisodeByIndex(episodeIndex - 1)}
             >
               ← Предыдущая
             </Button>
             <Button
               type="button"
               className="rounded-full bg-[#d4a05a] text-[#10241c] hover:bg-[#e0b36f]"
-              disabled={currentEpisode >= maxEpisode}
-              onClick={() => saveEpisode(currentEpisode + 1, currentSeason)}
+              disabled={episodeIndex >= episodeCount}
+              onClick={() => saveEpisodeByIndex(episodeIndex + 1)}
             >
-              {currentEpisode === 0 ? "Открыть серию 1" : "Следующая →"}
+              {episodeIndex === 0 ? "Открыть серию 1" : "Следующая →"}
             </Button>
           </div>
 
-          {currentEpisode === 0 ? (
+          {episodeIndex === 0 ? (
             <p className="rounded-2xl border border-white/10 bg-black/25 p-4 text-sm leading-6 text-[#d7cbb6]">
               Отметьте первую серию — откроются герои станции, места и вопросы
               без забегания вперёд по сезону.
@@ -231,25 +256,31 @@ export function WorkBookmark({ work }: { work: Work }) {
             <label className="block text-sm text-[#d7cbb6]">Или выбрать серию</label>
             <select
               className="w-full rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-[#f4efe4] outline-none"
-              value={currentEpisode}
-              onChange={(e) =>
-                saveEpisode(Number(e.target.value), currentSeason || 1)
-              }
+              value={selectValue}
+              onChange={(e) => {
+                const value = e.target.value
+                if (value === "0") {
+                  void saveEpisode(currentSeason || 1, 0)
+                  return
+                }
+                const [seasonRaw, episodeRaw] = value.split("-")
+                void saveEpisode(Number(seasonRaw), Number(episodeRaw))
+              }}
             >
-              <option value={0} className="text-black">
+              <option value="0" className="text-black">
                 Начало — ещё не открыто
               </option>
               {episodeGuides.map((guide) => (
                 <option
-                  key={`${guide.season}-${guide.episode}`}
-                  value={guide.episode}
+                  key={episodeKey(guide.season, guide.episode)}
+                  value={episodeKey(guide.season, guide.episode)}
                   className="text-black"
                 >
                   {guide.label}
                 </option>
               ))}
             </select>
-            {currentEpisode > 0 && (
+            {episodeIndex > 0 && (
               <p className="rounded-2xl bg-black/20 p-4 text-sm leading-6 text-[#d7cbb6]">
                 {
                   episodeGuides.find(
@@ -259,7 +290,7 @@ export function WorkBookmark({ work }: { work: Work }) {
                 }
               </p>
             )}
-            {currentEpisode >= maxEpisode && maxEpisode > 0 ? (
+            {episodeIndex >= episodeCount && episodeCount > 0 ? (
               <p className="text-xs text-[#d7cbb6]/65">
                 Вы у конца сетки серий этого мира — всё открытое уже доступно.
               </p>
@@ -286,7 +317,7 @@ export function WorkBookmark({ work }: { work: Work }) {
                   episode,
                   label:
                     episode > 0
-                      ? `Сезон ${season}, серия ${episode}`
+                      ? `S${String(season).padStart(2, "0")}E${String(episode).padStart(2, "0")}`
                       : "Начало",
                 })
               }}
@@ -308,7 +339,7 @@ export function WorkBookmark({ work }: { work: Work }) {
                   episode,
                   label:
                     episode > 0
-                      ? `Сезон ${season}, серия ${episode}`
+                      ? `S${String(season).padStart(2, "0")}E${String(episode).padStart(2, "0")}`
                       : "Начало",
                 })
               }}

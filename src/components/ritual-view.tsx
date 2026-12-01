@@ -6,21 +6,21 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
-import { ritualForToday } from "@/lib/rituals"
+import { closedWorldWorks, ritualForToday } from "@/lib/rituals"
 import { useStore } from "@/lib/store"
 
 export function RitualView() {
   const { getProgress, addNote, ready, state } = useStore()
   const [text, setText] = useState("")
   const [saved, setSaved] = useState(false)
+  const closedWorks = useMemo(() => closedWorldWorks(), [])
 
   const card = useMemo(() => {
-    const bookmarks = {
-      "master-and-margarita": getProgress("master-and-margarita").bookmark,
-      chernobyl: getProgress("chernobyl").bookmark,
-    }
+    const bookmarks = Object.fromEntries(
+      closedWorks.map((work) => [work.id, getProgress(work.id).bookmark])
+    )
     return ritualForToday(bookmarks)
-  }, [getProgress, state.progress])
+  }, [getProgress, state.progress, closedWorks])
 
   function save() {
     if (!card || !text.trim()) return
@@ -52,21 +52,22 @@ export function RitualView() {
         <EchoPanel className="space-y-4">
           <EchoSectionTitle
             title="Пока рано"
-            subtitle="Сдвиньте закладку в «Мастере и Маргарите» или «Чернобыле» — мотив дня появится из открытого слоя."
+            subtitle="Сдвиньте закладку в закрытом мире — мотив дня появится из уже открытого слоя."
           />
           <div className="flex flex-wrap gap-2">
-            <Link
-              href="/work/master-and-margarita"
-              className="rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c]"
-            >
-              К Мастеру
-            </Link>
-            <Link
-              href="/work/chernobyl"
-              className="rounded-full border border-white/15 bg-black/25 px-4 py-2 text-sm text-[#f4efe4]"
-            >
-              К Чернобылю
-            </Link>
+            {closedWorks.map((work, index) => (
+              <Link
+                key={work.id}
+                href={`/work/${work.id}`}
+                className={
+                  index === 0
+                    ? "rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c]"
+                    : "rounded-full border border-white/15 bg-black/25 px-4 py-2 text-sm text-[#f4efe4]"
+                }
+              >
+                К «{work.title}»
+              </Link>
+            ))}
           </div>
         </EchoPanel>
       ) : (

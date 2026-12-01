@@ -60,7 +60,8 @@ export function WorkDiary({
 
       {chapterHint ? (
         <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-relaxed text-[#d7cbb6]/85">
-          Опора главы: {chapterHint}
+          {bookmark.kind === "episode" ? "Опора серии" : "Опора главы"}:{" "}
+          {chapterHint}
         </p>
       ) : null}
 
@@ -115,7 +116,8 @@ export function WorkDiary({
         ))}
         {notes.length === 0 && (
           <p className="text-sm text-[#d7cbb6]/70">
-            Пока пусто — возьмите подсказку выше или запишите ощущение от главы.
+            Пока пусто — возьмите подсказку выше или запишите ощущение от{" "}
+            {bookmark.kind === "episode" ? "серии" : "главы"}.
           </p>
         )}
       </ul>
