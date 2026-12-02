@@ -23,14 +23,11 @@ const MIME: Record<string, string> = {
   ".svg": "image/svg+xml",
 }
 
-function isPublicShelfAsset(parts: string[]): boolean {
-  return parts[0] === "covers" || parts[0] === "brand"
-}
-
 /**
  * Serve curated artwork from content/media (not public/) behind identity,
  * closed-world grants, and shared rate limits.
- * Shelf covers and brand art stay readable for anonymous public visitors.
+ * Public anonymous visitors use the free personal-beta grant set, so free-world
+ * portraits/places/atmospheres load; paid worlds stay locked without identity.
  */
 export async function GET(
   request: Request,
@@ -60,13 +57,6 @@ export async function GET(
         status: 429,
         headers: { "Retry-After": String(rate.retryAfterSec) },
       }
-    )
-  }
-
-  if (!identity.verified && !isPublicShelfAsset(parts)) {
-    return NextResponse.json(
-      { error: "Нужен вход Cursor для этого файла" },
-      { status: 401 }
     )
   }
 

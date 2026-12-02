@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { guestFreeGrants } from "@/lib/guest-access"
 import { canReadMediaPath, workIdFromMediaPath } from "@/lib/media-access"
 
 describe("media access", () => {
@@ -41,4 +42,24 @@ describe("media access", () => {
     expect(unknown.ok).toBe(false)
     if (!unknown.ok) expect(unknown.status).toBe(404)
   })
+
+  it("lets public guests read free-world portraits but not paid ones", () => {
+    const grants = guestFreeGrants()
+    expect(
+      canReadMediaPath(
+        ["portraits", "master-and-margarita", "woland.jpg"],
+        grants
+      )
+    ).toEqual({ ok: true })
+    expect(
+      canReadMediaPath(["atmospheres", "master-and-margarita.jpg"], grants)
+    ).toEqual({ ok: true })
+    const paid = canReadMediaPath(
+      ["portraits", "chernobyl", "legasov.jpg"],
+      grants
+    )
+    expect(paid.ok).toBe(false)
+    if (!paid.ok) expect(paid.status).toBe(403)
+  })
 })
+
