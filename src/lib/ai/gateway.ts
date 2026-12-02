@@ -1,6 +1,10 @@
 import { localAiReply } from "@/lib/ai/local"
 import type { AiContext, AiRequest, AiResponse } from "@/lib/ai/types"
-import { isYandexConfigured, yandexChat } from "@/lib/ai/yandex"
+import {
+  isYandexConfigured,
+  yandexChat,
+  YandexProviderError,
+} from "@/lib/ai/yandex"
 import { getUnlockedWorld } from "@/lib/worlds"
 import { getWork } from "@/lib/works"
 import type { UsageEvent } from "@/lib/types"
@@ -124,6 +128,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
   const system = buildSystemPrompt(input.feature, ctx)
 
   const configured = isYandexConfigured()
+  let providerIssue: AiResponse["providerIssue"]
   if (configured) {
     try {
       const yandex = await yandexChat({
@@ -143,8 +148,9 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
           yandex.tokensOut
         ),
       }
-    } catch {
-      // fall through to local
+    } catch (error) {
+      providerIssue =
+        error instanceof YandexProviderError ? error.code : "unavailable"
     }
   }
 
@@ -153,6 +159,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
     reply,
     mode: "local",
     fallbackReason: configured ? "provider_unavailable" : "not_configured",
+    providerIssue,
     usage: createUsage(input, "local"),
   }
 }

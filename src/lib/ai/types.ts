@@ -1,4 +1,5 @@
 import type { Bookmark, UsageEvent } from "@/lib/types"
+import type { ProviderIssue } from "@/lib/ai/provider-status"
 
 export type AiFeature = "companion" | "explain"
 
@@ -24,6 +25,7 @@ export type AiResponse = {
   reply: string
   mode: AiMode
   fallbackReason?: "not_configured" | "provider_unavailable"
+  providerIssue?: ProviderIssue
   usage?: UsageEvent
 }
 

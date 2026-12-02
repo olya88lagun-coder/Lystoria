@@ -21,3 +21,11 @@
 ## Limits
 
 The hosted application is not deployed by these changes. The local preview has no configured Yandex provider; real model response quality was not tested. Freely discussing arbitrary questions still requires server-side YANDEX_API_KEY and YANDEX_FOLDER_ID. Local prepared answers deliberately do not impersonate a generative conversation. Earlier saved chat messages are preserved.
+
+## Provider diagnostics follow-up
+
+The owner confirmed Yandex AI had already been connected. Absence of credentials in the local checkout does not establish anything about hosted configuration. Both the existing llm.api.cloud.yandex.net and documented ai.api.cloud.yandex.net Chat Completions endpoints answered the same unauthenticated model-URI validation probe; no authenticated provider call was made and the endpoint is not a proven outage cause. Existing endpoint, configured model overrides and credentials were left unchanged.
+
+The adapter now classifies HTTP 400/422, 401, 403, 404, 429 and other failures, plus empty successful responses. The gateway returns only a safe issue code. The UI distinguishes missing configuration in this server process from a failed configured provider. No upstream response body, credentials or user text are returned in diagnostics. Actual hosted failure remains unverified without server settings/log access or deployment of the diagnostic change.
+
+Additional regression tests cover safe provider errors, configured live-mode success, preservation of the model override and fallback diagnosis propagation. Final verification: 34 test files, 141 tests pass; TypeScript and production build pass.
