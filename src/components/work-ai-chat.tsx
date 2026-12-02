@@ -8,6 +8,7 @@ import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
 import type { AiFeature } from "@/lib/ai/types"
+import { providerIssueText, type ProviderIssue } from "@/lib/ai/provider-status"
 import type { Bookmark, Work } from "@/lib/types"
 
 type Props = {
@@ -49,13 +50,14 @@ export function WorkAiChat({
   const [message, setMessage] = useState("")
   const [pending, setPending] = useState(false)
   const [mode, setMode] = useState<"yandex" | "local" | null>(null)
+  const [fallbackReason, setFallbackReason] = useState<string | null>(null)
+  const [providerIssue, setProviderIssue] = useState<ProviderIssue | null>(null)
 
   const messages = useMemo(
     () =>
       state.chats.filter(
         (item) =>
-          item.workId === work.id &&
-          (item.feature ?? "companion") === feature
+          item.workId === work.id && (item.feature ?? "companion") === feature
       ),
     [work.id, state.chats, feature]
   )
@@ -92,6 +94,8 @@ export function WorkAiChat({
       const data = (await response.json()) as {
         reply?: string
         mode?: "yandex" | "local"
+        fallbackReason?: string
+        providerIssue?: ProviderIssue
         error?: string
       }
       addChat(
@@ -103,7 +107,9 @@ export function WorkAiChat({
         synced.bookmark,
         feature
       )
-      setMode(data.mode ?? "local")
+      setMode(data.mode ?? null)
+      setFallbackReason(data.fallbackReason ?? null)
+      setProviderIssue(data.providerIssue ?? null)
     } catch {
       addChat(
         work.id,
@@ -130,8 +136,8 @@ export function WorkAiChat({
     <EchoPanel className="space-y-4">
       {showNoWorldBanner && (
         <p className="rounded-2xl border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
-          У этого произведения нет курируемого мира Листории. Ответы опираются на
-          общие знания и вашу закладку — возможны спойлеры вперёд.
+          У этого произведения нет курируемого мира Листории. Ответы опираются
+          на общие знания и вашу закладку — возможны спойлеры вперёд.
         </p>
       )}
 
@@ -143,7 +149,11 @@ export function WorkAiChat({
       ) : (
         <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
           {mode === "local"
-            ? "Сейчас локальный режим: ответ собирается в Листории из открытого слоя мира, без вызова внешнего AI."
+            ? fallbackReason === "provider_unavailable"
+              ? `${providerIssue ? providerIssueText[providerIssue] : "Не удалось получить ответ Yandex AI."} Сейчас ответ взят из подготовленного разбора.`
+              : fallbackReason === "not_configured"
+                ? "Сервер этой версии приложения не видит настройки Yandex AI. Сейчас доступны подготовленные разборы."
+                : "Сейчас ответ взят из подготовленных материалов. Статус подключения Yandex AI не определён."
             : "Если подключён Yandex AI — сообщения уйдут в Yandex Cloud. Иначе Листория ответит локально по открытому слою мира."}
         </p>
       )}
@@ -204,7 +214,9 @@ export function WorkAiChat({
           </div>
         ))}
         {pending && (
-          <p className="animate-pulse text-sm text-[#d7cbb6]/70">Листория думает…</p>
+          <p className="animate-pulse text-sm text-[#d7cbb6]/70">
+            Листория думает…
+          </p>
         )}
       </div>
 

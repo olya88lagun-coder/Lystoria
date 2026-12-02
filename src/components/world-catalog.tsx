@@ -24,8 +24,7 @@ function statusBadge(entry: CatalogEntry, owned: boolean) {
   if (owned) {
     return {
       label: "Открыт",
-      className:
-        "border-[#d4a05a]/40 bg-[#d4a05a]/15 text-[#f0d7a8]",
+      className: "border-[#d4a05a]/40 bg-[#d4a05a]/15 text-[#f0d7a8]",
     }
   }
   return {
@@ -49,7 +48,7 @@ export function WorldCatalog() {
     setMessage(
       result.ok
         ? "Записали интерес — сообщим, когда мир появится."
-        : result.error ?? "Не удалось записаться"
+        : (result.error ?? "Не удалось записаться")
     )
   }
 
@@ -63,10 +62,9 @@ export function WorldCatalog() {
           Каталог миров Листории
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85 sm:text-base">
-          Полка — ваши закладки. Здесь — курируемые миры. На вашем личном
-          аккаунте открыта вся живая библиотека; другим зрителям без оплаты —
-          МиМ, «Маленький принц», «Медвежий угол» и «Друзья». «Скоро» — очередь
-          следующих тайтлов.
+          Здесь живут подготовленные истории: герои, места, эпохи и темы для
+          разговора. На личном аккаунте владельца открыта вся библиотека.
+          «Скоро» — истории, которые ещё предстоит подготовить.
         </p>
         <Link
           href="/"
@@ -133,7 +131,10 @@ export function WorldCatalog() {
                 key={entry.id}
                 className="space-y-2.5 rounded-2xl border border-white/10 bg-black/20 p-2.5 sm:p-3"
               >
-                <Link href={`/work/${entry.workId}`} className="group block space-y-2.5">
+                <Link
+                  href={`/work/${entry.workId}`}
+                  className="group block space-y-2.5"
+                >
                   {body}
                 </Link>
                 <div className="flex flex-wrap gap-2 px-0.5">
@@ -146,10 +147,10 @@ export function WorldCatalog() {
                     </Link>
                   ) : (
                     <Link
-                      href="/plans"
+                      href={`/work/${entry.workId}?tab=bookmark`}
                       className="rounded-full bg-[#d4a05a] px-2.5 py-1 text-[11px] text-[#10241c]"
                     >
-                      Открыть · 490 ₽
+                      Посмотреть мир
                     </Link>
                   )}
                 </div>
@@ -182,31 +183,25 @@ export function WorldCatalog() {
         })}
       </section>
 
-      {message ? (
-        <p className="text-sm text-[#d7cbb6]">{message}</p>
-      ) : null}
+      {message ? <p className="text-sm text-[#d7cbb6]">{message}</p> : null}
 
       {!ready ? (
         <p className="text-sm text-[#d7cbb6]/70">Сверяем доступ…</p>
       ) : (
         <EchoPanel>
           <EchoSectionTitle
-            title="Как устроен доступ"
-            subtitle="Тонкий слой бесплатен. Курируемый мир — по доступу."
+            title="У каждой истории — свой мир"
+            subtitle="Одна знакомая комната, множество новых путешествий."
           />
           <ul className="mt-3 space-y-2 text-sm leading-6 text-[#d7cbb6]/85">
-            <li>Свободно: полка, закладка, дневник, тонкий собеседник.</li>
             <li>
-              С доступом к миру: герои, атлас, «Разобраться», полный контекст
-              Листории.
+              Полка хранит закладки, дневник — личные мысли и впечатления.
             </li>
             <li>
-              Демо-оплата без карты уже работает на странице{" "}
-              <Link href="/plans" className="text-[#f0d7a8] underline-offset-2 hover:underline">
-                Планы
-              </Link>
-              .
+              Подготовленные миры дополняют историю портретами, связями героев,
+              местами и хронологией.
             </li>
+            <li>Герои и события раскрываются постепенно, до твоей закладки.</li>
           </ul>
         </EchoPanel>
       )}

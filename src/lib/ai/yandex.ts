@@ -1,4 +1,15 @@
 import type { AiFeature, AiHistoryMessage } from "@/lib/ai/types"
+import type { ProviderIssue } from "@/lib/ai/provider-status"
+
+export class YandexProviderError extends Error {
+  constructor(
+    readonly code: ProviderIssue,
+    readonly status?: number
+  ) {
+    super(`Yandex AI: ${code}${status ? ` (${status})` : ""}`)
+    this.name = "YandexProviderError"
+  }
+}
 
 export type YandexChatInput = {
   feature: AiFeature
@@ -61,7 +72,20 @@ export async function yandexChat(
   )
 
   if (!response.ok) {
-    throw new Error(`Yandex API error: ${response.status}`)
+    const code: ProviderIssue =
+      response.status === 401
+        ? "authentication"
+        : response.status === 403
+          ? "permission"
+          : response.status === 404
+            ? "model_unavailable"
+            : response.status === 429
+              ? "rate_limit"
+              : response.status === 400 || response.status === 422
+                ? "request_rejected"
+                : "unavailable"
+    // Never pass the upstream response body or credentials to the client.
+    throw new YandexProviderError(code, response.status)
   }
 
   const data = (await response.json()) as {
@@ -70,7 +94,7 @@ export async function yandexChat(
   }
   const content = data.choices?.[0]?.message?.content?.trim()
   if (!content) {
-    throw new Error("Yandex API returned empty content")
+    throw new YandexProviderError("empty_response")
   }
 
   return {

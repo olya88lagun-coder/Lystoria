@@ -1,299 +1,105 @@
-import type { AiContext, AiFeature } from "@/lib/ai/types"
+import type { AiContext, AiFeature, AiHistoryMessage } from "@/lib/ai/types"
 
-const spoilerPhrases = [
-  "конец",
-  "финал",
-  "спойлер",
-  "чем законч",
-  "кто убил",
-  "что будет дальше",
-  "что будет с",
-  "в конце",
-  "эпилог",
-]
+const stopWords = new Set([
+  "почему",
+  "такой",
+  "такая",
+  "какую",
+  "какой",
+  "котор",
+  "сейчас",
+  "этого",
+  "отлич",
+  "можно",
+  "нужно",
+  "вообще",
+  "такое",
+])
+const tokens = (text: string) =>
+  [
+    ...new Set(
+      text
+        .toLowerCase()
+        .replaceAll("ё", "е")
+        .match(/[а-яa-z]{4,}/g) ?? []
+    ),
+  ]
+    .filter((word) => !stopWords.has(word))
+    .map((word) => word.slice(0, 5))
+const normal = (text: string) =>
+  text
+    .toLowerCase()
+    .replaceAll("ё", "е")
+    .replace(/[^а-яa-z0-9]+/g, " ")
+    .trim()
 
-function wantsSpoiler(message: string): boolean {
-  const lower = message.toLowerCase()
-  return spoilerPhrases.some((phrase) => lower.includes(phrase))
-}
-
-function suggestOpenTopics(ctx: AiContext): string {
-  const topics = [
-    ...ctx.confusionNodes.slice(0, 2).map((n) => n.title),
-    ...ctx.characters.slice(0, 2).map((c) => c.name),
-  ].filter(Boolean)
-  if (topics.length === 0) {
-    return "Спросите о сцене или герое из уже открытого слоя."
-  }
-  return `Можно спросить, например: «${topics.slice(0, 3).join("», «")}».`
-}
-
-function matchConfusion(message: string, ctx: AiContext) {
-  const lower = message.toLowerCase()
-  return ctx.confusionNodes.find((node) => {
-    const title = node.title.toLowerCase()
-    const key = title
-      .replace(/[«»?!.]/g, "")
-      .split(/\s+/)
-      .filter((w) => w.length > 3)
-    return (
-      lower.includes(title.slice(0, 12)) ||
-      key.filter((word) => lower.includes(word)).length >= 2 ||
-      (lower.includes("воланд") && title.includes("воланд")) ||
-      (lower.includes("москв") && title.includes("москв")) ||
-      (lower.includes("пилат") && title.includes("пилат")) ||
-      (lower.includes("квартир") && title.includes("квартир")) ||
-      (lower.includes("свит") && title.includes("свит")) ||
-      (lower.includes("варьете") && title.includes("варьете")) ||
-      (lower.includes("сеанс") && title.includes("сеанс")) ||
-      (lower.includes("мастер") && title.includes("мастер")) ||
-      (lower.includes("легасов") && title.includes("легасов")) ||
-      (lower.includes("щарбин") && title.includes("щербин")) ||
-      (lower.includes("щербин") && title.includes("щербин")) ||
-      ((lower.includes("графит") || lower.includes("взорв")) &&
-        title.includes("взорв")) ||
-      (lower.includes("шахт") && title.includes("шахт")) ||
-      (lower.includes("дятлов") &&
-        (title.includes("дятлов") || title.includes("виноват"))) ||
-      (lower.includes("хомюк") &&
-        (title.includes("хомюк") || title.includes("виноват"))) ||
-      ((lower.includes("зачист") || lower.includes("ликвидатор")) &&
-        title.includes("зачист")) ||
-      (lower.includes("суд") && title.includes("суду"))
-    )
-  })
-}
-
-function matchCharacter(message: string, ctx: AiContext) {
-  const lower = message.toLowerCase()
-  return ctx.characters.find((c) => {
-    const name = c.name.toLowerCase()
-    const parts = name.split(/\s+/).filter((part) => part.length > 3)
-    return (
-      lower.includes(name.slice(0, 5)) ||
-      parts.some((part) => lower.includes(part.slice(0, 5)))
-    )
-  })
-}
-
-function matchPlace(message: string, ctx: AiContext) {
-  const lower = message.toLowerCase()
-  return ctx.places.find((p) => {
-    const name = p.name.toLowerCase()
-    return (
-      lower.includes(name.slice(0, 6)) ||
-      (lower.includes("пруд") && name.includes("патриарш")) ||
-      (lower.includes("ершалаим") && name.includes("ершалаим")) ||
-      (lower.includes("дворец") && name.includes("дворец")) ||
-      (lower.includes("варьете") && name.includes("варьете")) ||
-      (lower.includes("квартир") && name.includes("квартир")) ||
-      (lower.includes("пульт") && name.includes("управлен")) ||
-      (lower.includes("мост") && name.includes("мост")) ||
-      (lower.includes("крыш") && name.includes("крыш")) ||
-      (lower.includes("больниц") && name.includes("больниц")) ||
-      ((lower.includes("москв") || lower.includes("кабинет")) &&
-        name.includes("москв")) ||
-      ((lower.includes("шахт") || lower.includes("под реактор")) &&
-        name.includes("реактор")) ||
-      ((lower.includes("двор") || lower.includes("припят")) &&
-        name.includes("припят")) ||
-      (lower.includes("суд") && name.includes("суд"))
-    )
-  })
-}
-
-function currentGuide(ctx: AiContext) {
-  return ctx.chapterGuides.at(-1)
-}
-
-function explainConfusion(
-  title: string,
-  summary: string,
-  bookmarkLabel: string
-): string {
-  return [
-    `Разбор: «${title}»`,
-    ``,
-    `1) Уже ясно до «${bookmarkLabel}»: ${summary}`,
-    `2) Где путаница: не смешивайте открытые факты с тем, что ещё за закладкой.`,
-    `3) Что проверить самому: вернитесь к сцене, где узел впервые появляется, и отметьте, что сказано прямо, а что вы додумали.`,
-  ].join("\n")
+function matchTopic(message: string, ctx: AiContext) {
+  const query = tokens(message)
+  const ranked = ctx.confusionNodes
+    .map((node) => {
+      const title = tokens(node.title)
+      const matches = title.filter((word) => query.includes(word)).length
+      // A shared city or person alone is not evidence that two questions mean the same thing.
+      const exact = normal(message) === normal(node.title)
+      const alias =
+        (/графит|взорв/i.test(message) && /взорв/i.test(node.title)) ||
+        (/ликвидатор|зачист/i.test(message) && /зачист/i.test(node.title))
+      return {
+        node,
+        score: exact
+          ? 100
+          : alias
+            ? 10
+            : matches >= 2
+              ? matches / Math.max(title.length, query.length)
+              : 0,
+      }
+    })
+    .sort((a, b) => b.score - a.score)
+  return ranked[0]?.score >= 0.4 ? ranked[0].node : undefined
 }
 
 export function localAiReply(
   feature: AiFeature,
   message: string,
-  ctx: AiContext
+  ctx: AiContext,
+  history: AiHistoryMessage[] = []
 ): string {
-  const lower = message.toLowerCase()
-  const guide = currentGuide(ctx)
-
-  if (wantsSpoiler(message)) {
-    return [
-      `Держу границу на закладке «${ctx.bookmarkLabel}» — дальше не заглядываю.`,
-      suggestOpenTopics(ctx),
-    ].join(" ")
-  }
-
-  const confusion = matchConfusion(message, ctx)
-  if (confusion?.summary) {
-    if (feature === "explain") {
-      return explainConfusion(
-        confusion.title,
-        confusion.summary,
-        ctx.bookmarkLabel
-      )
-    }
-    return [
-      `Если коротко по ощущению сцены: ${confusion.summary}`,
-      `Что в этом вас задевает сильнее — тайна, тон или чья-то уверенность?`,
-    ].join(" ")
-  }
-
-  const character = matchCharacter(message, ctx)
   if (
-    character &&
-    (lower.includes("кто") ||
-      lower.includes("такой") ||
-      lower.includes("каков") ||
-      lower.includes("почему") ||
-      feature === "companion")
+    /что будет дальше|что будет с|чем законч|кто убил|в конце|в финале|эпилог|спойлер/i.test(
+      message
+    )
   ) {
-    if (feature === "explain") {
-      return [
-        `Факт до закладки: ${character.name}${character.role ? ` — ${character.role}` : ""}.`,
-        guide ? `Контекст сегмента: ${guide.hint}` : null,
-        `Проверьте в уже открытом: какие его слова или жесты даны прямо, а какие вы сами достраиваете.`,
-      ]
-        .filter(Boolean)
-        .join(" ")
-    }
-    return [
-      `${character.name}${character.role ? ` — ${character.role}` : ""}.`,
-      guide ? `Сейчас вокруг: ${guide.hint}` : null,
-      `Что в нём вас цепляет сильнее всего — и с кем бы вы его сравнили из уже открытых?`,
-    ]
-      .filter(Boolean)
-      .join(" ")
+    return `Держу границу на закладке «${ctx.bookmarkLabel}» — дальше не заглядываю. Можно спросить об уже открытых сценах: ${
+      ctx.confusionNodes
+        .slice(0, 3)
+        .map((n) => `«${n.title}»`)
+        .join(", ") || "назовите сцену, которую уже прочитали"
+    }.`
   }
-
+  let topic = matchTopic(message, ctx)
+  // Only carry context for a short follow-up; never replace a new explicit question.
   if (
-    lower.includes("москв") &&
-    (lower.includes("пилат") || lower.includes("ершалаим") || lower.includes("связ"))
+    !topic &&
+    /^(?:(?:а|и) )?(?:почему|что это значит|что ты имеешь в виду)[?!.\s]*$/i.test(
+      message.trim()
+    )
   ) {
-    const node = ctx.confusionNodes.find((n) =>
-      n.title.toLowerCase().includes("москв")
+    const lastQuestion = history.findLast((item) => item.role === "user")
+    if (lastQuestion) topic = matchTopic(lastQuestion.content, ctx)
+  }
+  if (topic?.summary) {
+    return feature === "explain"
+      ? `Разбор: «${topic.title}»\n\n${topic.summary}`
+      : `${topic.summary}${topic.discussionQuestion ? `\n\n${topic.discussionQuestion}` : "\n\nКак ты понимаешь этот поступок или сцену?"}`
+  }
+  if (/кто такой|кто такая|расскажи о|опиши/i.test(message)) {
+    const query = normal(message)
+    const character = ctx.characters.find((c) =>
+      tokens(c.name).some((name) => query.includes(name))
     )
-    if (node?.summary) {
-      return feature === "explain"
-        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
-        : `${node.summary} Вам ближе московский спор или древний допрос?`
-    }
+    if (character)
+      return `${character.name}${character.role ? ` — ${character.role}` : ""}. В подготовленных материалах нет подробного ответа на этот вопрос. Уточни сцену — посмотрим, что о нём уже известно к твоей закладке.`
   }
-
-  if (
-    lower.includes("варьете") ||
-    lower.includes("сеанс") ||
-    lower.includes("разоблач")
-  ) {
-    const node = ctx.confusionNodes.find((n) =>
-      n.title.toLowerCase().includes("варьете")
-    )
-    if (node?.summary) {
-      return feature === "explain"
-        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
-        : `${node.summary} Кого из зала вы бы узнали в жизни?`
-    }
-  }
-
-  if (
-    lower.includes("графит") ||
-    (lower.includes("взорв") && lower.includes("станц"))
-  ) {
-    const node = ctx.confusionNodes.find((n) =>
-      n.title.toLowerCase().includes("взорв")
-    )
-    if (node?.summary) {
-      return feature === "explain"
-        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
-        : `${node.summary} Что для вас страшнее — незнание или чужая уверенность в пультовой?`
-    }
-  }
-
-  if (lower.includes("шахт") || lower.includes("под реактор")) {
-    const node = ctx.confusionNodes.find((n) =>
-      n.title.toLowerCase().includes("шахт")
-    )
-    if (node?.summary) {
-      return feature === "explain"
-        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
-        : `${node.summary} Кому вы бы доверили этот расчёт — учёному или бригадиру?`
-    }
-  }
-
-  if (
-    lower.includes("зачист") ||
-    lower.includes("ликвидатор") ||
-    lower.includes("доз")
-  ) {
-    const node = ctx.confusionNodes.find((n) =>
-      n.title.toLowerCase().includes("зачист")
-    )
-    if (node?.summary) {
-      return feature === "explain"
-        ? explainConfusion(node.title, node.summary, ctx.bookmarkLabel)
-        : `${node.summary} Где для вас кончается героизм и начинается приказ?`
-    }
-  }
-
-  const place = matchPlace(message, ctx)
-  if (place) {
-    if (feature === "explain") {
-      return [
-        `Место: ${place.name}${place.note ? ` — ${place.note}` : "."}`,
-        `Опора только до «${ctx.bookmarkLabel}». Сверьте: что место показывает само, без будущих глав/серий.`,
-      ].join(" ")
-    }
-    return [
-      `${place.name}${place.note ? `: ${place.note}` : "."}`,
-      `Какое ощущение от этого места у вас сильнее — страх, ирония или тишина?`,
-    ].join(" ")
-  }
-
-  if (lower.includes("герой") || lower.includes("персонаж") || lower.includes("кто")) {
-    const names = ctx.characters.map((c) => c.name).join(", ")
-    if (feature === "explain") {
-      return `Открыты к закладке: ${names || "пока никто"}. Назовите одного — разложу, что о нём уже сказано прямо.`
-    }
-    return `К закладке уже видны: ${names || "пока никто"}. С кем хотите поговорить или поспорить?`
-  }
-
-  if (feature === "explain") {
-    if (guide) {
-      return [
-        `Схема сегмента «${guide.label}»:`,
-        `1) Суть: ${guide.hint}`,
-        `2) Назовите сцену или героя из уже открытого — разберём узел по шагам.`,
-      ].join("\n")
-    }
-    return `Режим разбора: только факты до «${ctx.bookmarkLabel}». Уточните момент путаницы.`
-  }
-
-  if (guide) {
-    return [
-      `Читаю с вами «${ctx.workTitle}» до «${ctx.bookmarkLabel}».`,
-      guide.hint,
-      ctx.characters.length
-        ? `Рядом: ${ctx.characters
-            .slice(0, 3)
-            .map((c) => c.name)
-            .join(", ")}.`
-        : null,
-      "О чём вам важнее поговорить — о человеке, месте или странном чувстве сцены?",
-    ]
-      .filter(Boolean)
-      .join(" ")
-  }
-
-  return `Читаю с вами «${ctx.workTitle}» до «${ctx.bookmarkLabel}». О чём поговорим в уже открытом слое?`
+  return `В открытых материалах до «${ctx.bookmarkLabel}» нет достаточно точного ответа на этот вопрос. Уточни сцену или пришли небольшой отрывок. Для свободного обсуждения нужен подключённый ИИ; локально доступны подготовленные разборы.`
 }

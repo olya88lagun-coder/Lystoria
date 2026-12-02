@@ -1,162 +1,184 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useState } from "react"
-import { BookCover } from "@/components/book-cover"
-import { formatBookmark } from "@/lib/bookmark"
+import { useState } from "react"
+import { Bookmark, Sparkles } from "lucide-react"
+import { BookCover } from "./book-cover"
 import { useStore } from "@/lib/store"
-import type { WorkKind } from "@/lib/types"
-import { BRAND_MASCOT_SRC, BRAND_NAME } from "@/lib/brand"
-import { mediaUrl } from "@/lib/media-url"
 import { works } from "@/lib/works"
-import { cn } from "@/lib/utils"
+import { formatBookmark } from "@/lib/bookmark"
+import { readingProgress } from "@/lib/reading-progress"
+import type { WorkKind } from "@/lib/types"
 
-const filters = [
+const filters: { id: "all" | WorkKind; label: string }[] = [
   { id: "all", label: "Всё" },
   { id: "book", label: "Книги" },
   { id: "film", label: "Фильмы" },
   { id: "series", label: "Сериалы" },
-] as const
-
-function bookmarkLabel(
-  bookmark: ReturnType<ReturnType<typeof useStore>["getProgress"]>["bookmark"]
-) {
-  if (bookmark.kind === "chapter" && bookmark.index === 0) {
-    return "Ещё не открыто"
-  }
-  return `Закладка · ${formatBookmark(bookmark)}`
-}
+]
 
 export function HomeShelf() {
-  const { getProgress } = useStore()
-  const [filter, setFilter] =
-    useState<(typeof filters)[number]["id"]>("all")
-
-  const visible = useMemo(() => {
-    return works.filter((work) => {
-      if (filter === "all") return true
-      return work.kind === filter
-    })
-  }, [filter])
-
-  const activeWork = works.find(
-    (work) => getProgress(work.id).status === "in_progress"
+  const { getProgress, ready } = useStore()
+  const [filter, setFilter] = useState<"all" | WorkKind>("all")
+  const featured =
+    works.find((work) => getProgress(work.id).status === "in_progress") ??
+    works[0]
+  const bookmark = getProgress(featured.id).bookmark
+  const started =
+    readingProgress(featured.id, bookmark).current > 0 ||
+    (bookmark.kind === "timecode" && bookmark.seconds > 0)
+  const coverOrder = [
+    "master-and-margarita",
+    "friends",
+    "little-prince",
+    "beartown",
+    "chernobyl",
+    "stalker",
+  ]
+  const shelf = [...works].sort(
+    (a, b) =>
+      Number(getProgress(b.id).status === "in_progress") -
+        Number(getProgress(a.id).status === "in_progress") ||
+      coverOrder.indexOf(a.id) - coverOrder.indexOf(b.id)
   )
-  const featured = activeWork ?? works.find((w) => w.hasWorld) ?? works[0]
-
   return (
-    <div className="space-y-12">
-      <section className="relative left-1/2 min-h-[min(78vh,40rem)] w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-y border-white/5">
-        <div className="absolute inset-0">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={mediaUrl(BRAND_MASCOT_SRC) ?? BRAND_MASCOT_SRC}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-[58%_28%] sm:object-[62%_22%]"
-            decoding="async"
-            fetchPriority="high"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07140f] via-[#07140f]/82 to-[#07140f]/20" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07140f] via-transparent to-[#07140f]/40" />
-          <div className="echo-grain absolute inset-0" />
+    <div className="room-page">
+      <section className="room-hero" aria-labelledby="room-title">
+        <div className="room-hero-art" aria-hidden="true" />
+        <div className="room-ambience" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
         </div>
-
-        <div className="relative mx-auto flex min-h-[min(78vh,40rem)] max-w-6xl items-end px-4 py-16 sm:px-6 sm:py-20">
-          <div className="echo-hero-fade max-w-xl pb-2">
-            <p className="font-[family-name:var(--font-display)] text-5xl leading-none text-[#d4a05a] sm:text-6xl md:text-7xl">
-              {BRAND_NAME}
-            </p>
-            <h1 className="mt-5 font-[family-name:var(--font-display)] text-3xl leading-[1.05] text-[#f4efe4] sm:text-4xl">
-              Комната после впечатления
-            </h1>
-            <p className="mt-4 max-w-md text-base leading-7 text-[#d7cbb6]/88 sm:text-lg">
-              Лис ведёт по уже пройденному: закладка, разговор без спойлеров и
-              мир, который открывается строго до вашей точки в книге или сериале.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+        <div className="room-hero-content">
+          <p className="story-eyebrow">Моя комната</p>
+          <h1 id="room-title">
+            Истории ждут
+            <br />
+            продолжения
+          </h1>
+          <div className="room-current">
+            <Link
+              href={`/work/${featured.id}`}
+              className="room-feature-cover"
+              aria-label={`Открыть «${featured.title}»`}
+            >
+              <BookCover
+                title={featured.title}
+                coverSrc={featured.coverSrc}
+                tone={featured.coverTone ?? ""}
+                compact
+              />
+            </Link>
+            <div className="room-invitation">
+              <p className="room-bookmark">
+                <Bookmark size={17} aria-hidden="true" />
+                {ready ? formatBookmark(bookmark) : "Ваша история"}
+              </p>
+              <p className="fox-invitation">
+                {started
+                  ? "Ну что, обсудим, на чём ты остановилась?"
+                  : "У каждой истории есть дверь. Откроем твою?"}
+              </p>
               <Link
-                href={`/work/${featured.id}`}
-                className="rounded-full bg-[#d4a05a] px-5 py-3 text-sm font-medium text-[#10241c] shadow-[0_12px_40px_rgba(212,160,90,0.25)] transition hover:bg-[#e0b36f]"
+                href={`/work/${featured.id}?tab=${started ? "companion" : "bookmark"}`}
+                className="copper-button"
               >
-                {activeWork ? "Продолжить" : "Войти в мир"}
+                {started ? "Поговорить с лисом" : "Открыть историю"}
               </Link>
-              <a
-                href="#shelf"
-                className="rounded-full border border-white/15 bg-black/20 px-5 py-3 text-sm text-[#f4efe4] backdrop-blur-sm transition hover:bg-white/5"
+              <Link
+                href={`/work/${featured.id}?tab=cast`}
+                className="story-text-link"
               >
-                К полке
-              </a>
+                Продолжить исследование
+              </Link>
             </div>
           </div>
         </div>
       </section>
-
-      <section id="shelf" className="space-y-5 scroll-mt-24">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-[family-name:var(--font-display)] text-3xl text-[#f4efe4]">
-            Полка
-          </h2>
-          <div className="flex flex-wrap gap-2">
+      <section id="shelf" className="room-shelf paper-surface">
+        <div className="room-shelf-main">
+          <div className="section-heading">
+            <h2>Сейчас со мной</h2>
+            <span className="ink-rule" />
+          </div>
+          <div className="story-filters" aria-label="Формат произведений">
             {filters.map((item) => (
               <button
                 key={item.id}
-                type="button"
                 onClick={() => setFilter(item.id)}
-                className={cn(
-                  "rounded-full px-4 py-2 text-sm transition",
-                  filter === item.id
-                    ? "bg-[#f4efe4] text-[#10241c]"
-                    : "border border-white/10 text-[#d7cbb6] hover:bg-white/5"
-                )}
+                aria-pressed={filter === item.id}
               >
                 {item.label}
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {visible.map((work, index) => {
-            const progress = getProgress(work.id)
-            const kindLabel: Record<WorkKind, string> = {
-              book: "книга",
-              film: "фильм",
-              series: "сериал",
-            }
-            return (
-              <Link
-                key={work.id}
-                href={`/work/${work.id}`}
-                className="group space-y-3"
-                style={{ animationDelay: `${index * 60}ms` }}
-              >
-                <div className="relative">
-                  <div className="echo-cover-lift">
+          <div className="room-book-list">
+            {shelf
+              .filter((work) => filter === "all" || work.kind === filter)
+              .map((work) => {
+                const progress = getProgress(work.id)
+                const reading = readingProgress(work.id, progress.bookmark)
+                return (
+                  <Link
+                    href={`/work/${work.id}`}
+                    className="shelf-book"
+                    key={work.id}
+                  >
                     <BookCover
                       title={work.title}
                       author={work.author}
-                      tone={work.coverTone ?? "from-[#10241c] to-[#1a3328]"}
                       coverSrc={work.coverSrc}
+                      tone={work.coverTone ?? ""}
+                      compact
                     />
-                  </div>
-                  {work.hasWorld ? (
-                    <span className="absolute right-3 top-3 rounded-full border border-[#d4a05a]/40 bg-[#10241c]/90 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#f0d7a8] shadow-lg backdrop-blur-sm">
-                      Закрытый мир
-                    </span>
-                  ) : null}
-                </div>
-                <div>
-                  <p className="text-sm text-[#d7cbb6]/75">
-                    {kindLabel[work.kind]}
-                  </p>
-                  <p className="mt-1 text-sm text-[#d4a05a]/90">
-                    {bookmarkLabel(progress.bookmark)}
-                  </p>
-                </div>
-              </Link>
-            )
-          })}
+                    <div className="shelf-book-copy">
+                      <p className="story-kicker">
+                        {work.kind === "book"
+                          ? "Книга"
+                          : work.kind === "film"
+                            ? "Фильм"
+                            : "Сериал"}
+                      </p>
+                      <h3>{work.title}</h3>
+                      <p className="shelf-position">
+                        {ready ? formatBookmark(progress.bookmark) : "…"}
+                      </p>
+                      {reading.total > 0 && (
+                        <div
+                          className="reading-meter"
+                          role="progressbar"
+                          aria-label={`Прогресс: ${work.title}`}
+                          aria-valuenow={reading.percent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                        >
+                          <span style={{ width: `${reading.percent}%` }} />
+                        </div>
+                      )}
+                    </div>
+                  </Link>
+                )
+              })}
+          </div>
         </div>
+        <aside className="daily-word">
+          <Sparkles aria-hidden="true" />
+          <p>Слово дня</p>
+          <h2>Апломб</h2>
+          <p className="daily-word-hint">
+            Знакомое звучание.
+            <br />А что за ним скрывается?
+          </p>
+          <Link href="/games" className="copper-button">
+            Угадать значение
+          </Link>
+          <span className="daily-word-decoration" aria-hidden="true">
+            ✧
+          </span>
+        </aside>
       </section>
     </div>
   )

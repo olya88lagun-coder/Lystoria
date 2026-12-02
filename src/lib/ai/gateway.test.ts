@@ -1,13 +1,122 @@
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { runAi } from "@/lib/ai/gateway"
 
 const savedEnv = { ...process.env }
 
 afterEach(() => {
   process.env = { ...savedEnv }
+  vi.unstubAllGlobals()
 })
 
 describe("runAi gateway", () => {
+  it("keeps using the configured provider when it returns a real reply", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    process.env.YANDEX_MODEL_COMPANION = "configured-model/latest"
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: "Ответ от модели" } }],
+        usage: { prompt_tokens: 10, completion_tokens: 5 },
+      }),
+    })
+    vi.stubGlobal("fetch", fetchMock)
+    const res = await runAi({
+      feature: "companion",
+      workId: "master-and-margarita",
+      bookmark: { kind: "chapter", index: 12, label: "Глава 12" },
+      message: "Обсудим сцену",
+    })
+    expect(res.mode).toBe("yandex")
+    expect(res.reply).toBe("Ответ от модели")
+    expect(res.providerIssue).toBeUndefined()
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe(
+      "gpt://test-folder/configured-model/latest"
+    )
+  })
+
+  it("passes a safe authentication diagnosis through the fallback", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 401 })
+    )
+    const res = await runAi({
+      feature: "companion",
+      workId: "master-and-margarita",
+      bookmark: { kind: "chapter", index: 1, label: "Глава 1" },
+      message: "Кто такой Воланд?",
+    })
+    expect(res.mode).toBe("local")
+    expect(res.fallbackReason).toBe("provider_unavailable")
+    expect(res.providerIssue).toBe("authentication")
+    expect(JSON.stringify(res)).not.toContain("test-key")
+  })
+  it("distinguishes provider failure from missing configuration", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({ ok: false, status: 503 })
+    )
+    const res = await runAi({
+      feature: "explain",
+      workId: "master-and-margarita",
+      bookmark: { kind: "chapter", index: 12, label: "Глава 12" },
+      message: "Что разоблачает сеанс в варьете?",
+    })
+    expect(res.mode).toBe("local")
+    expect(res.fallbackReason).toBe("provider_unavailable")
+    expect(res.reply).toMatch(/Бенгальскому/)
+  })
+  it("answers Margarita's motive instead of returning a character label", async () => {
+    delete process.env.YANDEX_API_KEY
+    const res = await runAi({
+      feature: "companion",
+      workId: "master-and-margarita",
+      bookmark: { kind: "chapter", index: 32, label: "Глава 32" },
+      message: "Почему Маргарита принимает предложение Азазелло?",
+    })
+    expect(res.reply).toMatch(/Мастер/)
+    expect(res.reply).not.toMatch(/Сейчас вокруг|вдохновительница/)
+  })
+
+  it("does not confuse a question about love and fear with the Pilate plot", async () => {
+    delete process.env.YANDEX_API_KEY
+    const res = await runAi({
+      feature: "companion",
+      workId: "master-and-margarita",
+      bookmark: { kind: "chapter", index: 32, label: "Глава 32" },
+      message: "Чем её любовь отличается от страха Москвы?",
+    })
+    expect(res.reply).toMatch(/Маргарит/)
+    expect(res.reply).not.toMatch(/Патриарших|древний допрос/)
+  })
+
+  it("explains the variety scene without generic instructions", async () => {
+    delete process.env.YANDEX_API_KEY
+    const res = await runAi({
+      feature: "explain",
+      workId: "master-and-margarita",
+      bookmark: { kind: "chapter", index: 32, label: "Глава 32" },
+      message: "Что разоблачает сеанс в варьете?",
+    })
+    expect(res.reply).toMatch(/деньг|Бенгал/)
+    expect(res.reply).not.toMatch(/не смешивайте|что вы додумали/)
+  })
+
+  it("does not reveal Margarita's prepared answers before her chapter", async () => {
+    delete process.env.YANDEX_API_KEY
+    const res = await runAi({
+      feature: "companion",
+      workId: "master-and-margarita",
+      bookmark: { kind: "chapter", index: 2, label: "Глава 2" },
+      message: "Почему Маргарита принимает предложение Азазелло?",
+    })
+    expect(res.reply).not.toMatch(/крем|шанс узнать о Мастере/)
+    expect(res.reply).toMatch(/нет|недостаточно|уточн/i)
+  })
   it("uses local mode when Yandex env is missing", async () => {
     delete process.env.YANDEX_API_KEY
     delete process.env.YANDEX_FOLDER_ID
@@ -18,6 +127,7 @@ describe("runAi gateway", () => {
       message: "Кто такой Воланд?",
     })
     expect(res.mode).toBe("local")
+    expect(res.fallbackReason).toBe("not_configured")
     expect(res.reply.length).toBeGreaterThan(0)
   })
 

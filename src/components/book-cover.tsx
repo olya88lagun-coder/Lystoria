@@ -17,11 +17,14 @@ export function BookCover({
   /** Smaller type and padding for dense grids (catalog). */
   compact?: boolean
 }) {
+  const illustrated = coverSrc?.startsWith("/brand/covers/") ?? false
   return (
     <div
       className={cn(
         "relative aspect-[3/4] overflow-hidden border border-white/12 shadow-[0_22px_55px_rgba(0,0,0,0.4)]",
-        compact ? "rounded-2xl shadow-[0_12px_28px_rgba(0,0,0,0.35)]" : "rounded-[1.35rem]",
+        compact
+          ? "rounded-2xl shadow-[0_12px_28px_rgba(0,0,0,0.35)]"
+          : "rounded-[1.35rem]",
         className
       )}
     >
@@ -36,7 +39,13 @@ export function BookCover({
             loading="lazy"
             draggable={false}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25" />
+          <div
+            className={
+              illustrated
+                ? "absolute inset-0 bg-black/5"
+                : "absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25"
+            }
+          />
         </>
       ) : (
         <>
@@ -50,6 +59,7 @@ export function BookCover({
       <div
         className={cn(
           "absolute inset-0 flex flex-col justify-between text-[#f7f1e6]",
+          illustrated && "justify-start gap-2 text-center",
           compact ? "p-3" : "p-5"
         )}
       >
