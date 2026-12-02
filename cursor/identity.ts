@@ -609,8 +609,8 @@ function identityFromClaims(token: string, claims: IdentityClaims, source: Token
     return { verified: false, reason: "invalid_claims" };
   }
   const person = { ...base, kind: "person" as const, userId: Number(userId[1]) };
-  // Public apps stamp app_visibility "public" on person JWTs; accept them
-  // the same way as private personal viewers (no team claims).
+  // Public apps stamp app_visibility "public" on person JWTs. Treat them like
+  // private personal viewers (no team claims) so signed-in visitors work.
   if (appVisibility === "private" || appVisibility === "public") {
     return { ...person, appVisibility };
   }

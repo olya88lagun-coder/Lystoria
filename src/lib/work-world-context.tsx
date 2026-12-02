@@ -41,7 +41,9 @@ async function fetchWorldPayload(
   const response = await fetch("/api/world", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ workId }),
+    // Bookmark is required for anonymous free-world guests; signed-in
+    // viewers still load the server-stored boundary and ignore this field.
+    body: JSON.stringify({ workId, bookmark }),
   })
   const data = (await response.json()) as WorldClientPayload & {
     error?: string

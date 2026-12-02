@@ -40,12 +40,12 @@ describe("API route policies", () => {
 
     for (const file of routes) {
       const source = readFileSync(file, "utf8")
-      // GET media stream uses requireIdentity instead of JSON body guard.
+      // GET media stream uses getIdentity (covers/brand allow anonymous guests).
       if (file.includes(`${join("api", "media")}`)) {
-        expect(source, file).toContain("requireIdentity")
+        expect(source, file).toContain("getIdentity")
         continue
       }
-      expect(source, file).toContain("guardJsonPost")
+      expect(source, file).toMatch(/guardJsonPost(AllowGuest)?/)
       expect(source, file).not.toMatch(/request\.json\s*\(/)
       expect(source, file).not.toMatch(/req\.json\s*\(/)
     }

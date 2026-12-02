@@ -6,6 +6,4 @@ export const DEV_VIEWER = {
   // Invented local address — keep in sync with LOCAL_DEV_OWNER_EMAILS.
   email: "library-owner@example.com",
   name: "Dev Viewer",
-  teamId: 1,
-  teamRole: "admin",
 }

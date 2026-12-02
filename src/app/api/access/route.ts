@@ -4,20 +4,35 @@ import {
   listWaitlist,
   loadWorldGrants,
 } from "@/lib/access-server"
-import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
+import { guardJsonPostAllowGuest, isGuardResponse } from "@/lib/api-guard"
 import { catalogEntries } from "@/lib/catalog"
+import { guestFreeGrants } from "@/lib/guest-access"
 import { PLAN_OFFERS } from "@/lib/plans"
 
 type AccessBody = Record<string, never>
 
 /** Seed personal-beta grants and return catalog + access map for the viewer. */
 export async function POST(request: Request) {
-  const guarded = await guardJsonPost<AccessBody>(request, "access")
+  const guarded = await guardJsonPostAllowGuest<AccessBody>(request, "access")
   if (isGuardResponse(guarded)) return guarded
 
-  const { identity } = guarded
-
   try {
+    if (guarded.mode === "guest") {
+      // Public anonymous visitors: free shelf only, no DB writes.
+      return NextResponse.json(
+        {
+          grants: guestFreeGrants(),
+          plans: [],
+          waitlist: [],
+          offers: PLAN_OFFERS,
+          catalog: catalogEntries(),
+          guest: true,
+        },
+        { headers: { "cache-control": "private, no-store" } }
+      )
+    }
+
+    const { identity } = guarded
     const [grants, plans, waitlist] = await Promise.all([
       loadWorldGrants(identity.sub, {
         email: identity.email,

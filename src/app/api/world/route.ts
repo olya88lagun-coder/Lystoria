@@ -1,23 +1,31 @@
 import { NextResponse } from "next/server"
 import { loadWorldGrants } from "@/lib/access-server"
-import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
-import { loadServerBookmark } from "@/lib/progress-server"
+import { guardJsonPostAllowGuest, isGuardResponse } from "@/lib/api-guard"
+import { guestFreeGrants, isGuestFreeWorld } from "@/lib/guest-access"
+import {
+  loadServerBookmark,
+  normalizeBookmarkForWork,
+} from "@/lib/progress-server"
+import type { Bookmark } from "@/lib/types"
 import { getWork } from "@/lib/works"
 import { buildWorldPayload } from "@/lib/world-payload"
 
 type WorldBody = {
   workId?: string
+  /** Accepted only for anonymous free-world guests; signed-in viewers use the server bookmark. */
+  bookmark?: Bookmark
 }
 
 /**
- * Curated world depth uses only the server-stored bookmark boundary.
- * Clients must POST /api/progress first — never trust a body.bookmark here.
+ * Curated world depth uses the server-stored bookmark for signed-in viewers.
+ * Public anonymous guests may open free personal-beta worlds with a
+ * normalized body bookmark (never paid/closed worlds).
  */
 export async function POST(request: Request) {
-  const guarded = await guardJsonPost<WorldBody>(request, "world")
+  const guarded = await guardJsonPostAllowGuest<WorldBody>(request, "world")
   if (isGuardResponse(guarded)) return guarded
 
-  const { identity, body } = guarded
+  const { body } = guarded
   if (!body.workId) {
     return NextResponse.json({ error: "Нужен workId" }, { status: 400 })
   }
@@ -28,6 +36,37 @@ export async function POST(request: Request) {
   }
 
   try {
+    if (guarded.mode === "guest") {
+      if (!isGuestFreeWorld(body.workId)) {
+        return NextResponse.json(
+          { error: "Нужен вход Cursor для этого мира" },
+          { status: 401 }
+        )
+      }
+      if (!body.bookmark) {
+        return NextResponse.json(
+          { error: "Нужна закладка для гостевого просмотра" },
+          { status: 400 }
+        )
+      }
+      const bookmark = normalizeBookmarkForWork(body.workId, body.bookmark)
+      if (!bookmark) {
+        return NextResponse.json(
+          { error: "Некорректная закладка для этого произведения" },
+          { status: 400 }
+        )
+      }
+      const payload = buildWorldPayload(
+        body.workId,
+        bookmark,
+        guestFreeGrants()
+      )
+      return NextResponse.json(payload, {
+        headers: { "cache-control": "private, no-store" },
+      })
+    }
+
+    const { identity } = guarded
     const stage = identity.stage === "preview" ? "preview" : "production"
     const bookmark = await loadServerBookmark(
       identity.sub,

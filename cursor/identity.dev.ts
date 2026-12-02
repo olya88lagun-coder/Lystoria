@@ -9,6 +9,5 @@ export const DEV_VIEWER: DevViewer | null = {
   // Invented local address — keep in sync with LOCAL_DEV_OWNER_EMAILS.
   email: "library-owner@example.com",
   name: "Dev Viewer",
-  teamId: 1,
-  teamRole: "admin",
+  // Private-app style viewer (no team) — matches the personal library app.
 };

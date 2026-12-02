@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import {
+  getIdentity,
   requireIdentity,
   type VerifiedIdentity,
 } from "../../cursor/identity"
@@ -74,6 +75,71 @@ export type GuardedJsonPost<T> = {
   policy: ApiRoutePolicy
 }
 
+export type GuardedJsonPostAllowGuest<T> =
+  | {
+      mode: "verified"
+      identity: VerifiedIdentity
+      body: T
+      policy: ApiRoutePolicy
+    }
+  | {
+      mode: "guest"
+      identity: null
+      body: T
+      policy: ApiRoutePolicy
+    }
+
+async function rateLimitOrReject(
+  request: Request,
+  policy: ApiRoutePolicy,
+  viewerKey: string
+): Promise<Response | null> {
+  const rateKey = `${policy.id}:${clientKeyFromRequest(request, viewerKey)}`
+  const rate = await consumeRateLimitShared(
+    rateKey,
+    Date.now(),
+    policy.rateLimit
+  )
+  if (!rate.ok) {
+    return NextResponse.json(
+      {
+        error: policy.rateLimitMessage,
+        retryAfterSec: rate.retryAfterSec,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(rate.retryAfterSec) },
+      }
+    )
+  }
+  return null
+}
+
+async function readBodyOrReject<T>(
+  request: Request,
+  policy: ApiRoutePolicy
+): Promise<T | Response> {
+  try {
+    return await readLimitedJsonBody<T>(request, policy.maxBodyBytes)
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      return NextResponse.json(
+        {
+          error: `Тело запроса слишком большое (максимум ${policy.maxBodyBytes} байт).`,
+        },
+        { status: 413 }
+      )
+    }
+    if (error instanceof SyntaxError) {
+      return NextResponse.json(
+        { error: "Некорректный JSON в теле запроса" },
+        { status: 400 }
+      )
+    }
+    throw error
+  }
+}
+
 /**
  * Shared entry for mutating API routes:
  * identity → rate limit → bounded JSON body.
@@ -94,49 +160,48 @@ export async function guardJsonPost<T>(
   const identity = await requireIdentity(request)
   if (identity instanceof Response) return identity
 
-  const rateKey = `${policy.id}:${clientKeyFromRequest(request, identity.sub)}`
-  const rate = await consumeRateLimitShared(
-    rateKey,
-    Date.now(),
-    policy.rateLimit
-  )
-  if (!rate.ok) {
+  const limited = await rateLimitOrReject(request, policy, identity.sub)
+  if (limited) return limited
+
+  const body = await readBodyOrReject<T>(request, policy)
+  if (body instanceof Response) return body
+  return { identity, body, policy }
+}
+
+/**
+ * Like guardJsonPost, but anonymous public visitors may continue as guests.
+ * Used for free shelf / free-world routes. Paid AI and checkout stay strict.
+ */
+export async function guardJsonPostAllowGuest<T>(
+  request: Request,
+  routeId: ApiRouteId
+): Promise<GuardedJsonPostAllowGuest<T> | Response> {
+  const policy = API_ROUTE_POLICIES[routeId]
+  if (!policy) {
     return NextResponse.json(
-      {
-        error: policy.rateLimitMessage,
-        retryAfterSec: rate.retryAfterSec,
-      },
-      {
-        status: 429,
-        headers: { "Retry-After": String(rate.retryAfterSec) },
-      }
+      { error: "Неизвестный маршрут API" },
+      { status: 500 }
     )
   }
 
-  try {
-    const body = await readLimitedJsonBody<T>(request, policy.maxBodyBytes)
-    return { identity, body, policy }
-  } catch (error) {
-    if (error instanceof BodyTooLargeError) {
-      return NextResponse.json(
-        {
-          error: `Тело запроса слишком большое (максимум ${policy.maxBodyBytes} байт).`,
-        },
-        { status: 413 }
-      )
-    }
-    if (error instanceof SyntaxError) {
-      return NextResponse.json(
-        { error: "Некорректный JSON в теле запроса" },
-        { status: 400 }
-      )
-    }
-    throw error
+  const identity = await getIdentity(request)
+  if (identity.verified) {
+    const limited = await rateLimitOrReject(request, policy, identity.sub)
+    if (limited) return limited
+    const body = await readBodyOrReject<T>(request, policy)
+    if (body instanceof Response) return body
+    return { mode: "verified", identity, body, policy }
   }
+
+  const limited = await rateLimitOrReject(request, policy, "guest")
+  if (limited) return limited
+  const body = await readBodyOrReject<T>(request, policy)
+  if (body instanceof Response) return body
+  return { mode: "guest", identity: null, body, policy }
 }
 
 export function isGuardResponse<T>(
-  value: GuardedJsonPost<T> | Response
+  value: GuardedJsonPost<T> | GuardedJsonPostAllowGuest<T> | Response
 ): value is Response {
   return value instanceof Response
 }

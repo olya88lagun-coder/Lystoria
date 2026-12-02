@@ -4,12 +4,13 @@ import path from "node:path"
 import { NextResponse } from "next/server"
 import { API_ROUTE_POLICIES } from "@/lib/api-guard"
 import { loadWorldGrantsCached } from "@/lib/grants-cache"
+import { guestFreeGrants } from "@/lib/guest-access"
 import {
   clientKeyFromRequest,
   consumeRateLimitShared,
 } from "@/lib/http-limits"
 import { canReadMediaPath } from "@/lib/media-access"
-import { requireIdentity } from "../../../../../cursor/identity"
+import { getIdentity } from "../../../../../cursor/identity"
 
 export const runtime = "nodejs"
 
@@ -22,19 +23,28 @@ const MIME: Record<string, string> = {
   ".svg": "image/svg+xml",
 }
 
+function isPublicShelfAsset(parts: string[]): boolean {
+  return parts[0] === "covers" || parts[0] === "brand"
+}
+
 /**
  * Serve curated artwork from content/media (not public/) behind identity,
  * closed-world grants, and shared rate limits.
+ * Shelf covers and brand art stay readable for anonymous public visitors.
  */
 export async function GET(
   request: Request,
   context: { params: Promise<{ path: string[] }> }
 ) {
-  const identity = await requireIdentity(request)
-  if (identity instanceof Response) return identity
+  const parts = (await context.params).path ?? []
+  if (parts.length === 0 || parts.some((part) => part === ".." || part === ".")) {
+    return NextResponse.json({ error: "Некорректный путь" }, { status: 400 })
+  }
 
+  const identity = await getIdentity(request)
+  const viewerKey = identity.verified ? identity.sub : "guest"
   const policy = API_ROUTE_POLICIES.media
-  const rateKey = `${policy.id}:${clientKeyFromRequest(request, identity.sub)}`
+  const rateKey = `${policy.id}:${clientKeyFromRequest(request, viewerKey)}`
   const rate = await consumeRateLimitShared(
     rateKey,
     Date.now(),
@@ -53,16 +63,21 @@ export async function GET(
     )
   }
 
-  const parts = (await context.params).path ?? []
-  if (parts.length === 0 || parts.some((part) => part === ".." || part === ".")) {
-    return NextResponse.json({ error: "Некорректный путь" }, { status: 400 })
+  if (!identity.verified && !isPublicShelfAsset(parts)) {
+    return NextResponse.json(
+      { error: "Нужен вход Cursor для этого файла" },
+      { status: 401 }
+    )
   }
 
   try {
-    const grants = await loadWorldGrantsCached(identity.sub, {
-      email: identity.email,
-      emailVerified: identity.emailVerified,
-    })
+    const grants = identity.verified
+      ? await loadWorldGrantsCached(identity.sub, {
+          email: identity.email,
+          emailVerified: identity.emailVerified,
+        })
+      : guestFreeGrants()
+
     const allowed = canReadMediaPath(parts, grants)
     if (!allowed.ok) {
       return NextResponse.json(
