@@ -11,7 +11,6 @@ import {
 } from "react"
 import {
   canUseClosedDepth,
-  personalBetaGrants,
   resolveWorldAccess,
   type ResolvedAccess,
 } from "@/lib/access"
@@ -19,12 +18,15 @@ import {
   joinWaitlist,
   purchasePlan,
   syncWorldAccess,
+  type AccessSyncStatus,
   type ClientGrant,
   type ClientPlan,
 } from "@/lib/sync-access"
 
 type AccessValue = {
   ready: boolean
+  status: AccessSyncStatus | "loading"
+  syncError: string | null
   grants: Record<string, ClientGrant>
   plans: ClientPlan[]
   waitlist: string[]
@@ -40,40 +42,48 @@ type AccessValue = {
 const AccessContext = createContext<AccessValue | null>(null)
 
 export function AccessProvider({ children }: { children: ReactNode }) {
-  const [grants, setGrants] = useState<Record<string, ClientGrant>>(() =>
-    personalBetaGrants()
-  )
+  const [grants, setGrants] = useState<Record<string, ClientGrant>>({})
   const [plans, setPlans] = useState<ClientPlan[]>([])
   const [waitlist, setWaitlist] = useState<string[]>([])
   const [ready, setReady] = useState(false)
+  const [status, setStatus] = useState<AccessSyncStatus | "loading">("loading")
+  const [syncError, setSyncError] = useState<string | null>(null)
+
+  const applySnapshot = useCallback(
+    (next: Awaited<ReturnType<typeof syncWorldAccess>>) => {
+      setGrants(next.grants)
+      setPlans(next.plans)
+      setWaitlist(next.waitlist)
+      setStatus(next.status)
+      setSyncError(next.error ?? null)
+      setReady(true)
+    },
+    []
+  )
 
   const refresh = useCallback(async () => {
     const next = await syncWorldAccess()
-    setGrants(next.grants)
-    setPlans(next.plans)
-    setWaitlist(next.waitlist)
-    setReady(true)
-  }, [])
+    applySnapshot(next)
+  }, [applySnapshot])
 
   useEffect(() => {
     let cancelled = false
     void syncWorldAccess().then((next) => {
       if (cancelled) return
-      setGrants(next.grants)
-      setPlans(next.plans)
-      setWaitlist(next.waitlist)
-      setReady(true)
+      applySnapshot(next)
     })
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [applySnapshot])
 
   const buyPlan = useCallback(async (planId: string) => {
     const result = await purchasePlan(planId)
     if (result.ok) {
       if (result.grants) setGrants(result.grants)
       if (result.plans) setPlans(result.plans)
+      setStatus("ok")
+      setSyncError(null)
     }
     return {
       ok: result.ok,
@@ -93,6 +103,8 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AccessValue>(
     () => ({
       ready,
+      status,
+      syncError,
       grants,
       plans,
       waitlist,
@@ -103,7 +115,17 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       buyPlan,
       followSoon,
     }),
-    [buyPlan, followSoon, grants, plans, ready, refresh, waitlist]
+    [
+      buyPlan,
+      followSoon,
+      grants,
+      plans,
+      ready,
+      refresh,
+      status,
+      syncError,
+      waitlist,
+    ]
   )
 
   return (

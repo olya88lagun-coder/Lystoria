@@ -31,7 +31,7 @@ const tabs = [
 
 function WorkWorkspaceBody({ work }: { work: Work }) {
   const { getProgress } = useStore()
-  const { canAccessDepth, resolve } = useAccess()
+  const { canAccessDepth, resolve, status, syncError } = useAccess()
   const { ready, error, payload } = useWorkWorld()
   const progress = getProgress(work.id)
   const bookmark = progress.bookmark
@@ -51,6 +51,12 @@ function WorkWorkspaceBody({ work }: { work: Work }) {
       >
         ← На полку
       </Link>
+
+      {status !== "ok" && status !== "loading" && syncError ? (
+        <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-[#f0d7a8]">
+          {syncError}
+        </p>
+      ) : null}
 
       <section className="echo-panel relative overflow-hidden rounded-[1.8rem] border border-white/10 p-4 sm:p-5">
         <div aria-hidden className="echo-panel-sheen pointer-events-none absolute inset-0" />

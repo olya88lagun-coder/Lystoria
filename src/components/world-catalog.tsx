@@ -35,7 +35,8 @@ function statusBadge(entry: CatalogEntry, owned: boolean) {
 }
 
 export function WorldCatalog() {
-  const { canAccessDepth, followSoon, ready, waitlist } = useAccess()
+  const { canAccessDepth, followSoon, ready, status, syncError, waitlist } =
+    useAccess()
   const [pendingSoon, setPendingSoon] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const entries = catalogEntries()
@@ -74,6 +75,15 @@ export function WorldCatalog() {
           К полке
         </Link>
       </EchoPanel>
+
+      {ready && status !== "ok" && syncError ? (
+        <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-[#f0d7a8]">
+          {syncError}
+          {status === "unauthorized"
+            ? " Откройте сайт, войдя в Cursor — иначе миры остаются закрытыми."
+            : null}
+        </p>
+      ) : null}
 
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {entries.map((entry) => {

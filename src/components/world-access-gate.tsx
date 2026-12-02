@@ -14,8 +14,8 @@ export function WorldAccessGate({
     <EchoPanel className="space-y-4">
       <EchoSectionTitle title={title} subtitle={subtitle} />
       <p className="text-sm leading-6 text-[#d7cbb6]/85">
-        Закладка, дневник и тонкий собеседник остаются. Курируемый слой — из
-        каталога миров.
+        Закладка, дневник и тонкий собеседник остаются. Курируемый слой — после
+        входа Cursor и доступа к миру из каталога.
       </p>
       <div className="flex flex-wrap gap-2">
         <Link

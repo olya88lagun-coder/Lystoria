@@ -1,4 +1,3 @@
-import { personalBetaGrants } from "@/lib/access"
 import type { WorldAccess } from "@/lib/types"
 
 export type ClientGrant = {
@@ -12,13 +11,34 @@ export type ClientPlan = {
   ends_at: string | null
 }
 
+export type AccessSyncStatus = "ok" | "unauthorized" | "error"
+
 export type AccessSnapshot = {
+  status: AccessSyncStatus
   grants: Record<string, ClientGrant>
   plans: ClientPlan[]
   waitlist: string[]
+  error?: string
 }
 
-/** Fetch server grants; fall back to personal-beta seed when offline/local. */
+function emptySnapshot(
+  status: Exclude<AccessSyncStatus, "ok">,
+  error?: string
+): AccessSnapshot {
+  return {
+    status,
+    grants: {},
+    plans: [],
+    waitlist: [],
+    error,
+  }
+}
+
+/**
+ * Fetch server grants.
+ * Never invent owned worlds on auth/network failure — that falsely shows
+ * closed worlds as «открыт» (e.g. when /api/access returns unauthorized).
+ */
 export async function syncWorldAccess(): Promise<AccessSnapshot> {
   try {
     const response = await fetch("/api/access", {
@@ -26,12 +46,17 @@ export async function syncWorldAccess(): Promise<AccessSnapshot> {
       headers: { "Content-Type": "application/json" },
       body: "{}",
     })
+    if (response.status === 401 || response.status === 403) {
+      return emptySnapshot(
+        "unauthorized",
+        "Нужен вход Cursor, чтобы сверить доступ к мирам."
+      )
+    }
     if (!response.ok) {
-      return {
-        grants: personalBetaGrants(),
-        plans: [],
-        waitlist: [],
-      }
+      return emptySnapshot(
+        "error",
+        "Не удалось сверить доступ. Миры пока закрыты."
+      )
     }
     const data = (await response.json()) as {
       grants?: Record<string, ClientGrant>
@@ -39,16 +64,16 @@ export async function syncWorldAccess(): Promise<AccessSnapshot> {
       waitlist?: string[]
     }
     return {
-      grants: data.grants ?? personalBetaGrants(),
+      status: "ok",
+      grants: data.grants ?? {},
       plans: data.plans ?? [],
       waitlist: data.waitlist ?? [],
     }
   } catch {
-    return {
-      grants: personalBetaGrants(),
-      plans: [],
-      waitlist: [],
-    }
+    return emptySnapshot(
+      "error",
+      "Нет связи с сервером доступа. Миры пока закрыты."
+    )
   }
 }
 
