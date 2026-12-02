@@ -10,7 +10,7 @@ export const works: Work[] = [
     country: "Россия",
     genre: "Мистический роман",
     coverTone: "from-[#1a1f3d] via-[#3d2a4a] to-[#c9a227]",
-    coverSrc: "/covers/master-and-margarita.jpg",
+    coverSrc: "/brand/covers/master-and-margarita.webp",
     synopsis:
       "Москва 1930-х и роман о Понтии Пилате — два плана, один Воланд. Закрытый мир Листории ведёт от Патриарших до варьете без спойлеров вперёд.",
     hasWorld: true,
@@ -50,7 +50,7 @@ export const works: Work[] = [
     country: "Франция",
     genre: "Философская сказка",
     coverTone: "from-[#1a2a4a] via-[#3d5a80] to-[#f2c14e]",
-    coverSrc: "/covers/little-prince.jpg",
+    coverSrc: "/brand/covers/little-prince.webp",
     synopsis:
       "Сахара, Б-612 и узы приручения. Закрытый мир Листории ведёт по главам: астероиды, лис и колодец — без спойлеров вперёд.",
     hasWorld: true,
@@ -78,7 +78,7 @@ export const works: Work[] = [
     country: "США",
     genre: "Ситком",
     coverTone: "from-[#1c1520] via-[#3a2a45] to-[#d4a05a]",
-    coverSrc: "/covers/friends.jpg",
+    coverSrc: "/brand/covers/friends.webp",
     synopsis:
       "Шестеро в Нью-Йорке и оранжевый диван. Закрытый мир сезонов 1–4: Central Perk, квартиры, Эмили/Кэти и закладка SxxExx без спойлеров вперёд.",
     hasWorld: true,

@@ -19,16 +19,16 @@ export function WorldAccessGate({
       </p>
       <div className="flex flex-wrap gap-2">
         <Link
-          href="/plans"
+          href="/catalog"
           className="inline-flex rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c] transition hover:bg-[#e0b36f]"
         >
-          Открыть доступ
+          Личная библиотека
         </Link>
         <Link
-          href="/catalog"
+          href="/"
           className="inline-flex rounded-full border border-white/15 px-4 py-2 text-sm text-[#f4efe4] transition hover:bg-white/5"
         >
-          Каталог
+          В комнату
         </Link>
       </div>
     </EchoPanel>
