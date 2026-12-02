@@ -6,6 +6,7 @@ import { BookCover } from "@/components/book-cover"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { WorkKind } from "@/lib/types"
+import { BRAND_MASCOT_SRC, BRAND_NAME } from "@/lib/brand"
 import { mediaUrl } from "@/lib/media-url"
 import { works } from "@/lib/works"
 import { cn } from "@/lib/utils"
@@ -47,39 +48,30 @@ export function HomeShelf() {
     <div className="space-y-12">
       <section className="relative left-1/2 min-h-[min(78vh,40rem)] w-screen max-w-[100vw] -translate-x-1/2 overflow-hidden border-y border-white/5">
         <div className="absolute inset-0">
-          {featured.coverSrc ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={mediaUrl(featured.coverSrc) ?? featured.coverSrc}
-              alt=""
-              className="absolute inset-0 h-full w-full object-cover object-[center_20%]"
-              decoding="async"
-              fetchPriority="high"
-            />
-          ) : (
-            <div
-              className={cn(
-                "absolute inset-0 bg-gradient-to-br",
-                featured.coverTone ?? "from-[#1a3328] to-[#10241c]"
-              )}
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#07140f] via-[#07140f]/88 to-[#07140f]/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#07140f] via-transparent to-[#07140f]/35" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={mediaUrl(BRAND_MASCOT_SRC) ?? BRAND_MASCOT_SRC}
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-[58%_28%] sm:object-[62%_22%]"
+            decoding="async"
+            fetchPriority="high"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#07140f] via-[#07140f]/82 to-[#07140f]/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#07140f] via-transparent to-[#07140f]/40" />
           <div className="echo-grain absolute inset-0" />
         </div>
 
         <div className="relative mx-auto flex min-h-[min(78vh,40rem)] max-w-6xl items-end px-4 py-16 sm:px-6 sm:py-20">
           <div className="echo-hero-fade max-w-xl pb-2">
-            <p className="font-[family-name:var(--font-display)] text-5xl leading-none text-[#d4a05a] sm:text-6xl">
-              Эхо
+            <p className="font-[family-name:var(--font-display)] text-5xl leading-none text-[#d4a05a] sm:text-6xl md:text-7xl">
+              {BRAND_NAME}
             </p>
-            <h1 className="mt-5 font-[family-name:var(--font-display)] text-4xl leading-[0.98] text-[#f4efe4] sm:text-5xl">
+            <h1 className="mt-5 font-[family-name:var(--font-display)] text-3xl leading-[1.05] text-[#f4efe4] sm:text-4xl">
               Комната после впечатления
             </h1>
             <p className="mt-4 max-w-md text-base leading-7 text-[#d7cbb6]/88 sm:text-lg">
-              Читаете и смотрите сами — здесь закладка, разговор без спойлеров и
-              мир, который открывается по мере пути.
+              Лис ведёт по уже пройденному: закладка, разговор без спойлеров и
+              мир, который открывается строго до вашей точки в книге или сериале.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -94,12 +86,6 @@ export function HomeShelf() {
               >
                 К полке
               </a>
-              <Link
-                href="/catalog"
-                className="rounded-full border border-white/15 bg-black/20 px-5 py-3 text-sm text-[#f4efe4] backdrop-blur-sm transition hover:bg-white/5"
-              >
-                Каталог миров
-              </Link>
             </div>
           </div>
         </div>

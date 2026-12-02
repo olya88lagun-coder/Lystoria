@@ -32,4 +32,13 @@ describe("media access", () => {
     })
     expect(result).toEqual({ ok: true })
   })
+
+  it("allows brand assets and rejects unknown media roots", () => {
+    expect(canReadMediaPath(["brand", "listoria-fox.jpg"], {})).toEqual({
+      ok: true,
+    })
+    const unknown = canReadMediaPath(["tmp", "secret.jpg"], {})
+    expect(unknown.ok).toBe(false)
+    if (!unknown.ok) expect(unknown.status).toBe(404)
+  })
 })

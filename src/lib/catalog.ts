@@ -53,7 +53,7 @@ export function catalogEntries(): CatalogEntry[] {
         title: work.title,
         author: work.author,
         year: work.year,
-        blurb: work.synopsis ?? "Закрытый мир Эхо.",
+        blurb: work.synopsis ?? "Закрытый мир Листории.",
         coverTone: work.coverTone ?? "from-[#1a3328] to-[#10241c]",
         coverSrc: work.coverSrc,
         status: "live",

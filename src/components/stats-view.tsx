@@ -191,7 +191,7 @@ export function StatsView() {
         onClick={resetAll}
         className="text-sm text-[#d7cbb6]/60 underline-offset-4 hover:text-[#f4efe4] hover:underline"
       >
-        Сбросить локальные данные Эхо
+        Сбросить локальные данные Листории
       </button>
     </div>
   )

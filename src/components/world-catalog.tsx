@@ -60,7 +60,7 @@ export function WorldCatalog() {
           Личная библиотека
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-4xl text-[#f4efe4] sm:text-5xl">
-          Каталог миров Эхо
+          Каталог миров Листории
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85 sm:text-base">
           Полка — ваши закладки. Здесь — курируемые миры. На вашем личном
@@ -198,7 +198,7 @@ export function WorldCatalog() {
             <li>Свободно: полка, закладка, дневник, тонкий собеседник.</li>
             <li>
               С доступом к миру: герои, атлас, «Разобраться», полный контекст
-              Эхо.
+              Листории.
             </li>
             <li>
               Демо-оплата без карты уже работает на странице{" "}

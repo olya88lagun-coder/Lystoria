@@ -2,16 +2,22 @@
  * Personal-library owner: gets every live closed world without checkout.
  * Everyone else only gets the free personal-beta set (not paid worlds).
  *
- * Override / extend with ECHO_LIBRARY_OWNER_EMAILS (comma-separated).
+ * On the published host set ECHO_LIBRARY_OWNER_EMAILS (comma-separated).
+ * Local/dev keeps a single default so the library owner is simulated offline.
  */
-const DEFAULT_OWNER_EMAILS = ["olya88lagun@gmail.com"]
+const LOCAL_DEV_OWNER_EMAILS = ["olya88lagun@gmail.com"]
+
+function isPublishedHost(): boolean {
+  return Boolean(process.env.CURSOR_APP_ID || process.env.VERCEL)
+}
 
 export function libraryOwnerEmails(): string[] {
   const fromEnv =
     process.env.ECHO_LIBRARY_OWNER_EMAILS?.split(",")
       .map((value) => value.trim().toLowerCase())
       .filter(Boolean) ?? []
-  return [...new Set([...DEFAULT_OWNER_EMAILS, ...fromEnv])]
+  const defaults = isPublishedHost() ? [] : LOCAL_DEV_OWNER_EMAILS
+  return [...new Set([...defaults, ...fromEnv])]
 }
 
 export function isLibraryOwner(email: string | null | undefined): boolean {

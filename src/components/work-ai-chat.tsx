@@ -130,7 +130,7 @@ export function WorkAiChat({
     <EchoPanel className="space-y-4">
       {showNoWorldBanner && (
         <p className="rounded-2xl border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
-          У этого произведения нет курируемого мира Эхо. Ответы опираются на
+          У этого произведения нет курируемого мира Листории. Ответы опираются на
           общие знания и вашу закладку — возможны спойлеры вперёд.
         </p>
       )}
@@ -143,8 +143,8 @@ export function WorkAiChat({
       ) : (
         <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
           {mode === "local"
-            ? "Сейчас локальный режим: ответ собирается на сервере Эхо из открытого слоя мира, без вызова внешнего AI."
-            : "Если подключён Yandex AI — сообщения уйдут в Yandex Cloud. Иначе Эхо ответит локально по открытому слою мира."}
+            ? "Сейчас локальный режим: ответ собирается в Листории из открытого слоя мира, без вызова внешнего AI."
+            : "Если подключён Yandex AI — сообщения уйдут в Yandex Cloud. Иначе Листория ответит локально по открытому слою мира."}
         </p>
       )}
 
@@ -194,8 +194,8 @@ export function WorkAiChat({
               {item.role === "user"
                 ? "Вы"
                 : feature === "explain"
-                  ? "Эхо · разбор"
-                  : "Эхо · разговор"}{" "}
+                  ? "Листория · разбор"
+                  : "Листория · разговор"}{" "}
               · {formatBookmark(item.bookmark)}
             </p>
             <p className="whitespace-pre-wrap text-sm leading-6">
@@ -204,7 +204,7 @@ export function WorkAiChat({
           </div>
         ))}
         {pending && (
-          <p className="animate-pulse text-sm text-[#d7cbb6]/70">Эхо думает…</p>
+          <p className="animate-pulse text-sm text-[#d7cbb6]/70">Листория думает…</p>
         )}
       </div>
 

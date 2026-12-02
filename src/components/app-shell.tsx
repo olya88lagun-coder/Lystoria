@@ -9,6 +9,8 @@ import {
   Compass,
   CircleDollarSign,
 } from "lucide-react"
+import { BRAND_MASCOT_SRC, BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand"
+import { mediaUrl } from "@/lib/media-url"
 import { cn } from "@/lib/utils"
 import { useStore } from "@/lib/store"
 
@@ -20,36 +22,19 @@ const links = [
   { href: "/words", label: "Ритуал", icon: Sparkles },
 ]
 
-function EchoMark({ className }: { className?: string }) {
+function BrandMark({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 40 40"
-      className={className}
-      aria-hidden
-      fill="none"
-    >
-      <circle cx="20" cy="20" r="18" fill="#d4a05a" />
-      <path
-        d="M12 22c3.5-6 12.5-6 16 0"
-        stroke="#10241c"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M14.5 18.5c2.6-4.2 8.4-4.2 11 0"
-        stroke="#10241c"
-        strokeWidth="2"
-        strokeLinecap="round"
-        opacity="0.7"
-      />
-      <path
-        d="M17 15.5c1.6-2.4 4.4-2.4 6 0"
-        stroke="#10241c"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        opacity="0.45"
-      />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={mediaUrl(BRAND_MASCOT_SRC) ?? BRAND_MASCOT_SRC}
+      alt=""
+      className={cn(
+        "rounded-full object-cover object-[center_20%] ring-1 ring-[#d4a05a]/35",
+        className
+      )}
+      decoding="async"
+      draggable={false}
+    />
   )
 }
 
@@ -73,13 +58,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07140f]/65 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link href="/" className="group flex items-center gap-3">
-            <EchoMark className="size-10 shadow-[0_10px_30px_rgba(212,160,90,0.28)] transition duration-500 group-hover:rotate-6" />
+            <BrandMark className="size-10 shadow-[0_10px_30px_rgba(212,160,90,0.28)] transition duration-500 group-hover:rotate-3" />
             <span className="leading-tight">
               <span className="font-[family-name:var(--font-display)] text-2xl tracking-tight text-[#f4efe4]">
-                Эхо
+                {BRAND_NAME}
               </span>
               <span className="block text-xs text-[#d7cbb6]/70">
-                комната после впечатления
+                {BRAND_TAGLINE}
               </span>
             </span>
           </Link>

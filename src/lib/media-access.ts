@@ -31,8 +31,11 @@ export function canReadMediaPath(
 ): { ok: true } | { ok: false; status: 403 | 404; error: string } {
   const workId = workIdFromMediaPath(parts)
   if (!workId) {
-    // Shared/non-work assets under public are allowed once identity is known.
-    return { ok: true }
+    // Only known shared brand assets (mascot etc.) — never arbitrary paths.
+    if (parts[0] === "brand") {
+      return { ok: true }
+    }
+    return { ok: false, status: 404, error: "Не найдено" }
   }
 
   const work = getWork(workId)
