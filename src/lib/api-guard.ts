@@ -59,7 +59,8 @@ export const API_ROUTE_POLICIES = {
   media: {
     id: "media",
     maxBodyBytes: 0,
-    rateLimit: { windowMs: 60_000, maxRequests: 240 },
+    // Cast + atlas pages request many images at once.
+    rateLimit: { windowMs: 60_000, maxRequests: 600 },
     rateLimitMessage:
       "Слишком много запросов к изображениям. Подождите немного.",
   },

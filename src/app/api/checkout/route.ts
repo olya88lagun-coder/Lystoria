@@ -7,6 +7,7 @@ import {
   loadWorldGrants,
   savePlanEntitlement,
 } from "@/lib/access-server"
+import { invalidateWorldGrantsCache } from "@/lib/grants-cache"
 import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
 import { catalogEntries } from "@/lib/catalog"
 import { isMockCheckoutArmed } from "@/lib/mock-checkout"
@@ -90,6 +91,7 @@ export async function POST(request: Request) {
     for (const workId of plan.workIds) {
       await grantWorldAccess(identity.sub, workId, plan.access, source)
     }
+    invalidateWorldGrantsCache(identity.sub, identity.email)
 
     const grants = await loadWorldGrants(identity.sub, {
       email: identity.email,

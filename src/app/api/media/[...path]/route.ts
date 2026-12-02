@@ -1,8 +1,9 @@
+import { createHash } from "node:crypto"
 import { readFile, stat } from "node:fs/promises"
 import path from "node:path"
 import { NextResponse } from "next/server"
-import { loadWorldGrants } from "@/lib/access-server"
 import { API_ROUTE_POLICIES } from "@/lib/api-guard"
+import { loadWorldGrantsCached } from "@/lib/grants-cache"
 import {
   clientKeyFromRequest,
   consumeRateLimitShared,
@@ -58,7 +59,7 @@ export async function GET(
   }
 
   try {
-    const grants = await loadWorldGrants(identity.sub, {
+    const grants = await loadWorldGrantsCached(identity.sub, {
       email: identity.email,
     })
     const allowed = canReadMediaPath(parts, grants)
@@ -84,13 +85,28 @@ export async function GET(
     if (!type) {
       return NextResponse.json({ error: "Тип файла не поддерживается" }, { status: 415 })
     }
+
+    const etag = `"${createHash("sha1")
+      .update(`${filePath}:${info.size}:${info.mtimeMs}`)
+      .digest("base64url")}"`
+    if (request.headers.get("if-none-match") === etag) {
+      return new NextResponse(null, {
+        status: 304,
+        headers: {
+          etag,
+          "cache-control": "private, max-age=604800, stale-while-revalidate=86400",
+        },
+      })
+    }
+
     const body = await readFile(filePath)
     return new NextResponse(body, {
       status: 200,
       headers: {
         "content-type": type,
         "content-length": String(body.byteLength),
-        "cache-control": "private, max-age=86400",
+        etag,
+        "cache-control": "private, max-age=604800, stale-while-revalidate=86400",
       },
     })
   } catch {
