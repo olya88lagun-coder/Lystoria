@@ -3,8 +3,8 @@
 
 export const DEV_VIEWER = {
   sub: "user:dev",
-  // Match library owner so local depth matches personal library.
-  email: "olya88lagun@gmail.com",
+  // Invented local address — keep in sync with LOCAL_DEV_OWNER_EMAILS.
+  email: "library-owner@example.com",
   name: "Dev Viewer",
   teamId: 1,
   teamRole: "admin",

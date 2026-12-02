@@ -11,8 +11,12 @@ type CacheEntry = {
 const TTL_MS = 15_000
 const cache = new Map<string, CacheEntry>()
 
-function cacheKey(viewerSub: string, email: string | null | undefined) {
-  return `${viewerSub}:${(email ?? "").trim().toLowerCase()}`
+function cacheKey(
+  viewerSub: string,
+  email: string | null | undefined,
+  emailVerified?: boolean
+) {
+  return `${viewerSub}:${(email ?? "").trim().toLowerCase()}:${emailVerified === false ? "0" : "1"}`
 }
 
 /**
@@ -20,9 +24,9 @@ function cacheKey(viewerSub: string, email: string | null | undefined) {
  */
 export async function loadWorldGrantsCached(
   viewerSub: string,
-  options: { email?: string | null } = {}
+  options: { email?: string | null; emailVerified?: boolean } = {}
 ): Promise<Record<string, StoredGrant>> {
-  const key = cacheKey(viewerSub, options.email)
+  const key = cacheKey(viewerSub, options.email, options.emailVerified)
   const hit = cache.get(key)
   const now = Date.now()
   if (hit && hit.expiresAt > now) {

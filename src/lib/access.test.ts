@@ -53,9 +53,9 @@ describe("world access", () => {
 })
 
 describe("library owner", () => {
-  it("recognizes the personal library owner email", () => {
-    expect(isLibraryOwner("olya88lagun@gmail.com")).toBe(true)
-    expect(isLibraryOwner("Olya88Lagun@gmail.com")).toBe(true)
+  it("recognizes the local invented owner email", () => {
+    expect(isLibraryOwner("library-owner@example.com")).toBe(true)
+    expect(isLibraryOwner("Library-Owner@Example.com")).toBe(true)
     expect(isLibraryOwner("someone.else@example.com")).toBe(false)
     expect(isLibraryOwner("")).toBe(false)
   })

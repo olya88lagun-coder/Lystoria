@@ -95,6 +95,7 @@ export async function POST(request: Request) {
 
     const grants = await loadWorldGrants(identity.sub, {
       email: identity.email,
+      emailVerified: identity.emailVerified,
     })
     const plans = await listActivePlans(identity.sub)
 

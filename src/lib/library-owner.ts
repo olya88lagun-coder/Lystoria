@@ -2,10 +2,11 @@
  * Personal-library owner: gets every live closed world without checkout.
  * Everyone else only gets the free personal-beta set (not paid worlds).
  *
- * On the published host set ECHO_LIBRARY_OWNER_EMAILS (comma-separated).
- * Local/dev keeps a single default so the library owner is simulated offline.
+ * On the published host set ECHO_LIBRARY_OWNER_EMAILS (comma-separated,
+ * verified Cursor emails only). Local/dev uses an invented address that
+ * matches cursor/identity.dev — never a real person's email in the repo.
  */
-const LOCAL_DEV_OWNER_EMAILS = ["olya88lagun@gmail.com"]
+const LOCAL_DEV_OWNER_EMAILS = ["library-owner@example.com"]
 
 function isPublishedHost(): boolean {
   return Boolean(process.env.CURSOR_APP_ID || process.env.VERCEL)

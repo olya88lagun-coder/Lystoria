@@ -61,6 +61,7 @@ export async function GET(
   try {
     const grants = await loadWorldGrantsCached(identity.sub, {
       email: identity.email,
+      emailVerified: identity.emailVerified,
     })
     const allowed = canReadMediaPath(parts, grants)
     if (!allowed.ok) {

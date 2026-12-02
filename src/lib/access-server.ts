@@ -24,6 +24,8 @@ type PlanRow = {
 type LoadGrantsOptions = {
   /** Viewer email from verified identity — used for owner library. */
   email?: string | null
+  /** Require verified email before applying owner allowlist. */
+  emailVerified?: boolean
 }
 
 /**
@@ -35,7 +37,8 @@ export async function loadWorldGrants(
   viewerSub: string,
   options: LoadGrantsOptions = {}
 ): Promise<Record<string, StoredGrant>> {
-  const owner = isLibraryOwner(options.email)
+  const owner =
+    options.emailVerified !== false && isLibraryOwner(options.email)
   const seedIds = seededLibraryWorldIds(owner)
 
   if (!owner) {

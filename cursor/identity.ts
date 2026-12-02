@@ -76,7 +76,10 @@ type IdentityBase = {
 
 /** A signed-in person. userId is the Cursor user id in sub ("user:<id>"); 0 for a simulated viewer whose sub carries none. */
 export type PersonIdentity = IdentityBase & { kind: "person"; userId: number } &
-  ({ appVisibility: "private" } | { appVisibility: "team"; teamId: number; teamRole: TeamRole });
+  (
+    | { appVisibility: "private" | "public" }
+    | { appVisibility: "team"; teamId: number; teamRole: TeamRole }
+  );
 
 /**
  * An API key the gate admitted, never a person: email is empty and name is the
@@ -606,7 +609,9 @@ function identityFromClaims(token: string, claims: IdentityClaims, source: Token
     return { verified: false, reason: "invalid_claims" };
   }
   const person = { ...base, kind: "person" as const, userId: Number(userId[1]) };
-  if (appVisibility === "private") {
+  // Public apps stamp app_visibility "public" on person JWTs; accept them
+  // the same way as private personal viewers (no team claims).
+  if (appVisibility === "private" || appVisibility === "public") {
     return { ...person, appVisibility };
   }
   const { team_id: teamId, team_role: teamRole } = claims;
