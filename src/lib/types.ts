@@ -71,7 +71,15 @@ export type CharacterPortrait = {
   /** Shared world palette token (SVG fallback / accents). */
   accent: "ink" | "ochre" | "ember" | "mist" | "blood" | "gold"
   /** Motif for SVG fallback when imageSrc is missing. */
-  motif: "cloak" | "hat" | "cat" | "crown" | "quill" | "wing" | "mask" | "spectacles"
+  motif:
+    | "cloak"
+    | "hat"
+    | "cat"
+    | "crown"
+    | "quill"
+    | "wing"
+    | "mask"
+    | "spectacles"
 }
 
 export type Character = {
@@ -116,6 +124,7 @@ export type ConfusionNode = {
   id: string
   title: string
   summary?: string
+  discussionQuestion?: string
   unlockedAt: Bookmark
 }
 

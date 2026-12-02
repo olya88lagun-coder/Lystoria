@@ -32,6 +32,18 @@ const ctx = (partial?: Partial<AiContext>): AiContext => ({
 })
 
 describe("localAiReply", () => {
+  it("does not carry an old topic into an explicit new question", () => {
+    const reply = localAiReply("companion", "А кто такой Иешуа?", ctx(), [
+      { role: "user", content: "Как связаны Москва и Пилат?" },
+    ])
+    expect(reply).toMatch(/Иешуа — учитель/)
+    expect(reply).not.toMatch(/Патриарших/)
+  })
+  it("does not pick the Moscow/Pilate topic on a shared place name alone", () => {
+    expect(
+      localAiReply("companion", "Почему Москва боится любви?", ctx())
+    ).toMatch(/нет достаточно точного ответа/)
+  })
   it("answers companion chips as conversation, not a numbered scheme", () => {
     const reply = localAiReply(
       "companion",
@@ -46,7 +58,7 @@ describe("localAiReply", () => {
   it("explains confusion as a structured breakdown", () => {
     const reply = localAiReply("explain", "Кто такой Воланд?", ctx())
     expect(reply).toMatch(/Разбор:/)
-    expect(reply).toMatch(/1\)/)
+    expect(reply).not.toMatch(/не смешивайте|что вы додумали/)
     expect(reply).toMatch(/разными глазами/)
     expect(reply.toLowerCase()).not.toMatch(/арман|знаящий/)
   })

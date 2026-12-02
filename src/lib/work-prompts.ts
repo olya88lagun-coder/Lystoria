@@ -61,9 +61,9 @@ const MIM_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] = [
   {
     minChapter: 19,
     prompts: [
-      "Почему Маргарита принимает знак?",
+      "Почему Маргарита принимает предложение Азазелло?",
       "Чем её любовь отличается от страха Москвы?",
-      "Какую цену она уже готова платить?",
+      "Какую цену Маргарита готова платить?",
     ],
   },
 ]
@@ -375,9 +375,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
     const key = friendsStageKey(bookmark.season, bookmark.episode)
     const matched = [...FRIENDS_COMPANION_BY_STAGE]
       .reverse()
-      .find(
-        (row) => key >= friendsStageKey(row.season, row.minEpisode)
-      )
+      .find((row) => key >= friendsStageKey(row.season, row.minEpisode))
     return matched?.prompts ?? DEFAULT_COMPANION
   }
   return DEFAULT_COMPANION

@@ -23,6 +23,7 @@ export type AiMode = "yandex" | "local"
 export type AiResponse = {
   reply: string
   mode: AiMode
+  fallbackReason?: "not_configured" | "provider_unavailable"
   usage?: UsageEvent
 }
 
@@ -32,5 +33,9 @@ export type AiContext = {
   characters: { name: string; role?: string }[]
   places: { name: string; note?: string }[]
   chapterGuides: { label: string; hint: string }[]
-  confusionNodes: { title: string; summary?: string }[]
+  confusionNodes: {
+    title: string
+    summary?: string
+    discussionQuestion?: string
+  }[]
 }

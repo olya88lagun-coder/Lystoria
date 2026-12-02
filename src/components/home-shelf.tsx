@@ -45,6 +45,13 @@ export function HomeShelf() {
     <div className="room-page">
       <section className="room-hero" aria-labelledby="room-title">
         <div className="room-hero-art" aria-hidden="true" />
+        <div className="room-ambience" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
         <div className="room-hero-content">
           <p className="story-eyebrow">Моя комната</p>
           <h1 id="room-title">

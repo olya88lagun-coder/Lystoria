@@ -42,24 +42,6 @@ export function WorkCast({
   const selected =
     open.find((node) => node.id === selectedId) ?? open[open.length - 1]
   const locked = graph.nodes.filter((node) => !node.unlocked)
-  const cols = open.length <= 3 ? 3 : Math.min(4, open.length)
-  const height =
-    open.length <= 3 ? 500 : Math.ceil(open.length / cols) * 255 + 100
-  const positions = Object.fromEntries(
-    open.map((node, i) => [
-      node.id,
-      {
-        x:
-          open.length <= 3
-            ? [160, 430, 700][i]
-            : 120 + (i % cols) * (660 / Math.max(1, cols - 1)),
-        y:
-          open.length <= 3
-            ? [190, 295, 170][i]
-            : 150 + Math.floor(i / cols) * 255,
-      },
-    ])
-  )
   const edges = selected
     ? graph.edges.filter(
         (edge) => edge.from === selected.id || edge.to === selected.id
@@ -73,67 +55,84 @@ export function WorkCast({
           <p>Выбери героя — проследим его связи</p>
         </div>
         {open.length ? (
-          <div
-            className="cast-illustrated-board"
-            style={{ aspectRatio: `900 / ${height}` }}
-          >
-            <svg
-              viewBox={`0 0 900 ${height}`}
-              className="cast-relation-lines"
-              aria-hidden="true"
-            >
-              {graph.edges.map((edge) => {
-                const from = positions[edge.from],
-                  to = positions[edge.to]
-                if (!from || !to) return null
-                const active =
-                  edge.from === selected?.id || edge.to === selected?.id
-                const mx = (from.x + to.x) / 2,
-                  my = (from.y + to.y) / 2 - 85
-                return (
-                  <g key={edge.id} opacity={active ? 1 : 0.35}>
-                    <path
-                      d={`M${from.x},${from.y} Q${mx},${my} ${to.x},${to.y}`}
-                    />
-                    <rect
-                      x={mx - 87}
-                      y={my + 18}
-                      width={174}
-                      height={28}
-                      rx={14}
-                    />
-                    <text x={mx} y={my + 37} textAnchor="middle">
-                      {edge.relation.length > 25
-                        ? edge.relation.slice(0, 24) + "…"
-                        : edge.relation}
-                    </text>
-                  </g>
-                )
-              })}
-            </svg>
-            {open.map((node) => (
-              <button
-                key={node.id}
-                onClick={() => setSelectedId(node.id)}
-                aria-pressed={selected?.id === node.id}
-                className="cast-portrait-button"
-                style={{
-                  left: `${positions[node.id].x / 9}%`,
-                  top: `${(positions[node.id].y / height) * 100}%`,
-                }}
-              >
-                <CharacterPortraitImage
-                  id={node.id}
-                  unlocked
-                  portrait={node.portrait}
-                  silhouetteSrc={payload.world!.silhouetteSrc}
-                  size="hero"
-                  alt={node.name}
-                />
-                <span className="cast-name-ribbon">{node.name}</span>
-                <span className="cast-role">{node.role}</span>
-              </button>
-            ))}
+          <div className="cast-focus-view">
+            <div className="cast-picker" aria-label="Выбрать героя">
+              {open.map((node) => (
+                <button
+                  key={node.id}
+                  onClick={() => setSelectedId(node.id)}
+                  aria-pressed={selected?.id === node.id}
+                >
+                  <CharacterPortraitImage
+                    id={node.id}
+                    unlocked
+                    portrait={node.portrait}
+                    size="md"
+                    alt=""
+                  />
+                  <span>{node.name}</span>
+                </button>
+              ))}
+            </div>
+            {selected && (
+              <div className="cast-connections" key={selected.id}>
+                <div className="cast-focus-person">
+                  <CharacterPortraitImage
+                    id={"focus-" + selected.id}
+                    unlocked
+                    portrait={selected.portrait}
+                    size="hero"
+                    alt={selected.name}
+                  />
+                  <h3>{selected.name}</h3>
+                  <p>{selected.role}</p>
+                  <span>Связи, открытые к твоей закладке</span>
+                </div>
+                <ul
+                  className="cast-connection-cards"
+                  aria-label={"Связи: " + selected.name}
+                >
+                  {edges.map((edge) => {
+                    const from = open.find((n) => n.id === edge.from)
+                    const to = open.find((n) => n.id === edge.to)
+                    const other = edge.from === selected.id ? to : from
+                    if (!from || !to || !other) return null
+                    return (
+                      <li key={edge.id}>
+                        <button
+                          onClick={() => setSelectedId(other.id)}
+                          aria-label={"Посмотреть связи: " + other.name}
+                        >
+                          <CharacterPortraitImage
+                            id={"relation-" + edge.id}
+                            unlocked
+                            portrait={other.portrait}
+                            size="md"
+                            alt=""
+                          />
+                          <span>
+                            <strong>
+                              {from.name} <span aria-hidden="true">→</span>{" "}
+                              {to.name}
+                            </strong>
+                            <span className="cast-connection-description">
+                              {edge.relation}
+                            </span>
+                            <small>Посмотреть связи</small>
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                  {!edges.length && (
+                    <li className="cast-no-connections">
+                      Связи этого героя ещё не открыты. Они появятся по мере
+                      чтения.
+                    </li>
+                  )}
+                </ul>
+              </div>
+            )}
           </div>
         ) : (
           <div className="cast-empty">
@@ -183,27 +182,6 @@ export function WorkCast({
               <p className="cast-selected-role">{selected.role}</p>
               <span className="brass-divider" />
               <p>{selected.portrait?.description}</p>
-              {edges.length > 0 && (
-                <ul className="cast-panel-relations">
-                  {edges.map((edge) => {
-                    const other = open.find(
-                      (n) =>
-                        n.id ===
-                        (edge.from === selected.id ? edge.to : edge.from)
-                    )
-                    return (
-                      other && (
-                        <li key={edge.id}>
-                          <button onClick={() => setSelectedId(other.id)}>
-                            <span>{other.name}</span>
-                            <small>{edge.relation}</small>
-                          </button>
-                        </li>
-                      )
-                    )
-                  })}
-                </ul>
-              )}
             </div>
           </>
         ) : (
