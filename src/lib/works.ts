@@ -2,6 +2,21 @@ import type { Work } from "@/lib/types"
 
 export const works: Work[] = [
   {
+    id: "harry-potter-film",
+    kind: "film",
+    title: "Гарри Поттер и философский камень",
+    author: "Крис Коламбус",
+    year: 2001,
+    country: "Великобритания / США",
+    genre: "Фэнтези",
+    coverTone: "from-[#172f2a] via-[#344d40] to-[#b39156]",
+    coverSrc: "/brand/covers/harry-potter-film.webp",
+    headerSrc: "/places/harry-potter-film/header.webp",
+    synopsis:
+      "Первый фильм: знакомство с Хогвартсом, дружба и выбор. Закрытый мир Листории ведёт по минутам фильма — портреты, Косой переулок и замок без спойлеров вперёд.",
+    hasWorld: true,
+  },
+  {
     id: "master-and-margarita",
     kind: "book",
     title: "Мастер и Маргарита",
@@ -11,6 +26,7 @@ export const works: Work[] = [
     genre: "Мистический роман",
     coverTone: "from-[#1a1f3d] via-[#3d2a4a] to-[#c9a227]",
     coverSrc: "/brand/covers/master-and-margarita.webp",
+    headerSrc: "/places/master-and-margarita/header.webp",
     synopsis:
       "Москва 1930-х и роман о Понтии Пилате — два плана, один Воланд. Закрытый мир Листории ведёт от Патриарших до варьете без спойлеров вперёд.",
     hasWorld: true,

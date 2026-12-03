@@ -45,9 +45,7 @@ function WorkWorkspaceBody({
   )
   const depthOpen = canAccessDepth(work.id)
   const background =
-    work.id === "master-and-margarita"
-      ? "/api/media/places/master-and-margarita/header.webp"
-      : mediaUrl(payload?.atmosphere?.imageSrc)
+    mediaUrl(work.headerSrc) ?? mediaUrl(payload?.atmosphere?.imageSrc)
   const openTab = tabs.find((t) => t.id === tab)!
   function chooseTab(id: string) {
     setTab(id)

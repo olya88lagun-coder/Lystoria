@@ -49,7 +49,13 @@ export function getPlan(id: string): PlanOffer | undefined {
  * Paid exemplars like Chernobyl are NOT in this list.
  */
 export function freePersonalBetaWorldIds(): string[] {
-  return ["master-and-margarita", "beartown", "friends", "little-prince"]
+  return [
+    "harry-potter-film",
+    "master-and-margarita",
+    "beartown",
+    "friends",
+    "little-prince",
+  ]
 }
 
 /** @deprecated Use freePersonalBetaWorldIds or owner seed via isLibraryOwner. */

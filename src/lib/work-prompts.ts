@@ -341,7 +341,60 @@ function friendsStageKey(season: number, episode: number) {
   return season * 100 + episode
 }
 
+const STONE_FILM_COMPANION_BY_STAGE: {
+  minSeconds: number
+  prompts: string[]
+}[] = [
+  {
+    minSeconds: 10 * 60,
+    prompts: [
+      "Почему мальчика прячут на тихой улице?",
+      "Что взрослые уже решили за него?",
+      "Какой вопрос ты задал бы себе на его месте?",
+    ],
+  },
+  {
+    minSeconds: 30 * 60,
+    prompts: [
+      "Зачем Хагриду ключи и торт?",
+      "Что меняется, когда письмо всё-таки доходит?",
+      "Кому здесь можно верить с первой встречи?",
+    ],
+  },
+  {
+    minSeconds: 45 * 60,
+    prompts: [
+      "Что в Косом переулке кажется домом, а что — лавкой?",
+      "Почему палочка выбирает сама?",
+      "Какая покупка говорит о Гарри больше всего?",
+    ],
+  },
+  {
+    minSeconds: 60 * 60,
+    prompts: [
+      "Что поезд меняет в Гарри ещё до замка?",
+      "Как Гермиона входит в разговор?",
+      "Каким замок кажется с озера в первый раз?",
+    ],
+  },
+  {
+    minSeconds: 70 * 60,
+    prompts: [
+      "Что решает шляпа — и что остаётся самому ученику?",
+      "Почему Большой зал встречает раньше уроков?",
+      "Где здесь первое чувство «я на своём месте»?",
+    ],
+  },
+]
+
 export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
+  if (work.id === "harry-potter-film") {
+    const seconds = bookmark.kind === "timecode" ? bookmark.seconds : 0
+    const matched = [...STONE_FILM_COMPANION_BY_STAGE]
+      .reverse()
+      .find((row) => seconds >= row.minSeconds)
+    return matched?.prompts ?? DEFAULT_COMPANION
+  }
   if (work.id === "master-and-margarita") {
     const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
     const matched = [...MIM_COMPANION_BY_STAGE]
@@ -411,6 +464,13 @@ export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
     return [
       "Кто такой Маленький принц?",
       "Что значит приручить?",
+      "Что здесь ещё путается?",
+    ]
+  }
+  if (work.id === "harry-potter-film") {
+    return [
+      "Почему письма не доходят?",
+      "Кто такой Хагрид?",
       "Что здесь ещё путается?",
     ]
   }

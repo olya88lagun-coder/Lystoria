@@ -28,6 +28,7 @@ export function HomeShelf() {
     readingProgress(featured.id, bookmark).current > 0 ||
     (bookmark.kind === "timecode" && bookmark.seconds > 0)
   const coverOrder = [
+    "harry-potter-film",
     "master-and-margarita",
     "friends",
     "little-prince",

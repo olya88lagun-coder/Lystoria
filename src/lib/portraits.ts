@@ -47,11 +47,20 @@ export const LITTLE_PRINCE_PORTRAIT_STYLE = {
   rim: "rgba(242, 193, 78, 0.42)",
 } as const
 
+/** Forest green and antique copper for the first Harry Potter film. */
+export const HARRY_POTTER_FILM_PORTRAIT_STYLE = {
+  worldId: "harry-potter-film",
+  paper: "#d7cbb0",
+  ink: "#10241c",
+  rim: "rgba(184, 116, 62, 0.46)",
+} as const
+
 export function portraitStyleForWorld(workId?: string): PortraitStyle {
   if (workId === "chernobyl") return CHERNOBYL_PORTRAIT_STYLE
   if (workId === "beartown") return BEARTOWN_PORTRAIT_STYLE
   if (workId === "friends") return FRIENDS_PORTRAIT_STYLE
   if (workId === "little-prince") return LITTLE_PRINCE_PORTRAIT_STYLE
+  if (workId === "harry-potter-film") return HARRY_POTTER_FILM_PORTRAIT_STYLE
   return MASTER_PORTRAIT_STYLE
 }
 
