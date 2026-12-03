@@ -65,7 +65,7 @@ export async function yandexChat(
       },
       body: JSON.stringify({
         model,
-        temperature: 0.6,
+        temperature: input.feature === "explain" ? 0.2 : 0.6,
         messages,
       }),
     }
