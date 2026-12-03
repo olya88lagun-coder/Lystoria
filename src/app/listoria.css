@@ -2354,3 +2354,23 @@
     opacity: 0.4;
   }
 }
+/* Marking a film watched is primary; an exact position is optional. */
+.film-viewing-controls{margin-top:1.4rem;color:#f4efe4}
+.film-watched-toggle{display:flex;align-items:center;gap:1rem;padding:1.2rem;border:1px solid #c0a16a88;border-radius:12px;background:#314b36;cursor:pointer;min-height:88px;max-width:650px}
+.film-watched-toggle.is-watched{background:#3e593c;border-color:#dcba7c}
+.film-watched-toggle input{width:27px;height:27px;flex-shrink:0;accent-color:#d4a05a;cursor:pointer}
+.film-watched-toggle strong{font-family:var(--font-display),Georgia,serif;font-size:1.8rem;font-weight:600;line-height:1.1;display:block;color:#f7e5bf}
+.film-watched-toggle small{display:block;margin-top:.4rem;color:#dfd2b6;font-size:.8rem;line-height:1.6}
+.film-position-details{margin-top:1.2rem;border-top:1px solid #c0a16a44}
+.film-position-details summary{cursor:pointer;min-height:48px;padding:1rem 0;font-size:.85rem;color:#e7d3ad}
+.film-position-details fieldset{border:0;min-width:0;margin:0;padding:.5rem 0 0}
+.film-position-details legend{font-size:.8rem;color:#d7cbb6}
+.film-clock-fields{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:320px;margin-top:.8rem}
+.film-clock-fields label{font-size:.8rem;color:#d7cbb6;display:flex;flex-direction:column;gap:.45rem}
+.film-clock-fields input{height:48px;width:100%;min-width:0;padding:.7rem;border-radius:8px;border:1px solid #ad946355;background:#152e23;color:#f4efe4;font-size:1.1rem}
+.film-position-details form p{font-size:.78rem;line-height:1.7;color:#d7cbb6;margin:1rem 0}
+.film-position-details .copper-button{min-height:46px;padding:.7rem 1.1rem;font-size:.85rem}
+.film-viewing-controls input:disabled{cursor:wait;opacity:.65}
+.film-viewing-message{font-size:.85rem;color:#ead3a5;line-height:1.7;margin:1rem 0}
+.film-viewing-error{font-size:.85rem;color:#ffcfba;line-height:1.7;margin:1rem 0}
+@media(max-width:480px){.film-watched-toggle{padding:1rem;gap:.8rem}.film-watched-toggle strong{font-size:1.65rem}.film-position-details .copper-button{width:100%}}

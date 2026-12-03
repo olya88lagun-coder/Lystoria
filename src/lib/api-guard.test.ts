@@ -40,6 +40,13 @@ describe("API route policies", () => {
 
     for (const file of routes) {
       const source = readFileSync(file, "utf8")
+      // Health is public and read-only; it has no mutating body to guard.
+      if (file === join(apiRoot, "health", "route.ts")) {
+        expect(source, file).toMatch(/export\s+async\s+function\s+GET\s*\(/)
+        expect(source, file).not.toMatch(/export\s+(?:async\s+)?function\s+(?:POST|PUT|PATCH|DELETE)\s*\(/)
+        expect(source, file).not.toMatch(/(?:request|req)\.json\s*\(/)
+        continue
+      }
       // GET media stream uses getIdentity (covers/brand allow anonymous guests).
       if (file.includes(`${join("api", "media")}`)) {
         expect(source, file).toContain("getIdentity")

@@ -6,6 +6,8 @@ export type Work = {
   title: string
   author?: string
   year?: number
+  /** Public runtime used by the watched action, independent of private story data. */
+  durationMinutes?: number
   country?: string
   genre?: string
   coverTone?: string
