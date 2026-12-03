@@ -20,4 +20,5 @@ describe("word-game-words", () => {
     expect(a.word).toBe(b.word)
     expect(c.word).not.toBe(a.word)
   })
-})
+}
+)

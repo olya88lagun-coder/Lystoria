@@ -8,7 +8,7 @@ import { useStore } from "@/lib/store"
 import { works } from "@/lib/works"
 import { formatBookmark } from "@/lib/bookmark"
 import { readingProgress } from "@/lib/reading-progress"
-import { wordOfTheDay } from "@/lib/word-game-words"
+import { dailySixWords } from "@/lib/word-game-words"
 import type { WorkKind } from "@/lib/types"
 
 const filters: { id: "all" | WorkKind; label: string }[] = [
@@ -168,14 +168,15 @@ export function HomeShelf() {
         </div>
         <aside className="daily-word">
           <Sparkles aria-hidden="true" />
-          <p>Слово дня</p>
-          <h2>{wordOfTheDay().word}</h2>
+          <p>Шесть слов дня</p>
+          <h2>{dailySixWords()[0]!.word}</h2>
           <p className="daily-word-hint">
-            Знакомое звучание.
-            <br />А что за ним скрывается?
+            Сегодня новая шестёрка.
+            <br />
+            Угадаешь все шесть?
           </p>
           <Link href="/games" className="copper-button">
-            Угадать значение
+            Играть сегодня
           </Link>
           <span className="daily-word-decoration" aria-hidden="true">
             ✧

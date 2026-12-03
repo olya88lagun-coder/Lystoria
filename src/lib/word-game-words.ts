@@ -1011,6 +1011,47 @@ export const WORD_GAME_WORDS: WordGameEntry[] = [
 
 /** Стабильное «слово дня» по UTC-дате (одинаково на сервере и у клиента). */
 export function wordOfTheDay(date = new Date()): WordGameEntry {
-  const day = Math.floor(date.getTime() / 86_400_000)
-  return WORD_GAME_WORDS[((day % WORD_GAME_WORDS.length) + WORD_GAME_WORDS.length) % WORD_GAME_WORDS.length]!
+  return dailySixWords(date)[0]!
+}
+
+export function utcDayKey(date = new Date()): string {
+  return date.toISOString().slice(0, 10)
+}
+
+export function utcDayNumber(date = new Date()): number {
+  return Math.floor(date.getTime() / 86_400_000)
+}
+
+/** Детерминированный PRNG для выбора дневной шестёрки. */
+function mulberry32(seed: number) {
+  let t = seed >>> 0
+  return () => {
+    t += 0x6d2b79f5
+    let r = Math.imul(t ^ (t >>> 15), 1 | t)
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r)
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/** Ровно 6 слов на календарный UTC-день из полной колоды. */
+export function dailySixWords(date = new Date()): WordGameEntry[] {
+  const rand = mulberry32(utcDayNumber(date) ^ 0xc0ffee)
+  const indices = WORD_GAME_WORDS.map((_, index) => index)
+  for (let i = indices.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rand() * (i + 1))
+    const tmp = indices[i]!
+    indices[i] = indices[j]!
+    indices[j] = tmp
+  }
+  return indices.slice(0, 6).map((index) => WORD_GAME_WORDS[index]!)
+}
+
+/** Миллисекунды до следующей UTC-полуночи. */
+export function msUntilNextUtcMidnight(date = new Date()): number {
+  const next = Date.UTC(
+    date.getUTCFullYear(),
+    date.getUTCMonth(),
+    date.getUTCDate() + 1,
+  )
+  return Math.max(0, next - date.getTime())
 }
