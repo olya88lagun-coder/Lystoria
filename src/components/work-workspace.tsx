@@ -13,6 +13,7 @@ import { WorkDiary } from "./work-diary"
 import { WorkDossier } from "./work-dossier"
 import { WorkGuide } from "./work-guide"
 import { getStoryGuide } from "@/lib/story-guides"
+import { getAuthorForWork } from "@/lib/authors"
 import { WorldAccessGate } from "./world-access-gate"
 import { useAccess } from "@/lib/access-context"
 import { formatBookmark } from "@/lib/bookmark"
@@ -46,6 +47,7 @@ function WorkWorkspaceBody({
   const bookmark = progress.bookmark
   const watched = work.kind === "film" && progress.status === "finished"
   const guide = getStoryGuide(work.id)
+  const author = work.kind === "book" ? getAuthorForWork(work.id) : undefined
   const availableTabs = tabs.filter(item => item.id === "guide" ? Boolean(guide) : !item.depth || work.hasWorld)
   const [tab, setTab] = useState<string>(
     availableTabs.some((t) => t.id === initialTab) ? initialTab! : guide ? "guide" : "bookmark"
@@ -84,7 +86,7 @@ function WorkWorkspaceBody({
           <p className="world-breadcrumb">
             <Link href="/catalog">Каталог</Link>
             <span>/</span>
-            {work.author}
+            {author ? <Link href={`/catalog/books/authors/${author.id}`}>{work.author}</Link> : work.author}
           </p>
           <h1>{work.title}</h1>
           {guide && <p className="world-guide-meta">{work.year} · {work.genre} · Бесплатный путеводитель</p>}

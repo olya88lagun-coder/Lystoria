@@ -1,0 +1,55 @@
+.books-navigation { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; padding-block: 1rem; margin-bottom: 1rem; border-bottom: 1px solid #8b775850; }
+.books-navigation a { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem .25rem; color: #d8c7a4; font-size: .95rem; }
+.books-navigation a[aria-current="page"] { color: #f1c886; box-shadow: inset 0 -2px #b57c3c; }
+.catalog-card-author a { text-decoration: underline; text-underline-offset: .25rem; text-decoration-color: #be9f6660; }
+.authors-page { max-width: 1280px; }
+.authors-page .books-navigation { margin-top: 1.75rem; }
+.authors-count { margin-block: 1.8rem .5rem; color: #b9ab90; font-size: .75rem; }
+.authors-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+.author-directory-entry { display: grid; grid-template-columns: minmax(0, 1fr) 88px; align-items: center; gap: 1.5rem; padding-block: 2rem; border-bottom: 1px solid #8b775850; }
+.author-meta { font-size: .75rem; color: #c5af88; }
+.author-directory-entry h2 { margin: .7rem 0; font: 600 clamp(1.8rem, 2.6vw, 2.5rem)/1.1 var(--font-display), Georgia, serif; }
+.author-directory-entry > div > p:not(.author-meta) { font-size: .85rem; line-height: 1.8; color: #d8cbb3; }
+.author-directory-cover { display: block; width: 88px; transform: rotate(3deg); }
+.author-directory-cover h3 { font-size: .65rem; line-height: 1.15; }
+.author-read-link { display: inline-flex; align-items: center; gap: .8rem; min-height: 44px; margin-top: .75rem; color: #e6bd7e; font-size: .8rem; text-decoration: underline; text-underline-offset: .3rem; }
+.author-profile-lead { margin-top: 1rem; }
+.author-reading { padding: clamp(1.5rem, 4vw, 3.5rem); margin-top: 2.5rem; color: #29372b; border-radius: .6rem; }
+.author-reading > section { max-width: 800px; }
+.author-reading > section + section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid #a78b5d70; }
+.author-reading h2, .author-books h2 { font: 600 clamp(1.9rem, 3vw, 2.6rem)/1.15 var(--font-display), Georgia, serif; margin-bottom: 1rem; }
+.author-reading p, .author-reading li { font-size: .95rem; line-height: 1.9; }
+.author-reading section > p + p { margin-top: 1rem; }
+.author-reading .story-kicker { font-size: .65rem; margin-bottom: .6rem; color: #86552e; }
+.author-reading ul { list-style: disc; padding-left: 1.2rem; }
+.author-reading li + li { margin-top: .7rem; }
+.author-reading .author-editorial-note { font-size: .75rem; color: #77654a; margin-top: 1rem; }
+.author-sources { margin-top: 2rem; color: #6c5b43; }
+.author-sources summary { cursor: pointer; min-height: 44px; padding-block: .7rem; font-size: .8rem; }
+.author-sources li { font-size: .8rem; }
+.author-sources a { text-decoration: underline; text-underline-offset: .25rem; }
+.author-books { padding-block: 3rem 1.5rem; }
+.author-books .story-eyebrow { color: #d9ac6b; font-size: .65rem; margin-bottom: .75rem; }
+.author-books > div > p:not(.story-eyebrow) { color: #b9ab90; font-size: .8rem; line-height: 1.8; }
+.author-book-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 2rem; margin-top: 2rem; }
+.author-book-list article { display: grid; grid-template-columns: 135px minmax(0, 1fr); align-items: start; gap: 1.75rem; }
+.author-book-cover { width: 135px; }
+.author-book-cover h3 { font-size: .9rem; line-height: 1.15; }
+.author-book-list h3 { font: 600 1.9rem/1.15 var(--font-display), Georgia, serif; margin: .5rem 0 .8rem; }
+.author-book-list .author-book-cover h3 { font-size: .9rem; margin: 0; }
+.author-book-list article > div > p:not(.author-meta) { color: #d8cbb3; font-size: .85rem; line-height: 1.8; max-width: 650px; }
+.author-book-list .copper-button { display: inline-flex; gap: .75rem; margin-top: 1.2rem; font-size: .85rem; }
+.author-back-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; color: #d9ac6b; text-decoration: underline; text-underline-offset: .3rem; }
+@media (max-width: 850px) {
+  .authors-grid { grid-template-columns: 1fr; }
+  .author-directory-entry { grid-template-columns: minmax(0, 1fr) 80px; }
+  .author-directory-cover { width: 80px; }
+}
+@media (max-width: 480px) {
+  .author-directory-entry { gap: 1rem; padding-block: 1.5rem; }
+  .author-directory-entry h2 { font-size: 1.9rem; }
+  .author-book-list article { grid-template-columns: 90px minmax(0, 1fr); gap: 1rem; }
+  .author-book-cover { width: 90px; }
+  .author-book-list h3 { font-size: 1.65rem; }
+  .author-book-list .author-book-cover h3 { font-size: .7rem; }
+}

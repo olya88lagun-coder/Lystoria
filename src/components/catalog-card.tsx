@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowUpRight, Check, Plus } from "lucide-react"
 import { BookCover } from "./book-cover"
 import type { CatalogEntry } from "@/lib/catalog"
+import { getAuthorForWork } from "@/lib/authors"
 
 const kindLabels = { book: "Книга", film: "Фильм", series: "Сериал" }
 export const levelLabels = { card: "Базовая карточка", guide: "Путеводитель", world: "Рисованный мир" }
@@ -13,6 +14,7 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd }: {
   shelfReady: boolean
   onAdd: () => void
 }) {
+  const author = entry.kind === "book" && entry.workId ? getAuthorForWork(entry.workId) : undefined
   return (
     <article className="catalog-card">
       <Link href={`/work/${entry.workId}`} className="catalog-card-cover" aria-label={`Открыть «${entry.title}»`}>
@@ -21,7 +23,7 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd }: {
       <div className="catalog-card-copy">
         <p className="catalog-card-meta">{kindLabels[entry.kind]}{entry.year ? ` · ${entry.year}` : ""}{entry.genre ? ` · ${entry.genre}` : ""}</p>
         <h3><Link href={`/work/${entry.workId}`}>{entry.title}</Link></h3>
-        {entry.author && <p className="catalog-card-author">{entry.author}</p>}
+        {entry.author && <p className="catalog-card-author">{author ? <Link href={`/catalog/books/authors/${author.id}`}>{entry.author}</Link> : entry.author}</p>}
         <p className="catalog-card-blurb">{entry.blurb}</p>
         {entry.coverage && <p className="catalog-coverage">{entry.coverage}</p>}
         <div className="catalog-card-materials" aria-label={`Подготовлено для «${entry.title}»`}>
