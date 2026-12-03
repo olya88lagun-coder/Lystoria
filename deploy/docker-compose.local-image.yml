@@ -1,0 +1,17 @@
+name: lystoria
+services:
+  web:
+    image: lystoria-web:${LYSTORIA_IMAGE_TAG:?Set exact local release tag}
+    env_file: .env
+    environment:
+      LYSTORIA_STANDALONE: "1"
+      NODE_ENV: production
+    restart: unless-stopped
+    mem_limit: 450m
+    networks:
+      shared:
+        aliases: [lystoria-web]
+networks:
+  shared:
+    external: true
+    name: food-tracker-bot_default

@@ -1,0 +1,23 @@
+name: lystoria
+services:
+  web:
+    image: ghcr.io/olya88lagun-coder/lystoria-web:${LYSTORIA_IMAGE_TAG:?Set exact release tag}
+    env_file: .env
+    environment:
+      LYSTORIA_STANDALONE: "1"
+      NODE_ENV: production
+    restart: unless-stopped
+    mem_limit: 450m
+    networks:
+      shared:
+        aliases: [lystoria-web]
+  migrate:
+    image: ghcr.io/olya88lagun-coder/lystoria-migrate:${LYSTORIA_IMAGE_TAG:?Set exact release tag}
+    env_file: .env
+    profiles: [tools]
+    mem_limit: 200m
+    networks: [shared]
+networks:
+  shared:
+    external: true
+    name: food-tracker-bot_default

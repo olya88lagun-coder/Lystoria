@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+outputs
+.env*
+*.tsbuildinfo
+README.md
+docs
+**/*.md
+!content/**/*.md

@@ -51,7 +51,7 @@ Vitest: закладки, мир, AI gateway, store.
 
 ## Деплой на https://lystoria.ru
 
-Прод — VPS Timeweb. После настройки секретов и SSH-ключа каждый merge в `main` выкатывается Actions-воркфлоу `Deploy lystoria.ru`.
+Прод — Docker на VPS Timeweb. Merge в `main` собирает образы в GHCR; таймер на сервере сам подтягивает новый тег и перезапускает сайт.
 
 Пошагово: [docs/deploy-lystoria.md](docs/deploy-lystoria.md).
 
