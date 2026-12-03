@@ -25,6 +25,30 @@
 .landing-body { position: relative; isolation: isolate; max-width: 1340px; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 4rem); }
 .landing-body::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: 0 calc(50% - 50vw); background: url('/art/world-map.webp') center 120px/2000px auto no-repeat; opacity: .13; filter: sepia(.85) saturate(.4); mix-blend-mode: multiply; mask-image: linear-gradient(90deg, #000, #0003 30%, transparent 43%, transparent 57%, #0003 70%, #000), linear-gradient(180deg, transparent 120px, #000 320px, #000 850px, transparent 1120px); mask-composite: intersect; }
 .landing-page { overflow: clip; }
+.world-guide-meta { margin-top: .65rem; color: #e0d4bb; font-size: .85rem; }
+.story-guide { max-width: 920px; margin: 0 auto; color: #29372b; }
+.story-guide-intro { max-width: 750px; }
+.story-guide h2 { font: 600 clamp(2rem, 4vw, 3rem)/1.1 var(--font-display), Georgia, serif; margin-bottom: 1rem; }
+.story-guide h3 { font: 600 1.75rem/1.2 var(--font-display), Georgia, serif; margin-bottom: 1rem; }
+.story-guide h4, .story-guide dt { font-weight: 600; }
+.story-guide p, .story-guide dd, .story-guide li { font-size: .95rem; line-height: 1.8; }
+.story-guide .story-kicker { color: #86552e; font-size: .7rem; margin-bottom: .65rem; }
+.story-guide-coverage { margin-top: 1rem; color: #6f624e; font-size: .8rem !important; }
+.story-guide > section { margin-top: 2.5rem; }
+.story-guide-characters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 1.5rem; }
+.story-guide-characters > div { padding-left: 1rem; border-left: 2px solid #ab855250; }
+.story-guide dd { margin-top: .35rem; color: #5c5945; }
+.story-guide-themes { display: grid; gap: 1.5rem; }
+.story-guide-themes article { display: flex; gap: 1.25rem; }
+.story-guide-themes article > span { font: italic 2rem/1 var(--font-display), Georgia, serif; color: #946a40; }
+.story-guide-themes p { margin-top: .3rem; }
+.story-guide-questions { padding-block: 1.8rem; border-block: 1px solid #a78b5d70; }
+.story-guide-questions ul { list-style: disc; padding-left: 1.25rem; margin: 1rem 0 1.5rem; }
+.story-guide-questions li + li { margin-top: .55rem; }
+.story-guide-sources { margin-top: 2rem; color: #6f624e; }
+.story-guide-sources summary { cursor: pointer; padding-block: .7rem; }
+.story-guide-sources p, .story-guide-sources li { font-size: .8rem; }
+.story-guide-sources a { text-decoration: underline; text-underline-offset: .2rem; }
 .landing-body h2, .about-page h1, .about-page h2 { font-family: var(--font-display), Georgia, serif; font-weight: 600; }
 .landing-body h2 { font-size: clamp(2.15rem, 3.4vw, 3.5rem); line-height: 1.06; }
 .landing-body .story-kicker { font-size: .65rem; color: #84663d; margin-bottom: .7rem; }

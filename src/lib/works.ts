@@ -2,6 +2,36 @@ import type { Work } from "@/lib/types"
 
 export const works: Work[] = [
   {
+    id: "pride-and-prejudice", kind: "book", title: "Гордость и предубеждение",
+    author: "Джейн Остин", year: 1813, country: "Великобритания", genre: "Роман о любви",
+    coverTone: "from-[#213e36] via-[#56705b] to-[#c6ac75]",
+    synopsis: "Пять сестёр Беннет, первые впечатления и выбор между чувствами и ожиданиями общества.", hasWorld: false,
+  },
+  {
+    id: "flowers-for-algernon", kind: "book", title: "Цветы для Элджернона",
+    author: "Дэниел Киз", year: 1966, country: "США", genre: "Психологическая фантастика",
+    coverTone: "from-[#302b45] via-[#665472] to-[#c5a9aa]",
+    synopsis: "Роман в записях Чарли Гордона: желание учиться, научный эксперимент и вопрос о человеческом достоинстве.", hasWorld: false,
+  },
+  {
+    id: "interstellar", kind: "film", title: "Интерстеллар",
+    author: "Кристофер Нолан", year: 2014, durationMinutes: 168, country: "США / Великобритания", genre: "Научная фантастика",
+    coverTone: "from-[#101f32] via-[#3c5267] to-[#c5a471]",
+    synopsis: "Космическая экспедиция и семейная история о времени, ответственности и будущем человечества.", hasWorld: false,
+  },
+  {
+    id: "inception", kind: "film", title: "Начало",
+    author: "Кристофер Нолан", year: 2010, durationMinutes: 148, country: "США / Великобритания", genre: "Фантастический триллер",
+    coverTone: "from-[#142d35] via-[#3e6971] to-[#b98660]",
+    synopsis: "Задание в мире сновидений, где чужая идея может стать собственной уверенностью.", hasWorld: false,
+  },
+  {
+    id: "sherlock", kind: "series", title: "Шерлок",
+    author: "Стивен Моффат, Марк Гэтисс", year: 2010, country: "Великобритания", genre: "Детектив",
+    coverTone: "from-[#202c29] via-[#48534b] to-[#ad9266]",
+    synopsis: "Сериал BBC: Холмс и Ватсон в современном Лондоне. Наблюдения, версии и дружба двух непохожих людей.", hasWorld: false,
+  },
+  {
     id: "harry-potter-film",
     durationMinutes: 152,
     kind: "film",

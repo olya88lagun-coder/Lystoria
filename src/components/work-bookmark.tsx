@@ -9,6 +9,7 @@ import type { Bookmark, Work } from "@/lib/types"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
 import { FilmBookmark } from "./film-bookmark"
+import { getStoryGuide } from "@/lib/story-guides"
 
 function episodeKey(season: number, episode: number) {
   return `${season}-${episode}`
@@ -33,6 +34,7 @@ export function WorkBookmark({ work }: { work: Work }) {
     ? Math.max(...chapterGuides.map((g) => g.index))
     : 0
   const episodeCount = episodeGuides.length
+  const bookSection = getStoryGuide(work.id)?.bookSection
 
   async function save(patch: Bookmark) {
     setSaving(true)
@@ -143,7 +145,7 @@ export function WorkBookmark({ work }: { work: Work }) {
     <EchoPanel className="space-y-6">
       <EchoSectionTitle
         title="Закладка"
-        subtitle="Отметьте, где вы сейчас. Собеседник, герои и атлас откроют только то, что уже позади."
+        subtitle={work.hasWorld ? "Отметьте, где вы сейчас. Собеседник, герои и атлас откроют только то, что уже позади." : "Отметьте, где остановились. Закладка поможет вернуться к истории и сохранится вместе с вашими заметками."}
       />
 
       {saveError ? (
@@ -234,8 +236,9 @@ export function WorkBookmark({ work }: { work: Work }) {
 
       {work.kind === "book" && chapterGuides.length === 0 && (
         <div className="space-y-3">
-          <label className="block text-sm text-[#d7cbb6]">Номер главы</label>
+          <label htmlFor="book-section-number" className="block text-sm text-[#d7cbb6]">{bookSection?.inputLabel ?? "Номер главы"}</label>
           <Input
+            id="book-section-number"
             type="number"
             min={0}
             className="border-white/10 bg-black/20 text-[#f4efe4]"
@@ -245,7 +248,7 @@ export function WorkBookmark({ work }: { work: Work }) {
               void save({
                 kind: "chapter",
                 index,
-                label: index > 0 ? `Глава ${index}` : "Начало",
+                label: index > 0 ? `${bookSection?.prefix ?? "Глава"} ${index}` : "Начало",
               })
             }}
           />
