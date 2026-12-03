@@ -6,6 +6,7 @@ import { Sparkles } from "lucide-react"
 import {
   dailySixWords,
   msUntilNextUtcMidnight,
+  utcDayKey,
   WORD_GAME_WORDS,
   type WordGameEntry,
 } from "@/lib/word-game-words"
@@ -17,6 +18,20 @@ import {
 } from "@/lib/daily-word-progress"
 
 type Mode = "daily" | "practice"
+
+function freshProgress(): DailySixProgress {
+  return {
+    dayKey: utcDayKey(),
+    index: 0,
+    score: 0,
+    completed: false,
+    results: [],
+    streak: 0,
+    lastCompletedDayKey: null,
+    awaitingNext: false,
+    lastAnswer: null,
+  }
+}
 
 function formatCountdown(ms: number) {
   const total = Math.max(0, Math.floor(ms / 1000))
@@ -102,7 +117,7 @@ function QuizCard({
 
 export function WordGame() {
   const [mode, setMode] = useState<Mode>("daily")
-  const [progress, setProgress] = useState<DailySixProgress | null>(null)
+  const [progress, setProgress] = useState<DailySixProgress>(freshProgress)
   const [answer, setAnswer] = useState<string | null>(null)
   const [practiceIndex, setPracticeIndex] = useState(0)
   const [practiceScore, setPracticeScore] = useState(0)
@@ -244,7 +259,7 @@ export function WordGame() {
           {burst && <div className="word-spark-burst" aria-hidden="true" />}
         </div>
 
-        {mode === "daily" && dailyDone && progress ? (
+        {mode === "daily" && dailyDone ? (
           <div className="word-game-card daily-finish word-enter">
             <p className="story-kicker">Шестёрка закрыта</p>
             <h2 className="daily-finish-title">До завтра</h2>
@@ -284,7 +299,7 @@ export function WordGame() {
               <span>ь</span>
             </div>
           </div>
-        ) : mode === "daily" && progress ? (
+        ) : mode === "daily" ? (
           <QuizCard
             word={dailyWord}
             index={dailyIndex}
@@ -307,7 +322,7 @@ export function WordGame() {
               progress.results.length >= 6 ? "К итогам дня" : "Следующее слово"
             }
           />
-        ) : mode === "practice" ? (
+        ) : (
           <QuizCard
             word={practiceWord}
             index={practiceIndex}
@@ -334,10 +349,6 @@ export function WordGame() {
                 : "Следующее слово"
             }
           />
-        ) : (
-          <div className="word-game-card">
-            <p className="story-kicker">Загрузка шестёрки…</p>
-          </div>
         )}
       </div>
 
