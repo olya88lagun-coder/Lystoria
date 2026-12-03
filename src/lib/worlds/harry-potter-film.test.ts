@@ -24,24 +24,41 @@ describe("Harry Potter film closed world", () => {
   })
 
   it("opens cast and places by film minutes", () => {
+    const night = getUnlockedWorld("harry-potter-film", min(5))
+    expect(night.characters.map((c) => c.id)).toEqual([
+      "dumbledore",
+      "mcgonagall",
+    ])
+
     const early = getUnlockedWorld("harry-potter-film", min(10))
-    expect(early.characters.map((c) => c.id)).toEqual(["harry"])
+    expect(early.characters.map((c) => c.id)).toEqual([
+      "dumbledore",
+      "mcgonagall",
+      "vernon",
+      "petunia",
+      "dudley",
+      "harry",
+    ])
     expect(early.places).toEqual([])
 
-    const withHagrid = getUnlockedWorld("harry-potter-film", min(30))
-    expect(withHagrid.characters.map((c) => c.id)).toEqual(["harry", "hagrid"])
+    const platform = getUnlockedWorld("harry-potter-film", min(55))
+    expect(platform.characters.map((c) => c.id)).toEqual(
+      expect.arrayContaining([
+        "molly",
+        "arthur",
+        "percy",
+        "fred",
+        "george",
+        "ginny",
+        "ron",
+      ])
+    )
 
-    const alley = getUnlockedWorld("harry-potter-film", min(45))
-    expect(alley.places.map((p) => p.id)).toEqual(["diagon-alley"])
-
-    const castle = getUnlockedWorld("harry-potter-film", min(70))
-    expect(castle.characters.map((c) => c.id)).toEqual([
-      "harry",
-      "hagrid",
-      "ron",
-      "hermione",
-    ])
-    expect(castle.places.map((p) => p.id)).toEqual([
+    const full = getUnlockedWorld("harry-potter-film", min(90))
+    expect(full.characters).toHaveLength(21)
+    expect(full.characters.map((c) => c.id)).toContain("oliver-wood")
+    expect(full.characters.map((c) => c.id)).toContain("nearly-headless-nick")
+    expect(full.places.map((p) => p.id)).toEqual([
       "diagon-alley",
       "hogwarts",
       "great-hall",
@@ -56,7 +73,7 @@ describe("Harry Potter film closed world", () => {
     )
   })
 
-  it("ships the connected illustrations including Ron and the cover", () => {
+  it("ships the connected illustrations including Dursleys, Weasleys, Wood and Nick", () => {
     const world = getWorld("harry-potter-film")!
     const root = process.cwd()
     const paths = [
@@ -65,6 +82,7 @@ describe("Harry Potter film closed world", () => {
       ...world.characters.map((character) => character.portrait?.imageSrc),
       ...world.places.map((place) => place.imageSrc),
     ]
+    expect(world.characters).toHaveLength(21)
     expect(paths.every(Boolean)).toBe(true)
     for (const path of paths) {
       expect(existsSync(join(root, "content/media", path!.slice(1)))).toBe(true)
