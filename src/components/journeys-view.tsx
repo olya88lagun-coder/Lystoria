@@ -541,7 +541,7 @@ export function JourneysView() {
             )}
           </div>
           <Link href="/stats" className="story-text-link">
-            Посмотреть мой вкус
+            Мой вкус
           </Link>
         </aside>
       </div>

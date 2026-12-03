@@ -1,0 +1,33 @@
+import { expect, it } from "vitest"
+import { renderToStaticMarkup } from "react-dom/server"
+import { AccessProvider } from "@/lib/access-context"
+import { StoreProvider } from "@/lib/store"
+import { parseCatalogFilters } from "@/lib/catalog-search"
+import { WorldCatalog } from "./world-catalog"
+
+const renderCatalog = (query = "") => renderToStaticMarkup(<StoreProvider><AccessProvider><WorldCatalog initialFilters={parseCatalogFilters({ q: query })} /></AccessProvider></StoreProvider>)
+
+it("separates available works from upcoming titles and exposes honest card depth", () => {
+  const html = renderCatalog()
+  expect(html).toContain('aria-label="Поиск по названию или автору"')
+  expect(html).toContain("Сталкер")
+  expect(html).toContain("Базовая карточка")
+  expect(html).toContain("Личные заметки")
+  expect(html.indexOf("Доступные истории")).toBeLessThan(html.indexOf("Сталкер"))
+  expect(html.indexOf("Готовим к публикации")).toBeLessThan(html.indexOf("Игра престолов"))
+  expect(html).not.toContain(">Закрыт<")
+  expect(html).not.toContain("Cursor")
+})
+
+it("renders an empty result with a reset instead of unrelated work cards", () => {
+  const html = renderCatalog("такого названия точно нет")
+  expect(html).toContain("Истории не найдены")
+  expect(html).toContain("Сбросить поиск и фильтры")
+  expect(html).not.toContain('href="/work/master-and-margarita"')
+})
+
+it("carries search across format links and tells series preparation coverage", () => {
+  const html = renderCatalog("Друзья")
+  expect(html).toContain("q=%D0%94%D1%80%D1%83%D0%B7%D1%8C%D1%8F")
+  expect(html).toContain("Материалы по сезонам 1–4")
+})

@@ -25,7 +25,7 @@ export function WorldAccessGate({
           Личная библиотека
         </Link>
         <Link
-          href="/"
+          href="/room"
           className="inline-flex rounded-full border border-white/15 px-4 py-2 text-sm text-[#f4efe4] transition hover:bg-white/5"
         >
           В комнату

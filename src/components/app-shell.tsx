@@ -7,6 +7,7 @@ import {
   Compass,
   Feather,
   Gamepad2,
+  House,
   Map,
   NotebookPen,
 } from "lucide-react"
@@ -15,31 +16,41 @@ import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
 
 const links = [
-  { href: "/", label: "Комната", icon: BookOpen },
-  { href: "/catalog", label: "Миры", icon: Compass },
-  { href: "/journeys", label: "Путешествия", icon: Map },
+  { href: "/catalog", label: "Каталог", icon: Compass },
   { href: "/games", label: "Игровая", icon: Gamepad2 },
+  { href: "/room", label: "Моя комната", icon: House },
+]
+
+const personalLinks = [
+  { href: "/room", label: "Моя полка", icon: BookOpen },
   { href: "/diary", label: "Дневник", icon: NotebookPen },
+  { href: "/journeys", label: "Мой атлас", icon: Map },
+  { href: "/stats", label: "Мой вкус", icon: Compass },
 ]
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { ready, state } = useStore()
+  const personal = personalLinks.some(link => pathname === link.href)
   const illustrated =
     pathname === "/" ||
+    pathname === "/room" ||
+    pathname === "/about" ||
+    pathname === "/catalog" ||
+    pathname.startsWith("/catalog/") ||
     pathname === "/journeys" ||
     pathname === "/games" ||
     pathname === "/diary" ||
     pathname.startsWith("/work/")
   function active(href: string) {
-    return href === "/"
-      ? pathname === "/"
-      : pathname.startsWith(href) ||
-          (href === "/catalog" && pathname.startsWith("/work/"))
+    return pathname === href || pathname.startsWith(`${href}/`) ||
+      (href === "/catalog" && pathname.startsWith("/work/")) ||
+      (href === "/room" && personal) ||
+      (href === "/games" && pathname === "/words")
   }
   return (
     <div
-      className={`listoria-app ${illustrated ? "illustrated-app" : "legacy-app"}`}
+      className={`listoria-app ${illustrated ? "illustrated-app" : "legacy-app"} ${pathname === "/catalog" || pathname.startsWith("/catalog/") ? "catalog-app" : ""}`}
     >
       <a href="#main-content" className="skip-link">
         К содержимому
@@ -48,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/"
           className="story-brand"
-          aria-label="Листория — в комнату"
+          aria-label="Листория — на главную"
         >
           <Feather aria-hidden="true" />
           <span>Листория</span>
@@ -67,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <Link
           href="/stats"
           className="story-profile"
-          aria-label="Мой читательский вкус"
+          aria-label="Мой вкус"
           title={
             ready
               ? `${state.sparks} искр · серия ${state.streak.count}`
@@ -79,12 +90,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span>Мой вкус</span>
         </Link>
       </header>
+      {personal && <nav className="personal-nav" aria-label="Моя комната — разделы">
+        {personalLinks.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}><Icon size={17} aria-hidden="true" />{label}</Link>)}
+      </nav>}
       <main
         id="main-content"
         className={illustrated ? "story-main" : "legacy-main"}
       >
         {children}
       </main>
+      <footer className="story-footer">
+        <div><Link href="/" className="story-footer-brand">Листория</Link><p>Книги, фильмы, сериалы — и то, что остаётся с вами.</p></div>
+        <nav aria-label="О Листории"><Link href="/about">Как устроена Листория</Link><Link href="/catalog">Каталог</Link><Link href="/room">Моя комната</Link></nav>
+      </footer>
       <nav className="story-mobile-nav" aria-label="Мобильная навигация">
         {links.map(({ href, label, icon: Icon }) => (
           <Link

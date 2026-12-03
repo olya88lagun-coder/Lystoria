@@ -83,14 +83,14 @@ export function StatsView() {
     <div className="space-y-5">
       <EchoPanel className="space-y-3">
         <p className="text-sm uppercase tracking-[0.22em] text-[#d4a05a]/90">
-          Читательский вкус
+          Книги, фильмы и сериалы
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-4xl text-[#f4efe4] sm:text-5xl">
-          Полка под микроскопом
+          Мой вкус
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85">
-          Не рейтинг друзей — снимок того, куда вы уже ходили и что ещё белое
-          пятно.
+          Ваши жанры, страны и форматы. Здесь видно, какие истории вы уже
+          исследовали и что ещё можно открыть.
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
           <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-sm text-[#f4efe4]">
