@@ -9,6 +9,30 @@ afterEach(() => {
 })
 
 describe("runAi gateway", () => {
+  it("grounds the first drawing in chapter-one facts rather than inventing a hat inside the boa", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue({
+        ok: true,
+        json: async () => ({
+          choices: [{ message: { content: "Удав проглотил слона." } }],
+        }),
+      })
+    vi.stubGlobal("fetch", fetchMock)
+    await runAi({
+      feature: "explain",
+      workId: "little-prince",
+      bookmark: { kind: "chapter", index: 1, label: "Глава 1" },
+      message: "Что изображено на рисунке №1?",
+    })
+    const request = JSON.parse(fetchMock.mock.calls[0][1].body)
+    expect(request.messages[0].content).toContain("На рисунке нет шляпы")
+    expect(request.messages[0].content).toContain("удав, проглотивший слона")
+    expect(request.messages[0].content).not.toContain("Узы, ответственность")
+    expect(request.temperature).toBeLessThanOrEqual(0.3)
+  })
   it("keeps using the configured provider when it returns a real reply", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"
