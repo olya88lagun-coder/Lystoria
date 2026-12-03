@@ -1,5 +1,5 @@
-import { HomeShelf } from "@/components/home-shelf"
+import { HomeLanding } from "@/components/home-landing"
 
 export default function HomePage() {
-  return <HomeShelf />
+  return <HomeLanding />
 }

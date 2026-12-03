@@ -33,12 +33,12 @@ function statusBadge(entry: CatalogEntry, owned: boolean) {
   }
 }
 
-export function WorldCatalog() {
+export function WorldCatalog({ kind }: { kind?: WorkKind } = {}) {
   const { canAccessDepth, followSoon, ready, status, syncError, waitlist } =
     useAccess()
   const [pendingSoon, setPendingSoon] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
-  const entries = catalogEntries()
+  const entries = catalogEntries().filter(entry => !kind || entry.kind === kind)
 
   async function onWaitlist(catalogId: string) {
     setPendingSoon(catalogId)
@@ -56,23 +56,32 @@ export function WorldCatalog() {
     <div className="space-y-8">
       <EchoPanel className="space-y-3">
         <p className="text-sm uppercase tracking-[0.22em] text-[#d4a05a]/90">
-          Личная библиотека
+          Книги, фильмы и сериалы
         </p>
         <h1 className="font-[family-name:var(--font-display)] text-4xl text-[#f4efe4] sm:text-5xl">
-          Каталог миров Листории
+          {kind === "book" ? "Книги" : kind === "film" ? "Фильмы" : kind === "series" ? "Сериалы" : "Каталог Листории"}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85 sm:text-base">
           Здесь живут подготовленные истории: герои, места, эпохи и темы для
-          разговора. На личном аккаунте владельца открыта вся библиотека.
+          разговора. Выберите произведение и посмотрите, что для него подготовлено.
           «Скоро» — истории, которые ещё предстоит подготовить.
         </p>
         <Link
-          href="/"
+          href="/room"
           className="inline-flex rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c] transition hover:bg-[#e0b36f]"
         >
-          К полке
+          Моя комната
         </Link>
       </EchoPanel>
+
+      <nav className="catalog-format-nav" aria-label="Разделы каталога">
+        {[
+          { href: "/catalog", label: "Всё", selected: !kind },
+          { href: "/catalog/books", label: "Книги", selected: kind === "book" },
+          { href: "/catalog/films", label: "Фильмы", selected: kind === "film" },
+          { href: "/catalog/series", label: "Сериалы", selected: kind === "series" },
+        ].map(item => <Link key={item.href} href={item.href} aria-current={item.selected ? "page" : undefined}>{item.label}</Link>)}
+      </nav>
 
       {ready && status !== "ok" && syncError ? (
         <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-[#f0d7a8]">

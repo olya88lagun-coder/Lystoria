@@ -77,7 +77,7 @@ function WorkWorkspaceBody({
         </div>
         <div className="world-hero-copy">
           <p className="world-breadcrumb">
-            <Link href="/catalog">Миры</Link>
+            <Link href="/catalog">Каталог</Link>
             <span>/</span>
             {work.author}
           </p>
