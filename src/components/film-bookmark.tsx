@@ -57,7 +57,7 @@ export function FilmBookmark({ work }: { work: Work }) {
               <label htmlFor="film-hours">Часы<input id="film-hours" name="hours" type="number" inputMode="numeric" min={0} max={8} step={1} required defaultValue={Math.floor(seconds / 3600)} /></label>
               <label htmlFor="film-minutes">Минуты<input id="film-minutes" name="minutes" type="number" inputMode="numeric" min={0} max={59} step={1} required defaultValue={Math.floor(seconds % 3600 / 60)} /></label>
             </div>
-            <p>Например, 1:25 на плеере — 1 час и 25 минут.</p>
+            <p>Для отметки 1 час 25 минут укажите: часы — 1, минуты — 25.</p>
             <button type="submit" className="copper-button">Сохранить место</button>
           </fieldset>
         </form>
