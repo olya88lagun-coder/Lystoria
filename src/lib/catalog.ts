@@ -1,7 +1,7 @@
 import type { WorkKind } from "@/lib/types"
 import { works } from "@/lib/works"
 
-/** Closed-world catalog card — live curated worlds + coming-soon teasers. */
+/** Public catalog metadata only; never import private world payloads here. */
 export type CatalogEntry = {
   id: string
   kind: WorkKind
@@ -11,7 +11,12 @@ export type CatalogEntry = {
   blurb: string
   coverTone: string
   coverSrc?: string
-  /** Live = work with curated world; soon = teaser without world data. */
+  genre?: string
+  mood?: string
+  level: "card" | "guide" | "world"
+  materials: string[]
+  coverage?: string
+  /** Live = available work of any depth; soon = not yet published. */
   status: "live" | "soon"
   /** Links into /work/[id] when live. */
   workId?: string
@@ -28,6 +33,8 @@ const SOON: CatalogEntry[] = [
       "Многосезонный закрытый мир: дома, карты Вестероса и граница спойлера по SxxExx.",
     coverTone: "from-[#1a1410] via-[#3d2a1c] to-[#8a6a3a]",
     status: "soon",
+    level: "world",
+    materials: [],
   },
   {
     id: "soon-tbbt",
@@ -39,13 +46,24 @@ const SOON: CatalogEntry[] = [
       "Длинный ситком как следующий закрытый мир после «Друзей»: квартира, лаборатория и лёгкий тон без спойлеров сезонов вперёд.",
     coverTone: "from-[#102033] via-[#1e3a5c] to-[#c4a35a]",
     status: "soon",
+    level: "world",
+    materials: [],
   },
 ]
 
-/** Live closed worlds from the shelf, plus curated «скоро» teasers. */
+const publicDetails: Record<string, { blurb: string; mood: string; coverage?: string }> = {
+  "harry-potter-film": { blurb: "Вернуться в Хогвартс и посмотреть внимательнее на дружбу, смелость и первый большой выбор.", mood: "Погрузиться в другой мир", coverage: "Первый фильм" },
+  "master-and-margarita": { blurb: "Разобраться в переплетении историй, мотивах героев и атмосфере булгаковской Москвы.", mood: "Разобраться в смыслах" },
+  stalker: { blurb: "Сохранить впечатления о путешествии в Зону и вопросах, на которые трудно ответить сразу.", mood: "Разобраться в смыслах" },
+  chernobyl: { blurb: "Осмыслить цену правды, ответственность и человеческий выбор в исторической драме.", mood: "Прожить сильные чувства", coverage: "Мини-сериал · 5 серий" },
+  "little-prince": { blurb: "Заново открыть знакомую сказку о дружбе, заботе и том, что делает встречу важной.", mood: "Разобраться в смыслах" },
+  beartown: { blurb: "Поговорить о маленьком городе, большой мечте и цене принадлежности к своей команде.", mood: "Прожить сильные чувства" },
+  friends: { blurb: "Вернуться к любимой компании и понаблюдать за тем, как меняются дружба и отношения.", mood: "Отдохнуть и улыбнуться", coverage: "Материалы по сезонам 1–4" },
+}
+
+/** Every published work is discoverable, independently of its illustrated depth. */
 export function catalogEntries(): CatalogEntry[] {
   const live = works
-    .filter((work) => work.hasWorld)
     .map(
       (work): CatalogEntry => ({
         id: `live-${work.id}`,
@@ -53,7 +71,14 @@ export function catalogEntries(): CatalogEntry[] {
         title: work.title,
         author: work.author,
         year: work.year,
-        blurb: work.synopsis ?? "Закрытый мир Листории.",
+        blurb: publicDetails[work.id]?.blurb ?? "Сохраните закладку и свои впечатления об истории.",
+        genre: work.genre,
+        mood: publicDetails[work.id]?.mood,
+        coverage: publicDetails[work.id]?.coverage,
+        level: work.hasWorld ? "world" : "card",
+        materials: work.hasWorld
+          ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
+          : ["Закладка", "Личные заметки"],
         coverTone: work.coverTone ?? "from-[#1a3328] to-[#10241c]",
         coverSrc: work.coverSrc,
         status: "live",

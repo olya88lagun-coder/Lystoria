@@ -16,7 +16,7 @@ it("keeps all personal sections reachable and calls statistics My Taste", () => 
 })
 
 it("format entry points show only their works and retain format navigation", () => {
-  const html = renderToStaticMarkup(<AccessProvider><WorldCatalog kind="book" /></AccessProvider>)
+  const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorldCatalog kind="book" /></AccessProvider></StoreProvider>)
   expect(html).toContain("Мастер и Маргарита")
   expect(html).not.toContain("Гарри Поттер и философский камень")
   expect(html).not.toContain("Друзья")

@@ -3,6 +3,7 @@
 @import "shadcn/tailwind.css";
 @import "./listoria.css";
 @import "./stage-2.css";
+@import "./catalog.css";
 
 @custom-variant dark (&:is(.dark *));
 

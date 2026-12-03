@@ -36,6 +36,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/" ||
     pathname === "/room" ||
     pathname === "/about" ||
+    pathname === "/catalog" ||
+    pathname.startsWith("/catalog/") ||
     pathname === "/journeys" ||
     pathname === "/games" ||
     pathname === "/diary" ||

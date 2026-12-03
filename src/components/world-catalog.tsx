@@ -1,219 +1,105 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
-import { BookCover } from "@/components/book-cover"
-import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
+import { useEffect, useState } from "react"
+import { BookOpen, Search, X } from "lucide-react"
+import { BookCover } from "./book-cover"
+import { CatalogCard, levelLabels } from "./catalog-card"
 import { useAccess } from "@/lib/access-context"
-import { catalogEntries, type CatalogEntry } from "@/lib/catalog"
+import { useStore } from "@/lib/store"
+import { catalogEntries } from "@/lib/catalog"
+import { catalogQuery, filterCatalog, parseCatalogFilters, type CatalogFilters } from "@/lib/catalog-search"
+import { personalShelf } from "@/lib/personal-shelf"
 import type { WorkKind } from "@/lib/types"
 
-const kindLabel: Record<WorkKind, string> = {
-  book: "книга",
-  film: "фильм",
-  series: "сериал",
-}
+const formats = [
+  { href: "/catalog", label: "Всё", kind: undefined },
+  { href: "/catalog/books", label: "Книги", kind: "book" },
+  { href: "/catalog/films", label: "Фильмы", kind: "film" },
+  { href: "/catalog/series", label: "Сериалы", kind: "series" },
+] as const
 
-function statusBadge(entry: CatalogEntry, owned: boolean) {
-  if (entry.status === "soon") {
-    return {
-      label: "Скоро",
-      className: "border-white/15 bg-black/35 text-[#d7cbb6]",
-    }
-  }
-  if (owned) {
-    return {
-      label: "Открыт",
-      className: "border-[#d4a05a]/40 bg-[#d4a05a]/15 text-[#f0d7a8]",
-    }
-  }
-  return {
-    label: "Закрыт",
-    className: "border-white/20 bg-black/40 text-[#f4efe4]",
-  }
-}
-
-export function WorldCatalog({ kind }: { kind?: WorkKind } = {}) {
-  const { canAccessDepth, followSoon, ready, status, syncError, waitlist } =
-    useAccess()
+export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefined, kind) }: { kind?: WorkKind; initialFilters?: CatalogFilters } = {}) {
+  const { canAccessDepth, followSoon, ready, status, refresh, waitlist } = useAccess()
+  const { state, ready: shelfReady, patchProgress } = useStore()
+  const [filters, setFilters] = useState(initialFilters)
   const [pendingSoon, setPendingSoon] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
-  const entries = catalogEntries().filter(entry => !kind || entry.kind === kind)
+  const entries = catalogEntries()
+  const scope = entries.filter(entry => entry.status === "live" && (!kind || entry.kind === kind))
+  const available = filterCatalog(entries, { ...filters, kind })
+  // Content filters describe published materials; upcoming entries have no such materials yet.
+  const upcoming = filterCatalog(entries, { query: filters.query, kind, status: "soon" })
+  const genres = [...new Set(scope.map(entry => entry.genre).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "ru"))
+  const moods = [...new Set(scope.map(entry => entry.mood).filter((value): value is string => Boolean(value)))]
+  const levels = [...new Set(scope.map(entry => entry.level))]
+  const onShelf = new Set(shelfReady ? personalShelf(state).map(work => work.id) : [])
+  const activeFilters = Boolean(filters.query || filters.genre || filters.mood || filters.level)
+
+  useEffect(() => {
+    function restoreFilters() {
+      setFilters(parseCatalogFilters(Object.fromEntries(new URLSearchParams(window.location.search)), kind))
+    }
+    window.addEventListener("popstate", restoreFilters)
+    return () => window.removeEventListener("popstate", restoreFilters)
+  }, [kind])
+
+  function updateFilters(next: CatalogFilters) {
+    setFilters(next)
+    window.history.replaceState(null, "", window.location.pathname + catalogQuery(next))
+  }
 
   async function onWaitlist(catalogId: string) {
     setPendingSoon(catalogId)
     setMessage(null)
-    const result = await followSoon(catalogId)
-    setPendingSoon(null)
-    setMessage(
-      result.ok
-        ? "Записали интерес — сообщим, когда мир появится."
-        : (result.error ?? "Не удалось записаться")
-    )
+    try {
+      const result = await followSoon(catalogId)
+      setMessage(result.ok ? "Интерес сохранён. История остаётся в разделе «Готовим»." : "Не удалось сохранить интерес. Попробуйте ещё раз позже.")
+    } catch {
+      setMessage("Не удалось сохранить интерес. Попробуйте ещё раз позже.")
+    } finally {
+      setPendingSoon(null)
+    }
   }
 
   return (
-    <div className="space-y-8">
-      <EchoPanel className="space-y-3">
-        <p className="text-sm uppercase tracking-[0.22em] text-[#d4a05a]/90">
-          Книги, фильмы и сериалы
-        </p>
-        <h1 className="font-[family-name:var(--font-display)] text-4xl text-[#f4efe4] sm:text-5xl">
-          {kind === "book" ? "Книги" : kind === "film" ? "Фильмы" : kind === "series" ? "Сериалы" : "Каталог Листории"}
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85 sm:text-base">
-          Здесь живут подготовленные истории: герои, места, эпохи и темы для
-          разговора. Выберите произведение и посмотрите, что для него подготовлено.
-          «Скоро» — истории, которые ещё предстоит подготовить.
-        </p>
-        <Link
-          href="/room"
-          className="inline-flex rounded-full bg-[#d4a05a] px-4 py-2 text-sm text-[#10241c] transition hover:bg-[#e0b36f]"
-        >
-          Моя комната
-        </Link>
-      </EchoPanel>
+    <div className="catalog-page paper-surface">
+      <header className="catalog-intro">
+        <nav className="catalog-breadcrumb" aria-label="Хлебные крошки"><Link href="/">Главная</Link><span>/</span>{kind ? <><Link href="/catalog">Каталог</Link><span>/</span><span>{formats.find(format => format.kind === kind)?.label}</span></> : <span>Каталог</span>}</nav>
+        <p className="story-eyebrow">Библиотека Листории</p>
+        <h1>{kind ? formats.find(format => format.kind === kind)?.label : "Найдите свою историю"}</h1>
+        <p>Книги, фильмы и сериалы, с которыми хочется остаться подольше. Выберите историю для разговора, исследования или личных заметок.</p>
+        <p className="catalog-intro-note">Чтение и просмотр — вне сайта. Наполнение каждой истории указано на карточке.</p>
+      </header>
 
-      <nav className="catalog-format-nav" aria-label="Разделы каталога">
-        {[
-          { href: "/catalog", label: "Всё", selected: !kind },
-          { href: "/catalog/books", label: "Книги", selected: kind === "book" },
-          { href: "/catalog/films", label: "Фильмы", selected: kind === "film" },
-          { href: "/catalog/series", label: "Сериалы", selected: kind === "series" },
-        ].map(item => <Link key={item.href} href={item.href} aria-current={item.selected ? "page" : undefined}>{item.label}</Link>)}
+      <nav className="catalog-tabs" aria-label="Разделы каталога">
+        {formats.map(format => <Link key={format.href} href={format.href + catalogQuery({ query: filters.query })} aria-current={kind === format.kind ? "page" : undefined}>{format.label}<span>{entries.filter(entry => entry.status === "live" && (!format.kind || entry.kind === format.kind)).length}</span></Link>)}
       </nav>
 
-      {ready && status !== "ok" && syncError ? (
-        <p className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-[#f0d7a8]">
-          {syncError}
-          {status === "unauthorized"
-            ? " Откройте сайт, войдя в Cursor — иначе миры остаются закрытыми."
-            : null}
-        </p>
-      ) : null}
-
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {entries.map((entry) => {
-          const owned =
-            entry.status === "live" && entry.workId
-              ? canAccessDepth(entry.workId)
-              : false
-          const badge = statusBadge(entry, owned)
-          const waiting = waitlist.includes(entry.id)
-          const body = (
-            <>
-              <div className="relative">
-                <BookCover
-                  title={entry.title}
-                  author={entry.author}
-                  tone={entry.coverTone}
-                  coverSrc={entry.coverSrc}
-                  compact
-                />
-                <span
-                  className={`absolute right-2 top-2 rounded-full border px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.14em] backdrop-blur-sm ${badge.className}`}
-                >
-                  {badge.label}
-                </span>
-              </div>
-              <div className="space-y-1 px-0.5">
-                <p className="text-[11px] text-[#d7cbb6]/75">
-                  {kindLabel[entry.kind]}
-                  {entry.year ? ` · ${entry.year}` : ""}
-                </p>
-                <h2 className="font-[family-name:var(--font-display)] text-base leading-snug text-[#f4efe4] sm:text-lg">
-                  {entry.title}
-                </h2>
-                {entry.author ? (
-                  <p className="text-xs text-[#d4a05a]/90">{entry.author}</p>
-                ) : null}
-                <p className="line-clamp-2 text-xs leading-5 text-[#d7cbb6]/85">
-                  {entry.blurb}
-                </p>
-              </div>
-            </>
-          )
-
-          if (entry.status === "live" && entry.workId) {
-            return (
-              <div
-                key={entry.id}
-                className="space-y-2.5 rounded-2xl border border-white/10 bg-black/20 p-2.5 sm:p-3"
-              >
-                <Link
-                  href={`/work/${entry.workId}`}
-                  className="group block space-y-2.5"
-                >
-                  {body}
-                </Link>
-                <div className="flex flex-wrap gap-2 px-0.5">
-                  {owned ? (
-                    <Link
-                      href={`/work/${entry.workId}`}
-                      className="rounded-full border border-[#d4a05a]/35 bg-[#d4a05a]/10 px-2.5 py-1 text-[11px] text-[#f0d7a8]"
-                    >
-                      Войти в мир
-                    </Link>
-                  ) : (
-                    <Link
-                      href={`/work/${entry.workId}?tab=bookmark`}
-                      className="rounded-full bg-[#d4a05a] px-2.5 py-1 text-[11px] text-[#10241c]"
-                    >
-                      Посмотреть мир
-                    </Link>
-                  )}
-                </div>
-              </div>
-            )
-          }
-
-          return (
-            <div
-              key={entry.id}
-              className="space-y-2.5 rounded-2xl border border-dashed border-white/15 bg-black/15 p-2.5 sm:p-3"
-            >
-              {body}
-              <div className="flex flex-wrap gap-2 px-0.5">
-                <button
-                  type="button"
-                  disabled={!ready || waiting || pendingSoon === entry.id}
-                  onClick={() => void onWaitlist(entry.id)}
-                  className="rounded-full border border-white/15 bg-black/25 px-2.5 py-1 text-[11px] text-[#f4efe4] transition hover:bg-white/5 disabled:opacity-60"
-                >
-                  {waiting
-                    ? "В листе ожидания"
-                    : pendingSoon === entry.id
-                      ? "Записываем…"
-                      : "В лист ожидания"}
-                </button>
-              </div>
-            </div>
-          )
-        })}
+      <section className="catalog-controls" aria-label="Поиск и фильтры каталога">
+        <form className="catalog-search" onSubmit={event => event.preventDefault()} role="search">
+          <label htmlFor="catalog-search-input">Какую историю ищем?</label>
+          <div><Search size={20} aria-hidden="true" /><input id="catalog-search-input" type="search" name="q" value={filters.query} onChange={event => updateFilters({ ...filters, query: event.target.value })} maxLength={200} placeholder="Название, автор или создатель" aria-label="Поиск по названию или автору" aria-controls="catalog-results" />{filters.query && <button type="button" onClick={() => updateFilters({ ...filters, query: "" })} aria-label="Очистить поиск"><X size={18} aria-hidden="true" /></button>}</div>
+        </form>
+        <div className="catalog-selects">
+          {genres.length > 1 && <label>Жанр<select value={filters.genre} onChange={event => updateFilters({ ...filters, genre: event.target.value })}><option value="">Все жанры</option>{genres.map(genre => <option key={genre}>{genre}</option>)}</select></label>}
+          {moods.length > 1 && <label>Настроение<select value={filters.mood} onChange={event => updateFilters({ ...filters, mood: event.target.value })}><option value="">Любое настроение</option>{moods.map(mood => <option key={mood}>{mood}</option>)}</select></label>}
+          {levels.length > 1 && <label>Наполнение<select value={filters.level} onChange={event => updateFilters({ ...filters, level: event.target.value as CatalogFilters["level"] })}><option value="">Все материалы</option>{levels.map(level => <option key={level} value={level}>{levelLabels[level]}</option>)}</select></label>}
+        </div>
       </section>
 
-      {message ? <p className="text-sm text-[#d7cbb6]">{message}</p> : null}
+      {ready && status !== "ok" && <div className="catalog-access-notice" role="status"><p>Не удалось проверить доступ к расширенным материалам. Каталог и личные заметки доступны.</p><button type="button" onClick={() => void refresh()}>Проверить снова</button></div>}
 
-      {!ready ? (
-        <p className="text-sm text-[#d7cbb6]/70">Сверяем доступ…</p>
-      ) : (
-        <EchoPanel>
-          <EchoSectionTitle
-            title="У каждой истории — свой мир"
-            subtitle="Одна знакомая комната, множество новых путешествий."
-          />
-          <ul className="mt-3 space-y-2 text-sm leading-6 text-[#d7cbb6]/85">
-            <li>
-              Полка хранит закладки, дневник — личные мысли и впечатления.
-            </li>
-            <li>
-              Подготовленные миры дополняют историю портретами, связями героев,
-              местами и хронологией.
-            </li>
-            <li>Герои и события раскрываются постепенно, до твоей закладки.</li>
-          </ul>
-        </EchoPanel>
-      )}
+      <section id="catalog-results" className="catalog-results" aria-labelledby="available-title">
+        <div className="catalog-results-heading"><h2 id="available-title">Доступные истории</h2><span role="status" aria-live="polite">Найдено: {available.length} из {scope.length}</span>{activeFilters && <button type="button" onClick={() => updateFilters(parseCatalogFilters())}>Сбросить поиск и фильтры</button>}</div>
+        {available.length ? <div className="catalog-grid">{available.map(entry => <CatalogCard key={entry.id} entry={entry} access={entry.level === "card" ? "Базовые возможности доступны бесплатно" : !ready ? "Проверяем доступ к миру…" : status !== "ok" ? "Доступ к миру пока не проверен" : canAccessDepth(entry.workId!) ? "Мир доступен вам" : "Закладка и заметки доступны. Мир требует отдельного доступа."} onShelf={onShelf.has(entry.workId!)} shelfReady={shelfReady} onAdd={() => {
+          if (shelfReady && !onShelf.has(entry.workId!)) patchProgress(entry.workId!, { status: "want" })
+        }} />)}</div> : <div className="catalog-empty"><BookOpen size={35} strokeWidth={1.3} aria-hidden="true" /><h3>Истории не найдены</h3><p>Попробуйте другое название, имя автора или уберите часть фильтров. Каталог постепенно пополняется.</p><button type="button" onClick={() => updateFilters(parseCatalogFilters())} className="copper-button">Сбросить поиск и фильтры</button>{kind && filters.query && <Link href={"/catalog" + catalogQuery({ query: filters.query })} className="story-text-link">Искать во всех форматах</Link>}</div>}
+      </section>
+
+      {upcoming.length > 0 && <section className="catalog-upcoming" aria-labelledby="upcoming-title"><div className="catalog-upcoming-heading"><p className="story-kicker">Готовим к публикации</p><h2 id="upcoming-title">Истории впереди</h2><p>Эти произведения ещё не доступны для исследования. Можно отметить интерес, чтобы помочь нам выбрать очередь подготовки.</p></div><div className="catalog-upcoming-list">{upcoming.map(entry => <article key={entry.id} className="catalog-upcoming-card"><BookCover title={entry.title} tone={entry.coverTone} compact /><div><span className="catalog-soon">Готовится</span><h3>{entry.title}</h3><p>{entry.author}</p><button type="button" disabled={!ready || waitlist.includes(entry.id) || pendingSoon !== null} onClick={() => void onWaitlist(entry.id)}>{waitlist.includes(entry.id) ? "Интерес сохранён" : pendingSoon === entry.id ? "Сохраняем…" : "Мне интересно"}</button></div></article>)}</div></section>}
+      {message && <p className="catalog-feedback" role="status">{message}</p>}
+      <aside className="catalog-explainer"><h2>У каждой истории — своя глубина</h2><p>Базовая карточка помогает сохранить закладку и мысли. Подготовленный путеводитель дополняет историю пояснениями. В избранных рисованных мирах есть герои, их связи и места действия.</p><p>Наличие материалов и доступ к ним обозначаются отдельно. Платную подписку мы пока не запускаем.</p><Link href="/about" className="story-text-link">Как устроена Листория</Link></aside>
     </div>
   )
 }
