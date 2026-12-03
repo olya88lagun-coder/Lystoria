@@ -3,7 +3,7 @@ import { WORD_GAME_WORDS, wordOfTheDay } from "./word-game-words"
 
 describe("word-game-words", () => {
   it("keeps a playable deck with unique headwords", () => {
-    expect(WORD_GAME_WORDS.length).toBeGreaterThanOrEqual(12)
+    expect(WORD_GAME_WORDS.length).toBe(100)
     const words = WORD_GAME_WORDS.map((entry) => entry.word)
     expect(new Set(words).size).toBe(words.length)
     for (const entry of WORD_GAME_WORDS) {
