@@ -14,7 +14,7 @@ const placeImage = (id: string) =>
 /**
  * Film world for «Гарри Поттер и философский камень» (2001).
  * Free personal-beta: portraits and places unlock by timecode.
- * Cover and Ron already ship as brand / portrait assets.
+ * Cast portraits share one painterly oil/gouache style (Ron as style anchor).
  */
 export const harryPotterFilmWorld: World = {
   workId: "harry-potter-film",
@@ -29,6 +29,32 @@ export const harryPotterFilmWorld: World = {
     hogwarts: "Хогвартс",
   },
   characters: [
+    {
+      id: "dumbledore",
+      name: "Альбус Дамблдор",
+      role: "директор",
+      unlockedAt: at(5, "5 мин"),
+      portrait: {
+        description:
+          "Старец с длинной серебристой бородой, полулунными очками и добрыми глазами. Глубокие фиолетовые мантии с тёплым золотым кантом.",
+        imageSrc: portrait("dumbledore"),
+        accent: "gold",
+        motif: "spectacles",
+      },
+    },
+    {
+      id: "mcgonagall",
+      name: "Минерва Макгонагалл",
+      role: "заместитель директора",
+      unlockedAt: at(5, "5 мин"),
+      portrait: {
+        description:
+          "Строгая женщина с волосами в пучке, квадратными очками и изумрудно-зелёными мантиями с намёком на шотландскую клетку.",
+        imageSrc: portrait("mcgonagall"),
+        accent: "ink",
+        motif: "hat",
+      },
+    },
     {
       id: "harry",
       name: "Гарри Поттер",
@@ -56,6 +82,32 @@ export const harryPotterFilmWorld: World = {
       },
     },
     {
+      id: "quirrell",
+      name: "Квиринус Квиррелл",
+      role: "преподаватель",
+      unlockedAt: at(45, "45 мин"),
+      portrait: {
+        description:
+          "Худой тревожный мужчина в лиловом тюрбане и учёных мантиях приглушённых сливовых тонов.",
+        imageSrc: portrait("quirrell"),
+        accent: "mist",
+        motif: "hat",
+      },
+    },
+    {
+      id: "draco",
+      name: "Драко Малфой",
+      role: "первокурсник",
+      unlockedAt: at(50, "50 мин"),
+      portrait: {
+        description:
+          "Бледный мальчик с платиновыми волосами, холодной улыбкой и зелёно-серебряным галстуком поверх школьной мантии.",
+        imageSrc: portrait("draco"),
+        accent: "mist",
+        motif: "crown",
+      },
+    },
+    {
       id: "ron",
       name: "Рон Уизли",
       role: "первокурсник",
@@ -65,6 +117,19 @@ export const harryPotterFilmWorld: World = {
           "Рыжеволосый мальчик в школьной мантии, бордово-золотом галстуке и с открытым дружелюбным лицом.",
         imageSrc: portrait("ron"),
         accent: "ember",
+        motif: "quill",
+      },
+    },
+    {
+      id: "neville",
+      name: "Невилл Долгопупс",
+      role: "первокурсник",
+      unlockedAt: at(58, "58 мин"),
+      portrait: {
+        description:
+          "Круглолицый мягкий мальчик со светло-каштановыми волосами; держит маленький горшок с ростком у нижнего края кадра.",
+        imageSrc: portrait("neville"),
+        accent: "ochre",
         motif: "quill",
       },
     },
@@ -81,13 +146,44 @@ export const harryPotterFilmWorld: World = {
         motif: "quill",
       },
     },
+    {
+      id: "snape",
+      name: "Северус Снейп",
+      role: "преподаватель",
+      unlockedAt: at(75, "75 мин"),
+      portrait: {
+        description:
+          "Бледный взрослый с длинными чёрными волосами, крючковатым носом и чёрными мантиями с высоким воротом.",
+        imageSrc: portrait("snape"),
+        accent: "blood",
+        motif: "cloak",
+      },
+    },
   ],
   relations: [
+    {
+      from: "dumbledore",
+      to: "mcgonagall",
+      relation: "оставляют мальчика на пороге",
+      unlockedAt: at(5, "5 мин"),
+    },
     {
       from: "hagrid",
       to: "harry",
       relation: "приносит письмо и ведёт в мир",
       unlockedAt: at(30, "30 мин"),
+    },
+    {
+      from: "quirrell",
+      to: "harry",
+      relation: "встреча в лавке Косого переулка",
+      unlockedAt: at(45, "45 мин"),
+    },
+    {
+      from: "draco",
+      to: "harry",
+      relation: "предлагает «правильную» компанию",
+      unlockedAt: at(50, "50 мин"),
     },
     {
       from: "ron",
@@ -96,10 +192,22 @@ export const harryPotterFilmWorld: World = {
       unlockedAt: at(55, "55 мин"),
     },
     {
+      from: "neville",
+      to: "harry",
+      relation: "однокурсник с робким началом",
+      unlockedAt: at(58, "58 мин"),
+    },
+    {
       from: "hermione",
       to: "harry",
       relation: "попутчица в Хогвартс",
       unlockedAt: at(60, "60 мин"),
+    },
+    {
+      from: "snape",
+      to: "harry",
+      relation: "первый строгий взгляд за пиршественным столом",
+      unlockedAt: at(75, "75 мин"),
     },
   ],
   places: [

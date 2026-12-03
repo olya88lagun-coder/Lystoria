@@ -24,22 +24,44 @@ describe("Harry Potter film closed world", () => {
   })
 
   it("opens cast and places by film minutes", () => {
+    const night = getUnlockedWorld("harry-potter-film", min(5))
+    expect(night.characters.map((c) => c.id)).toEqual([
+      "dumbledore",
+      "mcgonagall",
+    ])
+
     const early = getUnlockedWorld("harry-potter-film", min(10))
-    expect(early.characters.map((c) => c.id)).toEqual(["harry"])
+    expect(early.characters.map((c) => c.id)).toEqual([
+      "dumbledore",
+      "mcgonagall",
+      "harry",
+    ])
     expect(early.places).toEqual([])
 
     const withHagrid = getUnlockedWorld("harry-potter-film", min(30))
-    expect(withHagrid.characters.map((c) => c.id)).toEqual(["harry", "hagrid"])
+    expect(withHagrid.characters.map((c) => c.id)).toEqual([
+      "dumbledore",
+      "mcgonagall",
+      "harry",
+      "hagrid",
+    ])
 
     const alley = getUnlockedWorld("harry-potter-film", min(45))
     expect(alley.places.map((p) => p.id)).toEqual(["diagon-alley"])
+    expect(alley.characters.map((c) => c.id)).toContain("quirrell")
 
-    const castle = getUnlockedWorld("harry-potter-film", min(70))
+    const castle = getUnlockedWorld("harry-potter-film", min(75))
     expect(castle.characters.map((c) => c.id)).toEqual([
+      "dumbledore",
+      "mcgonagall",
       "harry",
       "hagrid",
+      "quirrell",
+      "draco",
       "ron",
+      "neville",
       "hermione",
+      "snape",
     ])
     expect(castle.places.map((p) => p.id)).toEqual([
       "diagon-alley",
@@ -56,7 +78,7 @@ describe("Harry Potter film closed world", () => {
     )
   })
 
-  it("ships the connected illustrations including Ron and the cover", () => {
+  it("ships the connected illustrations including the full main cast", () => {
     const world = getWorld("harry-potter-film")!
     const root = process.cwd()
     const paths = [
@@ -65,6 +87,7 @@ describe("Harry Potter film closed world", () => {
       ...world.characters.map((character) => character.portrait?.imageSrc),
       ...world.places.map((place) => place.imageSrc),
     ]
+    expect(world.characters).toHaveLength(10)
     expect(paths.every(Boolean)).toBe(true)
     for (const path of paths) {
       expect(existsSync(join(root, "content/media", path!.slice(1)))).toBe(true)
