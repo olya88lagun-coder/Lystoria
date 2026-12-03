@@ -153,7 +153,7 @@ export const harryPotterFilmWorld: World = {
       unlockedAt: at(55, "55 мин"),
       portrait: {
         description:
-          "Тёплая рыжеволосая женщина с волосами в пучке с седой прядью и вязаным сливовым свитером.",
+          "Стройная рыжеволосая женщина с волосами в пучке с седой прядью, мягкой улыбкой и вязаным сливовым свитером.",
         imageSrc: portrait("molly"),
         accent: "ember",
         motif: "cloak",
@@ -270,7 +270,7 @@ export const harryPotterFilmWorld: World = {
       unlockedAt: at(72, "72 мин"),
       portrait: {
         description:
-          "Бледно-перламутровый призрак в елизаветинском жабо, с мягкой неловкой улыбкой и лёгким холодным свечением.",
+          "Зрелый бледно-перламутровый призрак с серебристыми волосами и морщинками у глаз, в елизаветинском жабо и с мягкой усталой улыбкой.",
         imageSrc: portrait("nearly-headless-nick"),
         accent: "mist",
         motif: "cloak",
