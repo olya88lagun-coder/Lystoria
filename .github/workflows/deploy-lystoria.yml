@@ -1,0 +1,103 @@
+# Auto-deploy https://lystoria.ru after every push/merge to main.
+# Requires GitHub Actions secrets (see docs/deploy-lystoria.md).
+name: Deploy lystoria.ru
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-lystoria-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: SSH deploy to Timeweb VPS
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check deploy secrets
+        env:
+          HOST: ${{ secrets.LYSTORIA_SSH_HOST }}
+          USER: ${{ secrets.LYSTORIA_SSH_USER }}
+          KEY: ${{ secrets.LYSTORIA_SSH_KEY }}
+          APP_DIR: ${{ secrets.LYSTORIA_APP_DIR }}
+        run: |
+          missing=
+          [ -n "$HOST" ] || missing="$missing LYSTORIA_SSH_HOST"
+          [ -n "$USER" ] || missing="$missing LYSTORIA_SSH_USER"
+          [ -n "$KEY" ] || missing="$missing LYSTORIA_SSH_KEY"
+          [ -n "$APP_DIR" ] || missing="$missing LYSTORIA_APP_DIR"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing GitHub Actions secrets:$missing"
+            echo "Add them under Settings → Secrets and variables → Actions."
+            echo "Guide: docs/deploy-lystoria.md"
+            exit 1
+          fi
+
+      - name: Deploy over SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.LYSTORIA_SSH_HOST }}
+          username: ${{ secrets.LYSTORIA_SSH_USER }}
+          key: ${{ secrets.LYSTORIA_SSH_KEY }}
+          port: 22
+          script_stop: true
+          command_timeout: 20m
+          envs: APP_DIR,GIT_BRANCH
+          script: |
+            set -euo pipefail
+            : "${APP_DIR:?APP_DIR is empty}"
+            BRANCH="${GIT_BRANCH:-main}"
+            cd "$APP_DIR"
+            echo "Deploying in $(pwd) as $(whoami)"
+            git remote -v
+            git fetch origin "$BRANCH"
+            git checkout "$BRANCH"
+            git pull --ff-only origin "$BRANCH"
+            echo "Commit: $(git rev-parse --short HEAD)"
+            if [ -f package-lock.json ]; then
+              npm ci
+            else
+              npm install
+            fi
+            npm run build
+            if command -v pm2 >/dev/null 2>&1 && pm2 describe lystoria >/dev/null 2>&1; then
+              pm2 restart lystoria --update-env
+            elif command -v pm2 >/dev/null 2>&1 && pm2 describe listoria >/dev/null 2>&1; then
+              pm2 restart listoria --update-env
+            elif systemctl is-active --quiet lystoria 2>/dev/null; then
+              sudo systemctl restart lystoria
+            elif systemctl is-active --quiet listoria 2>/dev/null; then
+              sudo systemctl restart listoria
+            elif [ -f docker-compose.yml ] || [ -f compose.yml ]; then
+              docker compose up -d --build
+            else
+              echo "Build OK. No known process manager — restart Next.js manually if needed."
+            fi
+            echo "Deploy finished: $(git rev-parse --short HEAD)"
+        env:
+          APP_DIR: ${{ secrets.LYSTORIA_APP_DIR }}
+          GIT_BRANCH: ${{ secrets.LYSTORIA_GIT_BRANCH }}
+
+      - name: Smoke-check live
+        run: |
+          set -euo pipefail
+          fail=0
+          for path in \
+            / \
+            /work/harry-potter-film \
+            /api/media/brand/covers/harry-potter-film.webp
+          do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "https://lystoria.ru$path" || echo 000)
+            echo "$code  https://lystoria.ru$path"
+            case "$code" in
+              200|301|302|304) ;;
+              *) fail=1 ;;
+            esac
+          done
+          exit "$fail"
