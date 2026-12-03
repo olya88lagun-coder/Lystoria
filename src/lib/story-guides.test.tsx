@@ -14,16 +14,16 @@ vi.mock("@/lib/work-world-context", async importOriginal => ({
   useWorkWorld: () => ({ ready: true, payload: null, error: null, refresh: async () => {} }),
 }))
 
-it("publishes five free guides without inventing illustrated worlds or grants", () => {
-  expect(guideWorkIds()).toEqual(["pride-and-prejudice", "flowers-for-algernon", "interstellar", "inception", "sherlock"])
+it("publishes free guides without inventing illustrated worlds or grants", () => {
+  expect(guideWorkIds()).toHaveLength(19)
   for (const id of guideWorkIds()) {
     expect(getWork(id)?.hasWorld).toBe(false)
     expect(catalogEntries().find(e => e.workId === id)?.level).toBe("guide")
     expect(isGuestFreeWorld(id)).toBe(true)
     expect(liveClosedWorldIds()).not.toContain(id)
   }
-  expect(getStoryGuide("stalker")).toBeUndefined()
-  expect(catalogEntries().find(e => e.workId === "stalker")?.level).toBe("card")
+  expect(getStoryGuide("unknown-work")).toBeUndefined()
+  expect(catalogEntries().find(e => e.workId === "stalker")?.level).toBe("guide")
 })
 
 it("renders editorial material immediately without a subscription gate", () => {

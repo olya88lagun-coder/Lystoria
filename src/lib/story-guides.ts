@@ -1,3 +1,5 @@
+import { nextStoryGuides } from "./story-guides-next"
+
 /** Public, free editorial introductions. No later plot events belong here. */
 export type StoryGuide = {
   intro: string
@@ -94,5 +96,6 @@ const guides: Record<string, StoryGuide> = {
   },
 }
 
-export const getStoryGuide = (workId: string): StoryGuide | undefined => guides[workId]
-export const guideWorkIds = (): string[] => Object.keys(guides)
+const allGuides: Record<string, StoryGuide> = { ...guides, ...nextStoryGuides }
+export const getStoryGuide = (workId: string): StoryGuide | undefined => allGuides[workId]
+export const guideWorkIds = (): string[] => Object.keys(allGuides)

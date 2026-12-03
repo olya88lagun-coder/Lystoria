@@ -2,6 +2,84 @@ import type { Work } from "@/lib/types"
 
 export const works: Work[] = [
   {
+    id: "crime-and-punishment", kind: "book", title: "Преступление и наказание",
+    author: "Фёдор Достоевский", year: 1866, country: "Россия", genre: "Психологический роман",
+    coverTone: "from-[#302723] via-[#685345] to-[#bba17e]",
+    synopsis: "Петербург, бедность и мучительная идея Родиона Раскольникова. Роман о совести, самооправдании и отношении к другому человеку.", hasWorld: false,
+  },
+  {
+    id: "eugene-onegin", kind: "book", title: "Евгений Онегин",
+    author: "Александр Пушкин", year: 1833, country: "Россия", genre: "Роман в стихах",
+    coverTone: "from-[#18333d] via-[#46606b] to-[#b5ad8f]",
+    synopsis: "Светские привычки, деревенская жизнь и поиски близости. Роман в стихах, где голос рассказчика не менее важен, чем судьбы героев.", hasWorld: false,
+  },
+  {
+    id: "jane-eyre", kind: "book", title: "Джейн Эйр",
+    author: "Шарлотта Бронте", year: 1847, country: "Великобритания", genre: "Роман взросления",
+    coverTone: "from-[#34283b] via-[#6a5663] to-[#bda391]",
+    synopsis: "История взросления сироты, которая учится отстаивать достоинство и искать своё место в мире.", hasWorld: false,
+  },
+  {
+    id: "nineteen-eighty-four", kind: "book", title: "1984",
+    author: "Джордж Оруэлл", year: 1949, country: "Великобритания", genre: "Антиутопия",
+    coverTone: "from-[#27292c] via-[#65514b] to-[#b88b71]",
+    synopsis: "Уинстон Смит живёт в обществе тотального надзора. Язык, память и повседневные привычки становятся вопросами личной свободы.", hasWorld: false,
+  },
+  {
+    id: "harry-potter-book", kind: "book", title: "Гарри Поттер и философский камень",
+    author: "Дж. К. Роулинг", year: 1997, country: "Великобритания", genre: "Фэнтези",
+    coverTone: "from-[#302435] via-[#73513d] to-[#d0ac65]",
+    synopsis: "Первая книга: Гарри узнаёт о волшебном мире и начинает искать в нём друзей и своё место. Материалы по роману отделены от фильма.", hasWorld: false,
+  },
+  {
+    id: "the-prestige", kind: "film", title: "Престиж",
+    author: "Кристофер Нолан", year: 2006, durationMinutes: 130, country: "США / Великобритания", genre: "Драматический триллер",
+    coverTone: "from-[#252438] via-[#59465d] to-[#ae966b]",
+    synopsis: "Два иллюзиониста соперничают за внимание публики. История о мастерстве, одержимости и цене чужого признания.", hasWorld: false,
+  },
+  {
+    id: "shutter-island", kind: "film", title: "Остров проклятых",
+    author: "Мартин Скорсезе", year: 2010, durationMinutes: 138, country: "США", genre: "Психологический триллер",
+    coverTone: "from-[#1e3037] via-[#4b6064] to-[#a6a58d]",
+    synopsis: "Федеральный маршал приезжает в изолированную лечебницу расследовать исчезновение пациентки. Наблюдения и догадки всё труднее разделить.", hasWorld: false,
+  },
+  {
+    id: "shawshank-redemption", kind: "film", title: "Побег из Шоушенка",
+    author: "Фрэнк Дарабонт", year: 1994, durationMinutes: 142, country: "США", genre: "Драма",
+    coverTone: "from-[#273d3e] via-[#5d7471] to-[#c4b48c]",
+    synopsis: "Энди Дюфрейн оказывается в тюрьме Шоушенк. Повседневная жизнь заключённых становится разговором о надежде, дружбе и достоинстве.", hasWorld: false,
+  },
+  {
+    id: "truman-show", kind: "film", title: "Шоу Трумана",
+    author: "Питер Уир", year: 1998, durationMinutes: 104, country: "США", genre: "Сатирическая драма",
+    coverTone: "from-[#244448] via-[#648985] to-[#d0c39a]",
+    synopsis: "Привычный мир Трумана выглядит безупречно. Небольшие несоответствия заставляют присмотреться к тому, как устроена эта повседневность.", hasWorld: false,
+  },
+  {
+    id: "arrival", kind: "film", title: "Прибытие",
+    author: "Дени Вильнёв", year: 2016, durationMinutes: 116, country: "США", genre: "Научная фантастика",
+    coverTone: "from-[#303c3e] via-[#6d7974] to-[#bcb798]",
+    synopsis: "После появления загадочных кораблей лингвист Луиза Бэнкс ищет способ установить контакт. История о языке, доверии и понимании.", hasWorld: false,
+  },
+  {
+    id: "dead-poets-society", kind: "film", title: "Общество мёртвых поэтов",
+    author: "Питер Уир", year: 1989, durationMinutes: 129, country: "США", genre: "Драма взросления",
+    coverTone: "from-[#352a27] via-[#795744] to-[#c7a976]",
+    synopsis: "Новый преподаватель литературы предлагает ученикам строгой школы услышать собственный голос. Вдохновение сталкивается с ожиданиями взрослых.", hasWorld: false,
+  },
+  {
+    id: "severance", kind: "series", title: "Разделение",
+    author: "Дэн Эриксон", year: 2022, country: "США", genre: "Фантастический триллер",
+    coverTone: "from-[#173b3b] via-[#507d78] to-[#a9c3b5]",
+    synopsis: "Сотрудники Lumon разделяют воспоминания о работе и личной жизни. Офисный порядок превращается в вопрос о памяти, согласии и личности.", hasWorld: false,
+  },
+  {
+    id: "dark", kind: "series", title: "Тьма",
+    author: "Баран бо Одар, Янтье Фризе", year: 2017, country: "Германия", genre: "Мистический триллер",
+    coverTone: "from-[#1c3028] via-[#4a6250] to-[#b2a562]",
+    synopsis: "Исчезновение ребёнка нарушает спокойствие Виндена. Тайны нескольких семей требуют внимания к именам, датам и деталям.", hasWorld: false,
+  },
+  {
     id: "pride-and-prejudice", kind: "book", title: "Гордость и предубеждение",
     author: "Джейн Остин", year: 1813, country: "Великобритания", genre: "Роман о любви",
     coverTone: "from-[#213e36] via-[#56705b] to-[#c6ac75]",
@@ -64,6 +142,7 @@ export const works: Work[] = [
   },
   {
     id: "stalker",
+    durationMinutes: 163,
     kind: "film",
     title: "Сталкер",
     author: "Андрей Тарковский",
@@ -71,7 +150,7 @@ export const works: Work[] = [
     country: "СССР",
     genre: "Научная фантастика",
     coverTone: "from-[#2c2416] via-[#4a5c3a] to-[#8b7355]",
-    synopsis: "Трое идут в Зону. Тонкий слой на полке — мир без курируемого атласа.",
+    synopsis: "Проводник ведёт Писателя и Профессора в Зону. Вводный путеводитель помогает присмотреться к доверию, желаниям и ритму путешествия.",
     hasWorld: false,
   },
   {

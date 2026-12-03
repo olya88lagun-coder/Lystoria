@@ -18,7 +18,8 @@ it("keeps all personal sections reachable and calls statistics My Taste", () => 
 it("format entry points show only their works and retain format navigation", () => {
   const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorldCatalog kind="book" /></AccessProvider></StoreProvider>)
   expect(html).toContain("Мастер и Маргарита")
-  expect(html).not.toContain("Гарри Поттер и философский камень")
+  expect(html).toContain('href="/work/harry-potter-book"')
+  expect(html).not.toContain('href="/work/harry-potter-film"')
   expect(html).not.toContain("Друзья")
   expect(html).toContain('href="/catalog/films"')
   expect(html).not.toContain("аккаунте владельца")
