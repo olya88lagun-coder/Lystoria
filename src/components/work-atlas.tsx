@@ -91,7 +91,7 @@ export function WorkAtlas({
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(16rem,0.85fr)]">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid content-start grid-cols-2 gap-3 self-start sm:grid-cols-3">
           {pins.map((pin) => {
             const active = selected?.id === pin.id
             const tone = layerTone(pin.layer, world.layerLabels?.[pin.layer])

@@ -92,6 +92,32 @@ export const journeyPlaces: JourneyPlace[] = [
     unlockedAt: { kind: "episode", season: 1, episode: 1, label: "S01E01" },
     image: "/covers/friends.jpg",
   },
+  {
+    id: "london",
+    name: "Лондон",
+    country: "Великобритания",
+    workId: "harry-potter-film",
+    longitude: -0.12,
+    latitude: 51.51,
+    era: "1990-е",
+    eraOrder: 1991,
+    unlockedAt: { kind: "timecode", seconds: 45 * 60, label: "45 мин" },
+    image: "/places/harry-potter-film/diagon-alley.webp",
+    note: "Косой переулок · скрытый закоулок за обычной улицей",
+  },
+  {
+    id: "scottish-highlands",
+    name: "Шотландское нагорье",
+    country: "Великобритания",
+    workId: "harry-potter-film",
+    longitude: -4.8,
+    latitude: 57.1,
+    era: "1990-е",
+    eraOrder: 1991,
+    unlockedAt: { kind: "timecode", seconds: 65 * 60, label: "65 мин" },
+    image: "/places/harry-potter-film/hogwarts.webp",
+    note: "Хогвартс · вымышленный замок, положение на карте условное",
+  },
 ]
 
 export function visitedJourneys(
