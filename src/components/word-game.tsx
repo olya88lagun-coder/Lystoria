@@ -3,54 +3,13 @@
 import { useState } from "react"
 import Link from "next/link"
 import { Sparkles } from "lucide-react"
+import { WORD_GAME_WORDS } from "@/lib/word-game-words"
 
-const words = [
-  {
-    word: "Апломб",
-    meaning: "Излишняя самоуверенность в поведении и речи",
-    distractors: [
-      "Тихая печаль перед расставанием",
-      "Небольшой архитектурный выступ",
-      "Внезапный порыв вдохновения",
-    ],
-    origin: "Из французского aplomb — устойчивость, равновесие.",
-  },
-  {
-    word: "Палимпсест",
-    meaning: "Рукопись поверх стёртого прежнего текста",
-    distractors: [
-      "Короткий рассказ с неожиданным финалом",
-      "Собрание писем одного автора",
-      "Указатель мест и имён в книге",
-    ],
-    origin: "Из греческого: «вновь» и «соскобленный».",
-  },
-  {
-    word: "Пиетет",
-    meaning: "Глубокое уважение и почтение",
-    distractors: [
-      "Склонность к долгим спорам",
-      "Резкая перемена настроения",
-      "Тяга к дальним путешествиям",
-    ],
-    origin: "Восходит к латинскому pietas — почтительность.",
-  },
-  {
-    word: "Анахронизм",
-    meaning: "То, что не соответствует своему историческому времени",
-    distractors: [
-      "Повествование от лица нескольких героев",
-      "Намеренно пропущенный эпизод",
-      "Непрерывное повторение одного мотива",
-    ],
-    origin: "Из греческого: «против» и «время».",
-  },
-]
 export function WordGame() {
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState<string | null>(null)
   const [score, setScore] = useState(0)
-  const word = words[index]
+  const word = WORD_GAME_WORDS[index]!
   // Stable, non-random order avoids hydration mismatches and moving answers.
   const options = [...word.distractors]
   options.splice((index * 3 + 1) % 4, 0, word.meaning)
@@ -72,7 +31,7 @@ export function WordGame() {
         />
         <div className="word-game-card">
           <p className="story-kicker">
-            Слово {index + 1} из {words.length}
+            Слово {index + 1} из {WORD_GAME_WORDS.length}
           </p>
           <h2>{word.word}</h2>
           <p>Как ты думаешь, что это значит?</p>
@@ -110,13 +69,13 @@ export function WordGame() {
               <button
                 className="copper-button"
                 onClick={() => {
-                  setIndex((index + 1) % words.length)
+                  setIndex((index + 1) % WORD_GAME_WORDS.length)
                   setAnswer(null)
-                  if (index === words.length - 1) setScore(0)
+                  if (index === WORD_GAME_WORDS.length - 1) setScore(0)
                 }}
               >
-                {index === words.length - 1
-                  ? `Ещё круг · результат ${score}/${words.length}`
+                {index === WORD_GAME_WORDS.length - 1
+                  ? `Ещё круг · результат ${score}/${WORD_GAME_WORDS.length}`
                   : "Следующее слово"}
               </button>
             </div>

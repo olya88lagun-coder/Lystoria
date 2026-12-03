@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store"
 import { works } from "@/lib/works"
 import { formatBookmark } from "@/lib/bookmark"
 import { readingProgress } from "@/lib/reading-progress"
+import { wordOfTheDay } from "@/lib/word-game-words"
 import type { WorkKind } from "@/lib/types"
 
 const filters: { id: "all" | WorkKind; label: string }[] = [
@@ -168,7 +169,7 @@ export function HomeShelf() {
         <aside className="daily-word">
           <Sparkles aria-hidden="true" />
           <p>Слово дня</p>
-          <h2>Апломб</h2>
+          <h2>{wordOfTheDay().word}</h2>
           <p className="daily-word-hint">
             Знакомое звучание.
             <br />А что за ним скрывается?
