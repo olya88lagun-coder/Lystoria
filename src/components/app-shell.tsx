@@ -50,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
   return (
     <div
-      className={`listoria-app ${illustrated ? "illustrated-app" : "legacy-app"}`}
+      className={`listoria-app ${illustrated ? "illustrated-app" : "legacy-app"} ${pathname === "/catalog" || pathname.startsWith("/catalog/") ? "catalog-app" : ""}`}
     >
       <a href="#main-content" className="skip-link">
         К содержимому
