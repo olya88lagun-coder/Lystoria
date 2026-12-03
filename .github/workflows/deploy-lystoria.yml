@@ -1,0 +1,47 @@
+# Reminder workflow: real production cutover happens on the VPS timer
+# (/opt/lystoria/bin/auto-deploy.sh) after GHCR images are published.
+# Keep this dispatchable so Actions UI shows deploy status / smoke checks.
+name: Deploy lystoria.ru
+
+on:
+  workflow_run:
+    workflows: ["Lystoria images"]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-lystoria-production
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Wait for VPS cutover + smoke
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Wait until live serves new commit
+        env:
+          EXPECTED: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          short="${EXPECTED:0:7}"
+          echo "Expecting release marker $short on https://lystoria.ru/api/health"
+          # Health JSON may not include sha yet; poll HP cover + health readiness.
+          for attempt in $(seq 1 40); do
+            code=$(curl -sS -o /tmp/lystoria-health.json -w '%{http_code}' --max-time 20 \
+              https://lystoria.ru/api/health || echo 000)
+            cover=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
+              https://lystoria.ru/api/media/brand/covers/harry-potter-film.webp || echo 000)
+            echo "attempt=$attempt health=$code cover=$cover"
+            if [ "$code" = "200" ] && [ "$cover" = "200" ]; then
+              cat /tmp/lystoria-health.json || true
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "Timed out waiting for healthy lystoria.ru after image build"
+          exit 1

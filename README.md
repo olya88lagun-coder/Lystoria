@@ -49,6 +49,12 @@ Vitest: закладки, мир, AI gateway, store.
 Портреты, места, атмосферы и обложки лежат в `content/media/` (не в `public/`).
 Клиент запрашивает их через `GET /api/media/...` после входа и проверки доступа.
 
+## Деплой на https://lystoria.ru
+
+Прод — Docker на VPS Timeweb. Merge в `main` собирает образы в GHCR; таймер на сервере сам подтягивает новый тег и перезапускает сайт.
+
+Пошагово: [docs/deploy-lystoria.md](docs/deploy-lystoria.md).
+
 ## Стек
 
 Next.js, TypeScript, Tailwind CSS, shadcn/ui, Postgres (на publish) / PGlite локально.
