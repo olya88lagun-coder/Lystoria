@@ -56,6 +56,45 @@ export const harryPotterFilmWorld: World = {
       },
     },
     {
+      id: "vernon",
+      name: "Вернон Дурсль",
+      role: "дядя",
+      unlockedAt: at(10, "10 мин"),
+      portrait: {
+        description:
+          "Крупный раздражённый мужчина с усами, покрасневшим лицом и тугим галстуком в бежевом костюме.",
+        imageSrc: portrait("vernon"),
+        accent: "ember",
+        motif: "mask",
+      },
+    },
+    {
+      id: "petunia",
+      name: "Петунья Дурсль",
+      role: "тётя",
+      unlockedAt: at(10, "10 мин"),
+      portrait: {
+        description:
+          "Худая женщина с туго собранными светлыми волосами, сжатыми губами и аккуратным кремово-розовым кардиганом.",
+        imageSrc: portrait("petunia"),
+        accent: "mist",
+        motif: "quill",
+      },
+    },
+    {
+      id: "dudley",
+      name: "Дадли Дурсль",
+      role: "двоюродный брат",
+      unlockedAt: at(10, "10 мин"),
+      portrait: {
+        description:
+          "Полноватый светловолосый мальчик с самодовольной гримасой в простом синем свитере, без мантии.",
+        imageSrc: portrait("dudley"),
+        accent: "ochre",
+        motif: "crown",
+      },
+    },
+    {
       id: "harry",
       name: "Гарри Поттер",
       role: "первокурсник",
@@ -108,6 +147,84 @@ export const harryPotterFilmWorld: World = {
       },
     },
     {
+      id: "molly",
+      name: "Молли Уизли",
+      role: "мать",
+      unlockedAt: at(55, "55 мин"),
+      portrait: {
+        description:
+          "Тёплая рыжеволосая женщина с волосами в пучке с седой прядью и вязаным сливовым свитером.",
+        imageSrc: portrait("molly"),
+        accent: "ember",
+        motif: "cloak",
+      },
+    },
+    {
+      id: "arthur",
+      name: "Артур Уизли",
+      role: "отец",
+      unlockedAt: at(55, "55 мин"),
+      portrait: {
+        description:
+          "Худой рыжеволосый мужчина в круглых очках и потёртом рыже-коричневом свитере, с любопытной улыбкой.",
+        imageSrc: portrait("arthur"),
+        accent: "ochre",
+        motif: "spectacles",
+      },
+    },
+    {
+      id: "percy",
+      name: "Перси Уизли",
+      role: "старший брат",
+      unlockedAt: at(55, "55 мин"),
+      portrait: {
+        description:
+          "Аккуратный рыжеволосый подросток в очках и школьной мантии, с серьёзным префектским видом.",
+        imageSrc: portrait("percy"),
+        accent: "gold",
+        motif: "hat",
+      },
+    },
+    {
+      id: "fred",
+      name: "Фред Уизли",
+      role: "близнец",
+      unlockedAt: at(55, "55 мин"),
+      portrait: {
+        description:
+          "Рыжеволосый близнец с широкой озорной улыбкой, веснушками и бордово-золотым галстуком.",
+        imageSrc: portrait("fred"),
+        accent: "ember",
+        motif: "mask",
+      },
+    },
+    {
+      id: "george",
+      name: "Джордж Уизли",
+      role: "близнец",
+      unlockedAt: at(55, "55 мин"),
+      portrait: {
+        description:
+          "Рыжеволосый близнец с чуть иной шаловливой ухмылкой и той же школьной формой Гриффиндора.",
+        imageSrc: portrait("george"),
+        accent: "ember",
+        motif: "mask",
+      },
+    },
+    {
+      id: "ginny",
+      name: "Джинни Уизли",
+      role: "младшая сестра",
+      unlockedAt: at(55, "55 мин"),
+      portrait: {
+        description:
+          "Маленькая рыжеволосая девочка с веснушками, тихой улыбкой и простым бордовым кардиганом.",
+        imageSrc: portrait("ginny"),
+        accent: "ochre",
+        motif: "quill",
+      },
+    },
+    {
       id: "ron",
       name: "Рон Уизли",
       role: "первокурсник",
@@ -147,6 +264,19 @@ export const harryPotterFilmWorld: World = {
       },
     },
     {
+      id: "nearly-headless-nick",
+      name: "Почти Безголовый Ник",
+      role: "призрак Гриффиндора",
+      unlockedAt: at(72, "72 мин"),
+      portrait: {
+        description:
+          "Бледно-перламутровый призрак в елизаветинском жабо, с мягкой неловкой улыбкой и лёгким холодным свечением.",
+        imageSrc: portrait("nearly-headless-nick"),
+        accent: "mist",
+        motif: "cloak",
+      },
+    },
+    {
       id: "snape",
       name: "Северус Снейп",
       role: "преподаватель",
@@ -159,6 +289,19 @@ export const harryPotterFilmWorld: World = {
         motif: "cloak",
       },
     },
+    {
+      id: "oliver-wood",
+      name: "Оливер Вуд",
+      role: "капитан команды",
+      unlockedAt: at(90, "90 мин"),
+      portrait: {
+        description:
+          "Спортивный подросток с короткими каштановыми волосами, собранным лицом и бордово-золотыми акцентами формы.",
+        imageSrc: portrait("oliver-wood"),
+        accent: "gold",
+        motif: "wing",
+      },
+    },
   ],
   relations: [
     {
@@ -166,6 +309,24 @@ export const harryPotterFilmWorld: World = {
       to: "mcgonagall",
       relation: "оставляют мальчика на пороге",
       unlockedAt: at(5, "5 мин"),
+    },
+    {
+      from: "vernon",
+      to: "harry",
+      relation: "держит дом в строгих правилах",
+      unlockedAt: at(10, "10 мин"),
+    },
+    {
+      from: "petunia",
+      to: "harry",
+      relation: "смотрит с неприязнью из чужого мира",
+      unlockedAt: at(10, "10 мин"),
+    },
+    {
+      from: "dudley",
+      to: "harry",
+      relation: "балуемый двоюродный брат",
+      unlockedAt: at(10, "10 мин"),
     },
     {
       from: "hagrid",
@@ -186,9 +347,33 @@ export const harryPotterFilmWorld: World = {
       unlockedAt: at(50, "50 мин"),
     },
     {
+      from: "molly",
+      to: "ron",
+      relation: "провожает сына на платформе",
+      unlockedAt: at(55, "55 мин"),
+    },
+    {
+      from: "arthur",
+      to: "ron",
+      relation: "отец большого рыжего семейства",
+      unlockedAt: at(55, "55 мин"),
+    },
+    {
+      from: "fred",
+      to: "george",
+      relation: "неразлучные близнецы",
+      unlockedAt: at(55, "55 мин"),
+    },
+    {
       from: "ron",
       to: "harry",
       relation: "друг с поезда",
+      unlockedAt: at(55, "55 мин"),
+    },
+    {
+      from: "ginny",
+      to: "ron",
+      relation: "младшая сестра на платформе",
       unlockedAt: at(55, "55 мин"),
     },
     {
@@ -204,10 +389,22 @@ export const harryPotterFilmWorld: World = {
       unlockedAt: at(60, "60 мин"),
     },
     {
+      from: "nearly-headless-nick",
+      to: "harry",
+      relation: "первый дружелюбный призрак дома",
+      unlockedAt: at(72, "72 мин"),
+    },
+    {
       from: "snape",
       to: "harry",
       relation: "первый строгий взгляд за пиршественным столом",
       unlockedAt: at(75, "75 мин"),
+    },
+    {
+      from: "oliver-wood",
+      to: "harry",
+      relation: "зовёт в метлы и команду",
+      unlockedAt: at(90, "90 мин"),
     },
   ],
   places: [
