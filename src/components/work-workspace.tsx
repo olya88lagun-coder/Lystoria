@@ -39,7 +39,9 @@ function WorkWorkspaceBody({
   const { getProgress } = useStore()
   const { canAccessDepth, status, syncError } = useAccess()
   const { ready, error, payload, refresh } = useWorkWorld()
-  const bookmark = getProgress(work.id).bookmark
+  const progress = getProgress(work.id)
+  const bookmark = progress.bookmark
+  const watched = work.kind === "film" && progress.status === "finished"
   const [tab, setTab] = useState<string>(
     tabs.some((t) => t.id === initialTab) ? initialTab! : "bookmark"
   )
@@ -85,8 +87,8 @@ function WorkWorkspaceBody({
             onClick={() => chooseTab("bookmark")}
           >
             <BookmarkIcon size={19} aria-hidden="true" />
-            {formatBookmark(bookmark)}
-            <span> · Без спойлеров</span>
+            {watched ? "Фильм просмотрен" : formatBookmark(bookmark)}
+            {!watched && <span> · Без спойлеров</span>}
           </button>
         </div>
       </header>
@@ -153,7 +155,7 @@ function WorkWorkspaceBody({
         </div>
         <footer className="world-path">
           <BookOpen aria-hidden="true" />
-          <span>{formatBookmark(bookmark)}</span>
+          <span>{watched ? "Фильм просмотрен" : formatBookmark(bookmark)}</span>
           <span className="world-path-line" />
           <button onClick={() => chooseTab("bookmark")}>
             Изменить закладку

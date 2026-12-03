@@ -3,6 +3,7 @@ import type { Work } from "@/lib/types"
 export const works: Work[] = [
   {
     id: "harry-potter-film",
+    durationMinutes: 152,
     kind: "film",
     title: "Гарри Поттер и философский камень",
     author: "Крис Коламбус",

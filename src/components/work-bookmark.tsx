@@ -1,14 +1,14 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
-import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
+import { FilmBookmark } from "./film-bookmark"
 
 function episodeKey(season: number, episode: number) {
   return `${season}-${episode}`
@@ -23,7 +23,7 @@ export function WorkBookmark({ work }: { work: Work }) {
   const { getProgress, setBookmark } = useStore()
   const { ready, payload } = useWorkWorld()
   const progress = getProgress(work.id)
-  const [draft, setDraft] = useState<Bookmark>(() => progress.bookmark)
+  const draft = progress.bookmark
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
   const chapterGuides = payload?.chapterGuides ?? []
@@ -34,10 +34,6 @@ export function WorkBookmark({ work }: { work: Work }) {
     : 0
   const episodeCount = episodeGuides.length
 
-  useEffect(() => {
-    setDraft(getProgress(work.id).bookmark)
-  }, [work.id, getProgress, progress.bookmark])
-
   async function save(patch: Bookmark) {
     setSaving(true)
     setSaveError(null)
@@ -47,10 +43,11 @@ export function WorkBookmark({ work }: { work: Work }) {
       setSaving(false)
       return
     }
-    setDraft(synced.bookmark)
     setBookmark(work.id, synced.bookmark)
     setSaving(false)
   }
+
+  if (work.kind === "film") return <FilmBookmark work={work} />
 
   if (!ready && work.hasWorld) {
     return (
@@ -399,31 +396,6 @@ export function WorkBookmark({ work }: { work: Work }) {
               }}
             />
           </div>
-        </div>
-      )}
-
-      {work.kind === "film" && (
-        <div className="space-y-3">
-          <label className="block text-sm text-[#d7cbb6]">
-            Момент (секунды от начала)
-          </label>
-          <Input
-            type="number"
-            min={0}
-            className="border-white/10 bg-black/20 text-[#f4efe4]"
-            value={draft.kind === "timecode" ? draft.seconds : 0}
-            onChange={(e) => {
-              const seconds = Math.max(0, Number(e.target.value))
-              void save({
-                kind: "timecode",
-                seconds,
-                label:
-                  seconds > 0
-                    ? `На ${formatBookmark({ kind: "timecode", seconds, label: "" })}`
-                    : "Начало",
-              })
-            }}
-          />
         </div>
       )}
 
