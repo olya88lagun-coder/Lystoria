@@ -11,7 +11,7 @@ it("separates available works from upcoming titles and exposes honest card depth
   const html = renderCatalog()
   expect(html).toContain('aria-label="Поиск по названию или автору"')
   expect(html).toContain("Сталкер")
-  expect(html).toContain("Базовая карточка")
+  expect(html).toContain("Путеводитель, закладка и заметки — бесплатно")
   expect(html).toContain("Личные заметки")
   expect(html.indexOf("Доступные истории")).toBeLessThan(html.indexOf("Сталкер"))
   expect(html.indexOf("Готовим к публикации")).toBeLessThan(html.indexOf("Игра престолов"))

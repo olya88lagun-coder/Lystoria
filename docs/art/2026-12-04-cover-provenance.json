@@ -1,0 +1,101 @@
+{
+  "tool": "built-in image_gen.imagegen",
+  "date": "2026-12-04",
+  "assets": [
+    {
+      "id": "pride-and-prejudice",
+      "originalFile": "C:/Users/olya8/.codex/generated_images/01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf/exec-10cc56be-943e-4ddc-8bca-14754e6396db.png",
+      "savedFile": "content/media/brand/covers/pride-and-prejudice.webp"
+    },
+    {
+      "id": "crime-and-punishment",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-76ed7a0d-acb7-4e83-811a-7069b78d7ff7.png",
+      "savedFile": "content/media/brand/covers/crime-and-punishment.webp"
+    },
+    {
+      "id": "eugene-onegin",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-491ccb05-e995-4a90-bc91-7c6dff2b490f.png",
+      "savedFile": "content/media/brand/covers/eugene-onegin.webp"
+    },
+    {
+      "id": "jane-eyre",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-e8e4dd4a-4705-4fab-b8ac-3b2e97ff691b.png",
+      "savedFile": "content/media/brand/covers/jane-eyre.webp"
+    },
+    {
+      "id": "nineteen-eighty-four",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-2232c62d-bea1-4e0e-986a-4f3545dd4c24.png",
+      "savedFile": "content/media/brand/covers/nineteen-eighty-four.webp"
+    },
+    {
+      "id": "harry-potter-book",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-cd118362-96e0-4cd8-a77b-6d3a9050c1e8.png",
+      "savedFile": "content/media/brand/covers/harry-potter-book.webp"
+    },
+    {
+      "id": "the-prestige",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-95764be7-b33b-4b1b-ab93-9c3f69f4f6d8.png",
+      "savedFile": "content/media/brand/covers/the-prestige.webp"
+    },
+    {
+      "id": "shutter-island",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-b354c701-1659-4411-8f26-389bf22b35cf.png",
+      "savedFile": "content/media/brand/covers/shutter-island.webp"
+    },
+    {
+      "id": "shawshank-redemption",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-2782b34a-f2ff-471d-a49b-87fbf97823c7.png",
+      "savedFile": "content/media/brand/covers/shawshank-redemption.webp"
+    },
+    {
+      "id": "truman-show",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-0c865522-2d4a-4d69-9b5d-bcaeaa3ba2a1.png",
+      "savedFile": "content/media/brand/covers/truman-show.webp"
+    },
+    {
+      "id": "arrival",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-cb58e355-3eaf-4285-b01c-b9d2f8e3a9a6.png",
+      "savedFile": "content/media/brand/covers/arrival.webp"
+    },
+    {
+      "id": "dead-poets-society",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-e4d12be5-a67e-4646-9a5c-2d37773928b2.png",
+      "savedFile": "content/media/brand/covers/dead-poets-society.webp"
+    },
+    {
+      "id": "severance",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-cad71f69-0726-4ace-a3cf-980d87d0b7c0.png",
+      "savedFile": "content/media/brand/covers/severance.webp"
+    },
+    {
+      "id": "dark",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-b0d4aa6e-2fbd-47d2-9ed8-5e92d9ea115a.png",
+      "savedFile": "content/media/brand/covers/dark.webp"
+    },
+    {
+      "id": "flowers-for-algernon",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-a33d6f46-e144-47a0-a7b3-887a91bff3b1.png",
+      "savedFile": "content/media/brand/covers/flowers-for-algernon.webp"
+    },
+    {
+      "id": "interstellar",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-02018804-8dde-4ec7-bea3-1e86d329448a.png",
+      "savedFile": "content/media/brand/covers/interstellar.webp"
+    },
+    {
+      "id": "inception",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-8cd3bd9a-1e0b-45a3-a8fb-997797700ac9.png",
+      "savedFile": "content/media/brand/covers/inception.webp"
+    },
+    {
+      "id": "sherlock",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-1faf0dcc-f7d9-4fab-afc3-de847d838ed6.png",
+      "savedFile": "content/media/brand/covers/sherlock.webp"
+    },
+    {
+      "id": "stalker",
+      "originalFile": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-b8d15007-97f8-4ad2-b2cf-24e24bbdb176.png",
+      "savedFile": "content/media/brand/covers/stalker.webp"
+    }
+  ]
+}

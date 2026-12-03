@@ -7,9 +7,9 @@ import { catalogEntries } from "@/lib/catalog"
 import { getWork } from "@/lib/works"
 
 const formats = [
-  { kind: "book", href: "/catalog/books", title: "Книги", description: "От первой главы до мыслей после последней страницы.", Icon: BookOpen },
-  { kind: "film", href: "/catalog/films", title: "Фильмы", description: "Герои, детали и вопросы, которые остаются после титров.", Icon: Clapperboard },
-  { kind: "series", href: "/catalog/series", title: "Сериалы", description: "Держите нить событий — от серии к серии.", Icon: Tv },
+  { kind: "book", href: "/catalog/books", title: "Книги", description: "От первой главы до мыслей после последней страницы.", workId: "master-and-margarita", Icon: BookOpen },
+  { kind: "film", href: "/catalog/films", title: "Фильмы", description: "Герои, детали и вопросы, которые остаются после титров.", workId: "harry-potter-film", Icon: Clapperboard },
+  { kind: "series", href: "/catalog/series", title: "Сериалы", description: "Держите нить событий — от серии к серии.", workId: "friends", Icon: Tv },
 ] as const
 
 export function HomeLanding() {
@@ -36,10 +36,11 @@ export function HomeLanding() {
         <section className="landing-formats" aria-labelledby="formats-title">
           <div className="landing-section-heading"><div><p className="story-kicker">Каталог Листории</p><h2 id="formats-title">С какой истории начнём?</h2></div><Link href="/catalog" className="story-text-link">Весь каталог</Link></div>
           <div className="landing-format-list">
-            {formats.map(({ kind, href, title, description, Icon }) => <Link href={href} className="landing-format" key={kind}>
+            {formats.map(({ kind, href, title, description, workId, Icon }) => <Link href={href} className="landing-format" key={kind}>
               <div className="landing-format-top"><Icon size={28} strokeWidth={1.4} aria-hidden="true" /><ArrowUpRight size={20} aria-hidden="true" /></div>
               <h3>{title}</h3><p>{description}</p>
               <span>{available.filter(entry => entry.kind === kind).length} в каталоге</span>
+              <div className="landing-format-cover" aria-hidden="true"><BookCover title={getWork(workId)!.title} coverSrc={getWork(workId)!.coverSrc} tone={getWork(workId)!.coverTone ?? ""} compact /></div>
             </Link>)}
           </div>
           <p className="landing-small-print">Библиотека растёт постепенно. Для каждой истории мы указываем, какие материалы уже подготовлены.</p>

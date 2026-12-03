@@ -11,6 +11,8 @@ import { WorkCompanion } from "./work-companion"
 import { WorkConfusion } from "./work-confusion"
 import { WorkDiary } from "./work-diary"
 import { WorkDossier } from "./work-dossier"
+import { WorkGuide } from "./work-guide"
+import { getStoryGuide } from "@/lib/story-guides"
 import { WorldAccessGate } from "./world-access-gate"
 import { useAccess } from "@/lib/access-context"
 import { formatBookmark } from "@/lib/bookmark"
@@ -20,6 +22,7 @@ import type { Work } from "@/lib/types"
 import { WorkWorldProvider, useWorkWorld } from "@/lib/work-world-context"
 
 const tabs = [
+  { id: "guide", label: "Путеводитель", depth: false },
   { id: "bookmark", label: "Закладка", depth: false },
   { id: "companion", label: "Обсудить", depth: false },
   { id: "cast", label: "Герои", depth: true },
@@ -42,13 +45,15 @@ function WorkWorkspaceBody({
   const progress = getProgress(work.id)
   const bookmark = progress.bookmark
   const watched = work.kind === "film" && progress.status === "finished"
+  const guide = getStoryGuide(work.id)
+  const availableTabs = tabs.filter(item => item.id === "guide" ? Boolean(guide) : !item.depth || work.hasWorld)
   const [tab, setTab] = useState<string>(
-    tabs.some((t) => t.id === initialTab) ? initialTab! : "bookmark"
+    availableTabs.some((t) => t.id === initialTab) ? initialTab! : guide ? "guide" : "bookmark"
   )
   const depthOpen = canAccessDepth(work.id)
   const background =
     mediaUrl(work.headerSrc) ?? mediaUrl(payload?.atmosphere?.imageSrc)
-  const openTab = tabs.find((t) => t.id === tab)!
+  const openTab = availableTabs.find((t) => t.id === tab)!
   function chooseTab(id: string) {
     setTab(id)
     const url = new URL(window.location.href)
@@ -82,13 +87,14 @@ function WorkWorkspaceBody({
             {work.author}
           </p>
           <h1>{work.title}</h1>
+          {guide && <p className="world-guide-meta">{work.year} · {work.genre} · Бесплатный путеводитель</p>}
           <button
             className="bookmark-badge"
             onClick={() => chooseTab("bookmark")}
           >
             <BookmarkIcon size={19} aria-hidden="true" />
             {watched ? "Фильм просмотрен" : formatBookmark(bookmark)}
-            {!watched && <span> · Без спойлеров</span>}
+            {!watched && work.hasWorld && <span> · Без спойлеров</span>}
           </button>
         </div>
       </header>
@@ -99,7 +105,7 @@ function WorkWorkspaceBody({
           </p>
         )}
         <nav className="world-tabs" aria-label="Разделы произведения">
-          {tabs.map((item) => (
+          {availableTabs.map((item) => (
             <button
               key={item.id}
               aria-pressed={tab === item.id}
@@ -109,12 +115,12 @@ function WorkWorkspaceBody({
             </button>
           ))}
         </nav>
-        {!ready && (
+        {work.hasWorld && !ready && (
           <p className="story-notice" role="status">
             Открываем страницы этого мира…
           </p>
         )}
-        {ready && error && (
+        {ready && error && tab !== "guide" && (
           <div className="story-notice" role="alert">
             <p>{error}</p>
             <button onClick={() => void refresh()} className="story-text-link">
@@ -131,6 +137,7 @@ function WorkWorkspaceBody({
             <WorldAccessGate title={openTab.label} />
           ) : (
             <>
+              {tab === "guide" && guide && <WorkGuide guide={guide} onWrite={() => chooseTab("diary")} />}
               {tab === "bookmark" && <WorkBookmark work={work} />}
               {tab === "companion" && (
                 <WorkCompanion work={work} bookmark={bookmark} />

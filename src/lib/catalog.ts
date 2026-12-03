@@ -1,5 +1,6 @@
 import type { WorkKind } from "@/lib/types"
 import { works } from "@/lib/works"
+import { getStoryGuide } from "@/lib/story-guides"
 
 /** Public catalog metadata only; never import private world payloads here. */
 export type CatalogEntry = {
@@ -71,14 +72,14 @@ export function catalogEntries(): CatalogEntry[] {
         title: work.title,
         author: work.author,
         year: work.year,
-        blurb: publicDetails[work.id]?.blurb ?? "Сохраните закладку и свои впечатления об истории.",
+        blurb: publicDetails[work.id]?.blurb ?? work.synopsis ?? "Сохраните закладку и свои впечатления об истории.",
         genre: work.genre,
-        mood: publicDetails[work.id]?.mood,
-        coverage: publicDetails[work.id]?.coverage,
-        level: work.hasWorld ? "world" : "card",
+        mood: publicDetails[work.id]?.mood ?? getStoryGuide(work.id)?.mood,
+        coverage: publicDetails[work.id]?.coverage ?? getStoryGuide(work.id)?.coverage,
+        level: work.hasWorld ? "world" : getStoryGuide(work.id) ? "guide" : "card",
         materials: work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
-          : ["Закладка", "Личные заметки"],
+          : getStoryGuide(work.id) ? ["Герои завязки", "Темы и вопросы", "Закладка", "Личные заметки"] : ["Закладка", "Личные заметки"],
         coverTone: work.coverTone ?? "from-[#1a3328] to-[#10241c]",
         coverSrc: work.coverSrc,
         status: "live",

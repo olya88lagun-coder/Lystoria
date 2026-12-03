@@ -1,4 +1,5 @@
 import type { Bookmark } from "./types"
+import { getWork } from "./works"
 
 const chapters: Record<string, number> = {
   "master-and-margarita": 32,
@@ -8,9 +9,6 @@ const chapters: Record<string, number> = {
 const seasons: Record<string, number[]> = {
   friends: [24, 24, 25, 24],
   chernobyl: [5],
-}
-const films: Record<string, number> = {
-  "harry-potter-film": 152 * 60,
 }
 
 /** Public structural metadata; story guides remain on the server. */
@@ -28,7 +26,7 @@ export function readingProgress(workId: string, bookmark: Bookmark) {
     total = counts.reduce((a, b) => a + b, 0)
   } else if (bookmark.kind === "timecode") {
     current = bookmark.seconds
-    total = films[workId] ?? 0
+    total = (getWork(workId)?.durationMinutes ?? 0) * 60
   }
   return {
     current,

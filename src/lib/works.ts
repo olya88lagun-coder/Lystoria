@@ -2,6 +2,114 @@ import type { Work } from "@/lib/types"
 
 export const works: Work[] = [
   {
+    id: "crime-and-punishment", kind: "book", title: "Преступление и наказание", coverSrc: "/brand/covers/crime-and-punishment.webp",
+    author: "Фёдор Достоевский", year: 1866, country: "Россия", genre: "Психологический роман",
+    coverTone: "from-[#302723] via-[#685345] to-[#bba17e]",
+    synopsis: "Петербург, бедность и мучительная идея Родиона Раскольникова. Роман о совести, самооправдании и отношении к другому человеку.", hasWorld: false,
+  },
+  {
+    id: "eugene-onegin", kind: "book", title: "Евгений Онегин", coverSrc: "/brand/covers/eugene-onegin.webp",
+    author: "Александр Пушкин", year: 1833, country: "Россия", genre: "Роман в стихах",
+    coverTone: "from-[#18333d] via-[#46606b] to-[#b5ad8f]",
+    synopsis: "Светские привычки, деревенская жизнь и поиски близости. Роман в стихах, где голос рассказчика не менее важен, чем судьбы героев.", hasWorld: false,
+  },
+  {
+    id: "jane-eyre", kind: "book", title: "Джейн Эйр", coverSrc: "/brand/covers/jane-eyre.webp",
+    author: "Шарлотта Бронте", year: 1847, country: "Великобритания", genre: "Роман взросления",
+    coverTone: "from-[#34283b] via-[#6a5663] to-[#bda391]",
+    synopsis: "История взросления сироты, которая учится отстаивать достоинство и искать своё место в мире.", hasWorld: false,
+  },
+  {
+    id: "nineteen-eighty-four", kind: "book", title: "1984", coverSrc: "/brand/covers/nineteen-eighty-four.webp",
+    author: "Джордж Оруэлл", year: 1949, country: "Великобритания", genre: "Антиутопия",
+    coverTone: "from-[#27292c] via-[#65514b] to-[#b88b71]",
+    synopsis: "Уинстон Смит живёт в обществе тотального надзора. Язык, память и повседневные привычки становятся вопросами личной свободы.", hasWorld: false,
+  },
+  {
+    id: "harry-potter-book", kind: "book", title: "Гарри Поттер и философский камень", coverSrc: "/brand/covers/harry-potter-book.webp",
+    author: "Дж. К. Роулинг", year: 1997, country: "Великобритания", genre: "Фэнтези",
+    coverTone: "from-[#302435] via-[#73513d] to-[#d0ac65]",
+    synopsis: "Первая книга: Гарри узнаёт о волшебном мире и начинает искать в нём друзей и своё место. Материалы по роману отделены от фильма.", hasWorld: false,
+  },
+  {
+    id: "the-prestige", kind: "film", title: "Престиж", coverSrc: "/brand/covers/the-prestige.webp",
+    author: "Кристофер Нолан", year: 2006, durationMinutes: 130, country: "США / Великобритания", genre: "Драматический триллер",
+    coverTone: "from-[#252438] via-[#59465d] to-[#ae966b]",
+    synopsis: "Два иллюзиониста соперничают за внимание публики. История о мастерстве, одержимости и цене чужого признания.", hasWorld: false,
+  },
+  {
+    id: "shutter-island", kind: "film", title: "Остров проклятых", coverSrc: "/brand/covers/shutter-island.webp",
+    author: "Мартин Скорсезе", year: 2010, durationMinutes: 138, country: "США", genre: "Психологический триллер",
+    coverTone: "from-[#1e3037] via-[#4b6064] to-[#a6a58d]",
+    synopsis: "Федеральный маршал приезжает в изолированную лечебницу расследовать исчезновение пациентки. Наблюдения и догадки всё труднее разделить.", hasWorld: false,
+  },
+  {
+    id: "shawshank-redemption", kind: "film", title: "Побег из Шоушенка", coverSrc: "/brand/covers/shawshank-redemption.webp",
+    author: "Фрэнк Дарабонт", year: 1994, durationMinutes: 142, country: "США", genre: "Драма",
+    coverTone: "from-[#273d3e] via-[#5d7471] to-[#c4b48c]",
+    synopsis: "Энди Дюфрейн оказывается в тюрьме Шоушенк. Повседневная жизнь заключённых становится разговором о надежде, дружбе и достоинстве.", hasWorld: false,
+  },
+  {
+    id: "truman-show", kind: "film", title: "Шоу Трумана", coverSrc: "/brand/covers/truman-show.webp",
+    author: "Питер Уир", year: 1998, durationMinutes: 104, country: "США", genre: "Сатирическая драма",
+    coverTone: "from-[#244448] via-[#648985] to-[#d0c39a]",
+    synopsis: "Привычный мир Трумана выглядит безупречно. Небольшие несоответствия заставляют присмотреться к тому, как устроена эта повседневность.", hasWorld: false,
+  },
+  {
+    id: "arrival", kind: "film", title: "Прибытие", coverSrc: "/brand/covers/arrival.webp",
+    author: "Дени Вильнёв", year: 2016, durationMinutes: 116, country: "США", genre: "Научная фантастика",
+    coverTone: "from-[#303c3e] via-[#6d7974] to-[#bcb798]",
+    synopsis: "После появления загадочных кораблей лингвист Луиза Бэнкс ищет способ установить контакт. История о языке, доверии и понимании.", hasWorld: false,
+  },
+  {
+    id: "dead-poets-society", kind: "film", title: "Общество мёртвых поэтов", coverSrc: "/brand/covers/dead-poets-society.webp",
+    author: "Питер Уир", year: 1989, durationMinutes: 129, country: "США", genre: "Драма взросления",
+    coverTone: "from-[#352a27] via-[#795744] to-[#c7a976]",
+    synopsis: "Новый преподаватель литературы предлагает ученикам строгой школы услышать собственный голос. Вдохновение сталкивается с ожиданиями взрослых.", hasWorld: false,
+  },
+  {
+    id: "severance", kind: "series", title: "Разделение", coverSrc: "/brand/covers/severance.webp",
+    author: "Дэн Эриксон", year: 2022, country: "США", genre: "Фантастический триллер",
+    coverTone: "from-[#173b3b] via-[#507d78] to-[#a9c3b5]",
+    synopsis: "Сотрудники Lumon разделяют воспоминания о работе и личной жизни. Офисный порядок превращается в вопрос о памяти, согласии и личности.", hasWorld: false,
+  },
+  {
+    id: "dark", kind: "series", title: "Тьма", coverSrc: "/brand/covers/dark.webp",
+    author: "Баран бо Одар, Янтье Фризе", year: 2017, country: "Германия", genre: "Мистический триллер",
+    coverTone: "from-[#1c3028] via-[#4a6250] to-[#b2a562]",
+    synopsis: "Исчезновение ребёнка нарушает спокойствие Виндена. Тайны нескольких семей требуют внимания к именам, датам и деталям.", hasWorld: false,
+  },
+  {
+    id: "pride-and-prejudice", kind: "book", title: "Гордость и предубеждение", coverSrc: "/brand/covers/pride-and-prejudice.webp",
+    author: "Джейн Остин", year: 1813, country: "Великобритания", genre: "Роман о любви",
+    coverTone: "from-[#213e36] via-[#56705b] to-[#c6ac75]",
+    synopsis: "Пять сестёр Беннет, первые впечатления и выбор между чувствами и ожиданиями общества.", hasWorld: false,
+  },
+  {
+    id: "flowers-for-algernon", kind: "book", title: "Цветы для Элджернона", coverSrc: "/brand/covers/flowers-for-algernon.webp",
+    author: "Дэниел Киз", year: 1966, country: "США", genre: "Психологическая фантастика",
+    coverTone: "from-[#302b45] via-[#665472] to-[#c5a9aa]",
+    synopsis: "Роман в записях Чарли Гордона: желание учиться, научный эксперимент и вопрос о человеческом достоинстве.", hasWorld: false,
+  },
+  {
+    id: "interstellar", kind: "film", title: "Интерстеллар", coverSrc: "/brand/covers/interstellar.webp",
+    author: "Кристофер Нолан", year: 2014, durationMinutes: 168, country: "США / Великобритания", genre: "Научная фантастика",
+    coverTone: "from-[#101f32] via-[#3c5267] to-[#c5a471]",
+    synopsis: "Космическая экспедиция и семейная история о времени, ответственности и будущем человечества.", hasWorld: false,
+  },
+  {
+    id: "inception", kind: "film", title: "Начало", coverSrc: "/brand/covers/inception.webp",
+    author: "Кристофер Нолан", year: 2010, durationMinutes: 148, country: "США / Великобритания", genre: "Фантастический триллер",
+    coverTone: "from-[#142d35] via-[#3e6971] to-[#b98660]",
+    synopsis: "Задание в мире сновидений, где чужая идея может стать собственной уверенностью.", hasWorld: false,
+  },
+  {
+    id: "sherlock", kind: "series", title: "Шерлок", coverSrc: "/brand/covers/sherlock.webp",
+    author: "Стивен Моффат, Марк Гэтисс", year: 2010, country: "Великобритания", genre: "Детектив",
+    coverTone: "from-[#202c29] via-[#48534b] to-[#ad9266]",
+    synopsis: "Сериал BBC: Холмс и Ватсон в современном Лондоне. Наблюдения, версии и дружба двух непохожих людей.", hasWorld: false,
+  },
+  {
     id: "harry-potter-film",
     durationMinutes: 152,
     kind: "film",
@@ -34,6 +142,8 @@ export const works: Work[] = [
   },
   {
     id: "stalker",
+    coverSrc: "/brand/covers/stalker.webp",
+    durationMinutes: 163,
     kind: "film",
     title: "Сталкер",
     author: "Андрей Тарковский",
@@ -41,7 +151,7 @@ export const works: Work[] = [
     country: "СССР",
     genre: "Научная фантастика",
     coverTone: "from-[#2c2416] via-[#4a5c3a] to-[#8b7355]",
-    synopsis: "Трое идут в Зону. Тонкий слой на полке — мир без курируемого атласа.",
+    synopsis: "Проводник ведёт Писателя и Профессора в Зону. Вводный путеводитель помогает присмотреться к доверию, желаниям и ритму путешествия.",
     hasWorld: false,
   },
   {
