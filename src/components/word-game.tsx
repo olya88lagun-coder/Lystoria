@@ -259,7 +259,7 @@ export function WordGame() {
           {burst && <div className="word-spark-burst" aria-hidden="true" />}
         </div>
 
-        {mode === "daily" && dailyDone && progress ? (
+        {mode === "daily" && dailyDone ? (
           <div className="word-game-card daily-finish word-enter">
             <p className="story-kicker">Шестёрка закрыта</p>
             <h2 className="daily-finish-title">До завтра</h2>
