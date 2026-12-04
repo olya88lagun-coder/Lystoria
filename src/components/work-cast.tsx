@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { LockKeyhole, MessageCircle } from "lucide-react"
 import { CharacterPortraitImage } from "./character-portrait"
 import { buildCastGraph } from "@/lib/cast-graph"
@@ -13,15 +13,22 @@ export function WorkCast({
   work,
   bookmark,
   onDiscuss,
+  initialCharacterId,
 }: {
   work: Work
   bookmark: Bookmark
   onDiscuss?: () => void
+  initialCharacterId?: string
 }) {
   const { ready, error, payload } = useWorkWorld()
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initialCharacterId ?? null)
   const largeCards = work.id === "master-and-margarita"
   const detailRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!initialCharacterId) return
+    detailRef.current?.scrollIntoView({ block: "start" })
+    detailRef.current?.focus({ preventScroll: true })
+  }, [initialCharacterId])
   function selectCharacter(id: string) {
     setSelectedId(id)
     if (largeCards) requestAnimationFrame(() => {

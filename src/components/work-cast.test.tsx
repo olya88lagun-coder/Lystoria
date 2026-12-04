@@ -9,10 +9,10 @@ const state = vi.hoisted(() => ({ payload: null as unknown }))
 vi.mock("@/lib/work-world-context", () => ({
   useWorkWorld: () => ({ ready: true, error: null, payload: state.payload }),
 }))
-function render(index: number, id = "master-and-margarita") {
+function render(index: number, id = "master-and-margarita", initialCharacterId?: string) {
   const bookmark = { kind: "chapter" as const, index, label: `Глава ${index}` }
   state.payload = buildWorldPayload(id, bookmark, { [id]: { access: "owned", source: "test" } })
-  return renderToStaticMarkup(<WorkCast work={getWork(id)!} bookmark={bookmark} />)
+  return renderToStaticMarkup(<WorkCast work={getWork(id)!} bookmark={bookmark} initialCharacterId={initialCharacterId} />)
 }
 it("shows the early gallery without future identities or duplicate detail panels", () => {
   const html = render(1)
@@ -38,4 +38,10 @@ it("retains the existing presentation in other worlds", () => {
   const html = render(1, "little-prince")
   expect(html).not.toContain("cast-world-gallery")
   expect(html).toContain("cast-character-panel")
+})
+it("selects a known character from the atlas and falls back safely for a future one", () => {
+  expect(render(1, "master-and-margarita", "berlioz")).toContain('aria-label="Герой: Берлиоз"')
+  const early = render(1, "master-and-margarita", "margarita")
+  expect(early).toContain('aria-label="Герой: Воланд"')
+  expect(early).not.toContain("margarita-v2.jpg")
 })

@@ -120,6 +120,9 @@ export type Place = {
 export type TimelineEvent = {
   id: string
   label: string
+  /** Curated scene references, filtered to the reader's boundary on the server. */
+  placeIds?: string[]
+  characterIds?: string[]
   axis?: string
   unlockedAt: Bookmark
 }
