@@ -17,7 +17,7 @@
 - [x] Hide future chapter titles as well as hints, retaining chapter numbers and server canonical normalization.
 - [x] Correct inaccurate chapter labels/hints and appearance briefs. Expand prepared explanations and discussion questions through chapter 32; keep interpretations explicitly framed.
 - [x] Replace the exemplar workspace with the approved four-section layout, persistent progress, local TXT search and existing notes/status/rating. Show only hints already present in the safe payload.
-- [ ] Run relevant tests, full suite, TypeScript/build and local desktop/mobile UI checks. Write prioritized illustration backlog and QA results.
+- [x] Run relevant tests, full suite, TypeScript/build and local desktop/mobile UI checks. Write prioritized illustration backlog and QA results.
 
 ## Review focus
 - A bookmark means the last chapter already read, including that chapter's events.
