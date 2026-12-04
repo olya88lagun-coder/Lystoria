@@ -39,6 +39,14 @@ describe("localAiReply", () => {
     expect(reply).toMatch(/Иешуа — учитель/)
     expect(reply).not.toMatch(/Патриарших/)
   })
+
+  it("does not treat a shared Pilate token as the Moscow/Pilate confusion node", () => {
+    const reply = localAiReply("companion", "А кто такой Пилат?", ctx(), [
+      { role: "user", content: "Как связаны Москва и Пилат?" },
+    ])
+    expect(reply).toMatch(/Пилат — прокуратор/)
+    expect(reply).not.toMatch(/Воланд рассказывает историю Пилата/)
+  })
   it("does not pick the Moscow/Pilate topic on a shared place name alone", () => {
     expect(
       localAiReply("companion", "Почему Москва боится любви?", ctx())
@@ -61,6 +69,39 @@ describe("localAiReply", () => {
     expect(reply).not.toMatch(/не смешивайте|что вы додумали/)
     expect(reply).toMatch(/разными глазами/)
     expect(reply.toLowerCase()).not.toMatch(/арман|знаящий/)
+  })
+
+  it("answers Woland chip with trailing words from the confusion node", () => {
+    const reply = localAiReply(
+      "companion",
+      "Кто такой Воланд на этом этапе?",
+      ctx({
+        bookmarkLabel: "Глава 1. Никогда не разговаривайте с неизвестными",
+      })
+    )
+    expect(reply).toMatch(/разн.*глаз|иностранн|профессор/i)
+    expect(reply).not.toMatch(/нет подробного ответа/)
+  })
+
+  it("answers Berlioz confidence from a prepared chapter-one node", () => {
+    const reply = localAiReply(
+      "companion",
+      "Почему Берлиоз так уверен в себе?",
+      ctx({
+        bookmarkLabel: "Глава 1. Никогда не разговаривайте с неизвестными",
+        confusionNodes: [
+          {
+            title: "Почему Берлиоз так уверен в себе?",
+            summary:
+              "Берлиоз говорит как образованный редактор: для него евангельский Иисус — легенда, а не историческое лицо, и он уверенно поправляет Ивана.",
+            discussionQuestion:
+              "Тебе его уверенность кажется силой мысли или привычкой не сомневаться?",
+          },
+        ],
+      })
+    )
+    expect(reply).toMatch(/редактор|Иисус|Иван/i)
+    expect(reply).not.toMatch(/нет достаточно точного ответа|нет подробного ответа/)
   })
 
   it("suggests open topics when refusing spoilers", () => {

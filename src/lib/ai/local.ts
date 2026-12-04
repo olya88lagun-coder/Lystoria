@@ -44,6 +44,12 @@ function matchTopic(message: string, ctx: AiContext) {
       const alias =
         (/графит|взорв/i.test(message) && /взорв/i.test(node.title)) ||
         (/ликвидатор|зачист/i.test(message) && /зачист/i.test(node.title))
+      // Chip variants like «Кто такой Воланд на этом этапе?» share one strong title token.
+      const singleProper =
+        matches === 1 &&
+        title.length === 1 &&
+        (title[0]?.length ?? 0) >= 5 &&
+        query.includes(title[0]!)
       return {
         node,
         score: exact
@@ -52,7 +58,9 @@ function matchTopic(message: string, ctx: AiContext) {
             ? 10
             : matches >= 2
               ? matches / Math.max(title.length, query.length)
-              : 0,
+              : singleProper
+                ? 0.5
+                : 0,
       }
     })
     .sort((a, b) => b.score - a.score)
