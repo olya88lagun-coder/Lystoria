@@ -1,3 +1,4 @@
+import { littlePrinceTopics } from "./little-prince-topics"
 import type { Bookmark, World } from "@/lib/types"
 
 const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
@@ -26,6 +27,7 @@ export const littlePrinceWorld: World = {
   silhouetteSrc: LITTLE_PRINCE_SILHOUETTE_SRC,
   placeFogSrc: "/atmospheres/little-prince.jpg",
   layerLabels: {
+    memory: "Воспоминания",
     sahara: "Сахара",
     asteroids: "Астероиды",
     earth: "Земля",
@@ -69,7 +71,7 @@ export const littlePrinceWorld: World = {
     {
       index: 8,
       label: "Глава 8. Роза",
-      hint: "Роза с шипами, тщеславием и хрупкостью — и уход принца с Б-612.",
+      hint: "Рассказ о появлении цветка: красота, просьбы и слова, которые принц принимает слишком близко к сердцу.",
     },
     {
       index: 9,
@@ -99,7 +101,7 @@ export const littlePrinceWorld: World = {
     {
       index: 14,
       label: "Глава 14. Фонарщик",
-      hint: "Единственный, кого принц мог бы подружить: верность на бессмысленно быстрой планете.",
+      hint: "Фонарщик занят не только собой: принц уважает его труд, хотя распоряжение стало почти невыполнимым.",
     },
     {
       index: 15,
@@ -129,7 +131,7 @@ export const littlePrinceWorld: World = {
     {
       index: 20,
       label: "Глава 20. Сад роз",
-      hint: "Сад одинаковых роз: удар по exclusivity его единственной розы.",
+      hint: "Сад роз заставляет принца усомниться в неповторимости своего цветка.",
     },
     {
       index: 21,
@@ -149,7 +151,7 @@ export const littlePrinceWorld: World = {
     {
       index: 24,
       label: "Глава 24. Колодец",
-      hint: "Поиск воды с лётчиком: колодец в пустыне и смех, который звучит как звезда.",
+      hint: "Лётчик и принц идут искать воду. К рассвету они находят колодец.",
     },
     {
       index: 25,
@@ -184,7 +186,7 @@ export const littlePrinceWorld: World = {
     {
       id: "prince",
       name: "Маленький принц",
-      role: "путешественник с Б-612",
+      role: "необычный собеседник лётчика",
       unlockedAt: ch(2),
       portrait: {
         description:
@@ -322,7 +324,7 @@ export const littlePrinceWorld: World = {
     {
       from: "prince",
       to: "rose",
-      relation: "любит и уходит",
+      relation: "заботится о цветке",
       unlockedAt: ch(8),
     },
     {
@@ -367,7 +369,7 @@ export const littlePrinceWorld: World = {
       id: "desert",
       name: "Сахара",
       note: "Пески, где ломается мотор и начинается разговор.",
-      unlockedAt: ch(1),
+      unlockedAt: ch(2),
       layer: "sahara",
       map: { x: 28, y: 72 },
       imageSrc: placeImage("desert"),
@@ -375,8 +377,8 @@ export const littlePrinceWorld: World = {
     {
       id: "b612",
       name: "Астероид Б-612",
-      note: "Три вулкана, баобабы и одна роза.",
-      unlockedAt: ch(4),
+      note: "Маленький дом принца: три вулкана, ростки баобабов и цветок, о котором нужно заботиться.",
+      unlockedAt: ch(9),
       layer: "asteroids",
       map: { x: 72, y: 22 },
       imageSrc: placeImage("b612"),
@@ -393,7 +395,7 @@ export const littlePrinceWorld: World = {
     {
       id: "rose-garden",
       name: "Сад роз",
-      note: "Пять тысяч одинаковых роз — удар по exclusivity.",
+      note: "Множество похожих цветов заставляет принца задуматься о своей розе.",
       unlockedAt: ch(20),
       layer: "earth",
       map: { x: 42, y: 48 },
@@ -411,7 +413,7 @@ export const littlePrinceWorld: World = {
     {
       id: "well",
       name: "Колодец",
-      note: "Вода в пустыне, найденная трудом и дружбой.",
+      note: "Колодец, к которому лётчик и принц выходят к рассвету после ночного пути.",
       unlockedAt: ch(24),
       layer: "sahara",
       map: { x: 36, y: 64 },
@@ -421,76 +423,115 @@ export const littlePrinceWorld: World = {
   timeline: [
     {
       id: "drawing",
+      placeIds: [],
+      characterIds: ["pilot"],
       label: "Рисунок удава и непонимание взрослых",
-      axis: "память",
+      axis: "memory",
       unlockedAt: ch(1),
     },
     {
       id: "crash",
-      label: "Посадка в Сахаре",
-      axis: "сахара",
+      placeIds: ["desert"],
+      characterIds: ["pilot","prince"],
+      label: "После вынужденной посадки лётчик встречает принца в Сахаре",
+      axis: "sahara",
       unlockedAt: ch(2),
     },
+    { id: "small-planet", label: "Принц задаёт вопросы о самолёте и рассказывает о своём маленьком доме", axis: "sahara", placeIds: ["desert"], characterIds: ["pilot", "prince"], unlockedAt: ch(3) },
     {
       id: "b612-named",
+      placeIds: ["b612"],
+      characterIds: ["prince"],
       label: "Планета названа Б-612",
-      axis: "астероиды",
+      axis: "asteroids",
       unlockedAt: ch(4),
     },
+    { id: "baobabs", label: "Принц объясняет, почему нельзя откладывать прополку ростков", axis: "asteroids", placeIds: ["b612"], characterIds: ["prince"], unlockedAt: ch(5) },
+    { id: "sunsets", label: "Принц вспоминает день, когда много раз смотрел на закат", axis: "asteroids", placeIds: ["b612"], characterIds: ["prince"], unlockedAt: ch(6) },
+    { id: "flower-worry", label: "Спор о шипах заканчивается тревогой за цветок и утешением", axis: "sahara", placeIds: ["desert"], characterIds: ["pilot","prince"], unlockedAt: ch(7) },
     {
       id: "rose-story",
-      label: "История розы и уход",
-      axis: "астероиды",
+      placeIds: ["b612"],
+      characterIds: ["prince","rose"],
+      label: "Рассказ о появлении розы",
+      axis: "asteroids",
       unlockedAt: ch(8),
     },
+    { id: "farewell-rose", label: "Перед отъездом принц чистит вулканы и прощается с розой", axis: "asteroids", placeIds: ["b612"], characterIds: ["prince","rose"], unlockedAt: ch(9) },
     {
       id: "visit-king",
+      placeIds: ["king-asteroid"],
+      characterIds: ["prince","king"],
       label: "Визит к королю",
-      axis: "астероиды",
+      axis: "asteroids",
       unlockedAt: ch(10),
     },
+    { id: "visit-vain", label: "Честолюбец слышит в словах гостя лишь похвалу", axis: "asteroids", placeIds: [], characterIds: ["prince","vain"], unlockedAt: ch(11) },
+    { id: "visit-drunkard", label: "Пьяница объясняет свой замкнутый круг стыда", axis: "asteroids", placeIds: [], characterIds: ["prince","drunkard"], unlockedAt: ch(12) },
+    { id: "visit-businessman", label: "Деловой человек считает звёзды и объявляет их своей собственностью", axis: "asteroids", placeIds: [], characterIds: ["prince","businessman"], unlockedAt: ch(13) },
     {
       id: "visit-lamplighter",
-      label: "Фонарщик — единственный достойный дружбы",
-      axis: "астероиды",
+      placeIds: [],
+      characterIds: ["prince","lamplighter"],
+      label: "Принц уважает труд фонарщика",
+      axis: "asteroids",
       unlockedAt: ch(14),
     },
+    { id: "visit-geographer", label: "Географ расспрашивает путешественника и объясняет недолговечность цветов", axis: "asteroids", placeIds: [], characterIds: ["prince","geographer"], unlockedAt: ch(15) },
     {
       id: "earth-arrival",
-      label: "Прибытие на Землю",
-      axis: "земля",
+      placeIds: [],
+      characterIds: [],
+      label: "Рассказчик описывает масштаб Земли",
+      axis: "earth",
       unlockedAt: ch(16),
     },
     {
       id: "snake-meet",
+      placeIds: ["desert"],
+      characterIds: ["prince","snake"],
       label: "Встреча со змеёй",
-      axis: "сахара",
+      axis: "sahara",
       unlockedAt: ch(17),
     },
+    { id: "desert-flower", label: "Одинокий цветок рассказывает принцу, как редко видел людей", axis: "earth", placeIds: ["desert"], characterIds: ["prince"], unlockedAt: ch(18) },
+    { id: "mountain-echo", label: "С горы принцу отвечает только эхо", axis: "earth", placeIds: [], characterIds: ["prince"], unlockedAt: ch(19) },
     {
       id: "garden-shock",
+      placeIds: ["rose-garden"],
+      characterIds: ["prince"],
       label: "Сад одинаковых роз",
-      axis: "земля",
+      axis: "earth",
       unlockedAt: ch(20),
     },
     {
       id: "fox-tame",
+      placeIds: ["wheat-field"],
+      characterIds: ["prince","fox"],
       label: "Приручение лиса",
-      axis: "земля",
+      axis: "earth",
       unlockedAt: ch(21),
     },
+    { id: "switchman", label: "Стрелочник провожает поезда; принц замечает внимание детей к дороге", axis: "earth", placeIds: [], characterIds: ["prince"], unlockedAt: ch(22) },
+    { id: "merchant", label: "Торговец предлагает экономить время с помощью пилюль от жажды", axis: "earth", placeIds: [], characterIds: ["prince"], unlockedAt: ch(23) },
     {
       id: "well-found",
+      placeIds: ["well"],
+      characterIds: ["pilot","prince"],
       label: "Колодец найден",
-      axis: "сахара",
+      axis: "sahara",
       unlockedAt: ch(24),
     },
+    { id: "water-drawn", label: "Лётчик поднимает ведро, и принц пьёт воду после долгой дороги", axis: "sahara", placeIds: ["well"], characterIds: ["pilot","prince"], unlockedAt: ch(25) },
     {
       id: "return-path",
+      placeIds: ["desert"],
+      characterIds: ["pilot","prince","snake"],
       label: "Путь возвращения",
-      axis: "сахара",
+      axis: "sahara",
       unlockedAt: ch(26),
     },
+    { id: "six-years", label: "Спустя шесть лет рассказчик возвращается мыслями к принцу и розе", axis: "memory", placeIds: [], characterIds: ["pilot"], unlockedAt: ch(27) },
   ],
   confusionNodes: [
     {
@@ -502,54 +543,6 @@ export const littlePrinceWorld: World = {
         "Тебе знакомо чувство, когда в твоей идее замечают только привычную форму?",
       unlockedAt: ch(1),
     },
-    {
-      id: "who-is-prince",
-      title: "Кто такой Маленький принц?",
-      summary: "Мальчик из пустыни — видение, гость или зеркало лётчика?",
-      unlockedAt: ch(2),
-    },
-    {
-      id: "why-adults",
-      title: "Почему взрослые «странные»?",
-      summary: "Цифры, шляпы и дела — что они не умеют видеть.",
-      unlockedAt: ch(4),
-    },
-    {
-      id: "why-leave-rose",
-      title: "Зачем уходить от розы?",
-      summary: "Любовь, обида и страх оказаться маленьким рядом с капризом.",
-      unlockedAt: ch(8),
-    },
-    {
-      id: "which-adult-worst",
-      title: "Кто из взрослых хуже всех?",
-      summary: "Король, честолюбец, пьяница, делец, географ — разные пустоты.",
-      unlockedAt: ch(13),
-    },
-    {
-      id: "why-lamplighter",
-      title: "Почему фонарщик ближе остальных?",
-      summary: "Верность без смысла — или смысл в самой верности?",
-      unlockedAt: ch(14),
-    },
-    {
-      id: "what-snake-offers",
-      title: "Что предлагает змея?",
-      summary:
-        "Возвращение, опасность и цена тела, слишком тяжёлого для звёзд.",
-      unlockedAt: ch(17),
-    },
-    {
-      id: "what-is-tame",
-      title: "Что значит «приручить»?",
-      summary: "Узы, ответственность и единственность среди пяти тысяч роз.",
-      unlockedAt: ch(21),
-    },
-    {
-      id: "what-well-means",
-      title: "Почему вода из колодца сладка?",
-      summary: "Не только влага — труд, смех и звезда над пустыней.",
-      unlockedAt: ch(24),
-    },
+    ...littlePrinceTopics,
   ],
 }

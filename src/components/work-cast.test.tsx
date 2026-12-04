@@ -43,9 +43,18 @@ it("opens Margarita only at chapter nineteen with the revised portrait", () => {
   }
 })
 it("retains the existing presentation in other worlds", () => {
-  const html = render(1, "little-prince")
+  const html = render(1, "beartown")
   expect(html).not.toContain("cast-world-gallery")
   expect(html).toContain("cast-character-panel")
+})
+
+it("shows Little Prince portraits as large contextual cards without future people", () => {
+  const html = render(2, "little-prince", "pilot")
+  expect(html).toContain("cast-world-gallery")
+  expect(html).toContain('aria-label="Герой: Лётчик"')
+  expect(html).toContain("pilot.jpg")
+  expect(html).not.toMatch(/rose.jpg|fox.jpg|Б-612/)
+  expect(html).toContain("Обсудить с лисом")
 })
 it("selects a known character from the atlas and falls back safely for a future one", () => {
   expect(render(1, "master-and-margarita", "berlioz")).toContain('aria-label="Герой: Берлиоз"')

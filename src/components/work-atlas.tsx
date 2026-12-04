@@ -1,5 +1,7 @@
 "use client"
 
+import { getBookWorkspace } from "@/lib/book-workspaces"
+
 import { useMemo, useState } from "react"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { buildAtlasPins, buildAtlasRails } from "@/lib/atlas"
@@ -64,7 +66,7 @@ export function WorkAtlas({
     )
   }
 
-  if (work.id === "master-and-margarita") {
+  if (Boolean(getBookWorkspace(work.id))) {
     return <MasterAtlas world={world} bookmark={bookmark} onCharacter={onCharacter} onDiscuss={onDiscuss} />
   }
 

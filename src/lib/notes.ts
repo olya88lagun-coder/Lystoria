@@ -1,3 +1,4 @@
+import { getBookWorkspace } from "./book-workspaces"
 import type { Note } from "./types"
 import { getWork } from "./works"
 import { formatBookmark } from "./bookmark"
@@ -21,5 +22,5 @@ export function restoreNote(notes: Note[], id: string) {
   return notes.map(note => note.id === id ? { ...note, deletedAt: undefined } : note)
 }
 export function noteHref(note: Note) {
-  return `/work/${note.workId}?tab=${note.workId === "master-and-margarita" ? "records" : "diary"}#note-${encodeURIComponent(note.id)}`
+  return `/work/${note.workId}?tab=${getBookWorkspace(note.workId) ? "records" : "diary"}#note-${encodeURIComponent(note.id)}`
 }
