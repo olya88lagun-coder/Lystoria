@@ -48,8 +48,8 @@ export function MasterAtlas({
     </header>
     {!selected ? <div className="master-atlas-empty">
       <MapPin size={30} aria-hidden="true" />
-      <h3>История ещё впереди</h3>
-      <p>Отметьте первую прочитанную главу в блоке «Мой прогресс» — и откроются первые места.</p>
+      <h3>{rails.length ? "Первые места ещё впереди" : "История ещё впереди"}</h3>
+      <p>{rails.length ? "Уже прочитанные события доступны ниже. Иллюстрированные места откроются по мере чтения." : "Отметьте первую прочитанную главу в блоке «Мой прогресс» — и откроются первые места."}</p>
     </div> : <>
       <div className="master-place-grid" aria-label="Выбрать место">
         {open.map(place => <button key={place.id} type="button"
@@ -93,7 +93,8 @@ export function MasterAtlas({
         </div>
       </section>
 
-      <section className="master-atlas-timeline" aria-label="События до вашей главы">
+    </>}
+      {rails.length > 0 && <section className="master-atlas-timeline" aria-label="События до вашей главы">
         <h3>События по ходу чтения</h3>
         <p className="master-atlas-muted">Линии сюжета разделены. Номера глав помогут вернуться к нужному эпизоду.</p>
         <div className="master-timeline-grid">
@@ -111,8 +112,7 @@ export function MasterAtlas({
             </li>)}</ol>
           </section>)}
         </div>
-      </section>
-    </>}
+      </section>}
     {locked > 0 && <p className="master-atlas-locked"><LockKeyhole size={18} aria-hidden="true" />Следующие места откроются по мере чтения · ещё {locked}</p>}
   </section>
 }

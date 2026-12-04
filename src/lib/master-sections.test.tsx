@@ -27,7 +27,19 @@ it("renders the exemplar with four sections, persistent progress and private fil
 })
 
 it("keeps other workspaces on their existing navigation", () => {
-  const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={getWork("little-prince")!} /></AccessProvider></StoreProvider>)
+  const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={getWork("beartown")!} /></AccessProvider></StoreProvider>)
   expect(html).toContain(">Закладка</button>")
   expect(html).not.toContain('class="master-tabs"')
+})
+
+it("gives Little Prince the shared layout with its own introduction, author and private records", () => {
+  for (const tab of ["diary", "records", "atlas", "confusion", "bookmark"]) {
+    const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={getWork("little-prince")!} initialTab={tab} /></AccessProvider></StoreProvider>)
+    expect(html.match(/role="tab"/g)).toHaveLength(4)
+    expect(html).toContain("Мой прогресс")
+    expect(html).toContain("antoine-de-saint-exupery")
+    expect(html).toContain("Открыть личный файл книги TXT")
+    expect(html).not.toMatch(/Булгаков|Ершалаим|Патриарших|>Закладка<|мастер-и-маргарита/)
+    if (tab === "diary" || tab === "records") expect(html).toContain('id="master-tab-records" role="tab" aria-selected="true"')
+  }
 })

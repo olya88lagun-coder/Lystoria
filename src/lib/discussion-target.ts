@@ -22,13 +22,33 @@ const masterTopics: Record<string, string[]> = {
   "place:variety-theatre": ["variety-expose"],
 }
 
+const littlePrinceTopics: Record<string, string[]> = {
+  "character:pilot": ["drawing-one", "who-is-prince", "flower-and-engine", "well-search", "what-well-means", "open-ending"],
+  "character:prince": ["who-is-prince", "small-home", "flower-and-engine", "why-leave-rose", "what-is-tame", "return-and-parting"],
+  "character:rose": ["rose-words", "why-leave-rose", "rose-garden", "what-is-tame", "open-ending"],
+  "character:king": ["king-orders"],
+  "character:vain": ["vain-listening"],
+  "character:drunkard": ["drunkard-circle"],
+  "character:businessman": ["which-adult-worst"],
+  "character:lamplighter": ["why-lamplighter"],
+  "character:geographer": ["geographer-distance"],
+  "character:snake": ["what-snake-offers", "return-and-parting"],
+  "character:fox": ["what-is-tame"],
+  "place:desert": ["who-is-prince", "small-home", "flower-and-engine", "what-snake-offers", "well-search", "return-and-parting"],
+  "place:b612": ["why-adults", "baobab-care", "sunset-sadness", "rose-words", "why-leave-rose"],
+  "place:king-asteroid": ["king-orders"],
+  "place:rose-garden": ["rose-garden", "what-is-tame"],
+  "place:wheat-field": ["what-is-tame"],
+  "place:well": ["well-search", "what-well-means"],
+}
+
 export function resolveDiscussionTarget(world: World | null | undefined, bookmark: Bookmark, target?: DiscussionTarget | null): DiscussionSubject | null {
   if (!world || !target) return null
   const entity = target.kind === "character" ? world.characters.find(c => c.id === target.id) : world.places.find(p => p.id === target.id)
   if (!entity?.name || !isUnlocked(entity.unlockedAt, bookmark)) return null
   const key = `${target.kind}:${entity.id}`
   const events = world.timeline.filter(e => isUnlocked(e.unlockedAt, bookmark) && (target.kind === "character" ? e.characterIds?.includes(entity.id) : e.placeIds?.includes(entity.id)))
-  const ids = world.workId === "master-and-margarita" ? masterTopics[key] ?? [] : []
+  const ids = (world.workId === "master-and-margarita" ? masterTopics : world.workId === "little-prince" ? littlePrinceTopics : {})[key] ?? []
   const topics = ids.flatMap(id => world.confusionNodes.filter(n => n.id === id && isUnlocked(n.unlockedAt, bookmark)))
   const facts = [
     entity.name,
@@ -37,7 +57,7 @@ export function resolveDiscussionTarget(world: World | null | undefined, bookmar
     ...events.map(e => e.label),
   ].filter((part): part is string => Boolean(part)).map(part => part.trim().replace(/[.!?]+$/, "")).join(". ")
   return { ...target, key, label: entity.name, facts,
-    prompts: [...topics.map(n => n.title).slice(0, 3), `Что уже известно: ${entity.name}?`],
+    prompts: [...topics.slice(-3).map(n => n.title), `Что уже известно: ${entity.name}?`],
   }
 }
 

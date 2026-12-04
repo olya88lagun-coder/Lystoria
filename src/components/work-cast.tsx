@@ -1,5 +1,7 @@
 "use client"
 
+import { getBookWorkspace } from "@/lib/book-workspaces"
+
 import { useEffect, useMemo, useRef, useState } from "react"
 import { LockKeyhole, MessageCircle } from "lucide-react"
 import { CharacterPortraitImage } from "./character-portrait"
@@ -22,7 +24,7 @@ export function WorkCast({
 }) {
   const { ready, error, payload } = useWorkWorld()
   const [selectedId, setSelectedId] = useState<string | null>(initialCharacterId ?? null)
-  const largeCards = work.id === "master-and-margarita"
+  const largeCards = Boolean(getBookWorkspace(work.id))
   const detailRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!initialCharacterId) return

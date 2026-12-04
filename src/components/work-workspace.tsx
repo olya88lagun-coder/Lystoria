@@ -21,7 +21,8 @@ import { useStore } from "@/lib/store"
 import { mediaUrl } from "@/lib/media-url"
 import type { Work } from "@/lib/types"
 import { WorkWorldProvider, useWorkWorld } from "@/lib/work-world-context"
-import { MasterBookWorkspace } from "./master-book-workspace"
+import { CuratedBookWorkspace } from "./curated-book-workspace"
+import { getBookWorkspace } from "@/lib/book-workspaces"
 
 const tabs = [
   { id: "guide", label: "Путеводитель", depth: false },
@@ -191,7 +192,7 @@ export function WorkWorkspace({
       bookmark={getProgress(work.id).bookmark}
       depthOpen={canAccessDepth(work.id)}
     >
-      {work.id === "master-and-margarita" ? <MasterBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
+      {getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
     </WorkWorldProvider>
   )
 }

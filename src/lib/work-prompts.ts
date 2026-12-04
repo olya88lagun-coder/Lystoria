@@ -107,52 +107,6 @@ const BEARTOWN_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] =
     },
   ]
 
-const LITTLE_PRINCE_COMPANION_BY_STAGE: {
-  minChapter: number
-  prompts: string[]
-}[] = [
-  {
-    minChapter: 1,
-    prompts: [
-      "Что взрослые не умеют видеть в вашем «рисунке»?",
-      "Почему Сахара — хорошее место для разговора?",
-      "Чем голос принца отличается от голоса взрослых?",
-    ],
-  },
-  {
-    minChapter: 8,
-    prompts: [
-      "Чем роза сильнее и слабее принца?",
-      "Зачем уходить с собственной планеты?",
-      "Какой взрослый на астероидах вам ближе — и почему неприятно?",
-    ],
-  },
-  {
-    minChapter: 14,
-    prompts: [
-      "Почему фонарщик единственный «мог бы быть другом»?",
-      "Чем деловой человек пустее короля?",
-      "Что географ теряет, не выходя из кабинета?",
-    ],
-  },
-  {
-    minChapter: 21,
-    prompts: [
-      "Что значит «приручить» на вашем языке?",
-      "Как сад роз меняет любовь к одной розе?",
-      "За кого вы уже в ответе — как лис учил принца?",
-    ],
-  },
-  {
-    minChapter: 24,
-    prompts: [
-      "Почему вода из колодца сладка трудом?",
-      "Что змея обещает — и чего стоит бояться?",
-      "Какую звезду вы унесёте после этой книги?",
-    ],
-  },
-]
-
 const FRIENDS_COMPANION_BY_STAGE: {
   season: number
   minEpisode: number
@@ -344,7 +298,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
       .find((row) => seconds >= row.minSeconds)
     return matched?.prompts ?? DEFAULT_COMPANION
   }
-  if (work.id === "master-and-margarita") {
+  if (work.id === "master-and-margarita" || work.id === "little-prince") {
     const topics = getUnlockedWorld(work.id, bookmark).confusionNodes
     return topics.length ? topics.slice(-3).map(topic => topic.title) : DEFAULT_COMPANION
   }
@@ -358,13 +312,6 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
   if (work.id === "beartown") {
     const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
     const matched = [...BEARTOWN_COMPANION_BY_STAGE]
-      .reverse()
-      .find((row) => chapter >= row.minChapter)
-    return matched?.prompts ?? DEFAULT_COMPANION
-  }
-  if (work.id === "little-prince") {
-    const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
-    const matched = [...LITTLE_PRINCE_COMPANION_BY_STAGE]
       .reverse()
       .find((row) => chapter >= row.minChapter)
     return matched?.prompts ?? DEFAULT_COMPANION
@@ -406,13 +353,7 @@ export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
       "Что здесь ещё путается?",
     ]
   }
-  if (work.id === "little-prince") {
-    return [
-      "Кто такой Маленький принц?",
-      "Что значит приручить?",
-      "Что здесь ещё путается?",
-    ]
-  }
+  if (work.id === "little-prince") return DEFAULT_CONFUSION
   if (work.id === "harry-potter-film") {
     return [
       "Почему письма не доходят?",
