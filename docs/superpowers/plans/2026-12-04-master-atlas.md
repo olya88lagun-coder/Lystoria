@@ -15,4 +15,3 @@
 - [x] Add MasterAtlas: three desktop columns, one on phones, large detail with related characters/events, two reading-order timelines with place navigation. Keep future places unnamed.
 - [x] Wire character selection back into WorkCast; respect unlocked fallback when progress decreases.
 - [x] Run targeted and full tests, webpack build and desktop/mobile UI checks. Save verification and commit locally.
-

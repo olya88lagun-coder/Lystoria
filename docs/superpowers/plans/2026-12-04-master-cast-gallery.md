@@ -7,4 +7,3 @@ User approved the proposed change: large rectangular cards with portraits, names
 - [x] Scope the larger gallery and consolidated detail panel to Master and Margarita. Other worlds retain their current presentation. Use existing character selection and relation links, no new graph subsystem.
 - [x] Check portrait likeness to the authored briefs, no head cropping, role text, keyboard focus, selected state, responsive columns, spoiler slots and selection through relation links.
 - [x] Run relevant tests, production build and one desktop/mobile browser QA pass. Record art prompts, provenance and results. Save locally for review.
-
