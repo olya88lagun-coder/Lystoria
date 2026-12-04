@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { BooksNavigation } from "./books-navigation"
 import { useEffect, useState } from "react"
 import { BookOpen, Search, X } from "lucide-react"
 import { BookCover } from "./book-cover"
@@ -75,6 +76,8 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
       <nav className="catalog-tabs" aria-label="Разделы каталога">
         {formats.map(format => <Link key={format.href} href={format.href + catalogQuery({ query: filters.query })} aria-current={kind === format.kind ? "page" : undefined}>{format.label}<span>{entries.filter(entry => entry.status === "live" && (!format.kind || entry.kind === format.kind)).length}</span></Link>)}
       </nav>
+
+      {kind === "book" && <BooksNavigation active="books" />}
 
       <section className="catalog-controls" aria-label="Поиск и фильтры каталога">
         <form className="catalog-search" onSubmit={event => event.preventDefault()} role="search">
