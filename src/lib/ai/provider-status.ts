@@ -1,4 +1,5 @@
 export type ProviderIssue =
+  | "content_refused"
   | "authentication"
   | "permission"
   | "request_rejected"
@@ -8,6 +9,7 @@ export type ProviderIssue =
   | "unavailable"
 
 export const providerIssueText: Record<ProviderIssue, string> = {
+  content_refused: "Yandex AI не смог ответить на этот вопрос.",
   authentication:
     "Yandex AI отклонил авторизацию (401). Проверь действительность серверного ключа.",
   permission:

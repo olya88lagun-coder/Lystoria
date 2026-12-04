@@ -10,6 +10,8 @@ import { personalShelf, resumeWork } from "@/lib/personal-shelf"
 import { formatBookmark } from "@/lib/bookmark"
 import { readingProgress } from "@/lib/reading-progress"
 import type { WorkKind } from "@/lib/types"
+import { selectNotes, noteHref } from "@/lib/notes"
+import { getWork } from "@/lib/works"
 
 const filters: { id: "all" | WorkKind; label: string }[] = [
   { id: "all", label: "Всё" }, { id: "book", label: "Книги" },
@@ -22,6 +24,7 @@ export function HomeShelf() {
   const featured = ready ? resumeWork(state) : undefined
   const shelf = ready ? personalShelf(state) : []
   const visible = shelf.filter(work => filter === "all" || work.kind === filter)
+  const recentNotes = ready ? selectNotes(state.notes).slice(0, 3) : []
   return (
     <div className="room-page">
       <section className="room-hero" aria-labelledby="room-title">
@@ -74,6 +77,13 @@ export function HomeShelf() {
             })}
           </div>
           {ready && visible.length === 0 && <div className="room-empty"><h3>{shelf.length ? "В этом разделе пока нет историй" : "Ваша полка пока пуста"}</h3><p>Выберите произведение, сохраните закладку или первую мысль.</p><Link href="/catalog" className="story-text-link">Открыть каталог</Link></div>}
+          {recentNotes.length > 0 && <section className="room-recent-notes" aria-label="Последние личные записи">
+            <div><h3>Последние записи</h3><Link href="/diary">Все записи</Link></div>
+            <ul>{recentNotes.map(note => <li key={note.id}><Link href={noteHref(note)}>
+              <small>{getWork(note.workId)?.title} · {formatBookmark(note.bookmark)}</small>
+              <p>{note.text}</p><span>Вернуться к записи</span>
+            </Link></li>)}</ul>
+          </section>}
         </div>
         <DailyWordCard />
       </section>

@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
+import { selectNotes } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work, WorkProgressStatus } from "@/lib/types"
 import { useWorkWorld } from "@/lib/work-world-context"
@@ -23,7 +24,7 @@ export function WorkDossier({
   const { state, getProgress, patchProgress } = useStore()
   const { ready, payload } = useWorkWorld()
   const progress = getProgress(work.id)
-  const notes = state.notes.filter((n) => n.workId === work.id)
+  const notes = selectNotes(state.notes, { workId: work.id })
   const chats = state.chats.filter(
     (c) => c.workId === work.id && c.role === "user"
   )

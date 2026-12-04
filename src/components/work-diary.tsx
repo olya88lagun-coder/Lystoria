@@ -1,6 +1,7 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useState } from "react"
+import { NotesList } from "./notes-list"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
@@ -18,9 +19,10 @@ export function WorkDiary({
   bookmark: Bookmark
   title?: string
 }) {
-  const { state, addNote } = useStore()
+  const { addNote } = useStore()
   const { payload } = useWorkWorld()
   const [text, setText] = useState("")
+  const [notice, setNotice] = useState("")
 
   const chapterHint =
     bookmark.kind === "chapter" && bookmark.index > 0
@@ -32,21 +34,11 @@ export function WorkDiary({
           )?.hint
         : undefined
 
-  const notes = useMemo(
-    () =>
-      state.notes
-        .filter((n) => n.workId === work.id)
-        .sort(
-          (a, b) =>
-            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-        ),
-    [state.notes, work.id]
-  )
-
   function save() {
     if (!text.trim()) return
     addNote(work.id, bookmark, text)
     setText("")
+    setNotice("Запись сохранена в этом браузере.")
   }
 
   function usePrompt(prompt: string) {
@@ -86,6 +78,7 @@ export function WorkDiary({
 
       <div className="space-y-3">
         <Textarea
+          aria-label="Новая мысль о произведении"
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Мысль, цитата, ощущение от сцены…"
@@ -101,28 +94,8 @@ export function WorkDiary({
         </Button>
       </div>
 
-      <ul className="space-y-3">
-        {notes.map((note) => (
-          <li
-            key={note.id}
-            className="rounded-2xl border border-white/10 bg-black/25 p-4"
-          >
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[#d7cbb6]/60">
-              {formatBookmark(note.bookmark)} ·{" "}
-              {new Date(note.createdAt).toLocaleString("ru-RU")}
-            </p>
-            <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#f4efe4]">
-              {note.text}
-            </p>
-          </li>
-        ))}
-        {notes.length === 0 && (
-          <p className="text-sm text-[#d7cbb6]/70">
-            Пока пусто — возьмите подсказку выше или запишите ощущение от{" "}
-            {bookmark.kind === "episode" ? "серии" : "главы"}.
-          </p>
-        )}
-      </ul>
+      {notice && <p role="status" className="note-hint">{notice}</p>}
+      <NotesList workId={work.id} />
     </EchoPanel>
   )
 }

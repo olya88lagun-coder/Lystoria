@@ -1,0 +1,33 @@
+.notes-manager { margin-top: 1.5rem; }
+.notes-toolbar { display: flex; align-items: end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.3rem; }
+.notes-search { flex: 1 1 230px; display: grid; gap: .5rem; }
+.notes-search label { font-size: .8rem; }
+.notes-search input, .note-editor textarea { width: 100%; min-width: 0; border: 1px solid #9b8a6877; border-radius: 7px; padding: .75rem; font: inherit; font-size: .85rem; background: #fff8e955; color: inherit; }
+.notes-views, .note-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.notes-views button, .note-actions button, .note-actions a { min-height: 44px; border: 1px solid #a38b6355; border-radius: 7px; padding: .6rem .85rem; font-size: .75rem; line-height: 1.6; }
+.notes-views button[aria-pressed="true"] { background: #915526; color: #fff3d7; }
+.note-actions button:disabled { opacity: .45; cursor: default; }
+.notes-cards { display: grid; gap: 1rem; }
+.note-card { min-width: 0; padding: 1.3rem; border: 1px solid #9b8a6855; border-radius: 9px; scroll-margin-top: 110px; overflow-wrap: anywhere; }
+.note-card:target { outline: 2px solid #b47b38; outline-offset: 3px; }
+.note-meta { font-size: .75rem; line-height: 1.8; }
+.note-date, .note-hint { font-size: .75rem; line-height: 1.8; opacity: .8; margin-top: .4rem; }
+.note-text { white-space: pre-wrap; font-size: .9rem; line-height: 1.85; margin-block: 1rem; }
+.note-actions { margin-top: 1rem; }
+.note-editor { display: grid; gap: .6rem; margin-top: 1rem; }
+.note-editor label { font-size: .85rem; }
+.note-editor textarea { resize: vertical; min-height: 150px; }
+.notes-notice { padding: .8rem 0; font-size: .8rem; line-height: 1.8; }
+.notes-empty { padding-block: 1.5rem; font-size: .85rem; line-height: 1.8; }
+.echo-panel .notes-search input, .echo-panel .note-editor textarea { background: #0e241b; color: #f4efe4; }
+.echo-panel .note-card { background: #102b2055; }
+.room-recent-notes { margin-top: 3rem; border-top: 1px solid #a58c5e66; padding-top: 1.5rem; }
+.room-recent-notes > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.room-recent-notes h3 { font: 500 2rem/1.2 var(--font-display), Georgia, serif; }
+.room-recent-notes > div > a { font-size: .8rem; text-decoration: underline; text-underline-offset: 4px; }
+.room-recent-notes ul { display: grid; gap: 1rem; margin-top: 1.2rem; }
+.room-recent-notes li > a { display: block; border: 1px solid #a58c5e55; border-radius: 8px; padding: 1rem; }
+.room-recent-notes small { font-size: .7rem; line-height: 1.8; color: #6b5b3e; }
+.room-recent-notes p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; font-size: .85rem; line-height: 1.8; margin-block: .65rem; white-space: pre-wrap; }
+.room-recent-notes span { color: #825025; font-size: .75rem; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 600px) { .note-card { padding: 1rem; scroll-margin-top: 90px; } .notes-toolbar { align-items: stretch; } .notes-search { flex-basis: 100%; } .note-actions button, .note-actions a { flex: 1 1 auto; text-align: center; } }

@@ -9,6 +9,22 @@ afterEach(() => {
 })
 
 describe("runAi gateway", () => {
+  it("labels prepared fallback after refusal and never retries the provider", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "Я не могу обсуждать эту тему. Давайте поговорим о чём-нибудь ещё." } }] }) })
+    vi.stubGlobal("fetch", fetchMock)
+    const base = { feature: "companion" as const, workId: "master-and-margarita", bookmark: { kind: "chapter" as const, index: 1, label: "Глава 1" } }
+    const matched = await runAi({ ...base, message: "Почему Берлиоз так уверен в себе?" })
+    expect(matched).toMatchObject({ mode: "local", fallbackReason: "provider_refused", preparedAnswer: true })
+    expect(matched.reply).toContain("редактор")
+    expect(matched.reply).toMatch(/^Из подготовленного разбора/)
+    const unmatched = await runAi({ ...base, message: "Что означает цвет занавески?" })
+    expect(unmatched.preparedAnswer).toBe(false)
+    expect(unmatched.reply).toContain("Подходящего подготовленного разбора")
+    expect(unmatched.suggestedPrompts?.join(" ")).not.toMatch(/Маргарит|покой|финал/)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
   it("grounds a selected place in server facts and ignores closed or thin-world subjects", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"

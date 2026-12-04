@@ -26,7 +26,9 @@ export type AiMode = "yandex" | "local"
 export type AiResponse = {
   reply: string
   mode: AiMode
-  fallbackReason?: "not_configured" | "provider_unavailable"
+  fallbackReason?: "not_configured" | "provider_unavailable" | "provider_refused"
+  preparedAnswer?: boolean
+  suggestedPrompts?: string[]
   providerIssue?: ProviderIssue
   usage?: UsageEvent
 }

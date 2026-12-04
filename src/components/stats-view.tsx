@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useMemo } from "react"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
 import { formatBookmark } from "@/lib/bookmark"
+import { selectNotes } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 import type { WorkKind } from "@/lib/types"
 import { works } from "@/lib/works"
@@ -67,7 +68,7 @@ export function StatsView() {
     return {
       touched: touched.length,
       finished: finished.length,
-      notes: state.notes.length,
+      notes: selectNotes(state.notes).length,
       chats: state.chats.filter((item) => item.role === "user").length,
       genres: share(genres),
       countries: share(countries),

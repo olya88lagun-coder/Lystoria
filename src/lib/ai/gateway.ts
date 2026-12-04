@@ -1,4 +1,4 @@
-import { localAiReply } from "@/lib/ai/local"
+import { localAiReply, preparedTopicReply } from "@/lib/ai/local"
 import type { AiContext, AiRequest, AiResponse } from "@/lib/ai/types"
 import {
   isYandexConfigured,
@@ -166,6 +166,16 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
     }
   }
 
+  if (providerIssue === "content_refused") {
+    const prepared = preparedTopicReply(input.feature, input.message, ctx, input.history)
+    return {
+      reply: prepared ? `Из подготовленного разбора до вашей главы:\n\n${prepared}` : "Yandex AI не смог ответить на этот вопрос. Подходящего подготовленного разбора до вашей главы пока нет. Можно уточнить сцену или выбрать один из доступных вопросов.",
+      mode: "local", fallbackReason: "provider_refused", providerIssue,
+      preparedAnswer: Boolean(prepared),
+      suggestedPrompts: (ctx.discussion?.prompts ?? ctx.confusionNodes.map(node => node.title)).slice(0, 3),
+      usage: createUsage(input, "local"),
+    }
+  }
   const reply = localAiReply(input.feature, input.message, ctx, input.history)
   return {
     reply,

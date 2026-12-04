@@ -17,7 +17,7 @@ export function personalShelf(state: AppState) {
   for (const [id, progress] of Object.entries(state.progress)) {
     activity.set(id, progress.lastActiveAt ?? "")
   }
-  for (const item of [...state.notes, ...state.chats]) {
+  for (const item of [...state.notes.filter(note => !note.deletedAt), ...state.chats]) {
     if (item.createdAt > (activity.get(item.workId) ?? "")) activity.set(item.workId, item.createdAt)
   }
   return works.filter(work => activity.has(work.id)).sort((a, b) =>
