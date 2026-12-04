@@ -14,6 +14,9 @@ it("shows only open place names, known participants and early events", () => {
   expect(html).toContain("Открыть героя: Берлиоз")
   expect(html).toContain("Разговор у пруда")
   expect(html).not.toMatch(/Нехорошая квартира|Ершалаим|Трамвай|Маргарита|satan-ball|variety-theatre.jpg/)
+  expect(html).not.toContain("pilate-layer-v2.jpg")
+  expect(render(2)).toContain("pilate-layer-v2.jpg")
+  expect(render(2)).toContain("herod-palace.jpg")
   expect(html).toContain("Следующие места откроются по мере чтения")
 })
 it("gives a clear empty state before the first completed chapter", () => {

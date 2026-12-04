@@ -7,7 +7,7 @@ const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   label,
 })
 
-const revisedPortraits = new Set(["berlioz", "ivan", "margarita"])
+const revisedPortraits = new Set(["berlioz", "ivan", "margarita", "woland", "azazello", "korovyev", "master"])
 const portrait = (id: string) =>
   `/portraits/master-and-margarita/${id}${revisedPortraits.has(id) ? "-v2" : ""}.jpg` as const
 
@@ -229,7 +229,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Иностранный профессор 40–50 лет, разные глаза, тонкая улыбка, тёмный плащ поверх костюма, седина у висков.",
+          "Гладко выбритый темноволосый иностранец лет сорока с лишним, в сером костюме и сером берете. Правый глаз чёрный, левый зелёный; одна бровь выше другой, улыбка едва заметна.",
         imageSrc: portrait("woland"),
         accent: "ochre",
         motif: "cloak",
@@ -268,7 +268,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(4),
       portrait: {
         description:
-          "Очень высокий худой мужчина, треснувшее пенсне, насмешливая ухмылка, клетчатый пиджак, жокейская кепка.",
+          "Длинный худой мужчина с тонкими усиками и насмешливой улыбкой. Потёртый клетчатый пиджак, жокейская кепка и повреждённое пенсне без заушных дужек.",
         imageSrc: portrait("korovyev"),
         accent: "ember",
         motif: "hat",
@@ -294,7 +294,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(13),
       portrait: {
         description:
-          "Исхудалый мужчина 35–40 лет, пепельное лицо, чёрная шапочка с буквой М, тёмный плащ, свиток рукописи.",
+          "Темноволосый мужчина около тридцати восьми лет, острый нос, тревожные глаза и прядь на лбу. Бурый больничный халат и чёрная шапочка с вышитой буквой М.",
         imageSrc: portrait("master"),
         accent: "mist",
         motif: "quill",
@@ -307,7 +307,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(19),
       portrait: {
         description:
-          "Коренастый рыжий мужчина, огненная борода, клык в спокойной улыбке, косой взгляд, рыжеватый плащ.",
+          "Невысокий пламенно-рыжий мужчина с клыком и бельмом на левом глазу. Котелок, добротный полосатый костюм, яркий галстук; из нагрудного кармана торчит куриная кость.",
         imageSrc: portrait("azazello"),
         accent: "blood",
         motif: "mask",
@@ -449,7 +449,25 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(2),
       layer: "pilate",
       map: { x: 84, y: 52 },
-      imageSrc: placeImage("pilate-layer"),
+      imageSrc: placeImage("pilate-layer-v2"),
+    },
+    {
+      id: "griboedov",
+      name: "Дом Грибоедова",
+      note: "Литературный дом с рестораном и верандой. Среди ужина и разговоров о делах появление Ивана кажется особенно странным.",
+      unlockedAt: ch(5),
+      layer: "moscow",
+      map: { x: 38, y: 44 },
+      imageSrc: placeImage("griboedov"),
+    },
+    {
+      id: "clinic",
+      name: "Клиника Стравинского",
+      note: "Светлая загородная клиника, куда привозят Ивана. Упорядоченная обстановка контрастирует с его рассказом о погоне.",
+      unlockedAt: ch(6),
+      layer: "moscow",
+      map: { x: 15, y: 18 },
+      imageSrc: placeImage("clinic"),
     },
     {
       id: "apartment",
@@ -468,6 +486,24 @@ export const masterAndMargaritaWorld: World = {
       layer: "moscow",
       map: { x: 58, y: 28 },
       imageSrc: placeImage("variety-theatre"),
+    },
+    {
+      id: "master-basement",
+      name: "Подвал Мастера",
+      note: "Воспоминание из рассказа Мастера: маленькие комнаты, сад за низкими окнами и работа над романом. Это образ прошлого, а не текущего возвращения домой.",
+      unlockedAt: ch(13),
+      layer: "moscow",
+      map: { x: 37, y: 78 },
+      imageSrc: placeImage("master-basement"),
+    },
+    {
+      id: "bald-mountain",
+      name: "Лысая Гора",
+      note: "Каменистый холм за городом — место казни. Открытое пространство, бессилие Левия Матвея и приближающаяся гроза определяют настроение сцены.",
+      unlockedAt: ch(16),
+      layer: "pilate",
+      map: { x: 92, y: 75 },
+      imageSrc: placeImage("bald-mountain"),
     },
   ],
   timeline: [
@@ -505,11 +541,19 @@ export const masterAndMargaritaWorld: World = {
     },
     {
       id: "griboedov-banquet",
-      placeIds: ["moscow-day"],
+      placeIds: ["moscow-day", "griboedov"],
       characterIds: ["ivan"],
       label: "Вечер в доме Грибоедова",
       axis: "moscow",
       unlockedAt: ch(5),
+    },
+    {
+      id: "ivan-clinic",
+      placeIds: ["clinic"],
+      characterIds: ["ivan"],
+      label: "Иван пытается объяснить врачам встречу у пруда",
+      axis: "moscow",
+      unlockedAt: ch(6),
     },
     {
       id: "apartment-opens",
@@ -529,17 +573,35 @@ export const masterAndMargaritaWorld: World = {
     },
     {
       id: "master-appears",
+      placeIds: ["clinic"],
+      characterIds: ["ivan", "master"],
       label: "Мастер рассказывает о своём романе",
       axis: "moscow",
       unlockedAt: ch(13),
     },
     {
+      id: "basement-memory",
+      placeIds: ["master-basement"],
+      characterIds: ["master"],
+      label: "Мастер вспоминает комнаты в подвале и работу над романом",
+      axis: "moscow",
+      unlockedAt: ch(13),
+    },
+    {
       id: "pilate-verdict",
-      placeIds: ["pilate-layer"],
+      placeIds: ["pilate-layer", "bald-mountain"],
       characterIds: ["yeshua"],
       label: "Казнь на Лысой Горе",
       axis: "pilate",
       unlockedAt: ch(16),
+    },
+    {
+      id: "margarita-basement-memory",
+      placeIds: ["master-basement"],
+      characterIds: ["master", "margarita"],
+      label: "Маргарита вспоминает жизнь с Мастером",
+      axis: "moscow",
+      unlockedAt: ch(19),
     },
     {
       id: "margarita-flight",
