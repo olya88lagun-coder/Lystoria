@@ -5,6 +5,7 @@
 @import "./stage-2.css";
 @import "./catalog.css";
 @import "./authors.css";
+@import "./master-book.css";
 
 @custom-variant dark (&:is(.dark *));
 

@@ -17,57 +17,6 @@ const DEFAULT_CONFUSION = [
   "Что мне проверить самому?",
 ]
 
-const MIM_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] = [
-  {
-    minChapter: 1,
-    prompts: [
-      "Кто такой Воланд на этом этапе?",
-      "Почему Берлиоз так уверен в себе?",
-      "Что странного в разговоре у пруда?",
-    ],
-  },
-  {
-    minChapter: 2,
-    prompts: [
-      "Как Москва связана с линией Пилата?",
-      "Почему Пилат мучается после допроса?",
-      "Чем Иешуа пугает власть?",
-    ],
-  },
-  {
-    minChapter: 7,
-    prompts: [
-      "Что не так с квартирой №50?",
-      "Зачем Воланду свита?",
-      "Почему Москва боится бытовых чудес?",
-    ],
-  },
-  {
-    minChapter: 12,
-    prompts: [
-      "Что разоблачает сеанс в варьете?",
-      "Зачем Воланду сцена перед залом?",
-      "Какую жадность показывает публика?",
-    ],
-  },
-  {
-    minChapter: 13,
-    prompts: [
-      "Кто такой Мастер на этом этапе?",
-      "Как роман Мастера рифмуется с Пилатом?",
-      "Почему рукопись важнее славы?",
-    ],
-  },
-  {
-    minChapter: 19,
-    prompts: [
-      "Почему Маргарита принимает предложение Азазелло?",
-      "Чем её любовь отличается от страха Москвы?",
-      "Какую цену Маргарита готова платить?",
-    ],
-  },
-]
-
 const CHERNOBYL_COMPANION_BY_EPISODE: {
   minEpisode: number
   prompts: string[]
@@ -396,11 +345,8 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
     return matched?.prompts ?? DEFAULT_COMPANION
   }
   if (work.id === "master-and-margarita") {
-    const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
-    const matched = [...MIM_COMPANION_BY_STAGE]
-      .reverse()
-      .find((row) => chapter >= row.minChapter)
-    return matched?.prompts ?? DEFAULT_COMPANION
+    const topics = getUnlockedWorld(work.id, bookmark).confusionNodes
+    return topics.length ? topics.slice(-3).map(topic => topic.title) : DEFAULT_COMPANION
   }
   if (work.id === "chernobyl") {
     const episode = bookmark.kind === "episode" ? bookmark.episode : 0

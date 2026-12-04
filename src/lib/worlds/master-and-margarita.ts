@@ -1,4 +1,5 @@
 import type { Bookmark, World } from "@/lib/types"
+import { masterReadingTopics } from "./master-reading-topics"
 
 const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   kind: "chapter",
@@ -64,7 +65,7 @@ export const masterAndMargaritaWorld: World = {
     },
     {
       index: 7,
-      label: "Глава 7. Нехорошая квартира",
+      label: "Глава 7. Нехорошая квартирка",
       hint: "Квартира №50: исчезновения жильцов и появление огромного чёрного кота.",
     },
     {
@@ -85,7 +86,7 @@ export const masterAndMargaritaWorld: World = {
     {
       index: 11,
       label: "Глава 11. Раздвоение Ивана",
-      hint: "В клинике Иван слышит второй голос и пытается собрать картину заново.",
+      hint: "Иван спорит с самим собой и иначе оценивает погоню; на балконе появляется неизвестный посетитель.",
     },
     {
       index: 12,
@@ -100,7 +101,7 @@ export const masterAndMargaritaWorld: World = {
     {
       index: 14,
       label: "Глава 14. Слава петуху!",
-      hint: "После сеанса Москва гудит; свидетели и чиновники путают следы.",
+      hint: "Римский встречает изменившегося Варенуху; ночной страх прерывает крик петуха.",
     },
     {
       index: 15,
@@ -110,7 +111,7 @@ export const masterAndMargaritaWorld: World = {
     {
       index: 16,
       label: "Глава 16. Казнь",
-      hint: "Ершалаим: казнь на Лысой Горе и тяжёлая совесть прокуратора.",
+      hint: "Лысая Гора: казнь Иешуа глазами Левия Матвея, бессилие и приближение грозы.",
     },
     {
       index: 17,
@@ -119,7 +120,7 @@ export const masterAndMargaritaWorld: World = {
     },
     {
       index: 18,
-      label: "Глава 18. Неудачливые посетители",
+      label: "Глава 18. Неудачливые визитёры",
       hint: "Квартира №50 встречает новых гостей — и снова оставляет пустоту.",
     },
     {
@@ -129,8 +130,8 @@ export const masterAndMargaritaWorld: World = {
     },
     {
       index: 20,
-      label: "Глава 20. Крещение кремом Азазелло",
-      hint: "Азазелло даёт крем — начинается преображение и ночной полёт.",
+      label: "Глава 20. Крем Азазелло",
+      hint: "Маргарита пользуется кремом, меняется и прощается с прежней жизнью перед вылетом из дома.",
     },
     {
       index: 21,
@@ -145,7 +146,7 @@ export const masterAndMargaritaWorld: World = {
     {
       index: 23,
       label: "Глава 23. Великий бал у сатаны",
-      hint: "Бал: гости тьмы, испытания и цена просьбы за Мастера.",
+      hint: "Маргарита встречает гостей бала, выдерживает церемонию и запоминает историю Фриды.",
     },
     {
       index: 24,
@@ -175,7 +176,7 @@ export const masterAndMargaritaWorld: World = {
     {
       index: 29,
       label: "Глава 29. Судьба Мастера и Маргариты определена",
-      hint: "Воланд решает, какой покой им положен.",
+      hint: "Левий Матвей передаёт Воланду просьбу о Мастере; в разговоре различаются свет и покой.",
     },
     {
       index: 30,
@@ -189,7 +190,7 @@ export const masterAndMargaritaWorld: World = {
     },
     {
       index: 32,
-      label: "Глава 32. Прощение и вечный приют",
+      label: "Глава 32. Прощание и вечный приют",
       hint: "Финал двух планов: покой, прощение и вечный приют.",
     },
   ],
@@ -201,7 +202,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Плотный мужчина средних лет, круглое лицо, аккуратная борода, круглые пенсне, тёмный пиджак редактора 1930-х.",
+          "Невысокий упитанный мужчина, лысина, гладко выбритое лицо, крупные очки в чёрной роговой оправе, летний серый костюм.",
         imageSrc: portrait("berlioz"),
         accent: "ink",
         motif: "spectacles",
@@ -214,7 +215,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Молодой поэт около 25, тёмные растрёпанные волосы, беспокойные глаза, худые черты, потёртый пиджак, блокнот у груди.",
+          "Плечистый рыжеватый молодой поэт, вихрастые волосы, зелёные глаза, клетчатая кепка, ковбойка и мятые белые брюки.",
         imageSrc: portrait("ivan"),
         accent: "mist",
         motif: "quill",
@@ -318,7 +319,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(19),
       portrait: {
         description:
-          "Красивая женщина с тёмными волнистыми волосами, решительный взгляд, чёрная мантия ведьмы с высоким воротом.",
+          "Темноволосая женщина около тридцати лет, решительный и печальный взгляд, весенняя городская одежда; без будущего ведьминского образа.",
         imageSrc: portrait("margarita"),
         accent: "ember",
         motif: "cloak",
@@ -543,6 +544,7 @@ export const masterAndMargaritaWorld: World = {
     },
   ],
   confusionNodes: [
+    ...masterReadingTopics,
     {
       id: "who-is-woland",
       title: "Кто такой Воланд?",
@@ -582,7 +584,7 @@ export const masterAndMargaritaWorld: World = {
       title: "Зачем свита Воланда?",
       summary:
         "Клетчатый Коровьев и огромный кот Бегемот устраивают хаос вокруг документов, жадности и страха. Они не фон — они проверяют город.",
-      unlockedAt: ch(7),
+      unlockedAt: ch(9),
     },
     {
       id: "variety-expose",
@@ -627,5 +629,5 @@ export const masterAndMargaritaWorld: World = {
         "Можно ли назвать такой выбор свободным, если человек почти потерял надежду?",
       unlockedAt: ch(19),
     },
-  ],
+  ].sort((a, b) => (a.unlockedAt.kind === "chapter" ? a.unlockedAt.index : 0) - (b.unlockedAt.kind === "chapter" ? b.unlockedAt.index : 0)),
 }

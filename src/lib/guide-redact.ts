@@ -4,8 +4,7 @@ import { isUnlocked } from "@/lib/bookmark"
 import type { Bookmark, ChapterGuide, EpisodeGuide } from "@/lib/types"
 
 /**
- * Keep the full navigation grid (indexes/labels) for the bookmark picker,
- * but strip spoiler hints for segments still ahead of the bookmark.
+ * Keep chapter numbers for navigation; future titles can themselves reveal plot.
  */
 export function redactChapterGuides(
   guides: ChapterGuide[] | undefined,
@@ -17,7 +16,7 @@ export function redactChapterGuides(
       { kind: "chapter", index: guide.index, label: guide.label },
       bookmark
     )
-    return open ? guide : { ...guide, hint: "" }
+    return open ? guide : { ...guide, label: `Глава ${guide.index}`, hint: "" }
   })
 }
 
