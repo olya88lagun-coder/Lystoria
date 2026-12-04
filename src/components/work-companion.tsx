@@ -3,16 +3,22 @@
 import { WorkAiChat } from "@/components/work-ai-chat"
 import type { Bookmark, Work } from "@/lib/types"
 import { useWorkWorld } from "@/lib/work-world-context"
+import { resolveDiscussionTarget, type DiscussionTarget } from "@/lib/discussion-target"
 
 export function WorkCompanion({
   work,
   bookmark,
+  discussionTarget,
+  onClearSubject,
 }: {
   work: Work
   bookmark: Bookmark
+  discussionTarget?: DiscussionTarget | null
+  onClearSubject?: () => void
 }) {
   const { ready, payload } = useWorkWorld()
-  const prompts = payload?.companionPrompts ?? []
+  const subject = resolveDiscussionTarget(payload?.world, bookmark, discussionTarget)
+  const prompts = subject?.prompts ?? payload?.companionPrompts ?? []
 
   if (!ready) {
     return (
@@ -23,7 +29,12 @@ export function WorkCompanion({
   }
 
   return (
+    <div>
+    {subject && <div className="master-discussion-subject" role="status"><div><p>Обсуждаем {subject.kind === "character" ? "героя" : "место"}</p><h3>{subject.label}</h3><span>Выберите вопрос ниже или напишите свой.</span></div><button type="button" className="master-secondary" onClick={onClearSubject}>Обсудить всю книгу</button></div>}
     <WorkAiChat
+      key={`${subject?.key ?? "general"}:${JSON.stringify(bookmark)}`}
+      discussionTarget={subject ? { kind: subject.kind, id: subject.id } : undefined}
+      discussionKey={subject?.key}
       work={work}
       bookmark={bookmark}
       feature="companion"
@@ -33,8 +44,8 @@ export function WorkCompanion({
       promptsLabel="Темы для разговора"
       emptyHint={work.hasWorld ? "Собеседник — про чувство сцены и героев. Можно поспорить, попросить вопросы или разобрать мотив — без спойлеров вперёд." : "Подробный разбор по вашей закладке пока не подготовлен. Для знакомства без раскрытия дальнейшего сюжета используйте путеводитель, если он доступен."}
       placeholder="О чём поговорим? Например: почему герой так поступает…"
-      noBookmarkHint={work.hasWorld ? "Поставьте закладку на вкладке «Закладка» — тогда Листория сможет говорить строго до неё, без спойлеров." : "Поставьте закладку на вкладке «Закладка», чтобы начать разговор. Собеседник использует общие знания; строгая защита от спойлеров пока недоступна."}
+      noBookmarkHint={work.id === "master-and-margarita" ? "Укажите прочитанную главу в блоке «Мой прогресс» над разделами — тогда лис сможет говорить до неё, без спойлеров." : work.hasWorld ? "Поставьте закладку на вкладке «Закладка» — тогда Листория сможет говорить строго до неё, без спойлеров." : "Поставьте закладку на вкладке «Закладка», чтобы начать разговор. Собеседник использует общие знания; строгая защита от спойлеров пока недоступна."}
       showNoWorldBanner={!work.hasWorld}
-    />
+    /></div>
   )
 }

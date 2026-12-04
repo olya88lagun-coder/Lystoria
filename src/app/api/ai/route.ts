@@ -7,8 +7,10 @@ import type { AiFeature, AiHistoryMessage } from "@/lib/ai/types"
 import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
 import { loadServerBookmark } from "@/lib/progress-server"
 import { getWork } from "@/lib/works"
+import type { DiscussionTarget } from "@/lib/discussion-target"
 
 type AiBody = {
+  discussionTarget?: DiscussionTarget
   feature?: AiFeature
   workId?: string
   message?: string
@@ -112,12 +114,17 @@ export async function POST(request: Request) {
       bookmark,
       message,
       history: sanitizeHistory(body.history),
+      discussionTarget: body.discussionTarget &&
+        (body.discussionTarget.kind === "character" || body.discussionTarget.kind === "place") &&
+        typeof body.discussionTarget.id === "string" &&
+        /^[a-z0-9-]{1,100}$/.test(body.discussionTarget.id)
+        ? body.discussionTarget : undefined,
       userId: identity.sub,
       /** Thin companion when closed depth is locked. */
       thinWorld: Boolean(work?.hasWorld && !depthOpen),
     })
 
-    return NextResponse.json(result, {
+    return NextResponse.json({ ...result, bookmark }, {
       headers: { "cache-control": "private, no-store" },
     })
   } catch {

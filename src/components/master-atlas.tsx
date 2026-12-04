@@ -11,11 +11,12 @@ const chapterLabel = (bookmark: Bookmark) =>
   bookmark.kind === "chapter" ? `Глава ${bookmark.index}` : bookmark.label
 
 export function MasterAtlas({
-  world, bookmark, onCharacter,
+  world, bookmark, onCharacter, onDiscuss,
 }: {
   world: World
   bookmark: Bookmark
   onCharacter?: (id: string) => void
+  onDiscuss?: (id: string) => void
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const detailRef = useRef<HTMLElement>(null)
@@ -74,6 +75,7 @@ export function MasterAtlas({
         <div className="master-place-story">
           <h3>{selected.name}</h3>
           <p className="master-place-note">{selected.note}</p>
+          {onDiscuss && <button type="button" className="master-primary master-place-discuss" onClick={() => onDiscuss(selected.id)}>Обсудить это место с лисом</button>}
           <h4>Что здесь произошло</h4>
           {context?.events.length ? <ol className="master-place-events">
             {context.events.map(event => <li key={event.id}><small>{chapterLabel(event.unlockedAt)}</small><p>{event.label}</p></li>)}

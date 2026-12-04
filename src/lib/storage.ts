@@ -145,6 +145,7 @@ function normalizeChat(raw: unknown): ChatMessage | null {
     id: item.id,
     workId,
     feature,
+    discussionKey: typeof item.discussionKey === "string" && /^(character|place):[a-z0-9-]{1,100}$/.test(item.discussionKey) ? item.discussionKey : undefined,
     role: item.role,
     content: item.content,
     bookmark,

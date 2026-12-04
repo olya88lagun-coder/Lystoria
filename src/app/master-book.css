@@ -87,6 +87,14 @@
 .master-status-controls fieldset button { min-width: 44px; min-height: 44px; border: 1px solid #9d845c; border-radius: 6px; margin-right: .4rem; }
 .master-status-controls fieldset button[aria-pressed="true"] { background: #1c3b2b; color: #f1e4c6; }
 .master-atlas-heading { max-width: 65ch; margin-bottom: 2rem; }
+.master-place-discuss { margin-bottom: 1.5rem; }
+#master-panel-discuss { scroll-margin-top: 100px; }
+.master-discussion-subject { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; border-block: 1px solid #a58c5e66; padding-block: 1.3rem; margin-block: 1rem 1.5rem; }
+.master-discussion-subject p { font-size: .7rem; color: #725b36; margin-bottom: .4rem; }
+.master-discussion-subject h3 { font: 500 1.8rem/1.2 var(--font-display), Georgia, serif; }
+.master-discussion-subject span { display: block; font-size: .8rem; color: #65563c; line-height: 1.8; margin-top: .6rem; }
+.master-discussion-subject button { flex-shrink: 0; }
+@media (max-width: 600px) { .master-discussion-subject { align-items: start; flex-direction: column; gap: 1rem; } }
 .master-atlas-heading > p:last-child { color: #65563c; font-size: .9rem; line-height: 1.85; margin-top: 1rem; }
 .master-book .master-place-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
 .master-book .master-place-grid > button { min-width: 0; overflow: hidden; border: 1px solid #aa906655; border-radius: 10px; text-align: left; background: #fff5df55; transition: border-color .18s ease-out, background .18s ease-out; }

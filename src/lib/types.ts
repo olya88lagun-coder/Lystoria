@@ -148,6 +148,7 @@ export type ChatMessage = {
   workId: string
   /** Which work tab owns this thread — companion and explain stay separate. */
   feature?: "companion" | "explain"
+  discussionKey?: string
   role: "user" | "assistant"
   content: string
   bookmark: Bookmark

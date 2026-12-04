@@ -17,7 +17,7 @@ export function WorkCast({
 }: {
   work: Work
   bookmark: Bookmark
-  onDiscuss?: () => void
+  onDiscuss?: (characterId?: string) => void
   initialCharacterId?: string
 }) {
   const { ready, error, payload } = useWorkWorld()
@@ -107,7 +107,7 @@ export function WorkCast({
                   />
                   <h3>{selected.name}</h3>
                   <p>{selected.role}</p>
-                  {largeCards && <><p className="cast-focus-description">{selected.portrait?.description}</p><button onClick={onDiscuss} className="copper-button cast-focus-discuss">Обсудить с лисом <MessageCircle size={18} aria-hidden="true" /></button></>}
+                  {largeCards && <><p className="cast-focus-description">{selected.portrait?.description}</p><button onClick={() => onDiscuss?.(selected.id)} className="copper-button cast-focus-discuss">Обсудить с лисом <MessageCircle size={18} aria-hidden="true" /></button></>}
                   <span>Связи, открытые к твоей закладке</span>
                 </div>
                 <ul
@@ -215,7 +215,7 @@ export function WorkCast({
         <div className="cast-fox-action">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={mediaUrl(BRAND_MASCOT_SRC)!} alt="" />
-          <button onClick={onDiscuss} className="copper-button">
+          <button onClick={() => onDiscuss?.(selected?.id)} className="copper-button">
             Обсудить с лисом <MessageCircle size={20} aria-hidden="true" />
           </button>
         </div>
