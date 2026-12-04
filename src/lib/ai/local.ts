@@ -67,6 +67,23 @@ function matchTopic(message: string, ctx: AiContext) {
   return ranked[0]?.score >= 0.4 ? ranked[0].node : undefined
 }
 
+export function preparedTopicReply(
+  feature: AiFeature,
+  message: string,
+  ctx: AiContext,
+  history: AiHistoryMessage[] = []
+): string | undefined {
+  if (/что будет дальше|что будет с|чем законч|кто убил|в конце|в финале|эпилог|спойлер/i.test(message)) return undefined
+  let topic = matchTopic(message, ctx)
+  if (!topic && /^(?:(?:а|и) )?(?:почему|что это значит|что ты имеешь в виду)[?!.\s]*$/i.test(message.trim())) {
+    const lastQuestion = history.findLast(item => item.role === "user")
+    if (lastQuestion) topic = matchTopic(lastQuestion.content, ctx)
+  }
+  if (!topic?.summary) return undefined
+  return feature === "explain" ? `Разбор: «${topic.title}»\n\n${topic.summary}` :
+    `${topic.summary}${topic.discussionQuestion ? `\n\n${topic.discussionQuestion}` : "\n\nКак ты понимаешь этот поступок или сцену?"}`
+}
+
 export function localAiReply(
   feature: AiFeature,
   message: string,
@@ -85,22 +102,8 @@ export function localAiReply(
         .join(", ") || "назовите сцену, которую уже прочитали"
     }.`
   }
-  let topic = matchTopic(message, ctx)
-  // Only carry context for a short follow-up; never replace a new explicit question.
-  if (
-    !topic &&
-    /^(?:(?:а|и) )?(?:почему|что это значит|что ты имеешь в виду)[?!.\s]*$/i.test(
-      message.trim()
-    )
-  ) {
-    const lastQuestion = history.findLast((item) => item.role === "user")
-    if (lastQuestion) topic = matchTopic(lastQuestion.content, ctx)
-  }
-  if (topic?.summary) {
-    return feature === "explain"
-      ? `Разбор: «${topic.title}»\n\n${topic.summary}`
-      : `${topic.summary}${topic.discussionQuestion ? `\n\n${topic.discussionQuestion}` : "\n\nКак ты понимаешь этот поступок или сцену?"}`
-  }
+  const prepared = preparedTopicReply(feature, message, ctx, history)
+  if (prepared) return prepared
   if (ctx.discussion && /^что уже известно:/i.test(message.trim()) && normal(message).includes(normal(ctx.discussion.label))) {
     return `К закладке «${ctx.bookmarkLabel}»: ${ctx.discussion.facts}.\n\nМожем подробнее обсудить: ${ctx.discussion.prompts.filter(p => !p.startsWith("Что уже известно:")).map(p => `«${p}»`).join(", ") || "конкретную сцену, которую вы уже прочитали"}.`
   }

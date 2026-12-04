@@ -96,6 +96,9 @@ export async function yandexChat(
   if (!content) {
     throw new YandexProviderError("empty_response")
   }
+  if (content.length <= 300 && /^(?:извините[,.!]?\s*)?я не могу (?:обсуждать эту тему|ответить на этот вопрос|помочь с этим запросом)[.!]?(?:\s*давайте поговорим о ч[её]м-нибудь ещ[её][.!]?)?$/i.test(content.trim())) {
+    throw new YandexProviderError("content_refused")
+  }
 
   return {
     reply: content,

@@ -141,6 +141,8 @@ export type Note = {
   bookmark: Bookmark
   text: string
   createdAt: string
+  updatedAt?: string
+  deletedAt?: string
 }
 
 export type ChatMessage = {

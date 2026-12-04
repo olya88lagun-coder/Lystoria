@@ -11,6 +11,15 @@ const input = {
   message: "Почему?",
 }
 describe("Yandex provider diagnostics", () => {
+  it("labels the observed short refusal without treating quotations as refusals", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const refusal = "Я не могу обсуждать эту тему. Давайте поговорим о чём-нибудь ещё."
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: refusal } }] }) }))
+    await expect(yandexChat(input)).rejects.toMatchObject({ code: "content_refused" })
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: 'Фраза «Я не могу обсуждать эту тему» показывает отказ героя от разговора.' } }] }) }))
+    await expect(yandexChat(input)).resolves.toHaveProperty("reply")
+  })
   it.each([
     [400, "request_rejected"],
     [401, "authentication"],

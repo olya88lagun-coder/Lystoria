@@ -12,6 +12,7 @@ import {
 import { defaultState, defaultWorkProgress, loadState, saveState, todayKey } from "@/lib/storage"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
 import type { AppState, Bookmark, ChatMessage, Note, WorkProgress } from "@/lib/types"
+import { editNote, trashNote, restoreNote } from "./notes"
 
 type StoreValue = {
   ready: boolean
@@ -20,6 +21,9 @@ type StoreValue = {
   setBookmark: (workId: string, bookmark: Bookmark) => void
   patchProgress: (workId: string, patch: Partial<WorkProgress>) => void
   addNote: (workId: string, bookmark: Bookmark, text: string) => void
+  editNote: (id: string, text: string) => void
+  trashNote: (id: string) => void
+  restoreNote: (id: string) => void
   addChat: (
     workId: string,
     role: "user" | "assistant",
@@ -124,6 +128,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setState((prev) => ({ ...prev, notes: [note, ...prev.notes] }))
         markActive()
       },
+      editNote: (id, text) => setState(prev => ({ ...prev, notes: editNote(prev.notes, id, text, new Date().toISOString()) })),
+      trashNote: id => setState(prev => ({ ...prev, notes: trashNote(prev.notes, id, new Date().toISOString()) })),
+      restoreNote: id => setState(prev => ({ ...prev, notes: restoreNote(prev.notes, id) })),
       addChat: (workId, role, content, bookmark, feature = "companion", discussionKey) => {
         const message: ChatMessage = {
           id: crypto.randomUUID(),

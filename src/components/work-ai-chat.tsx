@@ -56,6 +56,8 @@ export function WorkAiChat({
   const [pending, setPending] = useState(false)
   const [mode, setMode] = useState<"yandex" | "local" | null>(null)
   const [fallbackReason, setFallbackReason] = useState<string | null>(null)
+  const [preparedAnswer, setPreparedAnswer] = useState(false)
+  const [suggestedPrompts, setSuggestedPrompts] = useState<string[]>([])
   const [providerIssue, setProviderIssue] = useState<ProviderIssue | null>(null)
   const active = useRef(true)
   const requestController = useRef<AbortController | null>(null)
@@ -111,6 +113,8 @@ export function WorkAiChat({
         providerIssue?: ProviderIssue
         error?: string
         bookmark?: Bookmark
+        preparedAnswer?: boolean
+        suggestedPrompts?: string[]
       }
       if (!active.current) return
       addChat(
@@ -125,6 +129,8 @@ export function WorkAiChat({
       )
       setMode(data.mode ?? null)
       setFallbackReason(data.fallbackReason ?? null)
+      setPreparedAnswer(Boolean(data.preparedAnswer))
+      setSuggestedPrompts(data.suggestedPrompts ?? [])
       setProviderIssue(data.providerIssue ?? null)
     } catch {
       if (!active.current) return
@@ -166,7 +172,9 @@ export function WorkAiChat({
         </p>
       ) : (
         <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
-          {mode === "local"
+          {fallbackReason === "provider_refused"
+            ? preparedAnswer ? "Yandex AI не ответил. Ниже — подготовленный разбор по доступным материалам." : "Yandex AI не ответил. Подходящего разбора пока нет — можно выбрать другой вопрос."
+            : mode === "local"
             ? fallbackReason === "provider_unavailable"
               ? `${providerIssue ? providerIssueText[providerIssue] : "Не удалось получить ответ Yandex AI."} Сейчас ответ взят из подготовленного разбора.`
               : fallbackReason === "not_configured"
@@ -192,7 +200,7 @@ export function WorkAiChat({
           {promptsLabel}
         </p>
         <div className="flex flex-wrap gap-2">
-          {prompts.map((prompt) => (
+          {(suggestedPrompts.length ? suggestedPrompts : prompts).map((prompt) => (
             <button
               key={prompt}
               type="button"
