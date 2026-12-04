@@ -1,0 +1,66 @@
+{
+  "mode": "built-in imagegen",
+  "note": "Artistic interpretations. Reference images used for likeness only; originals not shipped.",
+  "portraits": [
+    {
+      "id": "mikhail-bulgakov",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-e02b79eb-031a-4adf-aef1-714885f5f3c5.png",
+      "asset": "content/media/brand/authors/mikhail-bulgakov.webp",
+      "referenceUrl": "https://img.lemde.fr/2020/10/06/242/0/2532/1683/1440/960/60/0/45c0d16_760057264-leemage-leb149787.jpg"
+    },
+    {
+      "id": "fredrik-backman",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-e0fff586-96af-4912-9bf0-8752b36e8035.png",
+      "asset": "content/media/brand/authors/fredrik-backman.webp",
+      "referenceUrl": "https://images.norstedts.se/2025/03/26102157/Frtedrik-Backman-foto-Morgan-Norman.jpg?ar=3%3A4&auto=format&fit=crop&q=70&w=800"
+    },
+    {
+      "id": "charlotte-bronte",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-883dfc98-918d-40aa-b67f-9741c7b8df7c.png",
+      "asset": "content/media/brand/authors/charlotte-bronte.webp",
+      "referenceUrl": "https://www.historyhit.com/app/uploads/2020/02/Charlotte_Bronte_by_George_Richmond.jpg"
+    },
+    {
+      "id": "fyodor-dostoevsky",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-6f09b002-b1b4-4fbb-b10c-70a0178d0375.png",
+      "asset": "content/media/brand/authors/fyodor-dostoevsky.webp",
+      "referenceUrl": "https://niezlasztuka.net/wp-content/uploads/2020/10/Wasilij-Pierow_-_Portret-Dostojewskiego.jpg"
+    },
+    {
+      "id": "jane-austen",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-e430b7cb-a929-4735-a52e-9f7d15b73d7a.png",
+      "asset": "content/media/brand/authors/jane-austen.webp",
+      "referenceUrl": "https://jpearce.co/wp-content/uploads/2025/12/Jane-Austen-Cassandra-engraving-portrait-1810-3261043172.jpg"
+    },
+    {
+      "id": "jk-rowling",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-60e48c45-6256-4e21-b88f-79ac2a857418.png",
+      "asset": "content/media/brand/authors/jk-rowling.webp",
+      "referenceUrl": "https://www.carlsen.de/sites/default/files/styles/s_440_auto/public/autor/foto/car_urheber1991.jpg?itok=IV4YRQl9"
+    },
+    {
+      "id": "daniel-keyes",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-570a9ce7-3136-45e1-a34d-66d3af146996.png",
+      "asset": "content/media/brand/authors/daniel-keyes.webp",
+      "referenceUrl": "https://www.kinomania.ru/sites/default/files/styles/photo/public/person_images/5560a4b889a9099e4a21a8ae437136a8.jpeg?itok=ZZ_IIPlm"
+    },
+    {
+      "id": "george-orwell",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-fdb3fdac-5761-437d-9f9c-9a707160c18f.png",
+      "asset": "content/media/brand/authors/george-orwell.webp",
+      "referenceUrl": "https://media.npr.org/assets/img/2013/06/08/orwell1_custom-73548e00c6ec95ab26b3c23054370ad078bb936d.jpg"
+    },
+    {
+      "id": "alexander-pushkin",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-7108fd23-dee5-4239-b669-35b6ea19caf7.png",
+      "asset": "content/media/brand/authors/alexander-pushkin.webp",
+      "referenceUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Pushkin_Alexander%2C_1827_by_Kiprenskiy.jpg"
+    },
+    {
+      "id": "antoine-de-saint-exupery",
+      "original": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-eb627331-ac9e-4dd9-8004-d8aa74af61b8.png",
+      "asset": "content/media/brand/authors/antoine-de-saint-exupery.webp",
+      "referenceUrl": "https://pondus-hpg.s3.eu-central-1.amazonaws.com/fischer/public/Saint-Exup%C3%A9ry%2CAntoine%20de_01.png"
+    }
+  ]
+}

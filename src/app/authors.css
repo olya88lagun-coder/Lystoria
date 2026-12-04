@@ -6,12 +6,15 @@
 .authors-page .books-navigation { margin-top: 1.75rem; }
 .authors-count { margin-block: 1.8rem .5rem; color: #b9ab90; font-size: .75rem; }
 .authors-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
-.author-directory-entry { display: grid; grid-template-columns: minmax(0, 1fr) 88px; align-items: center; gap: 1.5rem; padding-block: 2rem; border-bottom: 1px solid #8b775850; }
+.author-directory-entry { display: grid; grid-template-columns: minmax(0, 1fr) 140px; align-items: center; gap: 1.5rem; padding-block: 2rem; border-bottom: 1px solid #8b775850; }
 .author-meta { font-size: .75rem; color: #c5af88; }
 .author-directory-entry h2 { margin: .7rem 0; font: 600 clamp(1.8rem, 2.6vw, 2.5rem)/1.1 var(--font-display), Georgia, serif; }
 .author-directory-entry > div > p:not(.author-meta) { font-size: .85rem; line-height: 1.8; color: #d8cbb3; }
-.author-directory-cover { display: block; width: 88px; transform: rotate(3deg); }
-.author-directory-cover h3 { font-size: .65rem; line-height: 1.15; }
+.author-directory-portrait { display: block; border-radius: .6rem; }
+.author-portrait { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid #b18a4d70; border-radius: .6rem; box-shadow: 0 12px 30px #0004; }
+.author-profile-hero { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.author-profile-hero > div { min-width: 0; }
+.author-profile-hero figcaption { margin-top: .7rem; color: #b9ab90; font-size: .65rem; line-height: 1.6; text-align: center; }
 .author-read-link { display: inline-flex; align-items: center; gap: .8rem; min-height: 44px; margin-top: .75rem; color: #e6bd7e; font-size: .8rem; text-decoration: underline; text-underline-offset: .3rem; }
 .author-profile-lead { margin-top: 1rem; }
 .author-reading { padding: clamp(1.5rem, 4vw, 3.5rem); margin-top: 2.5rem; color: #29372b; border-radius: .6rem; }
@@ -42,11 +45,14 @@
 .author-back-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 1rem; color: #d9ac6b; text-decoration: underline; text-underline-offset: .3rem; }
 @media (max-width: 850px) {
   .authors-grid { grid-template-columns: 1fr; }
-  .author-directory-entry { grid-template-columns: minmax(0, 1fr) 80px; }
-  .author-directory-cover { width: 80px; }
+  .author-directory-entry { grid-template-columns: minmax(0, 1fr) 120px; }
+  .author-profile-hero { grid-template-columns: minmax(0, 1fr) 180px; }
 }
 @media (max-width: 480px) {
   .author-directory-entry { gap: 1rem; padding-block: 1.5rem; }
+  .author-directory-entry { grid-template-columns: minmax(0, 1fr) 100px; }
+  .author-profile-hero { grid-template-columns: 1fr; }
+  .author-profile-hero figure { width: min(60%, 220px); }
   .author-directory-entry h2 { font-size: 1.9rem; }
   .author-book-list article { grid-template-columns: 90px minmax(0, 1fr); gap: 1rem; }
   .author-book-cover { width: 90px; }

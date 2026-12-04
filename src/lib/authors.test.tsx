@@ -1,4 +1,6 @@
 import { expect, it } from "vitest"
+import { existsSync } from "node:fs"
+import { resolve } from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
 import { authors, authorBooks, getAuthor, getAuthorForWork } from "./authors"
 import { works } from "./works"
@@ -22,7 +24,11 @@ it("shows the directory and only available books on the author page", () => {
   const directory = renderToStaticMarkup(<AuthorsDirectory />)
   for (const author of authors) {
     expect(directory).toContain(`/catalog/books/authors/${author.id}`)
+    expect(directory).toContain(`/api/media/brand/authors/${author.id}.webp`)
+    expect(existsSync(resolve("content/media/brand/authors", `${author.id}.webp`))).toBe(true)
     const html = renderToStaticMarkup(<AuthorProfile author={author} />)
+    expect(html).toContain(`Рисованный портрет: ${author.name}`)
+    expect(html).toContain("Художественный портрет Листории")
     expect(html).toContain("Краткая биография")
     expect(html).toContain("Книги в Листории")
     expect(html).toContain("На что обратить внимание при чтении")

@@ -2,6 +2,11 @@ import Link from "next/link"
 import { authors, authorBooks, type Author } from "@/lib/authors"
 import { BooksNavigation } from "./books-navigation"
 import { BookCover } from "./book-cover"
+import { mediaUrl } from "@/lib/media-url"
+
+function AuthorPortrait({ author, eager = false }: { author: Author; eager?: boolean }) {
+  return <img src={mediaUrl(`/brand/authors/${author.id}.webp`)} width={640} height={800} alt={`Рисованный портрет: ${author.name}`} loading={eager ? "eager" : "lazy"} decoding="async" className="author-portrait" />
+}
 
 function AuthorBreadcrumb({ name }: { name?: string }) {
   return <nav className="catalog-breadcrumb" aria-label="Хлебные крошки">
@@ -21,14 +26,13 @@ export function AuthorsDirectory() {
     <BooksNavigation active="authors" />
     <p className="authors-count">Писателей в каталоге: {authors.length} · По алфавиту фамилий</p>
     <div className="authors-grid">{authors.map(author => {
-      const book = authorBooks(author.id)[0]
       return <article className="author-directory-entry" key={author.id}>
         <div><p className="author-meta">{author.years} · {author.country}</p>
           <h2><Link href={`/catalog/books/authors/${author.id}`}>{author.name}</Link></h2>
           <p>{author.introduction}</p>
           <Link href={`/catalog/books/authors/${author.id}`} className="author-read-link" aria-label={`Об авторе: ${author.name}`}>Биография и книги <span aria-hidden="true">↗</span></Link>
         </div>
-        {book && <Link href={`/work/${book.id}`} className="author-directory-cover" aria-label={`Книга «${book.title}»`}><BookCover title={book.title} coverSrc={book.coverSrc} tone={book.coverTone ?? ""} compact /></Link>}
+        <Link href={`/catalog/books/authors/${author.id}`} className="author-directory-portrait" aria-label={`Портрет и биография: ${author.name}`}><AuthorPortrait author={author} /></Link>
       </article>
     })}</div>
   </div>
@@ -38,11 +42,14 @@ export function AuthorProfile({ author }: { author: Author }) {
   const books = authorBooks(author.id)
   return <div className="catalog-page authors-page author-profile">
     <AuthorBreadcrumb name={author.name} />
-    <header className="catalog-intro">
+    <header className="catalog-intro author-profile-hero">
+      <div>
       <p className="story-eyebrow">Автор в Листории</p>
       <h1>{author.name}</h1>
       <p className="author-meta">{author.years} · {author.country}</p>
       <p className="author-profile-lead">{author.introduction}</p>
+      </div>
+      <figure><AuthorPortrait author={author} eager /><figcaption>Художественный портрет Листории</figcaption></figure>
     </header>
     <BooksNavigation active="authors" />
     <div className="author-reading paper-surface">
