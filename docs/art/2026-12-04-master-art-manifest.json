@@ -1,0 +1,86 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "id": "woland",
+      "file": "content/media/portraits/master-and-margarita/woland-v2.jpg",
+      "chapter": 1,
+      "width": 768,
+      "height": 1024,
+      "bytes": 123437,
+      "sha256": "c0760a28229997143133785ee3aaa084a58e7237ea270c1548af479da9f38492"
+    },
+    {
+      "id": "azazello",
+      "file": "content/media/portraits/master-and-margarita/azazello-v2.jpg",
+      "chapter": 19,
+      "width": 768,
+      "height": 1024,
+      "bytes": 112230,
+      "sha256": "8d8e59a232ae0923e859fb89d1ae85a054f61686d9526e07d2cf2a5b64cb3fb6"
+    },
+    {
+      "id": "korovyev",
+      "file": "content/media/portraits/master-and-margarita/korovyev-v2.jpg",
+      "chapter": 4,
+      "width": 768,
+      "height": 1024,
+      "bytes": 127301,
+      "sha256": "17dbb505e662ed8411fce11fce4cb67ccf3e6b1b9547ba288caf4ee76ea69b5d"
+    },
+    {
+      "id": "master",
+      "file": "content/media/portraits/master-and-margarita/master-v2.jpg",
+      "chapter": 13,
+      "width": 768,
+      "height": 1024,
+      "bytes": 112459,
+      "sha256": "e9093223579f584c67b598d52fe32a163c2f15b316785af325ca74ea25b21b6b"
+    },
+    {
+      "id": "pilate-layer-v2",
+      "file": "content/media/places/master-and-margarita/pilate-layer-v2.jpg",
+      "chapter": 2,
+      "width": 1440,
+      "height": 1080,
+      "bytes": 357566,
+      "sha256": "21ff6612c74012c0e5ccef406db8ea1162405995ef96dec93860dc8b3a7b0700"
+    },
+    {
+      "id": "griboedov",
+      "file": "content/media/places/master-and-margarita/griboedov.jpg",
+      "chapter": 5,
+      "width": 1440,
+      "height": 1080,
+      "bytes": 283876,
+      "sha256": "2dd7b751decea3f945a66fd5e3055b86d95cea0590c10de08f2433f6772f3f33"
+    },
+    {
+      "id": "clinic",
+      "file": "content/media/places/master-and-margarita/clinic.jpg",
+      "chapter": 6,
+      "width": 1440,
+      "height": 1080,
+      "bytes": 204260,
+      "sha256": "8f3038257b1d8ce01e16b6265e677b9e4ce913da6e793e62c1a0beba0650f8ba"
+    },
+    {
+      "id": "master-basement",
+      "file": "content/media/places/master-and-margarita/master-basement.jpg",
+      "chapter": 13,
+      "width": 1440,
+      "height": 1080,
+      "bytes": 206072,
+      "sha256": "2ace58e365733f94e31d302fde5e27f80957ec0853ae78e2c3b5d0b938288a58"
+    },
+    {
+      "id": "bald-mountain",
+      "file": "content/media/places/master-and-margarita/bald-mountain.jpg",
+      "chapter": 16,
+      "width": 1440,
+      "height": 1080,
+      "bytes": 232891,
+      "sha256": "d58ba628b923827a527b546725dca9fb88052f0970c71e87dbb97cd8646091db"
+    }
+  ]
+}

@@ -20,6 +20,8 @@ it("shows the early gallery without future identities or duplicate detail panels
   expect(html.match(/aria-label="Выбрать героя:/g)).toHaveLength(3)
   expect(html).toContain("berlioz-v2.jpg")
   expect(html).toContain("ivan-v2.jpg")
+  expect(html).toContain("woland-v2.jpg")
+  expect(html).not.toContain("azazello-v2.jpg")
   expect(html).not.toContain("margarita-v2.jpg")
   expect(html).not.toContain("Маргарита")
   expect(html).not.toContain("cast-character-panel")
@@ -30,7 +32,13 @@ it("opens Margarita only at chapter nineteen with the revised portrait", () => {
   expect(render(18)).not.toContain("margarita-v2.jpg")
   expect(render(19)).toContain("margarita-v2.jpg")
   expect(render(19)).not.toContain("ведьминского")
-  for (const id of ["berlioz", "ivan", "margarita"]) {
+  expect(render(18)).not.toContain("azazello-v2.jpg")
+  expect(render(19)).toContain("azazello-v2.jpg")
+  expect(render(3)).not.toContain("korovyev-v2.jpg")
+  expect(render(4)).toContain("korovyev-v2.jpg")
+  expect(render(12)).not.toContain("master-v2.jpg")
+  expect(render(13)).toContain("master-v2.jpg")
+  for (const id of ["berlioz", "ivan", "margarita", "woland", "azazello", "korovyev", "master"]) {
     expect(existsSync(`content/media/portraits/master-and-margarita/${id}-v2.jpg`)).toBe(true)
   }
 })
