@@ -9,6 +9,12 @@ const id = "master-and-margarita"
 const ch = (index: number) => ({ kind: "chapter" as const, index, label: `Глава ${index}` })
 const grants = { [id]: { access: "owned" as const, source: "test" } }
 
+it("keeps merged editorial topics unique by id and question", () => {
+  const topics = getWorld(id)!.confusionNodes
+  expect(new Set(topics.map(topic => topic.id)).size).toBe(topics.length)
+  expect(new Set(topics.map(topic => topic.title)).size).toBe(topics.length)
+})
+
 it("does not send future chapter revelations, hints or final explanations to the first-chapter client", () => {
   const payload = buildWorldPayload(id, ch(1), grants)
   expect(payload.chapterGuides.find(g => g.index === 24)).toMatchObject({ label: "Глава 24", hint: "" })

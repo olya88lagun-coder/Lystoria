@@ -16,7 +16,7 @@ describe("MiM prompts", () => {
     const work = getWork("master-and-margarita")!
     const prompts = confusionPrompts(work, ch(2))
     expect(prompts).toEqual(
-      expect.arrayContaining(["Кто такой Воланд?", "Как связаны Москва и Пилат?"])
+      expect.arrayContaining(["Почему Пилату трудно принять решение?", "Как связаны Москва и Пилат?"])
     )
   })
 
