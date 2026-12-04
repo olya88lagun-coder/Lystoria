@@ -7,8 +7,9 @@ const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   label,
 })
 
+const revisedPortraits = new Set(["berlioz", "ivan", "margarita"])
 const portrait = (id: string) =>
-  `/portraits/master-and-margarita/${id}.jpg` as const
+  `/portraits/master-and-margarita/${id}${revisedPortraits.has(id) ? "-v2" : ""}.jpg` as const
 
 const placeImage = (id: string) =>
   `/places/master-and-margarita/${id}.jpg` as const
@@ -319,7 +320,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(19),
       portrait: {
         description:
-          "Темноволосая женщина около тридцати лет, решительный и печальный взгляд, весенняя городская одежда; без будущего ведьминского образа.",
+          "Темноволосая женщина около тридцати лет. В её взгляде — печаль и решительность. Лёгкое весеннее пальто и простое тёмное платье.",
         imageSrc: portrait("margarita"),
         accent: "ember",
         motif: "cloak",
@@ -472,42 +473,56 @@ export const masterAndMargaritaWorld: World = {
   timeline: [
     {
       id: "ponds-dialogue",
+      placeIds: ["patriarch-ponds"],
+      characterIds: ["berlioz","ivan","woland"],
       label: "Разговор у пруда о существовании Христа",
       axis: "moscow",
       unlockedAt: ch(1),
     },
     {
       id: "pilate-interrogation",
+      placeIds: ["herod-palace","pilate-layer"],
+      characterIds: ["pilate","yeshua"],
       label: "Пилат допрашивает Иешуа",
       axis: "pilate",
       unlockedAt: ch(2),
     },
     {
       id: "berlioz-fate",
+      placeIds: ["patriarch-ponds"],
+      characterIds: ["berlioz","ivan","woland"],
       label: "Трамвай обрывает спор у пруда",
       axis: "moscow",
       unlockedAt: ch(3),
     },
     {
       id: "ivan-chase",
+      placeIds: ["moscow-day"],
+      characterIds: ["ivan","woland","korovyev"],
       label: "Иван преследует странного профессора",
       axis: "moscow",
       unlockedAt: ch(4),
     },
     {
       id: "griboedov-banquet",
+      placeIds: ["moscow-day"],
+      characterIds: ["ivan"],
       label: "Вечер в доме Грибоедова",
       axis: "moscow",
       unlockedAt: ch(5),
     },
     {
       id: "apartment-opens",
+      placeIds: ["apartment"],
+      characterIds: ["woland","korovyev","behemoth"],
       label: "Нехорошая квартира принимает новых жильцов",
       axis: "moscow",
       unlockedAt: ch(7),
     },
     {
       id: "variety-show",
+      placeIds: ["variety-theatre"],
+      characterIds: ["woland","korovyev","behemoth"],
       label: "Сеанс чёрной магии в варьете",
       axis: "moscow",
       unlockedAt: ch(12),
@@ -520,24 +535,32 @@ export const masterAndMargaritaWorld: World = {
     },
     {
       id: "pilate-verdict",
+      placeIds: ["pilate-layer"],
+      characterIds: ["yeshua"],
       label: "Казнь на Лысой Горе",
       axis: "pilate",
       unlockedAt: ch(16),
     },
     {
       id: "margarita-flight",
+      placeIds: ["moscow-day"],
+      characterIds: ["margarita"],
       label: "Маргарита летит над Москвой",
       axis: "moscow",
       unlockedAt: ch(21),
     },
     {
       id: "satan-ball",
+      placeIds: ["apartment"],
+      characterIds: ["margarita","woland","korovyev","behemoth","azazello","hella"],
       label: "Великий бал у сатаны",
       axis: "moscow",
       unlockedAt: ch(23),
     },
     {
       id: "pilate-aftermath",
+      placeIds: ["herod-palace","pilate-layer"],
+      characterIds: ["pilate"],
       label: "Пилат пытается поправить судьбу Иуды",
       axis: "pilate",
       unlockedAt: ch(25),

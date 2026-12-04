@@ -54,6 +54,7 @@ export function redactWorldForBookmark(
   const openIds = new Set(
     characters.filter((c) => c.name).map((c) => c.id)
   )
+  const openPlaces = new Set(world.places.filter(p => isUnlocked(p.unlockedAt, bookmark)).map(p => p.id))
 
   return {
     workId: world.workId,
@@ -71,7 +72,14 @@ export function redactWorldForBookmark(
         openIds.has(relation.to)
     ),
     places: world.places.map((p) => redactPlace(p, bookmark)),
-    timeline: world.timeline.map((e) => redactTimelineEvent(e, bookmark)),
+    timeline: world.timeline.map((e) => {
+      const event = redactTimelineEvent(e, bookmark)
+      return {
+        ...event,
+        ...(event.characterIds ? { characterIds: event.characterIds.filter(id => openIds.has(id)) } : {}),
+        ...(event.placeIds ? { placeIds: event.placeIds.filter(id => openPlaces.has(id)) } : {}),
+      }
+    }),
     confusionNodes: world.confusionNodes.filter((node) =>
       isUnlocked(node.unlockedAt, bookmark)
     ),

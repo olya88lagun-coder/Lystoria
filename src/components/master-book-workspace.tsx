@@ -27,6 +27,7 @@ export function MasterBookWorkspace({ work, initialTab }: { work: Work; initialT
   const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
   const [section, setSection] = useState<MasterSection>(() => resolveMasterSection(initialTab))
   const [worldSection, setWorldSection] = useState(initialTab === "atlas" ? "atlas" : "cast")
+  const [focusedCharacterId, setFocusedCharacterId] = useState<string>()
   const [mode, setMode] = useState(initialTab === "confusion" ? "explain" : "talk")
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(chapter)
@@ -106,7 +107,7 @@ export function MasterBookWorkspace({ work, initialTab }: { work: Work; initialT
         </section>
         <section id="master-panel-world" role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
           <div className="master-subnav" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
-          {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast work={work} bookmark={bookmark} onDiscuss={() => choose("discuss")} /> : <WorkAtlas work={work} bookmark={bookmark} />}
+          {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={() => choose("discuss")} /> : <WorkAtlas work={work} bookmark={bookmark} onCharacter={id => { setFocusedCharacterId(id); chooseWorld("cast") }} />}
         </section>
         <section id="master-panel-discuss" role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>
           <div className="master-subnav" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button></div>

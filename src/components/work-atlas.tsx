@@ -13,6 +13,7 @@ import { mediaUrl } from "@/lib/media-url"
 import { DEFAULT_PLACE_FOG_SRC } from "@/lib/world-assets"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { cn } from "@/lib/utils"
+import { MasterAtlas } from "./master-atlas"
 
 function eventStamp(unlockedAt: Bookmark, index: number): string {
   if (unlockedAt.kind === "episode") {
@@ -25,9 +26,11 @@ function eventStamp(unlockedAt: Bookmark, index: number): string {
 export function WorkAtlas({
   work,
   bookmark,
+  onCharacter,
 }: {
   work: Work
   bookmark: Bookmark
+  onCharacter?: (id: string) => void
 }) {
   const { ready, payload } = useWorkWorld()
   const world = payload?.world ?? null
@@ -57,6 +60,10 @@ export function WorkAtlas({
         </p>
       </EchoPanel>
     )
+  }
+
+  if (work.id === "master-and-margarita") {
+    return <MasterAtlas world={world} bookmark={bookmark} onCharacter={onCharacter} />
   }
 
   const selected =

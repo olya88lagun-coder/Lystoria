@@ -15,6 +15,16 @@ export type AtlasPlacePin = Place & {
   layer: PlaceLayer
 }
 
+/** Scene context never includes material beyond the current reading boundary. */
+export function getPlaceContext(world: World, placeId: string, bookmark: Bookmark) {
+  const place = world.places.find(p => p.id === placeId)
+  if (!place || !isUnlocked(place.unlockedAt, bookmark)) return { events: [], characters: [] }
+  const events = world.timeline.filter(e => e.placeIds?.includes(placeId) && isUnlocked(e.unlockedAt, bookmark))
+  const people = new Set(events.flatMap(e => e.characterIds ?? []))
+  const characters = world.characters.filter(c => people.has(c.id) && Boolean(c.name) && isUnlocked(c.unlockedAt, bookmark))
+  return { events, characters }
+}
+
 export type AtlasTimelineRail = {
   axis: PlaceLayer
   label: string

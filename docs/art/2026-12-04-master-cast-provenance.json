@@ -1,0 +1,20 @@
+{
+  "mode": "built-in imagegen",
+  "items": [
+    {
+      "id": "berlioz",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-0e5f6548-f368-41ab-831e-8acd451f55a0.png",
+      "asset": "content/media/portraits/master-and-margarita/berlioz-v2.jpg"
+    },
+    {
+      "id": "margarita",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-1d835f0e-c27a-4b06-baa2-778180598115.png",
+      "asset": "content/media/portraits/master-and-margarita/margarita-v2.jpg"
+    },
+    {
+      "id": "ivan",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a23c1f-4c2e-7ca2-9a3a-fe047c88e7cf\\exec-c64fd0ea-b468-4dad-8f1c-95f10be15cd4.png",
+      "asset": "content/media/portraits/master-and-margarita/ivan-v2.jpg"
+    }
+  ]
+}

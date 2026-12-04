@@ -1,0 +1,116 @@
+"use client"
+
+import { useRef, useState } from "react"
+import { ArrowUpRight, LockKeyhole, MapPin } from "lucide-react"
+import { buildAtlasPins, buildAtlasRails, getPlaceContext } from "@/lib/atlas"
+import { mediaUrl } from "@/lib/media-url"
+import type { Bookmark, World } from "@/lib/types"
+import { CharacterPortraitImage } from "./character-portrait"
+
+const chapterLabel = (bookmark: Bookmark) =>
+  bookmark.kind === "chapter" ? `Глава ${bookmark.index}` : bookmark.label
+
+export function MasterAtlas({
+  world, bookmark, onCharacter,
+}: {
+  world: World
+  bookmark: Bookmark
+  onCharacter?: (id: string) => void
+}) {
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const detailRef = useRef<HTMLElement>(null)
+  const pins = buildAtlasPins(world, bookmark)
+  const open = pins.filter(pin => pin.unlocked && pin.name)
+  const selected = open.find(pin => pin.id === selectedId) ?? open[0]
+  const rails = buildAtlasRails(world, bookmark).filter(rail => rail.events.length)
+  const context = selected ? getPlaceContext(world, selected.id, bookmark) : null
+  const locked = pins.length - open.length
+
+  function selectPlace(id: string) {
+    setSelectedId(id)
+    requestAnimationFrame(() => {
+      const detail = detailRef.current
+      if (!detail) return
+      detail.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      })
+      detail.focus({ preventScroll: true })
+    })
+  }
+
+  return <section className="master-atlas" aria-label="Места и события книги">
+    <header className="master-atlas-heading">
+      <p className="story-eyebrow">География истории</p>
+      <h2>Места, где всё происходит</h2>
+      <p>Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано.</p>
+    </header>
+    {!selected ? <div className="master-atlas-empty">
+      <MapPin size={30} aria-hidden="true" />
+      <h3>История ещё впереди</h3>
+      <p>Отметьте первую прочитанную главу в блоке «Мой прогресс» — и откроются первые места.</p>
+    </div> : <>
+      <div className="master-place-grid" aria-label="Выбрать место">
+        {open.map(place => <button key={place.id} type="button"
+          aria-label={`Выбрать место: ${place.name}`}
+          aria-pressed={selected.id === place.id} aria-controls="master-place-detail"
+          onClick={() => selectPlace(place.id)}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {place.imageSrc && <img src={mediaUrl(place.imageSrc)} alt="" loading="lazy" decoding="async" width={720} height={540} />}
+          <span className="master-place-copy">
+            <small>{world.layerLabels?.[place.layer] ?? place.layer} · {chapterLabel(place.unlockedAt)}</small>
+            <span className="master-place-name">{place.name}</span>
+            <span className="master-place-open">Рассмотреть место <ArrowUpRight size={16} aria-hidden="true" /></span>
+          </span>
+        </button>)}
+      </div>
+
+      <section id="master-place-detail" ref={detailRef} tabIndex={-1} aria-label={`Место: ${selected.name}`} className="master-place-detail">
+        <div className="master-place-scene">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {selected.imageSrc && <img src={mediaUrl(selected.imageSrc)} alt={selected.name} width={720} height={540} loading="lazy" decoding="async" />}
+          <p>{world.layerLabels?.[selected.layer] ?? selected.layer} · Знакомо с {chapterLabel(selected.unlockedAt).toLowerCase().replace("глава", "главы")}</p>
+        </div>
+        <div className="master-place-story">
+          <h3>{selected.name}</h3>
+          <p className="master-place-note">{selected.note}</p>
+          <h4>Что здесь произошло</h4>
+          {context?.events.length ? <ol className="master-place-events">
+            {context.events.map(event => <li key={event.id}><small>{chapterLabel(event.unlockedAt)}</small><p>{event.label}</p></li>)}
+          </ol> : <p className="master-atlas-muted">События этого места ещё не открыты до вашей главы.</p>}
+          {!!context?.characters.length && <div className="master-place-people">
+            <h4>С этим местом связаны</h4>
+            <ul>{context.characters.map(person => <li key={person.id}>
+              <button type="button" aria-label={`Открыть героя: ${person.name}`} onClick={() => onCharacter?.(person.id)} disabled={!onCharacter}>
+                <CharacterPortraitImage id={`place-person-${person.id}`} unlocked portrait={person.portrait} alt="" size="md" />
+                <span>{person.name}<small>{person.role}</small></span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </button>
+            </li>)}</ul>
+          </div>}
+        </div>
+      </section>
+
+      <section className="master-atlas-timeline" aria-label="События до вашей главы">
+        <h3>События по ходу чтения</h3>
+        <p className="master-atlas-muted">Линии сюжета разделены. Номера глав помогут вернуться к нужному эпизоду.</p>
+        <div className="master-timeline-grid">
+          {rails.map(rail => <section key={rail.axis} aria-label={`Линия: ${rail.label}`}>
+            <h4>{rail.label}</h4>
+            <ol>{rail.events.map(event => <li key={event.id}>
+              <small>{chapterLabel(event.unlockedAt)}</small>
+              <p>{event.label}</p>
+              {!!event.placeIds?.length && <div className="master-event-places">
+                {open.filter(place => event.placeIds?.includes(place.id)).map(place =>
+                  <button key={place.id} type="button" aria-label={`Перейти к месту: ${place.name}`} onClick={() => selectPlace(place.id)}>
+                    <MapPin size={14} aria-hidden="true" />{place.name}
+                  </button>)}
+              </div>}
+            </li>)}</ol>
+          </section>)}
+        </div>
+      </section>
+    </>}
+    {locked > 0 && <p className="master-atlas-locked"><LockKeyhole size={18} aria-hidden="true" />Следующие места откроются по мере чтения · ещё {locked}</p>}
+  </section>
+}
