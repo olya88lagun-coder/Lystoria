@@ -33,6 +33,72 @@ describe("runAi gateway", () => {
     expect(request.messages[0].content).not.toContain("Узы, ответственность")
     expect(request.temperature).toBeLessThanOrEqual(0.3)
   })
+
+  it("grounds Woland chapter-one facts in the outbound prompt", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        choices: [{ message: { content: "Иностранный профессор у пруда." } }],
+      }),
+    })
+    vi.stubGlobal("fetch", fetchMock)
+    await runAi({
+      feature: "explain",
+      workId: "master-and-margarita",
+      bookmark: {
+        kind: "chapter",
+        index: 1,
+        label: "Глава 1. Никогда не разговаривайте с неизвестными",
+      },
+      message: "Кто такой Воланд на этом этапе?",
+    })
+    const system = JSON.parse(fetchMock.mock.calls[0][1].body).messages[0]
+      .content as string
+    expect(system).toContain("правый чёрный, левый зелёный")
+    expect(system).toContain("открытый вопрос книги")
+    expect(system).toContain("Скамья у пруда")
+    expect(system).toMatch(/Тебе его|знакомо|кажется/i)
+    expect(system).not.toContain("вечный приют")
+    expect(system).not.toContain("Воробьёв")
+    expect(system).not.toContain("Какую цену Маргарита")
+  })
+
+  it("answers the live Woland chip from prepared local materials", async () => {
+    delete process.env.YANDEX_API_KEY
+    delete process.env.YANDEX_FOLDER_ID
+    const res = await runAi({
+      feature: "companion",
+      workId: "master-and-margarita",
+      bookmark: {
+        kind: "chapter",
+        index: 1,
+        label: "Глава 1. Никогда не разговаривайте с неизвестными",
+      },
+      message: "Кто такой Воланд на этом этапе?",
+    })
+    expect(res.mode).toBe("local")
+    expect(res.reply).toContain("правый чёрный, левый зелёный")
+    expect(res.reply).not.toMatch(/нет подробного ответа|нет достаточно точного ответа/)
+  })
+
+  it("answers the Berlioz chip from prepared local materials", async () => {
+    delete process.env.YANDEX_API_KEY
+    delete process.env.YANDEX_FOLDER_ID
+    const res = await runAi({
+      feature: "companion",
+      workId: "master-and-margarita",
+      bookmark: {
+        kind: "chapter",
+        index: 1,
+        label: "Глава 1. Никогда не разговаривайте с неизвестными",
+      },
+      message: "Почему Берлиоз так уверен в себе?",
+    })
+    expect(res.reply).toMatch(/редактор|Иисус|Иван/i)
+    expect(res.reply).not.toMatch(/нет подробного ответа|нет достаточно точного ответа/)
+  })
   it("keeps using the configured provider when it returns a real reply", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"
