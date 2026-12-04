@@ -37,7 +37,7 @@ it("renders editorial material immediately without a subscription gate", () => {
 })
 
 it("opens a guide by default and rejects links to nonexistent world tabs", () => {
-  const work = getWork("inception")!
+  const work = getWork("interstellar")!
   const render = (tab?: string) => renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab={tab} /></AccessProvider></StoreProvider>)
   for (const html of [render(), render("cast")]) {
     expect(html).toContain("За чем наблюдать")

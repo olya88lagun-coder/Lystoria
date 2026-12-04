@@ -1,0 +1,42 @@
+import { expect, it, vi } from "vitest"
+import { renderToStaticMarkup } from "react-dom/server"
+import { InceptionFilmWorkspace } from "./inception-film-workspace"
+import { getWork } from "@/lib/works"
+import { inceptionCompletedBookmark } from "@/lib/inception-workspace"
+import type { WorkProgress } from "@/lib/types"
+
+const state = vi.hoisted(() => ({ ready: true, progress: { workId: "inception", status: "want", bookmark: { kind: "timecode", seconds: 0, label: "Начало" } } as WorkProgress }))
+vi.mock("@/lib/store", () => ({ useStore: () => ({ ready: state.ready, getProgress: () => state.progress, state: { notes: [], chats: [] }, patchProgress: vi.fn() }) }))
+vi.mock("@/lib/work-world-context", () => ({ useWorkWorld: () => ({ ready: true, payload: null }) }))
+
+it("does not render later characters, levels or answers before confirmation, including legacy links", () => {
+  state.progress = { workId: "inception", status: "finished", bookmark: { kind: "timecode", seconds: 8880, label: "На 2 ч 28 мин" } }
+  for (const tab of [undefined, "cast", "atlas", "companion", "confusion"]) {
+    const html = renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab={tab} />)
+    expect(html).not.toContain("Юсуф")
+    expect(html).not.toContain("внедрил Мол")
+    expect(html).not.toContain("Фишера с отцом")
+    expect(html).toContain("Таймкод — ваше место")
+  }
+})
+
+it("renders useful post-view materials and keeps notes on their existing path", () => {
+  state.progress = { workId: "inception", status: "finished", bookmark: inceptionCompletedBookmark() }
+  const render = (tab: string) => renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab={tab} />)
+  expect(render("atlas")).toContain("Юсуф")
+  expect(render("atlas")).toContain("Падение фургона")
+  expect(render("cast")).toContain("Обсудить героя")
+  expect(render("confusion")).toContain("Подготовленный разбор")
+  expect(render("diary")).toContain("Что хочется сохранить")
+})
+
+it("waits for saved progress before mounting the legacy bookmark editor", () => {
+  state.ready = false
+  const html = renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab="bookmark" />)
+  expect(html).not.toContain('<select')
+  state.ready = true
+  state.progress = { workId: "inception", status: "in_progress", bookmark: { kind: "timecode", seconds: 5100, label: "На 1 ч 25 мин" } }
+  const loaded = renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab="bookmark" />)
+  expect(loaded).toContain('<option value="in_progress" selected=""')
+  expect(loaded).toContain('value="25"')
+})

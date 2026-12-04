@@ -115,7 +115,7 @@ export async function POST(request: Request) {
       message,
       history: sanitizeHistory(body.history),
       discussionTarget: body.discussionTarget &&
-        (body.discussionTarget.kind === "character" || body.discussionTarget.kind === "place") &&
+        (body.discussionTarget.kind === "character" || body.discussionTarget.kind === "place" || body.discussionTarget.kind === "scene") &&
         typeof body.discussionTarget.id === "string" &&
         /^[a-z0-9-]{1,100}$/.test(body.discussionTarget.id)
         ? body.discussionTarget : undefined,

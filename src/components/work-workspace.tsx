@@ -23,6 +23,7 @@ import type { Work } from "@/lib/types"
 import { WorkWorldProvider, useWorkWorld } from "@/lib/work-world-context"
 import { CuratedBookWorkspace } from "./curated-book-workspace"
 import { getBookWorkspace } from "@/lib/book-workspaces"
+import { InceptionFilmWorkspace } from "./inception-film-workspace"
 
 const tabs = [
   { id: "guide", label: "Путеводитель", depth: false },
@@ -192,7 +193,7 @@ export function WorkWorkspace({
       bookmark={getProgress(work.id).bookmark}
       depthOpen={canAccessDepth(work.id)}
     >
-      {getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
+      {work.id === "inception" ? <InceptionFilmWorkspace work={work} initialTab={initialTab} /> : getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
     </WorkWorldProvider>
   )
 }
