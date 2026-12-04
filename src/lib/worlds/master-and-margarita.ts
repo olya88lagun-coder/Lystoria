@@ -7,8 +7,9 @@ const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   label,
 })
 
+const revisedPortraits = new Set(["berlioz", "ivan", "margarita"])
 const portrait = (id: string) =>
-  `/portraits/master-and-margarita/${id}.jpg` as const
+  `/portraits/master-and-margarita/${id}${revisedPortraits.has(id) ? "-v2" : ""}.jpg` as const
 
 const placeImage = (id: string) =>
   `/places/master-and-margarita/${id}.jpg` as const
@@ -319,7 +320,7 @@ export const masterAndMargaritaWorld: World = {
       unlockedAt: ch(19),
       portrait: {
         description:
-          "Темноволосая женщина около тридцати лет, решительный и печальный взгляд, весенняя городская одежда; без будущего ведьминского образа.",
+          "Темноволосая женщина около тридцати лет. В её взгляде — печаль и решительность. Лёгкое весеннее пальто и простое тёмное платье.",
         imageSrc: portrait("margarita"),
         accent: "ember",
         motif: "cloak",

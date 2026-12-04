@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useMemo, useRef, useState } from "react"
 import { LockKeyhole, MessageCircle } from "lucide-react"
 import { CharacterPortraitImage } from "./character-portrait"
 import { buildCastGraph } from "@/lib/cast-graph"
@@ -20,6 +20,17 @@ export function WorkCast({
 }) {
   const { ready, error, payload } = useWorkWorld()
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const largeCards = work.id === "master-and-margarita"
+  const detailRef = useRef<HTMLDivElement>(null)
+  function selectCharacter(id: string) {
+    setSelectedId(id)
+    if (largeCards) requestAnimationFrame(() => {
+      const detail = detailRef.current
+      if (!detail) return
+      detail.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
+      detail.focus({ preventScroll: true })
+    })
+  }
   const graph = useMemo(
     () => (payload?.world ? buildCastGraph(payload.world, bookmark) : null),
     [payload, bookmark]
@@ -48,7 +59,7 @@ export function WorkCast({
       )
     : []
   return (
-    <section className="cast-world" aria-label="Герои и связи">
+    <section className={largeCards ? "cast-world cast-world-gallery" : "cast-world"} aria-label="Герои и связи">
       <div className="cast-story-canvas">
         <div className="cast-caption">
           <h2>Лица этой истории</h2>
@@ -60,22 +71,25 @@ export function WorkCast({
               {open.map((node) => (
                 <button
                   key={node.id}
-                  onClick={() => setSelectedId(node.id)}
+                  onClick={() => selectCharacter(node.id)}
                   aria-pressed={selected?.id === node.id}
+                  aria-label={largeCards ? `Выбрать героя: ${node.name}` : undefined}
+                  aria-controls={largeCards ? `cast-detail-${work.id}` : undefined}
                 >
                   <CharacterPortraitImage
                     id={node.id}
                     unlocked
                     portrait={node.portrait}
-                    size="md"
+                    size={largeCards ? "hero" : "md"}
                     alt=""
                   />
                   <span>{node.name}</span>
+                  {largeCards && <small className="cast-picker-role">{node.role}</small>}
                 </button>
               ))}
             </div>
             {selected && (
-              <div className="cast-connections" key={selected.id}>
+              <div className="cast-connections" key={selected.id} ref={detailRef} id={`cast-detail-${work.id}`} tabIndex={largeCards ? -1 : undefined} aria-label={largeCards ? `Герой: ${selected.name}` : undefined}>
                 <div className="cast-focus-person">
                   <CharacterPortraitImage
                     id={"focus-" + selected.id}
@@ -86,6 +100,7 @@ export function WorkCast({
                   />
                   <h3>{selected.name}</h3>
                   <p>{selected.role}</p>
+                  {largeCards && <><p className="cast-focus-description">{selected.portrait?.description}</p><button onClick={onDiscuss} className="copper-button cast-focus-discuss">Обсудить с лисом <MessageCircle size={18} aria-hidden="true" /></button></>}
                   <span>Связи, открытые к твоей закладке</span>
                 </div>
                 <ul
@@ -100,7 +115,7 @@ export function WorkCast({
                     return (
                       <li key={edge.id}>
                         <button
-                          onClick={() => setSelectedId(other.id)}
+                          onClick={() => selectCharacter(other.id)}
                           aria-label={"Посмотреть связи: " + other.name}
                         >
                           <CharacterPortraitImage
@@ -165,7 +180,7 @@ export function WorkCast({
           </div>
         )}
       </div>
-      <aside className="cast-character-panel">
+      {!largeCards && <aside className="cast-character-panel">
         {selected ? (
           <>
             <CharacterPortraitImage
@@ -197,7 +212,7 @@ export function WorkCast({
             Обсудить с лисом <MessageCircle size={20} aria-hidden="true" />
           </button>
         </div>
-      </aside>
+      </aside>}
     </section>
   )
 }
