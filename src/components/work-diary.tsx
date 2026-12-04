@@ -12,9 +12,11 @@ import { useWorkWorld } from "@/lib/work-world-context"
 export function WorkDiary({
   work,
   bookmark,
+  title = "Дневник",
 }: {
   work: Work
   bookmark: Bookmark
+  title?: string
 }) {
   const { state, addNote } = useStore()
   const { payload } = useWorkWorld()
@@ -54,7 +56,7 @@ export function WorkDiary({
   return (
     <EchoPanel className="space-y-5">
       <EchoSectionTitle
-        title="Дневник"
+        title={title}
         subtitle={`Новые записи привязываются к закладке ${formatBookmark(bookmark)}.`}
       />
 

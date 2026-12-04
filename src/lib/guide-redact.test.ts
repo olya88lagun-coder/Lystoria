@@ -6,7 +6,7 @@ import {
 import { getWorld } from "@/lib/worlds"
 
 describe("guide redact", () => {
-  it("keeps future chapter labels but clears their hints", () => {
+  it("keeps future chapter numbers but hides titles and hints", () => {
     const world = getWorld("beartown")!
     const guides = redactChapterGuides(world.chapterGuides, {
       kind: "chapter",
@@ -17,7 +17,7 @@ describe("guide redact", () => {
     const open = guides.find((g) => g.index === 3)
     const future = guides.find((g) => g.index === 24)
     expect(open?.hint.length).toBeGreaterThan(0)
-    expect(future?.label).toMatch(/Цена/)
+    expect(future?.label).toBe("Глава 24")
     expect(future?.hint).toBe("")
   })
 
