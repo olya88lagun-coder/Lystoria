@@ -1,5 +1,6 @@
 import type { Bookmark, UsageEvent } from "@/lib/types"
 import type { ProviderIssue } from "@/lib/ai/provider-status"
+import type { DiscussionTarget, DiscussionSubject } from "@/lib/discussion-target"
 
 export type AiFeature = "companion" | "explain"
 
@@ -9,6 +10,7 @@ export type AiHistoryMessage = {
 }
 
 export type AiRequest = {
+  discussionTarget?: DiscussionTarget
   feature: AiFeature
   workId: string
   bookmark: Bookmark
@@ -30,6 +32,7 @@ export type AiResponse = {
 }
 
 export type AiContext = {
+  discussion?: DiscussionSubject | null
   workTitle: string
   bookmarkLabel: string
   characters: { name: string; role?: string }[]

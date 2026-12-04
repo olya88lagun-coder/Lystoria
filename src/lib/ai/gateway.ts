@@ -8,11 +8,14 @@ import {
 import { getUnlockedWorld } from "@/lib/worlds"
 import { getWork } from "@/lib/works"
 import type { UsageEvent } from "@/lib/types"
+import { resolveDiscussionTarget } from "@/lib/discussion-target"
+import { getWorld } from "@/lib/worlds"
 
 function buildContext(
   workId: string,
   bookmark: AiRequest["bookmark"],
-  thinWorld = false
+  thinWorld = false,
+  discussionTarget?: AiRequest["discussionTarget"]
 ): AiContext {
   const work = getWork(workId)
   const bookmarkLabel =
@@ -38,6 +41,7 @@ function buildContext(
   return {
     workTitle: work?.title ?? workId,
     bookmarkLabel,
+    discussion: resolveDiscussionTarget(getWorld(workId), bookmark, discussionTarget),
     characters: world.characters.map((c) => ({
       name: c.name,
       role: c.role,
@@ -92,6 +96,7 @@ function buildSystemPrompt(
 
 Произведение: «${ctx.workTitle}»
 Закладка читателя: ${ctx.bookmarkLabel}
+Выбранная тема разговора: ${ctx.discussion ? `${ctx.discussion.label}. Факты до закладки: ${ctx.discussion.facts}. Если вопрос краткий или содержит «он», «она», «здесь», учитывай эту тему. Новый явно названный вопрос имеет приоритет.` : "вся книга до закладки"}
 Строго запрещено спойлерить события после этой закладки. Опирайся только на факты ниже.
 
 Персонажи (уже открыты):
@@ -131,7 +136,7 @@ function createUsage(
 }
 
 export async function runAi(input: AiRequest): Promise<AiResponse> {
-  const ctx = buildContext(input.workId, input.bookmark, input.thinWorld)
+  const ctx = buildContext(input.workId, input.bookmark, input.thinWorld, input.discussionTarget)
   const system = buildSystemPrompt(input.feature, ctx)
 
   const configured = isYandexConfigured()

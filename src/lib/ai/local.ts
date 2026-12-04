@@ -101,6 +101,9 @@ export function localAiReply(
       ? `Разбор: «${topic.title}»\n\n${topic.summary}`
       : `${topic.summary}${topic.discussionQuestion ? `\n\n${topic.discussionQuestion}` : "\n\nКак ты понимаешь этот поступок или сцену?"}`
   }
+  if (ctx.discussion && /^что уже известно:/i.test(message.trim()) && normal(message).includes(normal(ctx.discussion.label))) {
+    return `К закладке «${ctx.bookmarkLabel}»: ${ctx.discussion.facts}.\n\nМожем подробнее обсудить: ${ctx.discussion.prompts.filter(p => !p.startsWith("Что уже известно:")).map(p => `«${p}»`).join(", ") || "конкретную сцену, которую вы уже прочитали"}.`
+  }
   if (/кто такой|кто такая|расскажи о|опиши/i.test(message)) {
     const query = normal(message)
     const character = ctx.characters.find((c) =>

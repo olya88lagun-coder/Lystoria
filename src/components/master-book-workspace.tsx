@@ -17,6 +17,7 @@ import { syncBookmarkToServer } from "@/lib/sync-progress"
 import { mediaUrl } from "@/lib/media-url"
 import { masterSections, resolveMasterSection, type MasterSection } from "@/lib/master-sections"
 import type { Work, WorkProgressStatus } from "@/lib/types"
+import type { DiscussionTarget } from "@/lib/discussion-target"
 
 export function MasterBookWorkspace({ work, initialTab }: { work: Work; initialTab?: string }) {
   const { getProgress, setBookmark, patchProgress, ready: storeReady } = useStore()
@@ -28,6 +29,8 @@ export function MasterBookWorkspace({ work, initialTab }: { work: Work; initialT
   const [section, setSection] = useState<MasterSection>(() => resolveMasterSection(initialTab))
   const [worldSection, setWorldSection] = useState(initialTab === "atlas" ? "atlas" : "cast")
   const [focusedCharacterId, setFocusedCharacterId] = useState<string>()
+  const [discussionTarget, setDiscussionTarget] = useState<DiscussionTarget | null>(null)
+  const discussionPanel = useRef<HTMLElement>(null)
   const [mode, setMode] = useState(initialTab === "confusion" ? "explain" : "talk")
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(chapter)
@@ -55,6 +58,14 @@ export function MasterBookWorkspace({ work, initialTab }: { work: Work; initialT
   }
 
   function choose(id: MasterSection) { setSection(id); updateUrl(id) }
+  function discuss(target: DiscussionTarget | null = null) {
+    setDiscussionTarget(target); setMode("talk"); setSection("discuss")
+    updateUrl("discuss", worldSection, "talk")
+    requestAnimationFrame(() => {
+      discussionPanel.current?.scrollIntoView({ block: "start" })
+      discussionPanel.current?.focus({ preventScroll: true })
+    })
+  }
 
   function chooseWorld(view: string) { setWorldSection(view); updateUrl("world", view) }
   function chooseMode(next: string) { setMode(next); updateUrl("discuss", worldSection, next) }
@@ -107,11 +118,11 @@ export function MasterBookWorkspace({ work, initialTab }: { work: Work; initialT
         </section>
         <section id="master-panel-world" role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
           <div className="master-subnav" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
-          {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={() => choose("discuss")} /> : <WorkAtlas work={work} bookmark={bookmark} onCharacter={id => { setFocusedCharacterId(id); chooseWorld("cast") }} />}
+          {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={id => discuss(id ? { kind: "character", id } : null)} /> : <WorkAtlas work={work} bookmark={bookmark} onCharacter={id => { setFocusedCharacterId(id); chooseWorld("cast") }} onDiscuss={id => discuss({ kind: "place", id })} />}
         </section>
-        <section id="master-panel-discuss" role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>
+        <section id="master-panel-discuss" ref={discussionPanel} tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>
           <div className="master-subnav" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button></div>
-          {mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} /> : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <WorkConfusion work={work} bookmark={bookmark} />}
+          {mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <WorkConfusion work={work} bookmark={bookmark} />}
         </section>
         <section id="master-panel-records" role="tabpanel" aria-labelledby="master-tab-records" hidden={section !== "records"}>
           <h2>То, что хочется оставить</h2><p className="master-records-intro">Мысли, цитаты и впечатления от книги — в одном месте. Записи сохраняются в этом браузере.</p>

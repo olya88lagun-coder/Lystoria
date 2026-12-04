@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
@@ -10,8 +10,11 @@ import { syncBookmarkToServer } from "@/lib/sync-progress"
 import type { AiFeature } from "@/lib/ai/types"
 import { providerIssueText, type ProviderIssue } from "@/lib/ai/provider-status"
 import type { Bookmark, Work } from "@/lib/types"
+import { discussionMessages, type DiscussionTarget } from "@/lib/discussion-target"
 
 type Props = {
+  discussionTarget?: DiscussionTarget
+  discussionKey?: string
   work: Work
   bookmark: Bookmark
   feature: AiFeature
@@ -45,6 +48,8 @@ export function WorkAiChat({
   placeholder,
   noBookmarkHint,
   showNoWorldBanner,
+  discussionTarget,
+  discussionKey,
 }: Props) {
   const { state, addChat } = useStore()
   const [message, setMessage] = useState("")
@@ -52,14 +57,17 @@ export function WorkAiChat({
   const [mode, setMode] = useState<"yandex" | "local" | null>(null)
   const [fallbackReason, setFallbackReason] = useState<string | null>(null)
   const [providerIssue, setProviderIssue] = useState<ProviderIssue | null>(null)
+  const active = useRef(true)
+  const requestController = useRef<AbortController | null>(null)
+  useEffect(() => {
+    active.current = true
+    return () => { active.current = false; requestController.current?.abort() }
+  }, [])
 
   const messages = useMemo(
     () =>
-      state.chats.filter(
-        (item) =>
-          item.workId === work.id && (item.feature ?? "companion") === feature
-      ),
-    [work.id, state.chats, feature]
+      discussionMessages(state.chats, work.id, feature, bookmark, discussionKey),
+    [work.id, state.chats, feature, bookmark, discussionKey]
   )
 
   async function send(text: string) {
@@ -67,21 +75,25 @@ export function WorkAiChat({
     if (!trimmed || !bookmarkReady(bookmark) || pending) return
     setPending(true)
     setMessage("")
-    addChat(work.id, "user", trimmed, bookmark, feature)
+    addChat(work.id, "user", trimmed, bookmark, feature, discussionKey)
 
-    const history = messages.map((item) => ({
+    const history = messages.slice(-10).map((item) => ({
       role: item.role,
       content: item.content,
     }))
 
     try {
       const synced = await syncBookmarkToServer(work.id, bookmark)
+      if (!active.current) return
       if (!synced.ok) {
-        addChat(work.id, "assistant", synced.error, bookmark, feature)
+        addChat(work.id, "assistant", synced.error, bookmark, feature, discussionKey)
         return
       }
 
+      const controller = new AbortController()
+      requestController.current = controller
       const response = await fetch("/api/ai", {
+        signal: controller.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -89,6 +101,7 @@ export function WorkAiChat({
           workId: work.id,
           message: trimmed,
           history,
+          discussionTarget,
         }),
       })
       const data = (await response.json()) as {
@@ -97,30 +110,35 @@ export function WorkAiChat({
         fallbackReason?: string
         providerIssue?: ProviderIssue
         error?: string
+        bookmark?: Bookmark
       }
+      if (!active.current) return
       addChat(
         work.id,
         "assistant",
         data.reply ??
           data.error ??
           "Сейчас не могу ответить. Попробуйте ещё раз через минуту.",
-        synced.bookmark,
-        feature
+        data.bookmark ?? synced.bookmark,
+        feature,
+        discussionKey
       )
       setMode(data.mode ?? null)
       setFallbackReason(data.fallbackReason ?? null)
       setProviderIssue(data.providerIssue ?? null)
     } catch {
+      if (!active.current) return
       addChat(
         work.id,
         "assistant",
         "Связь оборвалась — отправьте мысль ещё раз.",
         bookmark,
-        feature
+        feature,
+        discussionKey
       )
       setMode("local")
     } finally {
-      setPending(false)
+      if (active.current) setPending(false)
     }
   }
 
@@ -178,6 +196,7 @@ export function WorkAiChat({
             <button
               key={prompt}
               type="button"
+              disabled={pending}
               onClick={() => send(prompt)}
               className="rounded-full border border-white/10 bg-black/20 px-3 py-1.5 text-left text-xs text-[#f4efe4] transition hover:border-[#d4a05a]/35 hover:bg-white/10"
             >
@@ -222,6 +241,8 @@ export function WorkAiChat({
 
       <div className="space-y-3 rounded-[1.35rem] border border-white/10 bg-black/25 p-3">
         <Textarea
+          aria-label="Ваш вопрос лису"
+          disabled={pending}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           placeholder={placeholder}

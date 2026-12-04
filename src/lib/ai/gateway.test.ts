@@ -9,6 +9,33 @@ afterEach(() => {
 })
 
 describe("runAi gateway", () => {
+  it("grounds a selected place in server facts and ignores closed or thin-world subjects", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "Ответ" } }] }) })
+    vi.stubGlobal("fetch", fetchMock)
+    const base = { feature: "companion" as const, workId: "master-and-margarita", bookmark: { kind: "chapter" as const, index: 1, label: "Глава 1" }, message: "Что здесь странного?" }
+    await runAi({ ...base, discussionTarget: { kind: "place", id: "patriarch-ponds" } })
+    const system = JSON.parse(fetchMock.mock.calls[0][1].body).messages[0].content
+    expect(system).toContain("Выбранная тема разговора: Патриаршие пруды")
+    expect(system).toContain("Факты до закладки")
+    expect(system).not.toContain("Трамвай обрывает")
+    await runAi({ ...base, discussionTarget: { kind: "character", id: "margarita" } })
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).messages[0].content).toContain("Выбранная тема разговора: вся книга")
+    await runAi({ ...base, thinWorld: true, discussionTarget: { kind: "place", id: "patriarch-ponds" } })
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body).messages[0].content).not.toContain("Патриаршие")
+  })
+  it("can recall the selected place locally without inventing later events", async () => {
+    delete process.env.YANDEX_API_KEY
+    delete process.env.YANDEX_FOLDER_ID
+    const result = await runAi({ feature: "companion", workId: "master-and-margarita",
+      bookmark: { kind: "chapter", index: 1, label: "Глава 1" },
+      discussionTarget: { kind: "place", id: "patriarch-ponds" },
+      message: "Что уже известно: Патриаршие пруды?" })
+    expect(result.mode).toBe("local")
+    expect(result.reply).toContain("Скамья у пруда")
+    expect(result.reply).not.toMatch(/Трамвай|Маргарита/)
+  })
   it("grounds the first drawing in chapter-one facts rather than inventing a hat inside the boa", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"
