@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ArrowUpRight, Check, Plus } from "lucide-react"
 import { BookCover } from "./book-cover"
 import type { CatalogEntry } from "@/lib/catalog"
+import { catalogReadinessLabel } from "@/lib/catalog"
 import { getAuthorForWork } from "@/lib/authors"
 
 const kindLabels = { book: "Книга", film: "Фильм", series: "Сериал" }
@@ -21,6 +22,7 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd }: {
         <BookCover title={entry.title} author={entry.author} tone={entry.coverTone} coverSrc={entry.coverSrc} compact />
       </Link>
       <div className="catalog-card-copy">
+        <p className={`catalog-readiness catalog-readiness-${entry.worldReadiness ?? "guide"}`}>{entry.worldReadiness === "ready" && <Check size={14} aria-hidden="true" />}{catalogReadinessLabel(entry)}</p>
         <p className="catalog-card-meta">{kindLabels[entry.kind]}{entry.year ? ` · ${entry.year}` : ""}{entry.genre ? ` · ${entry.genre}` : ""}</p>
         <h3><Link href={`/work/${entry.workId}`}>{entry.title}</Link></h3>
         {entry.author && <p className="catalog-card-author">{author ? <Link href={`/catalog/books/authors/${author.id}`}>{entry.author}</Link> : entry.author}</p>}
@@ -31,6 +33,7 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd }: {
           {entry.materials.filter(material => material !== levelLabels[entry.level]).map(material => <span key={material}>{material}</span>)}
         </div>
         <p className="catalog-card-access">{access}</p>
+        {entry.level === "guide" && <p className="catalog-card-note">Рисованный мир пока не создан.</p>}
         {entry.level === "card" && <p className="catalog-card-note">Полный мир и подготовленный разбор сюжета пока не добавлены.</p>}
         <div className="catalog-card-actions">
           <Link href={`/work/${entry.workId}`} className="catalog-open">Открыть <ArrowUpRight size={16} aria-hidden="true" /></Link>
