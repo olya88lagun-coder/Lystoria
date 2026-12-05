@@ -17,6 +17,8 @@ export type CatalogEntry = {
   level: "card" | "guide" | "world"
   materials: string[]
   coverage?: string
+  /** Public illustrated companions may be free without belonging to closed-world grants. */
+  freeMaterials?: boolean
   /** Live = available work of any depth; soon = not yet published. */
   status: "live" | "soon"
   /** Links into /work/[id] when live. */
@@ -53,6 +55,7 @@ const SOON: CatalogEntry[] = [
 ]
 
 const publicDetails: Record<string, { blurb: string; mood: string; coverage?: string }> = {
+  inception: { blurb: "Различить героев, собрать уровни сна и обсудить сложные сцены — с рисованными портретами и пространствами.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · полный разбор после полного просмотра" },
   "harry-potter-film": { blurb: "Вернуться в Хогвартс и посмотреть внимательнее на дружбу, смелость и первый большой выбор.", mood: "Погрузиться в другой мир", coverage: "Первый фильм" },
   "master-and-margarita": { blurb: "Разобраться в переплетении историй, мотивах героев и атмосфере булгаковской Москвы.", mood: "Разобраться в смыслах" },
   stalker: { blurb: "Сохранить впечатления о путешествии в Зону и вопросах, на которые трудно ответить сразу.", mood: "Разобраться в смыслах" },
@@ -76,8 +79,9 @@ export function catalogEntries(): CatalogEntry[] {
         genre: work.genre,
         mood: publicDetails[work.id]?.mood ?? getStoryGuide(work.id)?.mood,
         coverage: publicDetails[work.id]?.coverage ?? getStoryGuide(work.id)?.coverage,
-        level: work.hasWorld ? "world" : getStoryGuide(work.id) ? "guide" : "card",
-        materials: work.hasWorld
+        level: work.hasWorld || work.id === "inception" ? "world" : getStoryGuide(work.id) ? "guide" : "card",
+        freeMaterials: work.id === "inception",
+        materials: work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
           : getStoryGuide(work.id) ? ["Герои завязки", "Темы и вопросы", "Закладка", "Личные заметки"] : ["Закладка", "Личные заметки"],
         coverTone: work.coverTone ?? "from-[#1a3328] to-[#10241c]",

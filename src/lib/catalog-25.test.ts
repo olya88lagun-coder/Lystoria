@@ -25,7 +25,7 @@ it("offers prepared material for every work without expanding illustrated-world 
     expect(guide?.questions).toHaveLength(3)
     expect(guide?.characters.length).toBeGreaterThan(0)
     expect(guide?.sources.every(s => s.url.startsWith("https://"))).toBe(true)
-    expect(catalogEntries().find(e => e.workId === work.id)?.level).toBe("guide")
+    expect(catalogEntries().find(e => e.workId === work.id)?.level).toBe(work.id === "inception" ? "world" : "guide")
   }
 })
 
