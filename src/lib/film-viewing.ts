@@ -9,7 +9,7 @@ export function filmViewingProgress(bookmark: Bookmark, watched: boolean, durati
   const current = bookmark.kind === "timecode" ? bookmark.seconds : 0
   const seconds = watched ? Math.max(current, durationMinutes * 60) : current
   return {
-    bookmark: { kind: "timecode", seconds, label: `На ${Math.floor(seconds / 3600)} ч ${Math.floor(seconds % 3600 / 60)} мин` },
+    bookmark: { kind: "timecode", seconds, label: watched ? "Фильм просмотрен" : `На ${Math.floor(seconds / 3600)} ч ${Math.floor(seconds % 3600 / 60)} мин` },
     status: watched ? "finished" : "in_progress",
   }
 }

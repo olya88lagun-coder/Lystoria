@@ -9,6 +9,19 @@ afterEach(() => {
 })
 
 describe("runAi gateway", () => {
+  it("keeps Harry Potter analysis behind confirmation and grounds only the first film", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "Ответ" } }] }) })
+    vi.stubGlobal("fetch", provider)
+    await runAi({feature:"explain",workId:"harry-potter-film",bookmark:{kind:"timecode",seconds:30000,label:"На 8 ч 20 мин"},message:"Почему камень получает Гарри?"})
+    expect(provider).not.toHaveBeenCalled()
+    await runAi({feature:"explain",workId:"harry-potter-film",bookmark:{kind:"timecode",seconds:9120,label:"Фильм просмотрен"},discussionTarget:{kind:"scene",id:"stone"},message:"Почему камень получает Гарри?"})
+    const system=JSON.parse(provider.mock.calls[0][1].body).messages[0].content
+    expect(system).toContain("не использовать")
+    expect(system).toContain("не роман и не продолжения")
+    expect(system).toContain("Артур Уизли в первом фильме не появляется")
+  })
   it("does not call a provider for Inception before explicit full-view confirmation", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"

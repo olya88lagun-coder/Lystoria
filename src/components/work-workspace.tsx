@@ -23,6 +23,7 @@ import type { Work } from "@/lib/types"
 import { WorkWorldProvider, useWorkWorld } from "@/lib/work-world-context"
 import { CuratedBookWorkspace } from "./curated-book-workspace"
 import { getBookWorkspace } from "@/lib/book-workspaces"
+import { HarryPotterFilmWorkspace } from "./harry-potter-film-workspace"
 import { InceptionFilmWorkspace } from "./inception-film-workspace"
 
 const tabs = [
@@ -193,7 +194,7 @@ export function WorkWorkspace({
       bookmark={getProgress(work.id).bookmark}
       depthOpen={canAccessDepth(work.id)}
     >
-      {work.id === "inception" ? <InceptionFilmWorkspace work={work} initialTab={initialTab} /> : getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
+      {work.id === "harry-potter-film" ? <HarryPotterFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "inception" ? <InceptionFilmWorkspace work={work} initialTab={initialTab} /> : getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
     </WorkWorldProvider>
   )
 }

@@ -15,8 +15,13 @@ vi.mock("@/lib/work-world-context", async importOriginal => ({
 }))
 
 it("publishes free guides without inventing illustrated worlds or grants", () => {
-  expect(guideWorkIds()).toHaveLength(19)
+  expect(guideWorkIds()).toHaveLength(20)
   for (const id of guideWorkIds()) {
+    if (id === "harry-potter-film") {
+      expect(getWork(id)?.hasWorld).toBe(true)
+      expect(isGuestFreeWorld(id)).toBe(true)
+      continue
+    }
     expect(getWork(id)?.hasWorld).toBe(false)
     expect(catalogEntries().find(e => e.workId === id)?.level).toBe(id === "inception" ? "world" : "guide")
     expect(isGuestFreeWorld(id)).toBe(true)

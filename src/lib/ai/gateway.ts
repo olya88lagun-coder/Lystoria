@@ -12,6 +12,8 @@ import { resolveDiscussionTarget } from "@/lib/discussion-target"
 import { getWorld } from "@/lib/worlds"
 import { inceptionWorld } from "@/lib/inception-content"
 import { canOpenInceptionAnalysis } from "@/lib/inception-workspace"
+import { canOpenHarryAnalysis } from "@/lib/harry-potter-workspace"
+import { harryWorld } from "@/lib/harry-potter-content"
 
 function buildContext(
   workId: string,
@@ -38,7 +40,7 @@ function buildContext(
     }
   }
 
-  const filmWorld = workId === "inception" && canOpenInceptionAnalysis(bookmark) ? inceptionWorld : undefined
+  const filmWorld = workId === "inception" && canOpenInceptionAnalysis(bookmark) ? inceptionWorld : workId === "harry-potter-film" && canOpenHarryAnalysis(bookmark) ? harryWorld : undefined
   const world = filmWorld ?? getUnlockedWorld(workId, bookmark)
 
   return {
@@ -140,12 +142,13 @@ function createUsage(
 }
 
 export async function runAi(input: AiRequest): Promise<AiResponse> {
-  if (input.workId === "inception" && !canOpenInceptionAnalysis(input.bookmark)) {
+  if ((input.workId === "inception" && !canOpenInceptionAnalysis(input.bookmark)) || (input.workId === "harry-potter-film" && !canOpenHarryAnalysis(input.bookmark))) {
     return { reply: "Сначала подтвердите полный просмотр в блоке «Мой просмотр». Таймкод сохраняет ваше место, но не задаёт границу спойлеров. Пока доступны вводный путеводитель и личные записи.", mode: "local", usage: createUsage(input, "local") }
   }
   const ctx = buildContext(input.workId, input.bookmark, input.thinWorld, input.discussionTarget)
-  const system = buildSystemPrompt(input.feature, ctx) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
+  let system = buildSystemPrompt(input.feature, ctx) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
 
+  if (input.workId === "harry-potter-film") system += "\nОбсуждается только фильм Гарри Поттер и философский камень (2001), не роман и не продолжения. Не приписывай фильму книжную загадку зелий и сцены поздних частей. Артур Уизли в первом фильме не появляется. Отличай магическое правило защиты Лили от психологической трактовки. Не раскрывай будущую историю Снейпа. Обсуждение всего первого фильма разрешено явной отметкой просмотра."
   const configured = isYandexConfigured()
   let providerIssue: AiResponse["providerIssue"]
   if (configured) {
@@ -175,7 +178,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
 
   if (providerIssue === "content_refused") {
     const prepared = preparedTopicReply(input.feature, input.message, ctx, input.history)
-    const boundaryLabel = input.workId === "inception" ? "по фильму" : "до вашей главы"
+    const boundaryLabel = getWork(input.workId)?.kind === "film" ? "по фильму" : "до вашей главы"
     return {
       reply: prepared ? `Из подготовленного разбора ${boundaryLabel}:\n\n${prepared}` : `Yandex AI не смог ответить на этот вопрос. Подходящего подготовленного разбора ${boundaryLabel} пока нет. Можно уточнить сцену или выбрать один из доступных вопросов.`,
       mode: "local", fallbackReason: "provider_refused", providerIssue,

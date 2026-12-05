@@ -17,6 +17,7 @@ export function isUnlocked(unlockedAt: Bookmark, current: Bookmark): boolean {
     return unlockedAt.episode <= current.episode
   }
   if (unlockedAt.kind === "timecode" && current.kind === "timecode") {
+    if (unlockedAt.label === "Фильм просмотрен" && current.label !== "Фильм просмотрен") return false
     return unlockedAt.seconds <= current.seconds
   }
   if (unlockedAt.kind === "moment" && current.kind === "moment") {
