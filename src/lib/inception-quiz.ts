@@ -40,21 +40,21 @@ export const inceptionQuiz: InceptionQuizQuestion[] = [
   ] },
 ]
 
-export function quizSummary(answers: QuizAnswers) {
-  const answered = inceptionQuiz.filter(q => q.options.some(option => option.id === answers[q.id]))
+export function quizSummary(answers: QuizAnswers, questions = inceptionQuiz) {
+  const answered = questions.filter(q => q.options.some(option => option.id === answers[q.id]))
   return {
     totalAnswered: answered.length,
-    complete: answered.length === inceptionQuiz.length,
-    observationsTotal: inceptionQuiz.filter(q => q.kind === "observation").length,
+    complete: answered.length === questions.length,
+    observationsTotal: questions.filter(q => q.kind === "observation").length,
     observationsMatched: answered.filter(q => q.kind === "observation" && q.correctId === answers[q.id]).length,
     reflectionsAnswered: answered.filter(q => q.kind === "reflection").length,
   }
 }
 
-export function quizRecord(answers: QuizAnswers): string | null {
-  const summary = quizSummary(answers)
+export function quizRecord(answers: QuizAnswers, questions = inceptionQuiz, title = "Проверка понимания «Начала»"): string | null {
+  const summary = quizSummary(answers, questions)
   if (!summary.complete) return null
-  return ["Проверка понимания «Начала»", `Совпали с показанными событиями: ${summary.observationsMatched} из ${summary.observationsTotal} наблюдений. Личные трактовки не оцениваются.`, ...inceptionQuiz.map(q => {
+  return [title, `Совпали с показанными событиями: ${summary.observationsMatched} из ${summary.observationsTotal} наблюдений. Личные трактовки не оцениваются.`, ...questions.map(q => {
     const option = q.options.find(o => o.id === answers[q.id])!
     return `${q.title}\n${q.kind === "reflection" ? "Моё прочтение" : "Мой ответ"}: ${option.text}\nКомментарий к ответу: ${option.feedback}`
   })].join("\n\n")

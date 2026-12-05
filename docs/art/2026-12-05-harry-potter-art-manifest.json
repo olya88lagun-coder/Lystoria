@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-05",
+  "generator": "Built-in image_gen",
+  "processing": "resize 1200x900 WebP quality82",
+  "review": "Both final images inspected; mirror has no faces or text; chessboard and stone pieces are readable; original existing assets preserved.",
+  "assets": [
+    {
+      "id": "mirror",
+      "source": "exec-34608547-1bcf-410c-88ca-68852bcf3229.png",
+      "brief": "Зеркало в пустом готическом классе, без отражённых людей; масло и гуашь, зелёные тени, медный свет.",
+      "path": "content/media/places/harry-potter-film/mirror.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 164416,
+      "sha256": "9fb49b82833cc46d50bfbc3c35dd015abcb4c576d0178ed180237b653e60ae70"
+    },
+    {
+      "id": "chess",
+      "source": "exec-3cac1441-2729-4e33-a8d6-25bf2d76d89c.png",
+      "brief": "Каменная шахматная комната, читаемая доска, упавший конь; без людей и текста, масло и гуашь.",
+      "path": "content/media/places/harry-potter-film/chess.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 215812,
+      "sha256": "7cabf8995df3a0e5dbe3536288c8b8ef7df62854db4a6b1854d09fb6bde4d4cb"
+    }
+  ]
+}

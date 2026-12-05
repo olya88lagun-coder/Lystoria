@@ -6,7 +6,7 @@ import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
 import { beartownWorld } from "@/lib/worlds/beartown"
 import { chernobylWorld } from "@/lib/worlds/chernobyl"
 import { friendsWorld } from "@/lib/worlds/friends"
-import { harryPotterFilmWorld } from "@/lib/worlds/harry-potter-film"
+import { harryWorld as harryPotterFilmWorld } from "@/lib/harry-potter-content"
 import { littlePrinceWorld } from "@/lib/worlds/little-prince"
 import { masterAndMargaritaWorld } from "@/lib/worlds/master-and-margarita"
 

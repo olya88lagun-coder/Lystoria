@@ -23,46 +23,13 @@ describe("Harry Potter film closed world", () => {
     expect(world?.atmosphere?.imageSrc).toBe(work?.headerSrc)
   })
 
-  it("opens cast and places by film minutes", () => {
-    const night = getUnlockedWorld("harry-potter-film", min(5))
-    expect(night.characters.map((c) => c.id)).toEqual([
-      "dumbledore",
-      "mcgonagall",
-    ])
-
-    const early = getUnlockedWorld("harry-potter-film", min(10))
-    expect(early.characters.map((c) => c.id)).toEqual([
-      "dumbledore",
-      "mcgonagall",
-      "vernon",
-      "petunia",
-      "dudley",
-      "harry",
-    ])
-    expect(early.places).toEqual([])
-
-    const platform = getUnlockedWorld("harry-potter-film", min(55))
-    expect(platform.characters.map((c) => c.id)).toEqual(
-      expect.arrayContaining([
-        "molly",
-        "arthur",
-        "percy",
-        "fred",
-        "george",
-        "ginny",
-        "ron",
-      ])
-    )
-
-    const full = getUnlockedWorld("harry-potter-film", min(90))
-    expect(full.characters).toHaveLength(21)
-    expect(full.characters.map((c) => c.id)).toContain("oliver-wood")
-    expect(full.characters.map((c) => c.id)).toContain("nearly-headless-nick")
-    expect(full.places.map((p) => p.id)).toEqual([
-      "diagon-alley",
-      "hogwarts",
-      "great-hall",
-    ])
+  it("opens the first film only after explicit full viewing, independent of runtime guesses", () => {
+    for (const bookmark of [min(5),min(90),min(500)]) expect(getUnlockedWorld("harry-potter-film",bookmark).characters).toEqual([])
+    const full=getUnlockedWorld("harry-potter-film",{kind:"timecode",seconds:9120,label:"Фильм просмотрен"})
+    expect(full.characters).toHaveLength(20)
+    expect(full.characters.map(c=>c.id)).not.toContain("arthur")
+    expect(full.places.map(p=>p.id)).toEqual(["diagon-alley","hogwarts","great-hall","mirror","chess"])
+    expect(full.confusionNodes).toHaveLength(6)
   })
 
   it("serves companion chips after Diagon Alley without later spoilers", () => {
@@ -82,7 +49,7 @@ describe("Harry Potter film closed world", () => {
       ...world.characters.map((character) => character.portrait?.imageSrc),
       ...world.places.map((place) => place.imageSrc),
     ]
-    expect(world.characters).toHaveLength(21)
+    expect(world.characters).toHaveLength(20)
     expect(paths.every(Boolean)).toBe(true)
     for (const path of paths) {
       expect(existsSync(join(root, "content/media", path!.slice(1)))).toBe(true)

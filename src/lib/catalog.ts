@@ -56,7 +56,7 @@ const SOON: CatalogEntry[] = [
 
 const publicDetails: Record<string, { blurb: string; mood: string; coverage?: string }> = {
   inception: { blurb: "Различить героев, собрать уровни сна и обсудить сложные сцены — с рисованными портретами и пространствами.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · полный разбор после полного просмотра" },
-  "harry-potter-film": { blurb: "Вернуться в Хогвартс и посмотреть внимательнее на дружбу, смелость и первый большой выбор.", mood: "Погрузиться в другой мир", coverage: "Первый фильм" },
+  "harry-potter-film": { blurb: "Вернуться в Хогвартс и посмотреть внимательнее на дружбу, смелость и первый большой выбор.", mood: "Погрузиться в другой мир", coverage: "Первый фильм · вводная часть до просмотра, полный разбор после" },
   "master-and-margarita": { blurb: "Разобраться в переплетении историй, мотивах героев и атмосфере булгаковской Москвы.", mood: "Разобраться в смыслах" },
   stalker: { blurb: "Сохранить впечатления о путешествии в Зону и вопросах, на которые трудно ответить сразу.", mood: "Разобраться в смыслах" },
   chernobyl: { blurb: "Осмыслить цену правды, ответственность и человеческий выбор в исторической драме.", mood: "Прожить сильные чувства", coverage: "Мини-сериал · 5 серий" },
@@ -80,8 +80,8 @@ export function catalogEntries(): CatalogEntry[] {
         mood: publicDetails[work.id]?.mood ?? getStoryGuide(work.id)?.mood,
         coverage: publicDetails[work.id]?.coverage ?? getStoryGuide(work.id)?.coverage,
         level: work.hasWorld || work.id === "inception" ? "world" : getStoryGuide(work.id) ? "guide" : "card",
-        freeMaterials: work.id === "inception",
-        materials: work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.hasWorld
+        freeMaterials: work.id === "inception" || work.id === "harry-potter-film",
+        materials: work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
           : getStoryGuide(work.id) ? ["Герои завязки", "Темы и вопросы", "Закладка", "Личные заметки"] : ["Закладка", "Личные заметки"],
         coverTone: work.coverTone ?? "from-[#1a3328] to-[#10241c]",
