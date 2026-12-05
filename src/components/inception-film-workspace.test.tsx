@@ -11,13 +11,14 @@ vi.mock("@/lib/work-world-context", () => ({ useWorkWorld: () => ({ ready: true,
 
 it("does not render later characters, levels or answers before confirmation, including legacy links", () => {
   state.progress = { workId: "inception", status: "finished", bookmark: { kind: "timecode", seconds: 8880, label: "На 2 ч 28 мин" } }
-  for (const tab of [undefined, "cast", "atlas", "companion", "confusion"]) {
+  for (const tab of [undefined, "cast", "atlas", "companion", "confusion", "quiz"]) {
     const html = renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab={tab} />)
     expect(html).not.toContain("Юсуф")
     expect(html).not.toContain("внедрил Мол")
     expect(html).not.toContain("Фишера с отцом")
     expect(html).not.toContain("/api/media/portraits/inception/")
     expect(html).not.toContain("/api/media/places/inception/city.webp")
+    expect(html).not.toContain("Почему в отеле исчезает вес?")
     expect(html).toContain("Таймкод — ваше место")
   }
 })
@@ -32,6 +33,8 @@ it("renders useful post-view materials and keeps notes on their existing path", 
   expect(render("atlas")).toContain("/api/media/places/inception/city.webp")
   expect(render("confusion")).toContain("Подготовленный разбор")
   expect(render("diary")).toContain("Что хочется сохранить")
+  expect(render("quiz")).toContain("Почему в отеле исчезает вес?")
+  expect(render("quiz")).toContain("Проверяем наблюдение")
 })
 
 it("waits for saved progress before mounting the legacy bookmark editor", () => {
