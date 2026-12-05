@@ -1,0 +1,146 @@
+{
+  "generator": "built-in image_gen",
+  "reference": "Cobb portrait used for style and palette only",
+  "assets": [
+    {
+      "id": "cobb",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-bff8dd0c-1398-42ad-a491-12f364d87111.png",
+      "prompt": "Use case: illustration-story. Create ONE finished portrait illustration for the Russian reading/cinema companion Lystoria, character Dom Cobb from Christopher Nolan's Inception (2010), recognizably resembling Leonardo DiCaprio in that role. Vertical 3:4, head and upper chest, eyes and entire head safely inside frame, no hands. Man in his late thirties, swept back dark blond hair, subtle stubble, pale blue eyes, inwardly troubled but composed, charcoal tailored suit and open-collar ivory shirt. Background a softly abstract deep forest green and warm copper haze with a faint architectural line suggesting a dream, no literal scene or spoilers. Traditional oil and gouache book illustration, realistic expressive face, visible fine brushwork, matte warm paper texture, restrained chiaroscuro, muted forest green, umber, antique gold and copper. Rich painterly depth, consistent with a refined illustrated literary atlas. Not photography, not flat vector, not glossy game concept art. No text, letters, captions, border, logos or watermark. Opaque background.",
+      "output": "content/media/portraits/inception/cobb.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 132130,
+      "sha256": "f09cd2ef65f960dafd4b0e412fbdc470c83daead1d84e1818c82adb2e2f1289b"
+    },
+    {
+      "id": "ariadne",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-90dd5714-9dec-4dcc-9ff5-940125ebcbfa.png",
+      "prompt": "Use case: illustration-story. ONE finished vertical 3:4 head-and-upper-chest portrait for Lystoria's illustrated Inception (2010) companion. Reference image is STYLE AND PALETTE ONLY: create a distinctly DIFFERENT person, not Cobb's face. Traditional realistic oil and gouache illustration, subtle paper grain, visible fine brushwork, restrained chiaroscuro, deep forest green, warm umber, muted copper and antique gold. Expressive recognizable face, full head safely in frame with headroom, no hands. Dark atmospheric abstract background; not a film still, not photo, not glossy digital game art. No text, lettering, border or watermark. Ariadne as portrayed by Elliot Page in Inception (2010): young woman in her twenties, fair skin, dark brown shoulder-length hair parted loosely, brown eyes, alert and thoughtful expression, softly rounded youthful face, muted rust-red scarf over an olive-gray jacket. Recognizably her own face and silhouette. Faint abstract architectural drawing lines in the green background.",
+      "output": "content/media/portraits/inception/ariadne.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 99772,
+      "sha256": "24a50e5dd90cd946fa527c63c46973973d1e13219376a3635ef2dd95a1fb14c2"
+    },
+    {
+      "id": "arthur",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-8cf94758-4853-4fb9-8b9e-94144a841255.png",
+      "prompt": "Use case: illustration-story. ONE finished vertical 3:4 head-and-upper-chest portrait for Lystoria's illustrated Inception (2010) companion. Reference image is STYLE AND PALETTE ONLY: create a distinctly DIFFERENT person, not Cobb's face. Traditional realistic oil and gouache illustration, subtle paper grain, visible fine brushwork, restrained chiaroscuro, deep forest green, warm umber, muted copper and antique gold. Expressive recognizable face, full head safely in frame with headroom, no hands. Dark atmospheric abstract background; not a film still, not photo, not glossy digital game art. No text, lettering, border or watermark. Arthur as portrayed by Joseph Gordon-Levitt in Inception (2010): slim man in his early thirties, short neatly slicked dark brown hair, clean shaven, narrow face, composed exacting gaze, charcoal three-piece suit, white shirt, narrow muted burgundy tie. Slight three-quarter turn. Soft geometric hotel shadows in green backdrop.",
+      "output": "content/media/portraits/inception/arthur.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 91844,
+      "sha256": "d7fd09bfa90d93beff56520c965cb8edca59591b07c5c0c7682378b7d63826c3"
+    },
+    {
+      "id": "eames",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-95b6f8bf-41e2-4400-840a-5a2f7be8c01c.png",
+      "prompt": "Use case: illustration-story. ONE finished vertical 3:4 head-and-upper-chest portrait for Lystoria's illustrated Inception (2010) companion. Reference image is STYLE AND PALETTE ONLY: create a distinctly DIFFERENT person, not Cobb's face. Traditional realistic oil and gouache illustration, subtle paper grain, visible fine brushwork, restrained chiaroscuro, deep forest green, warm umber, muted copper and antique gold. Expressive recognizable face, full head safely in frame with headroom, no hands. Dark atmospheric abstract background; not a film still, not photo, not glossy digital game art. No text, lettering, border or watermark. Eames as portrayed by Tom Hardy in Inception (2010): broad masculine face, short sandy-brown hair, light stubble, full lips, sardonic restrained half smile, relaxed confident gaze, muted taupe linen jacket with open-collar understated patterned shirt. Subtle warm copper light against deep green backdrop; distinctly broader and rougher than Cobb or Arthur.",
+      "output": "content/media/portraits/inception/eames.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 133420,
+      "sha256": "92facccf31c3445436a7c565d6c10262f65edde3b60aca71ba83af9377900173"
+    },
+    {
+      "id": "yusuf",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-ec399b64-c71e-453e-b34d-37ff92a098c0.png",
+      "prompt": "Use case: illustration-story. ONE finished vertical 3:4 head-and-upper-chest portrait for Lystoria's illustrated Inception (2010) companion. Reference image is STYLE AND PALETTE ONLY: create a distinctly DIFFERENT person, not Cobb's face. Traditional realistic oil and gouache illustration, subtle paper grain, visible fine brushwork, restrained chiaroscuro, deep forest green, warm umber, muted copper and antique gold. Expressive recognizable face, full head safely in frame with headroom, no hands. Dark atmospheric abstract background; not a film still, not photo, not glossy digital game art. No text, lettering, border or watermark. Yusuf as portrayed by Dileep Rao in Inception (2010): Indian man about forty, warm brown skin, thick curly dark hair, short full black beard, dark eyes, rounded face, quietly intelligent calm gaze, earth-brown jacket and soft cream open-collar shirt. No turban. Distinctive face faithful to the film character, subtly different three-quarter angle.",
+      "output": "content/media/portraits/inception/yusuf.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 110944,
+      "sha256": "c8a0a15cdecb288b80086d4ec84ca32a34214a8c858379f9362f6c89d81e7709"
+    },
+    {
+      "id": "fischer",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-258065b0-6ca4-4060-a79b-089dfb5888c1.png",
+      "prompt": "Use case: illustration-story. ONE finished vertical 3:4 head-and-upper-chest portrait for Lystoria's illustrated Inception (2010) companion. Reference image is STYLE AND PALETTE ONLY: create a distinctly DIFFERENT person, not Cobb's face. Traditional realistic oil and gouache illustration, subtle paper grain, visible fine brushwork, restrained chiaroscuro, deep forest green, warm umber, muted copper and antique gold. Expressive recognizable face, full head safely in frame with headroom, no hands. Dark atmospheric abstract background; not a film still, not photo, not glossy digital game art. No text, lettering, border or watermark. Robert Fischer as portrayed by Cillian Murphy in Inception (2010): very pale slender man in his thirties, striking light blue eyes, high sharp cheekbones, clean shaven, neatly side-parted dark hair, finely tailored dark business suit, ivory shirt and muted gray tie. Reserved vulnerable expression, clean angular silhouette, soft cold rim light balanced with warm copper shadows.",
+      "output": "content/media/portraits/inception/fischer.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 89600,
+      "sha256": "60a74a0a4e166a5489cadc6dcf4c594e271d6cf3a8f9a5954e45715b7a936587"
+    },
+    {
+      "id": "saito",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-7ba8cf2b-b3c2-4186-a1ec-16af60ffea85.png",
+      "prompt": "Use case: illustration-story. ONE finished vertical 3:4 head-and-upper-chest portrait for Lystoria's illustrated Inception (2010) companion. Reference image is STYLE AND PALETTE ONLY: create a distinctly DIFFERENT person, not Cobb's face. Traditional realistic oil and gouache illustration, subtle paper grain, visible fine brushwork, restrained chiaroscuro, deep forest green, warm umber, muted copper and antique gold. Expressive recognizable face, full head safely in frame with headroom, no hands. Dark atmospheric abstract background; not a film still, not photo, not glossy digital game art. No text, lettering, border or watermark. Saito as portrayed by Ken Watanabe in Inception (2010): Japanese man around fifty, strong long face, slightly receding neatly swept dark hair, subtle mustache and close-cropped goatee, composed authoritative expression, dark elegant business suit, white shirt, understated dark tie. Slight three-quarter angle, warm copper highlight over deep green backdrop.",
+      "output": "content/media/portraits/inception/saito.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 109972,
+      "sha256": "963d913e15102a97fc3dfe03617142d661617fe96b7485f23b7b6f9bf23a0aef"
+    },
+    {
+      "id": "mal",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-95f4f63b-581d-443c-8a08-80a30cd6ace7.png",
+      "prompt": "Use case: illustration-story. ONE finished vertical 3:4 head-and-upper-chest portrait for Lystoria's illustrated Inception (2010) companion. Reference image is STYLE AND PALETTE ONLY: create a distinctly DIFFERENT person, not Cobb's face. Traditional realistic oil and gouache illustration, subtle paper grain, visible fine brushwork, restrained chiaroscuro, deep forest green, warm umber, muted copper and antique gold. Expressive recognizable face, full head safely in frame with headroom, no hands. Dark atmospheric abstract background; not a film still, not photo, not glossy digital game art. No text, lettering, border or watermark. Mal Cobb as portrayed by Marion Cotillard in Inception (2010): French woman in her thirties, oval face, pale skin, blue-gray eyes, rich brown softly waved shoulder-length hair, elegant dark muted teal dress, poised enigmatic expression with gentle sadness. Human presence, not ghostly or evil, no supernatural effects, restrained warm light on face, deep green and umber backdrop.",
+      "output": "content/media/portraits/inception/mal.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 86846,
+      "sha256": "b61294b6f40341af080f631191000e6c62f122e995338302fff44c7dd1d47f1c"
+    },
+    {
+      "id": "flight",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-35d89091-76c6-4ecc-9fdc-8a2eba272a71.png",
+      "prompt": "Use case: illustration-story. Create ONE horizontal 4:3 landscape illustration for the illustrated Inception (2010) companion Lystoria. Reference is painterly STYLE/PALETTE only, never include the portrait or any person from it. Fine traditional oil and gouache brushwork, matte warm paper grain, detailed cinematic spatial composition, muted deep greens, umber, antique gold and copper highlights, atmospheric depth, balanced readable light. Clearly a sophisticated painted illustration, not a photograph or film screenshot. No collage, no panels, no typography, captions, logos, watermarks or borders. No recognizable people; focus on the physical space. Frame outside the dream, Inception's long-haul commercial airplane: quiet modern first-class cabin, two rows of spacious upholstered seats separated by an aisle, oval windows, overhead panels, subdued ambient amber lamps, deep muted olive-gray upholstery. View diagonally down the aisle, empty chairs, no people, no visible aircraft brand, no futuristic machine or gadget close-up. Dawn daylight gently spilling from windows, believable single commercial passenger airplane interior, not cockpit or train.",
+      "output": "content/media/places/inception/flight.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 155894,
+      "sha256": "68a7fb4b4b3fac382fb3f47c2ec9ca4673174153e32941b590c1a86fe5bfc450"
+    },
+    {
+      "id": "city",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-7d55a8de-9184-4aae-9609-d5dd19904384.png",
+      "prompt": "Use case: illustration-story. Create ONE horizontal 4:3 landscape illustration for the illustrated Inception (2010) companion Lystoria. Reference is painterly STYLE/PALETTE only, never include the portrait or any person from it. Fine traditional oil and gouache brushwork, matte warm paper grain, detailed cinematic spatial composition, muted deep greens, umber, antique gold and copper highlights, atmospheric depth, balanced readable light. Clearly a sophisticated painted illustration, not a photograph or film screenshot. No collage, no panels, no typography, captions, logos, watermarks or borders. No recognizable people; focus on the physical space. Dream level 1: rain-soaked modern downtown street with a dark boxy passenger van rounding a corner, wet asphalt reflecting amber lamps, gray stone and glass buildings, overcast teal-gray daylight. Low street viewpoint, van in middle distance on ground with believable wheels and perspective, no gunfire, weapons or casualties. A distinctive grounded urban dream environment, realistic architectural scale, no folding city.",
+      "output": "content/media/places/inception/city.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 289476,
+      "sha256": "a2f9b657ac6dee45ab1fb0d32e1a3a7a5d81c7e87065bc51fad6d3d7191b8334"
+    },
+    {
+      "id": "hotel",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-0e5b823e-00f6-40d3-bb60-6b8858e3daf9.png",
+      "prompt": "Use case: illustration-story. Create ONE horizontal 4:3 landscape illustration for the illustrated Inception (2010) companion Lystoria. Reference is painterly STYLE/PALETTE only, never include the portrait or any person from it. Fine traditional oil and gouache brushwork, matte warm paper grain, detailed cinematic spatial composition, muted deep greens, umber, antique gold and copper highlights, atmospheric depth, balanced readable light. Clearly a sophisticated painted illustration, not a photograph or film screenshot. No collage, no panels, no typography, captions, logos, watermarks or borders. No recognizable people; focus on the physical space. Dream level 2: long elegant hotel corridor in one-point perspective, repeating dark wood doorframes, cream wall panels, antique brass wall lamps, patterned burgundy and ochre carpet, the corridor is tilted about 25 degrees suggesting rotating gravity. Several small loose papers suspended naturally in air, absolutely NO people. Spatially coherent single continuous hallway, no impossible repeated doors. Warm amber interior light, deep muted green shadows.",
+      "output": "content/media/places/inception/hotel.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 204836,
+      "sha256": "7008a05cf3b73b2535236f203543e8c524a36d7e781a7249505837c02f2c5d08"
+    },
+    {
+      "id": "snow",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-cc875dc1-ec04-4451-8129-798d3dd36209.png",
+      "prompt": "Use case: illustration-story. Create ONE horizontal 4:3 landscape illustration for the illustrated Inception (2010) companion Lystoria. Reference is painterly STYLE/PALETTE only, never include the portrait or any person from it. Fine traditional oil and gouache brushwork, matte warm paper grain, detailed cinematic spatial composition, muted deep greens, umber, antique gold and copper highlights, atmospheric depth, balanced readable light. Clearly a sophisticated painted illustration, not a photograph or film screenshot. No collage, no panels, no typography, captions, logos, watermarks or borders. No recognizable people; focus on the physical space. Dream level 3: remote fortified concrete complex on a snowy alpine slope, angular concrete bunker with an antenna and access ramp, vast steep mountains and windblown snow under slate-gray sky. Wide elevated view from snow ridge, no battle or explosions, no people. Cold desaturated blue-gray snow balanced with tiny warm amber window lights and dark evergreen-toned shadows. Serious architectural painting, not medieval castle or fantasy palace.",
+      "output": "content/media/places/inception/snow.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 255054,
+      "sha256": "87d857a963ea29f0deb13de2396fc8fe741abae811744f71b39b7c38941d91b1"
+    },
+    {
+      "id": "limbo",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-e4dbfcfd-3703-45b6-8de6-f10789d9c756.png",
+      "prompt": "Use case: illustration-story. Create ONE horizontal 4:3 landscape illustration for the illustrated Inception (2010) companion Lystoria. Reference is painterly STYLE/PALETTE only, never include the portrait or any person from it. Fine traditional oil and gouache brushwork, matte warm paper grain, detailed cinematic spatial composition, muted deep greens, umber, antique gold and copper highlights, atmospheric depth, balanced readable light. Clearly a sophisticated painted illustration, not a photograph or film screenshot. No collage, no panels, no typography, captions, logos, watermarks or borders. No recognizable people; focus on the physical space. Limbo, an imagined abandoned coastal metropolis from Inception: monumental modern concrete skyscrapers line a wide empty waterfront avenue and crumble at their foundations beside a restless sea. Impossibly tall, eroded but architectural, melancholic dream memory, pale gray sky and sea mist, muted green-black water, a warm copper seam of light on ruined facades. No people, bodies, falling debris close to viewer or disaster spectacle. Not fantasy medieval ruins; contemporary high-rise city gradually returning to the sea.",
+      "output": "content/media/places/inception/limbo.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 205106,
+      "sha256": "e224d1723e77bc9108ec508f89285d27500c2883233bc81b4e30d15bb326db49"
+    },
+    {
+      "id": "header",
+      "source": "C:\\Users\\olya8\\.codex\\generated_images\\01a2420a-fdf8-74e1-a6c7-6dcdc0095a4e\\exec-0c141291-aa82-4edf-9686-85c4ed82d0d7.png",
+      "prompt": "Use case: illustration-story. ONE wide 16:9 cinematic painted banner for Lystoria's Inception companion, no text. A dream city: quiet rain-darkened urban avenue, a single tiny antique brass spinning top standing still on a broad stone ledge in foreground at right, grand modern and old stone buildings subtly folding inward high above the street in an architecturally surreal arch. The left third stays darker with atmospheric shadow and restrained detail for page heading overlay. Deep forest-green shadows, warm copper-gold window lights, misty blue-green distance. Traditional oil/gouache, fine visible brushwork, matte paper grain, refined literary illustration matching the portrait style reference. Coherent spatial composition, evocative and calm, no people, no movie poster collage, no actor faces, no scene of the ending, no captions, no lettering, logos, border, watermark. The spinning top is a small still-life motif, no indication of whether it falls.",
+      "output": "content/media/places/inception/header.webp",
+      "width": 1600,
+      "height": 900,
+      "bytes": 165066,
+      "sha256": "c52f7ebad001c3311829dabc339f150af13a1e427f0b65b78fc14affde6add6f"
+    }
+  ]
+}

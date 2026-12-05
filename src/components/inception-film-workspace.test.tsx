@@ -16,6 +16,8 @@ it("does not render later characters, levels or answers before confirmation, inc
     expect(html).not.toContain("Юсуф")
     expect(html).not.toContain("внедрил Мол")
     expect(html).not.toContain("Фишера с отцом")
+    expect(html).not.toContain("/api/media/portraits/inception/")
+    expect(html).not.toContain("/api/media/places/inception/city.webp")
     expect(html).toContain("Таймкод — ваше место")
   }
 })
@@ -26,6 +28,8 @@ it("renders useful post-view materials and keeps notes on their existing path", 
   expect(render("atlas")).toContain("Юсуф")
   expect(render("atlas")).toContain("Падение фургона")
   expect(render("cast")).toContain("Обсудить героя")
+  expect(render("cast")).toContain("/api/media/portraits/inception/cobb.webp")
+  expect(render("atlas")).toContain("/api/media/places/inception/city.webp")
   expect(render("confusion")).toContain("Подготовленный разбор")
   expect(render("diary")).toContain("Что хочется сохранить")
 })
