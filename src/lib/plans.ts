@@ -55,6 +55,7 @@ export function freePersonalBetaWorldIds(): string[] {
     "beartown",
     "friends",
     "little-prince",
+    "crime-and-punishment",
   ]
 }
 

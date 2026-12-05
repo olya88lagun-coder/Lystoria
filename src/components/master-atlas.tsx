@@ -8,7 +8,7 @@ import type { Bookmark, World } from "@/lib/types"
 import { CharacterPortraitImage } from "./character-portrait"
 
 const chapterLabel = (bookmark: Bookmark) =>
-  bookmark.kind === "chapter" ? `Глава ${bookmark.index}` : bookmark.label
+  bookmark.kind === "chapter" && !bookmark.label ? `Глава ${bookmark.index}` : bookmark.label
 
 export function MasterAtlas({
   world, bookmark, onCharacter, onDiscuss,

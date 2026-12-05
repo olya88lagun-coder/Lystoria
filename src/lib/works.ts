@@ -5,7 +5,8 @@ export const works: Work[] = [
     id: "crime-and-punishment", kind: "book", title: "Преступление и наказание", coverSrc: "/brand/covers/crime-and-punishment.webp",
     author: "Фёдор Достоевский", year: 1866, country: "Россия", genre: "Психологический роман",
     coverTone: "from-[#302723] via-[#685345] to-[#bba17e]",
-    synopsis: "Петербург, бедность и мучительная идея Родиона Раскольникова. Роман о совести, самооправдании и отношении к другому человеку.", hasWorld: false,
+    headerSrc: "/places/crime-and-punishment/header.webp",
+    synopsis: "Петербург, бедность и мучительная идея Родиона Раскольникова. Роман о совести, самооправдании и отношении к другому человеку.", hasWorld: true,
   },
   {
     id: "eugene-onegin", kind: "book", title: "Евгений Онегин", coverSrc: "/brand/covers/eugene-onegin.webp",

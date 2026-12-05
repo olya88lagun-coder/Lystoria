@@ -9,6 +9,20 @@ afterEach(() => {
 })
 
 describe("runAi gateway", () => {
+  it("grounds Crime and Punishment only in the reader's completed part and chapter", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "Ответ" } }] }) })
+    vi.stubGlobal("fetch", provider)
+    await runAi({ feature: "companion", workId: "crime-and-punishment", bookmark: { kind: "chapter", index: 1, label: "Часть I · глава 1" }, message: "Что меняется в его настроении?" })
+    const early = JSON.parse(provider.mock.calls[0][1].body).messages[0].content
+    expect(early).toContain("Часть I · глава 1")
+    expect(early).not.toMatch(/Лазар|Порфирий|подложил|каторг/)
+    await runAi({ feature: "companion", workId: "crime-and-punishment", bookmark: { kind: "chapter", index: 41, label: "Эпилог · глава 2" }, message: "Как понимать перемену героя?" })
+    const late = JSON.parse(provider.mock.calls[1][1].body).messages[0].content
+    expect(late).toContain("начало будущего обновления")
+    expect(late).toContain("не готовый отчёт")
+  })
   it("grounds Interstellar in the selected scene and separates science from fictional mechanisms", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"
