@@ -64,6 +64,17 @@ export type World = {
   places: Place[]
   timeline: TimelineEvent[]
   confusionNodes: ConfusionNode[]
+  /** Delivered only after the editorial reading boundary; never import book answers into public UI modules. */
+  understandingCheck?: { unlockedAt: Bookmark; questions: UnderstandingQuestion[] }
+}
+
+export type UnderstandingQuestion = {
+  id: string
+  title: string
+  kind: "observation" | "reflection"
+  correctId?: string
+  topicId: string
+  options: { id: string; text: string; feedback: string }[]
 }
 
 /** Curated portrait brief for a world — one visual language per World. */

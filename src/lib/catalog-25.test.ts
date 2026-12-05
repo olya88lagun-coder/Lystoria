@@ -16,8 +16,8 @@ it("contains the approved 25 works with separate book and screen editions", () =
   expect(getWork("dark")?.year).toBe(2017)
 })
 
-it("offers prepared material for every work without expanding illustrated-world grants", () => {
-  expect([...liveClosedWorldIds()].sort()).toEqual(["beartown", "chernobyl", "friends", "harry-potter-film", "little-prince", "master-and-margarita"])
+it("offers prepared material for every work and only the explicitly curated book worlds", () => {
+  expect([...liveClosedWorldIds()].sort()).toEqual(["beartown", "chernobyl", "crime-and-punishment", "friends", "harry-potter-film", "little-prince", "master-and-margarita"])
   for (const work of works.filter(w => !w.hasWorld)) {
     const guide = getStoryGuide(work.id)
     expect(guide, work.id).toBeDefined()

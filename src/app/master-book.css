@@ -199,3 +199,22 @@
   .master-book .cast-world-gallery .cast-focus-person > img { width: min(100%, 240px); }
 }
 @media (max-width: 360px) { .master-tabs { padding-inline: 1rem; } .master-sheet { padding-inline: 1rem; } }
+.crime-book .master-hero { max-width: none; background-size: cover; background-position: center; padding-block: 2rem 3rem; }
+.crime-book .master-breadcrumb, .crime-book .master-hero-grid { max-width: 1120px; margin-inline: auto; }
+.crime-book .master-hero-grid { min-height: 290px; }
+.crime-book .master-hero h1 { font-size: clamp(2.25rem, 4.5vw, 3.7rem); max-width: 760px; }
+.crime-book .master-lead { max-width: 650px; }
+.crime-readings { margin-bottom: 2.5rem; }
+.crime-topic-buttons { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1.25rem; }
+.crime-topic-buttons button { text-align: left; font-size: .86rem; }
+.crime-topic-buttons button[aria-pressed="true"] { background: #28503c; color: #fff0cc; }
+.crime-reading { border-block: 1px solid #b69a70; padding: 1.5rem 0; max-width: 780px; }
+.crime-reading h3 { font-family: var(--font-display), Georgia, serif; font-size: 1.65rem; line-height: 1.25; }
+.crime-reading p { margin-top: 1rem; line-height: 1.75; }
+@media (max-width: 640px) {
+  .crime-book .master-hero { background-position: 62% center; }
+  .crime-book .master-hero-grid { min-height: 0; }
+  .crime-book .master-hero h1 { font-size: 2.15rem; }
+  .crime-book .master-cover .text-center { padding: .25rem; }
+  .crime-book .master-cover h3 { font-size: .56rem; }
+}

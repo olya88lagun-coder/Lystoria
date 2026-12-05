@@ -83,5 +83,7 @@ export function redactWorldForBookmark(
     confusionNodes: world.confusionNodes.filter((node) =>
       isUnlocked(node.unlockedAt, bookmark)
     ),
+    ...(world.understandingCheck && isUnlocked(world.understandingCheck.unlockedAt, bookmark)
+      ? { understandingCheck: world.understandingCheck } : {}),
   }
 }

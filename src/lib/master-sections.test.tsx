@@ -6,6 +6,18 @@ import { StoreProvider } from "./store"
 import { AccessProvider } from "./access-context"
 import { getWork } from "./works"
 
+it("gives Crime and Punishment four sections, its existing cover and its own illustrated header", () => {
+  for (const tab of ["cast", "atlas", "confusion", "diary", "bookmark"]) {
+    const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={getWork("crime-and-punishment")!} initialTab={tab} /></AccessProvider></StoreProvider>)
+    expect(html.match(/role="tab"/g)).toHaveLength(4)
+    expect(html).toContain("crime-and-punishment/header.webp")
+    expect(html).toContain("brand/covers/crime-and-punishment.webp")
+    expect(html).toContain("Услышать человека за его идеей")
+    expect(html).not.toMatch(/Лазар|купюру|виновности|Б-612|Ершалаим/)
+    if (tab === "diary") expect(html).toContain('id="master-tab-records" role="tab" aria-selected="true"')
+  }
+})
+
 it("preserves legacy deep links when reducing the book to four sections", () => {
   expect(resolveMasterSection("cast")).toBe("world")
   expect(resolveMasterSection("atlas")).toBe("world")

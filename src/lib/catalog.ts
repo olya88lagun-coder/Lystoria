@@ -56,6 +56,7 @@ const SOON: CatalogEntry[] = [
 ]
 
 const publicDetails: Record<string, { blurb: string; mood: string; coverage?: string }> = {
+  "crime-and-punishment": { blurb: "Увидеть связи героев, вернуться к сложной сцене и обсудить выбор человека за его идеей — с рисованным Петербургом и личными записями.", mood: "Разобраться в смыслах", coverage: "Шесть частей и эпилог · материалы до прочитанной главы" },
   interstellar: { blurb: "Сопоставить время и события, понять решения героев и связь Купера с Мёрф — с рисованным миром и разбором сцен.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · схема и полный разбор после" },
   inception: { blurb: "Различить героев, собрать уровни сна и обсудить сложные сцены — с рисованными портретами и пространствами.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · полный разбор после полного просмотра" },
   "harry-potter-film": { blurb: "Вернуться в Хогвартс и посмотреть внимательнее на дружбу, смелость и первый большой выбор.", mood: "Погрузиться в другой мир", coverage: "Первый фильм · вводная часть до просмотра, полный разбор после" },
@@ -67,7 +68,7 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
   friends: { blurb: "Вернуться к любимой компании и понаблюдать за тем, как меняются дружба и отношения.", mood: "Отдохнуть и улыбнуться", coverage: "Материалы по сезонам 1–4" },
 }
 
-const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film", "interstellar"])
+const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film", "interstellar", "crime-and-punishment"])
 export function catalogReadinessLabel(entry: CatalogEntry): string {
   if (entry.status === "soon") return "Планируем"
   if (entry.worldReadiness === "ready") return "Мир создан"
