@@ -23,7 +23,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       continue
     }
     expect(getWork(id)?.hasWorld).toBe(false)
-    expect(catalogEntries().find(e => e.workId === id)?.level).toBe(id === "inception" ? "world" : "guide")
+    expect(catalogEntries().find(e => e.workId === id)?.level).toBe(["inception", "interstellar"].includes(id) ? "world" : "guide")
     expect(isGuestFreeWorld(id)).toBe(true)
     expect(liveClosedWorldIds()).not.toContain(id)
   }
@@ -42,7 +42,7 @@ it("renders editorial material immediately without a subscription gate", () => {
 })
 
 it("opens a guide by default and rejects links to nonexistent world tabs", () => {
-  const work = getWork("interstellar")!
+  const work = getWork("arrival")!
   const render = (tab?: string) => renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab={tab} /></AccessProvider></StoreProvider>)
   for (const html of [render(), render("cast")]) {
     expect(html).toContain("За чем наблюдать")

@@ -56,6 +56,7 @@ const SOON: CatalogEntry[] = [
 ]
 
 const publicDetails: Record<string, { blurb: string; mood: string; coverage?: string }> = {
+  interstellar: { blurb: "Сопоставить время и события, понять решения героев и связь Купера с Мёрф — с рисованным миром и разбором сцен.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · схема и полный разбор после" },
   inception: { blurb: "Различить героев, собрать уровни сна и обсудить сложные сцены — с рисованными портретами и пространствами.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · полный разбор после полного просмотра" },
   "harry-potter-film": { blurb: "Вернуться в Хогвартс и посмотреть внимательнее на дружбу, смелость и первый большой выбор.", mood: "Погрузиться в другой мир", coverage: "Первый фильм · вводная часть до просмотра, полный разбор после" },
   "master-and-margarita": { blurb: "Разобраться в переплетении историй, мотивах героев и атмосфере булгаковской Москвы.", mood: "Разобраться в смыслах" },
@@ -66,7 +67,7 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
   friends: { blurb: "Вернуться к любимой компании и понаблюдать за тем, как меняются дружба и отношения.", mood: "Отдохнуть и улыбнуться", coverage: "Материалы по сезонам 1–4" },
 }
 
-const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film"])
+const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film", "interstellar"])
 export function catalogReadinessLabel(entry: CatalogEntry): string {
   if (entry.status === "soon") return "Планируем"
   if (entry.worldReadiness === "ready") return "Мир создан"
@@ -88,10 +89,10 @@ export function catalogEntries(): CatalogEntry[] {
         genre: work.genre,
         mood: publicDetails[work.id]?.mood ?? getStoryGuide(work.id)?.mood,
         coverage: publicDetails[work.id]?.coverage ?? getStoryGuide(work.id)?.coverage,
-        level: work.hasWorld || work.id === "inception" ? "world" : getStoryGuide(work.id) ? "guide" : "card",
+        level: work.hasWorld || work.id === "inception" || work.id === "interstellar" ? "world" : getStoryGuide(work.id) ? "guide" : "card",
         worldReadiness: readyWorldIds.has(work.id) ? "ready" : work.hasWorld ? "partial" : undefined,
-        freeMaterials: work.id === "inception" || work.id === "harry-potter-film",
-        materials: work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.hasWorld
+        freeMaterials: work.id === "interstellar" || work.id === "inception" || work.id === "harry-potter-film",
+        materials: work.id === "interstellar" ? ["Рисованный мир", "Герои и связи", "Время и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
           : getStoryGuide(work.id) ? ["Герои завязки", "Темы и вопросы", "Закладка", "Личные заметки"] : ["Закладка", "Личные заметки"],
         coverTone: work.coverTone ?? "from-[#1a3328] to-[#10241c]",
