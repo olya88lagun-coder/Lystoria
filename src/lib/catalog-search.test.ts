@@ -9,6 +9,8 @@ describe("public catalog", () => {
     expect(entries.filter(entry => entry.status === "live").map(entry => entry.workId).sort()).toEqual(works.map(work => work.id).sort())
     expect(entries.find(entry => entry.workId === "stalker")?.level).toBe("guide")
     expect(liveClosedWorldIds()).not.toContain("stalker")
+    expect(filterCatalog(entries, { query: "Начало", kind: "film", level: "world" }).map(e => e.workId)).toEqual(["inception"])
+    expect(liveClosedWorldIds()).not.toContain("inception")
   })
 
   it("searches creator names regardless of case, punctuation or е/ё", () => {

@@ -7,6 +7,16 @@ import { WorldCatalog } from "./world-catalog"
 
 const renderCatalog = (query = "") => renderToStaticMarkup(<StoreProvider><AccessProvider><WorldCatalog initialFilters={parseCatalogFilters({ q: query })} /></AccessProvider></StoreProvider>)
 
+it("advertises the complete illustrated Inception companion with a full-view spoiler boundary", () => {
+  const html = renderCatalog("Начало")
+  expect(html).toContain("Рисованный мир")
+  expect(html).toContain("Уровни сна")
+  expect(html).toContain("после полного просмотра")
+  expect(html).toContain("Рисованный мир и разбор — бесплатно")
+  expect(html).not.toContain("Мир требует отдельного доступа")
+  expect(html).not.toContain("Герои завязки")
+})
+
 it("separates available works from upcoming titles and exposes honest card depth", () => {
   const html = renderCatalog()
   expect(html).toContain('aria-label="Поиск по названию или автору"')

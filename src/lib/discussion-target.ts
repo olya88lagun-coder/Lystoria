@@ -1,7 +1,7 @@
 import { isUnlocked } from "./bookmark"
 import type { Bookmark, ChatMessage, World } from "./types"
 
-export type DiscussionTarget = { kind: "character" | "place"; id: string }
+export type DiscussionTarget = { kind: "character" | "place" | "scene"; id: string }
 export type DiscussionSubject = DiscussionTarget & { key: string; label: string; facts: string; prompts: string[] }
 
 const masterTopics: Record<string, string[]> = {
@@ -44,6 +44,11 @@ const littlePrinceTopics: Record<string, string[]> = {
 
 export function resolveDiscussionTarget(world: World | null | undefined, bookmark: Bookmark, target?: DiscussionTarget | null): DiscussionSubject | null {
   if (!world || !target) return null
+  if (target.kind === "scene") {
+    const scene = world.confusionNodes.find(node => node.id === target.id && isUnlocked(node.unlockedAt, bookmark))
+    if (!scene) return null
+    return { ...target, key: `scene:${scene.id}`, label: scene.title, facts: scene.summary ?? scene.title, prompts: [scene.title, ...(scene.discussionQuestion ? [scene.discussionQuestion] : [])] }
+  }
   const entity = target.kind === "character" ? world.characters.find(c => c.id === target.id) : world.places.find(p => p.id === target.id)
   if (!entity?.name || !isUnlocked(entity.unlockedAt, bookmark)) return null
   const key = `${target.kind}:${entity.id}`

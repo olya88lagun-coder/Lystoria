@@ -10,6 +10,8 @@ import { getWork } from "@/lib/works"
 import type { UsageEvent } from "@/lib/types"
 import { resolveDiscussionTarget } from "@/lib/discussion-target"
 import { getWorld } from "@/lib/worlds"
+import { inceptionWorld } from "@/lib/inception-content"
+import { canOpenInceptionAnalysis } from "@/lib/inception-workspace"
 
 function buildContext(
   workId: string,
@@ -36,18 +38,20 @@ function buildContext(
     }
   }
 
-  const world = getUnlockedWorld(workId, bookmark)
+  const filmWorld = workId === "inception" && canOpenInceptionAnalysis(bookmark) ? inceptionWorld : undefined
+  const world = filmWorld ?? getUnlockedWorld(workId, bookmark)
 
   return {
     workTitle: work?.title ?? workId,
     bookmarkLabel,
-    discussion: resolveDiscussionTarget(getWorld(workId), bookmark, discussionTarget),
+    discussion: resolveDiscussionTarget(filmWorld ?? getWorld(workId), bookmark, discussionTarget),
     characters: world.characters.map((c) => ({
       name: c.name,
       role: c.role,
     })),
     places: world.places.map((p) => ({ name: p.name, note: p.note })),
     chapterGuides: [
+      ...(filmWorld?.relations ?? []).map(r => ({ label: "Связь героев", hint: `${filmWorld?.characters.find(c => c.id === r.from)?.name} и ${filmWorld?.characters.find(c => c.id === r.to)?.name}: ${r.relation}` })),
       ...(world.chapterGuides ?? []).map((g) => ({
         label: g.label,
         hint: g.hint,
@@ -136,8 +140,11 @@ function createUsage(
 }
 
 export async function runAi(input: AiRequest): Promise<AiResponse> {
+  if (input.workId === "inception" && !canOpenInceptionAnalysis(input.bookmark)) {
+    return { reply: "Сначала подтвердите полный просмотр в блоке «Мой просмотр». Таймкод сохраняет ваше место, но не задаёт границу спойлеров. Пока доступны вводный путеводитель и личные записи.", mode: "local", usage: createUsage(input, "local") }
+  }
   const ctx = buildContext(input.workId, input.bookmark, input.thinWorld, input.discussionTarget)
-  const system = buildSystemPrompt(input.feature, ctx)
+  const system = buildSystemPrompt(input.feature, ctx) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
 
   const configured = isYandexConfigured()
   let providerIssue: AiResponse["providerIssue"]
@@ -168,8 +175,9 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
 
   if (providerIssue === "content_refused") {
     const prepared = preparedTopicReply(input.feature, input.message, ctx, input.history)
+    const boundaryLabel = input.workId === "inception" ? "по фильму" : "до вашей главы"
     return {
-      reply: prepared ? `Из подготовленного разбора до вашей главы:\n\n${prepared}` : "Yandex AI не смог ответить на этот вопрос. Подходящего подготовленного разбора до вашей главы пока нет. Можно уточнить сцену или выбрать один из доступных вопросов.",
+      reply: prepared ? `Из подготовленного разбора ${boundaryLabel}:\n\n${prepared}` : `Yandex AI не смог ответить на этот вопрос. Подходящего подготовленного разбора ${boundaryLabel} пока нет. Можно уточнить сцену или выбрать один из доступных вопросов.`,
       mode: "local", fallbackReason: "provider_refused", providerIssue,
       preparedAnswer: Boolean(prepared),
       suggestedPrompts: (ctx.discussion?.prompts ?? ctx.confusionNodes.map(node => node.title)).slice(0, 3),

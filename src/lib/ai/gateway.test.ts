@@ -9,6 +9,49 @@ afterEach(() => {
 })
 
 describe("runAi gateway", () => {
+  it("does not call a provider for Inception before explicit full-view confirmation", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn()
+    vi.stubGlobal("fetch", provider)
+    const result = await runAi({ feature: "explain", workId: "inception", bookmark: { kind: "timecode", seconds: 28800, label: "На 8 ч 0 мин" }, message: "Почему проекция Мол мешает Коббу?" })
+    expect(provider).not.toHaveBeenCalled()
+    expect(result.reply).toContain("полный просмотр")
+    expect(result.reply).not.toContain("внедрил Мол")
+  })
+  it("grounds Inception levels and selected characters after full viewing", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "Ответ" } }] }) })
+    vi.stubGlobal("fetch", provider)
+    await runAi({ feature: "companion", workId: "inception", bookmark: { kind: "timecode", seconds: 8880, label: "Фильм просмотрен" }, discussionTarget: { kind: "character", id: "ariadne" }, message: "Какова её роль?" })
+    const system = JSON.parse(provider.mock.calls[0][1].body).messages[0].content
+    expect(system).toContain("Ариадна")
+    expect(system).toContain("Проектирует пространства")
+    expect(system).toContain("не устанавливает единственную версию")
+    expect(system).toContain("фильма")
+  })
+  it("provides a prepared film explanation after refusal with no retry", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "Я не могу обсуждать эту тему." } }] }) })
+    vi.stubGlobal("fetch", provider)
+    const result = await runAi({ feature: "explain", workId: "inception", bookmark: { kind: "timecode", seconds: 8880, label: "Фильм просмотрен" }, message: "Почему коридор становится невесомым?" })
+    expect(result.preparedAnswer).toBe(true)
+    expect(result.reply).toContain("фургон")
+    expect(result.reply).not.toContain("главы")
+    expect(provider).toHaveBeenCalledTimes(1)
+  })
+  it("grounds a selected film scene even when the user asks a short follow-up", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "Ответ" } }] }) })
+    vi.stubGlobal("fetch", provider)
+    await runAi({ feature: "explain", workId: "inception", bookmark: { kind: "timecode", seconds: 8880, label: "Фильм просмотрен" }, discussionTarget: { kind: "scene", id: "corridor" }, message: "Почему так?" })
+    const system = JSON.parse(provider.mock.calls[0][1].body).messages[0].content
+    expect(system).toContain("Выбранная тема разговора: Почему коридор становится невесомым?")
+    expect(system).toContain("Артур меняет план")
+  })
   it("labels prepared fallback after refusal and never retries the provider", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"
