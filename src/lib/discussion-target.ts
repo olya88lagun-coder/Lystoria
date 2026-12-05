@@ -56,6 +56,21 @@ const harryTopics: Record<string, string[]> = {
   "place:hogwarts": ["trio", "snape"],
 }
 
+const interstellarTopics: Record<string, string[]> = {
+  'character:cooper':['time','messages','tesseract'],
+  'character:murph':['messages','tesseract','ending'],
+  'character:brand':['plans','ending'],
+  'character:professor-brand':['plans'],
+  'character:romilly':['time','messages'],
+  'character:mann':['mann','plans'],
+  'character:tars':['tesseract'],
+  'place:farm':['messages','ending'],
+  'place:endurance':['time','messages'],
+  'place:miller':['time'],
+  'place:mann-planet':['mann'],
+  'place:tesseract':['tesseract','ending'],
+}
+
 export function resolveDiscussionTarget(world: World | null | undefined, bookmark: Bookmark, target?: DiscussionTarget | null): DiscussionSubject | null {
   if (!world || !target) return null
   if (target.kind === "scene") {
@@ -67,7 +82,7 @@ export function resolveDiscussionTarget(world: World | null | undefined, bookmar
   if (!entity?.name || !isUnlocked(entity.unlockedAt, bookmark)) return null
   const key = `${target.kind}:${entity.id}`
   const events = world.timeline.filter(e => isUnlocked(e.unlockedAt, bookmark) && (target.kind === "character" ? e.characterIds?.includes(entity.id) : e.placeIds?.includes(entity.id)))
-  const ids = (world.workId === "master-and-margarita" ? masterTopics : world.workId === "little-prince" ? littlePrinceTopics : world.workId === "harry-potter-film" ? harryTopics : {})[key] ?? []
+  const ids = (world.workId === "master-and-margarita" ? masterTopics : world.workId === "little-prince" ? littlePrinceTopics : world.workId === "harry-potter-film" ? harryTopics : world.workId === "interstellar" ? interstellarTopics : {})[key] ?? []
   const topics = ids.flatMap(id => world.confusionNodes.filter(n => n.id === id && isUnlocked(n.unlockedAt, bookmark)))
   const facts = [
     entity.name,

@@ -9,6 +9,21 @@ afterEach(() => {
 })
 
 describe("runAi gateway", () => {
+  it("grounds Interstellar in the selected scene and separates science from fictional mechanisms", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider=vi.fn().mockResolvedValue({ok:true,json:async()=>({choices:[{message:{content:'Ответ'}}]})})
+    vi.stubGlobal('fetch',provider)
+    const base={feature:'explain' as const,workId:'interstellar',message:'Что передаёт Купер?',discussionTarget:{kind:'scene' as const,id:'tesseract'}}
+    await runAi({...base,bookmark:{kind:'timecode',seconds:28800,label:'На 8 ч 0 мин'}})
+    expect(provider).not.toHaveBeenCalled()
+    await runAi({...base,bookmark:{kind:'timecode',seconds:10080,label:'Фильм просмотрен'}})
+    const system=JSON.parse(provider.mock.calls[0][1].body).messages[0].content
+    expect(system).toContain('секундной стрелки')
+    expect(system).toContain('научно-фантастические допущения')
+    expect(system).toContain('Мёрф сама распознаёт сообщение')
+    expect(system).not.toContain('Гарри Поттер')
+  })
   it("keeps Harry Potter analysis behind confirmation and grounds only the first film", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"

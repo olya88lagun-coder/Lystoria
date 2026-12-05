@@ -92,7 +92,7 @@ export const works: Work[] = [
     synopsis: "Роман в записях Чарли Гордона: желание учиться, научный эксперимент и вопрос о человеческом достоинстве.", hasWorld: false,
   },
   {
-    id: "interstellar", kind: "film", title: "Интерстеллар", coverSrc: "/brand/covers/interstellar.webp",
+    id: "interstellar", kind: "film", title: "Интерстеллар", coverSrc: "/brand/covers/interstellar.webp", headerSrc: "/places/interstellar/header.webp",
     author: "Кристофер Нолан", year: 2014, durationMinutes: 168, country: "США / Великобритания", genre: "Научная фантастика",
     coverTone: "from-[#101f32] via-[#3c5267] to-[#c5a471]",
     synopsis: "Космическая экспедиция и семейная история о времени, ответственности и будущем человечества.", hasWorld: false,
