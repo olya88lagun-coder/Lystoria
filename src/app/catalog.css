@@ -109,3 +109,10 @@
   .catalog-upcoming-card { padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { .catalog-card-cover > div, .catalog-card-actions > a, .catalog-card-actions > button { transition: none; } .catalog-card-actions > a:hover, .catalog-card-actions > button:not(:disabled):hover { transform: none; } }
+.catalog-readiness { display: inline-flex; align-items: center; gap: .4rem; align-self: flex-start; margin: 0 0 .65rem; padding: .35rem .6rem; border: 1px solid #a68d6266; border-radius: 4px; color: #d6c6a8; font-size: .74rem; line-height: 1.5; }
+.catalog-readiness-ready { background: #294935; color: #f7e7c6; border-color: #7c98636b; }
+.catalog-readiness-partial { color: #efc18b; border-color: #b57f496e; }
+.catalog-ready-filter { display: flex; align-items: center; gap: .65rem; width: fit-content; min-height: 44px; cursor: pointer; font-size: .88rem; color: #f0dfbe; }
+.catalog-ready-filter input { width: 19px; height: 19px; accent-color: #bb7b42; flex: 0 0 auto; }
+.catalog-ready-filter small { display: block; color: #c1b397; font-size: .72rem; margin-top: .2rem; }
+.catalog-ready-filter:focus-within { outline: 2px solid #dda25f; outline-offset: 4px; border-radius: 2px; }

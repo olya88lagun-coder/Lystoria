@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Продолжение Листории в новых чатах
+
+Перед созданием или доработкой мира, изменением статусов каталога либо выбором следующего произведения прочитайте `WORLD_ROADMAP.md` в корне репозитория. Там текущий этап, занятый чат/ветка, очередь, критерии готовности и кандидаты. Перед правками сверяйте рабочее дерево и параллельные чаты; после этапа обновляйте план по фактическим проверкам и публикации.

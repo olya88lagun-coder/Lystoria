@@ -1,0 +1,30 @@
+import { expect, it } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { catalogEntries, catalogReadinessLabel } from './catalog'
+import { filterCatalog, parseCatalogFilters, catalogQuery } from './catalog-search'
+import { CatalogCard } from '@/components/catalog-card'
+
+it('separates completed pages, partial worlds and introductions',()=>{
+  const entries=catalogEntries()
+  const ready=filterCatalog(entries,{readyWorld:true})
+  expect(ready.map(e=>e.workId).sort()).toEqual(['harry-potter-film','inception','little-prince','master-and-margarita'])
+  expect(entries.filter(e=>e.worldReadiness==='partial').map(e=>e.workId).sort()).toEqual(['beartown','chernobyl','friends'])
+  expect(catalogReadinessLabel(entries.find(e=>e.workId==='interstellar')!)).toBe('Пока путеводитель')
+  expect(catalogReadinessLabel(entries.find(e=>e.status==='soon')!)).toBe('Планируем')
+})
+it('round trips readiness and combines it with search, format and other filters',()=>{
+  const filters=parseCatalogFilters({ready:'1',q:'гарри',level:'world'},'film')
+  expect(filters.readyWorld).toBe(true)
+  expect(catalogQuery(filters)).toContain('ready=1')
+  expect(filterCatalog(catalogEntries(),{...filters,kind:'film'}).map(e=>e.workId)).toEqual(['harry-potter-film'])
+  expect(parseCatalogFilters({ready:'false'}).readyWorld).toBeUndefined()
+  expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'})).toHaveLength(0)
+})
+it('renders explicit readiness independently from access',()=>{
+  for(const [id,label] of [['inception','Мир создан'],['friends','Мир частично готов'],['interstellar','Пока путеводитель']]) {
+    const entry=catalogEntries().find(e=>e.workId===id)!
+    const html=renderToStaticMarkup(<CatalogCard entry={entry} access="Доступ проверяется" onShelf={false} shelfReady onAdd={()=>{}} />)
+    expect(html).toContain(label)
+    expect(html).toContain('Доступ проверяется')
+  }
+})

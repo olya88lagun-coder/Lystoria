@@ -1,7 +1,7 @@
 import { catalogEntries, type CatalogEntry } from "./catalog"
 import type { WorkKind } from "./types"
 
-export type CatalogFilters = { query: string; genre: string; mood: string; level: "" | CatalogEntry["level"] }
+export type CatalogFilters = { query: string; genre: string; mood: string; level: "" | CatalogEntry["level"]; readyWorld?: boolean }
 export type CatalogSearchParams = Record<string, string | string[] | undefined>
 
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] ?? "" : value ?? ""
@@ -11,7 +11,7 @@ export function parseCatalogFilters(params: CatalogSearchParams = {}, kind?: Wor
   const entries = catalogEntries().filter(entry => entry.status === "live" && (!kind || entry.kind === kind))
   const genre = first(params.genre)
   const mood = first(params.mood)
-  return { query: first(params.q).slice(0, 200), genre: entries.some(entry => entry.genre === genre) ? genre : "", mood: entries.some(entry => entry.mood === mood) ? mood : "", level: (level === "card" || level === "guide" || level === "world") && entries.some(entry => entry.level === level) ? level : "" }
+  return { ...(first(params.ready) === "1" ? { readyWorld: true } : {}), query: first(params.q).slice(0, 200), genre: entries.some(entry => entry.genre === genre) ? genre : "", mood: entries.some(entry => entry.mood === mood) ? mood : "", level: (level === "card" || level === "guide" || level === "world") && entries.some(entry => entry.level === level) ? level : "" }
 }
 
 function normalized(value: string) {
@@ -23,6 +23,7 @@ export function filterCatalog(entries: CatalogEntry[], filters: Partial<CatalogF
   return entries.filter(entry => {
     const haystack = normalized(`${entry.title} ${entry.author ?? ""}`)
     return entry.status === (filters.status ?? "live") &&
+      (!filters.readyWorld || entry.worldReadiness === "ready") &&
       (!filters.kind || entry.kind === filters.kind) &&
       (!filters.genre || entry.genre === filters.genre) &&
       (!filters.mood || entry.mood === filters.mood) &&
@@ -37,6 +38,7 @@ export function catalogQuery(filters: Partial<CatalogFilters>) {
   if (filters.genre) params.set("genre", filters.genre)
   if (filters.mood) params.set("mood", filters.mood)
   if (filters.level) params.set("level", filters.level)
+  if (filters.readyWorld) params.set("ready", "1")
   const value = params.toString()
   return value ? `?${value}` : ""
 }

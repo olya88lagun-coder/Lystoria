@@ -15,6 +15,7 @@ export type CatalogEntry = {
   genre?: string
   mood?: string
   level: "card" | "guide" | "world"
+  worldReadiness?: "ready" | "partial"
   materials: string[]
   coverage?: string
   /** Public illustrated companions may be free without belonging to closed-world grants. */
@@ -65,6 +66,14 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
   friends: { blurb: "Вернуться к любимой компании и понаблюдать за тем, как меняются дружба и отношения.", mood: "Отдохнуть и улыбнуться", coverage: "Материалы по сезонам 1–4" },
 }
 
+const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film"])
+export function catalogReadinessLabel(entry: CatalogEntry): string {
+  if (entry.status === "soon") return "Планируем"
+  if (entry.worldReadiness === "ready") return "Мир создан"
+  if (entry.level === "world") return "Мир частично готов"
+  return entry.level === "guide" ? "Пока путеводитель" : "Мир пока не создан"
+}
+
 /** Every published work is discoverable, independently of its illustrated depth. */
 export function catalogEntries(): CatalogEntry[] {
   const live = works
@@ -80,6 +89,7 @@ export function catalogEntries(): CatalogEntry[] {
         mood: publicDetails[work.id]?.mood ?? getStoryGuide(work.id)?.mood,
         coverage: publicDetails[work.id]?.coverage ?? getStoryGuide(work.id)?.coverage,
         level: work.hasWorld || work.id === "inception" ? "world" : getStoryGuide(work.id) ? "guide" : "card",
+        worldReadiness: readyWorldIds.has(work.id) ? "ready" : work.hasWorld ? "partial" : undefined,
         freeMaterials: work.id === "inception" || work.id === "harry-potter-film",
         materials: work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
