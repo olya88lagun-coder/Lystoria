@@ -16,6 +16,7 @@ it("preserves previous section links", () => {
   expect(resolveFilmSection("atlas")).toBe("world")
   expect(resolveFilmSection("confusion")).toBe("discuss")
   expect(resolveFilmSection("companion")).toBe("discuss")
+  expect(resolveFilmSection("quiz")).toBe("discuss")
   expect(resolveFilmSection("diary")).toBe("records")
   expect(resolveFilmSection("dossier")).toBe("records")
   expect(resolveFilmSection("bookmark")).toBe("about")

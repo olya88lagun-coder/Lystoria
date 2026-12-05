@@ -10,7 +10,7 @@ export type FilmSection = typeof filmSections[number]["id"]
 
 export function resolveFilmSection(tab?: string): FilmSection {
   if (tab === "cast" || tab === "atlas") return "world"
-  if (tab === "companion" || tab === "confusion") return "discuss"
+  if (tab === "companion" || tab === "confusion" || tab === "quiz") return "discuss"
   if (tab === "diary" || tab === "dossier") return "records"
   return filmSections.find(s => s.id === tab)?.id ?? "about"
 }
