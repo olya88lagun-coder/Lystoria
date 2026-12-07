@@ -3,7 +3,23 @@
 .master-book button, .master-book input, .master-book textarea, .master-book select { font: inherit; }
 .master-book button:focus-visible, .master-book a:focus-visible, .master-book input:focus-visible, .master-book textarea:focus-visible, .master-book select:focus-visible, .personal-file-label:focus-within { outline: 3px solid #bb8548; outline-offset: 4px; }
 .master-book ::selection { background: #d9af6f; color: #10281f; }
-.master-hero { max-width: none; margin: 0; padding-block: 2rem 3rem; color: #f1e4c6; background-size: cover; background-position: center; }
+.master-hero {
+  max-width: none;
+  margin: 0;
+  padding-block: 2rem 3rem;
+  color: #f1e4c6;
+  background-color: #0c2119;
+  /* Gradient fills the frame; art is centered. Wide headers use cover into a ~16:9 hero. */
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  min-height: min(56.25vw, 70vh);
+}
+/* Portrait catalog covers used as hero: show the whole image, letterbox on the sides. */
+.master-hero--contain {
+  background-size: 100% 100%, contain;
+  min-height: clamp(300px, 50vw, 540px);
+}
 .master-breadcrumb { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 auto 2rem; color: #c9ba9c; font-size: .75rem; max-width: 1120px; padding-inline: 1.5rem; box-sizing: border-box; width: 100%; }
 .master-hero-grid { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 2.25rem; align-items: center; max-width: 1120px; margin-inline: auto; min-height: 290px; padding-inline: 1.5rem; box-sizing: border-box; width: 100%; }
 .master-cover { width: 140px; }
@@ -207,7 +223,8 @@
 .crime-reading h3 { font-family: var(--font-display), Georgia, serif; font-size: 1.65rem; line-height: 1.25; }
 .crime-reading p { margin-top: 1rem; line-height: 1.75; }
 @media (max-width: 640px) {
-  .master-hero { background-position: 62% center; }
+  .master-hero { background-position: center, center; min-height: max(280px, min(56.25vw, 70vh)); }
+  .master-hero--contain { min-height: clamp(260px, 70vw, 420px); }
   .master-hero-grid { min-height: 0; }
   .master-hero h1 { font-size: 2.15rem; }
   .master-cover .text-center { padding: .25rem; }

@@ -39,6 +39,26 @@ it("renders curated book pages with a full-bleed hero background for current and
 it("makes full-bleed hero the default master-book style, not a Crime-only exception", () => {
   const css = readFileSync(join(process.cwd(), "src/app/master-book.css"), "utf8")
   expect(css).toMatch(/\.master-hero\s*\{[^}]*max-width:\s*none/s)
-  expect(css).toMatch(/\.master-hero\s*\{[^}]*background-size:\s*cover/s)
+  expect(css).toMatch(/\.master-hero\s*\{[^}]*background-size:\s*100%\s*100%,\s*cover/s)
+  expect(css).toMatch(/\.master-hero\s*\{[^}]*background-position:\s*center,\s*center/s)
+  expect(css).toMatch(/\.master-hero--contain\s*\{[^}]*background-size:\s*100%\s*100%,\s*contain/s)
   expect(css).not.toMatch(/\.crime-book\s+\.master-hero/)
+  expect(css).not.toMatch(/background-position:\s*62%/)
+})
+
+it("uses contain for cover-only curated heroes and cover for wide headers", () => {
+  const jane = renderToStaticMarkup(
+    <StoreProvider><AccessProvider><WorkWorkspace work={getWork("jane-eyre")!} /></AccessProvider></StoreProvider>,
+  )
+  const prince = renderToStaticMarkup(
+    <StoreProvider><AccessProvider><WorkWorkspace work={getWork("little-prince")!} /></AccessProvider></StoreProvider>,
+  )
+  expect(jane).toContain('class="master-hero"')
+  expect(jane).not.toContain("master-hero--contain")
+  expect(prince).toContain("master-hero--contain")
+})
+
+it("fits legacy world-hero cover fallbacks without cropping", () => {
+  const css = readFileSync(join(process.cwd(), "src/app/listoria.css"), "utf8")
+  expect(css).toMatch(/\.world-hero--contain\s*\{[^}]*contain/s)
 })

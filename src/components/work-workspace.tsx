@@ -65,7 +65,9 @@ function WorkWorkspaceBody({
     availableTabs.some((t) => t.id === initialTab) ? initialTab! : guide ? "guide" : "bookmark"
   )
   const depthOpen = canAccessDepth(work.id)
-  const background = mediaUrl(workHeroSrc(work, payload?.atmosphere?.imageSrc))
+  const heroPath = workHeroSrc(work, payload?.atmosphere?.imageSrc)
+  const background = mediaUrl(heroPath)
+  const heroContain = Boolean(background) && !work.headerSrc
   const openTab = availableTabs.find((t) => t.id === tab)!
   function chooseTab(id: string) {
     setTab(id)
@@ -76,11 +78,11 @@ function WorkWorkspaceBody({
   return (
     <article className="work-page">
       <header
-        className="world-hero"
+        className={`world-hero${heroContain ? " world-hero--contain" : ""}`}
         style={
           background
             ? {
-                backgroundImage: `linear-gradient(90deg,rgba(13,35,27,.88),rgba(13,35,27,.1)),url("${background}")`,
+                backgroundImage: `linear-gradient(90deg,rgba(13,35,27,.88),rgba(13,35,27,.5) 50%,rgba(13,35,27,.4)),url("${background}")`,
               }
             : undefined
         }
