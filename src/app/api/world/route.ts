@@ -39,7 +39,7 @@ export async function POST(request: Request) {
     if (guarded.mode === "guest") {
       if (!isGuestFreeWorld(body.workId)) {
         return NextResponse.json(
-          { error: "Нужен вход Cursor для этого мира" },
+          { error: "Этот мир пока закрыт. Самостоятельный вход на сайте ещё не подключён." },
           { status: 401 }
         )
       }

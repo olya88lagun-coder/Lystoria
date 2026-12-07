@@ -12,6 +12,8 @@ describe("guest access", () => {
   it("allows free beta and thin works for guests", () => {
     expect(isGuestFreeWorld("master-and-margarita")).toBe(true)
     expect(isGuestFreeWorld("little-prince")).toBe(true)
+    expect(isGuestFreeWorld("arrival")).toBe(true)
     expect(isGuestFreeWorld("chernobyl")).toBe(false)
+    expect(isGuestFreeWorld("the-prestige")).toBe(false)
   })
 })

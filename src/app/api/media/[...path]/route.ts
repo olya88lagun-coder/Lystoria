@@ -4,7 +4,7 @@ import path from "node:path"
 import { NextResponse } from "next/server"
 import { API_ROUTE_POLICIES } from "@/lib/api-guard"
 import { loadWorldGrantsCached } from "@/lib/grants-cache"
-import { guestFreeGrants } from "@/lib/guest-access"
+import { guestFreeGrants, isGuestFreeWorld } from "@/lib/guest-access"
 import {
   clientKeyFromRequest,
   consumeRateLimitShared,
@@ -80,15 +80,21 @@ export async function GET(
     }
 
     if (requiresPrestigeFullView(parts) || requiresArrivalFullView(parts)) {
-      if (!identity.verified) {
-        return NextResponse.json({ error: "Сначала отметьте полный просмотр фильма" }, { status: 403 })
-      }
-      const stage = identity.stage === "preview" ? "preview" : "production"
       const workId = requiresArrivalFullView(parts) ? "arrival" : "the-prestige"
-      const bookmark = await loadServerBookmark(identity.sub, workId, stage)
-      const open = workId === "arrival" ? canOpenArrivalAnalysis : canOpenPrestigeAnalysis
-      if (!bookmark || !open(bookmark)) {
-        return NextResponse.json({ error: "Материалы откроются после полного просмотра фильма" }, { status: 403 })
+      // Guest-free worlds already passed the grant check. Until public sign-in
+      // exists, do not demand a Cursor identity for their post-view art; the
+      // page still unlocks by the local/server bookmark. Closed paid worlds
+      // keep the verified full-view gate.
+      if (!isGuestFreeWorld(workId)) {
+        if (!identity.verified) {
+          return NextResponse.json({ error: "Сначала отметьте полный просмотр фильма" }, { status: 403 })
+        }
+        const stage = identity.stage === "preview" ? "preview" : "production"
+        const bookmark = await loadServerBookmark(identity.sub, workId, stage)
+        const open = workId === "arrival" ? canOpenArrivalAnalysis : canOpenPrestigeAnalysis
+        if (!bookmark || !open(bookmark)) {
+          return NextResponse.json({ error: "Материалы откроются после полного просмотра фильма" }, { status: 403 })
+        }
       }
     }
 

@@ -31,11 +31,12 @@ describe("media access", () => {
     expect(canOpenPrestigeAnalysis({ kind: "timecode", seconds: 7800, label: "01:..." })).toBe(false)
   })
 
-  it("keeps the Arrival header public and the remaining artwork behind full-view verification", () => {
+  it("keeps the Arrival header public and opens remaining art once the free guest grant is present", () => {
     expect(canReadMediaPath(["places", "arrival", "header.webp"], {})).toEqual({ ok: true })
-    const portrait = canReadMediaPath(["portraits", "arrival", "louise.webp"], {})
-    expect(portrait.ok).toBe(false)
-    if (!portrait.ok) expect(portrait.status).toBe(403)
+    const locked = canReadMediaPath(["portraits", "arrival", "louise.webp"], {})
+    expect(locked.ok).toBe(false)
+    if (!locked.ok) expect(locked.status).toBe(403)
+    expect(canReadMediaPath(["portraits", "arrival", "louise.webp"], guestFreeGrants())).toEqual({ ok: true })
     expect(requiresArrivalFullView(["places", "arrival", "lakeside-house.webp"])).toBe(true)
     expect(requiresArrivalFullView(["places", "arrival", "header.webp"])).toBe(false)
     expect(canOpenArrivalAnalysis(arrivalCompletedBookmark())).toBe(true)
