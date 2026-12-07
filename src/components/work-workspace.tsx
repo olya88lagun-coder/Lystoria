@@ -26,6 +26,7 @@ import { getBookWorkspace } from "@/lib/book-workspaces"
 import { InterstellarFilmWorkspace } from "./interstellar-film-workspace"
 import { HarryPotterFilmWorkspace } from "./harry-potter-film-workspace"
 import { InceptionFilmWorkspace } from "./inception-film-workspace"
+import { PrestigeFilmWorkspace } from "./prestige-film-workspace"
 
 const tabs = [
   { id: "guide", label: "Путеводитель", depth: false },
@@ -53,7 +54,10 @@ function WorkWorkspaceBody({
   const watched = work.kind === "film" && progress.status === "finished"
   const guide = getStoryGuide(work.id)
   const author = work.kind === "book" ? getAuthorForWork(work.id) : undefined
-  const availableTabs = tabs.filter(item => item.id === "guide" ? Boolean(guide) : !item.depth || work.hasWorld)
+  const availableTabs = tabs.filter((item) => {
+    if (item.id === "guide") return Boolean(guide)
+    return !item.depth || work.hasWorld
+  })
   const [tab, setTab] = useState<string>(
     availableTabs.some((t) => t.id === initialTab) ? initialTab! : guide ? "guide" : "bookmark"
   )
@@ -195,7 +199,7 @@ export function WorkWorkspace({
       bookmark={getProgress(work.id).bookmark}
       depthOpen={canAccessDepth(work.id)}
     >
-      {work.id === "interstellar" ? <InterstellarFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "harry-potter-film" ? <HarryPotterFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "inception" ? <InceptionFilmWorkspace work={work} initialTab={initialTab} /> : getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
+      {work.id === "the-prestige" ? <PrestigeFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "interstellar" ? <InterstellarFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "harry-potter-film" ? <HarryPotterFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "inception" ? <InceptionFilmWorkspace work={work} initialTab={initialTab} /> : getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
     </WorkWorldProvider>
   )
 }

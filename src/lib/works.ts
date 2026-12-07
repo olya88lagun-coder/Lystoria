@@ -33,10 +33,10 @@ export const works: Work[] = [
     synopsis: "Первая книга: Гарри узнаёт о волшебном мире и начинает искать в нём друзей и своё место. Материалы по роману отделены от фильма.", hasWorld: false,
   },
   {
-    id: "the-prestige", kind: "film", title: "Престиж", coverSrc: "/brand/covers/the-prestige.webp",
+    id: "the-prestige", kind: "film", title: "Престиж", coverSrc: "/brand/covers/the-prestige.webp", headerSrc: "/places/the-prestige/header.webp",
     author: "Кристофер Нолан", year: 2006, durationMinutes: 130, country: "США / Великобритания", genre: "Драматический триллер",
     coverTone: "from-[#252438] via-[#59465d] to-[#ae966b]",
-    synopsis: "Два иллюзиониста соперничают за внимание публики. История о мастерстве, одержимости и цене чужого признания.", hasWorld: false,
+    synopsis: "Два иллюзиониста соперничают за внимание публики. История о мастерстве, одержимости и цене чужого признания.", hasWorld: true,
   },
   {
     id: "shutter-island", kind: "film", title: "Остров проклятых", coverSrc: "/brand/covers/shutter-island.webp",

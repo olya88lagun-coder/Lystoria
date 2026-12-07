@@ -68,14 +68,15 @@ export type World = {
   understandingCheck?: { unlockedAt: Bookmark; questions: UnderstandingQuestion[] }
 }
 
-export type UnderstandingQuestion = {
+export type UnderstandingQuestionBase = {
   id: string
   title: string
-  kind: "observation" | "reflection"
-  correctId?: string
   topicId: string
   options: { id: string; text: string; feedback: string }[]
 }
+
+export type UnderstandingQuestion = UnderstandingQuestionBase &
+  ({ kind: "observation"; correctId: string } | { kind: "reflection"; correctId?: never })
 
 /** Curated portrait brief for a world — one visual language per World. */
 export type CharacterPortrait = {
@@ -143,6 +144,7 @@ export type ConfusionNode = {
   title: string
   summary?: string
   discussionQuestion?: string
+  imageSrc?: string
   unlockedAt: Bookmark
 }
 

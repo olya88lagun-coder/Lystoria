@@ -10,6 +10,8 @@ import {
   consumeRateLimitShared,
 } from "@/lib/http-limits"
 import { canReadMediaPath } from "@/lib/media-access"
+import { canOpenPrestigeAnalysis, requiresPrestigeFullView } from "@/lib/prestige-workspace"
+import { loadServerBookmark } from "@/lib/progress-server"
 import { getIdentity } from "../../../../../cursor/identity"
 
 export const runtime = "nodejs"
@@ -74,6 +76,17 @@ export async function GET(
         { error: allowed.error },
         { status: allowed.status }
       )
+    }
+
+    if (requiresPrestigeFullView(parts)) {
+      if (!identity.verified) {
+        return NextResponse.json({ error: "Сначала отметьте полный просмотр фильма" }, { status: 403 })
+      }
+      const stage = identity.stage === "preview" ? "preview" : "production"
+      const bookmark = await loadServerBookmark(identity.sub, "the-prestige", stage)
+      if (!bookmark || !canOpenPrestigeAnalysis(bookmark)) {
+        return NextResponse.json({ error: "Материалы откроются после полного просмотра фильма" }, { status: 403 })
+      }
     }
 
     const mediaRoot = path.resolve(process.cwd(), "content/media")
