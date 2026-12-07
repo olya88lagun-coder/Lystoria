@@ -35,13 +35,15 @@ describe("world access", () => {
     expect(canUseClosedDepth(resolved)).toBe(true)
   })
 
-  it("gifts free beta worlds to any viewer, not Chernobyl", () => {
+  it("temporarily gifts every live closed world while public sign-in is missing", () => {
     const grants = personalBetaGrants(false)
     expect(Object.keys(grants).sort()).toEqual(freePersonalBetaWorldIds().sort())
+    expect(freePersonalBetaWorldIds().sort()).toEqual(liveClosedWorldIds().sort())
     expect(grants["master-and-margarita"]?.source).toBe("personal-beta")
     expect(grants.beartown?.source).toBe("personal-beta")
     expect(grants.friends?.source).toBe("personal-beta")
-    expect(grants.chernobyl).toBeUndefined()
+    expect(grants.chernobyl?.source).toBe("personal-beta")
+    expect(grants["the-prestige"]?.source).toBe("personal-beta")
   })
 
   it("gifts the full library only to the owner", () => {

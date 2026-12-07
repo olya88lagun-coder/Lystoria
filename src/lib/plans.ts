@@ -45,22 +45,14 @@ export function getPlan(id: string): PlanOffer | undefined {
 }
 
 /**
- * Free personal-beta worlds gifted to any signed-in viewer (no checkout).
- * Paid exemplars like Chernobyl are NOT in this list.
+ * Free personal-beta worlds gifted without checkout.
+ *
+ * Temporary (no public sign-in on VPS): every live closed world is open so the
+ * creator can review the full site. After sign-in, shrink to the permanent free
+ * set in docs/superpowers/specs/2026-12-07-access-free-paid-notes.md.
  */
 export function freePersonalBetaWorldIds(): string[] {
-  return [
-    "harry-potter-film",
-    "master-and-margarita",
-    "beartown",
-    "friends",
-    "little-prince",
-    "crime-and-punishment",
-    "nineteen-eighty-four",
-    // Temporary: no public sign-in on VPS yet. Keep Arrival open to guests
-    // until free/paid access is decided; Prestige/Chernobyl stay closed.
-    "arrival",
-  ]
+  return liveClosedWorldIds()
 }
 
 /** @deprecated Use freePersonalBetaWorldIds or owner seed via isLibraryOwner. */

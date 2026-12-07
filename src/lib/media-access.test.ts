@@ -68,7 +68,7 @@ describe("media access", () => {
     if (!unknown.ok) expect(unknown.status).toBe(404)
   })
 
-  it("lets public guests read free-world portraits but not paid ones", () => {
+  it("lets public guests read free-world portraits including temporarily open exemplars", () => {
     const grants = guestFreeGrants()
     expect(
       canReadMediaPath(
@@ -79,12 +79,12 @@ describe("media access", () => {
     expect(
       canReadMediaPath(["atmospheres", "master-and-margarita.jpg"], grants)
     ).toEqual({ ok: true })
-    const paid = canReadMediaPath(
-      ["portraits", "chernobyl", "legasov.jpg"],
-      grants
-    )
-    expect(paid.ok).toBe(false)
-    if (!paid.ok) expect(paid.status).toBe(403)
+    expect(
+      canReadMediaPath(["portraits", "chernobyl", "legasov.jpg"], grants)
+    ).toEqual({ ok: true })
+    expect(
+      canReadMediaPath(["portraits", "the-prestige", "angier.webp"], grants)
+    ).toEqual({ ok: true })
   })
 })
 
