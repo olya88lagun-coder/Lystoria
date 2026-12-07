@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { guestFreeGrants } from "@/lib/guest-access"
 import { canReadMediaPath, workIdFromMediaPath } from "@/lib/media-access"
+import { canOpenPrestigeAnalysis, prestigeCompletedBookmark, requiresPrestigeFullView } from "@/lib/prestige-workspace"
 
 describe("media access", () => {
   it("maps artwork paths to work ids", () => {
@@ -16,6 +17,17 @@ describe("media access", () => {
   it("allows covers without a world grant", () => {
     const result = canReadMediaPath(["covers", "chernobyl.jpg"], {})
     expect(result).toEqual({ ok: true })
+  })
+
+  it("keeps the Prestige header public and the remaining artwork behind full-view verification", () => {
+    expect(canReadMediaPath(["places", "the-prestige", "header.webp"], {})).toEqual({ ok: true })
+    const portrait = canReadMediaPath(["portraits", "the-prestige", "angier.webp"], {})
+    expect(portrait.ok).toBe(false)
+    if (!portrait.ok) expect(portrait.status).toBe(403)
+    expect(requiresPrestigeFullView(["places", "the-prestige", "water-tank.webp"])).toBe(true)
+    expect(requiresPrestigeFullView(["places", "the-prestige", "header.webp"])).toBe(false)
+    expect(canOpenPrestigeAnalysis(prestigeCompletedBookmark())).toBe(true)
+    expect(canOpenPrestigeAnalysis({ kind: "timecode", seconds: 7800, label: "01:..." })).toBe(false)
   })
 
   it("blocks closed-world portraits without a grant", () => {

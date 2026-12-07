@@ -22,6 +22,11 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       expect(isGuestFreeWorld(id)).toBe(true)
       continue
     }
+    if (id === "the-prestige") {
+      expect(getWork(id)?.hasWorld).toBe(true)
+      expect(isGuestFreeWorld(id)).toBe(false)
+      continue
+    }
     expect(getWork(id)?.hasWorld).toBe(false)
     expect(catalogEntries().find(e => e.workId === id)?.level).toBe(["inception", "interstellar"].includes(id) ? "world" : "guide")
     expect(isGuestFreeWorld(id)).toBe(true)
