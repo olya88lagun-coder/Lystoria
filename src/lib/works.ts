@@ -16,9 +16,10 @@ export const works: Work[] = [
   },
   {
     id: "jane-eyre", kind: "book", title: "Джейн Эйр", coverSrc: "/brand/covers/jane-eyre.webp",
+    headerSrc: "/places/jane-eyre/header.webp",
     author: "Шарлотта Бронте", year: 1847, country: "Великобритания", genre: "Роман взросления",
     coverTone: "from-[#34283b] via-[#6a5663] to-[#bda391]",
-    synopsis: "История взросления сироты, которая учится отстаивать достоинство и искать своё место в мире.", hasWorld: false,
+    synopsis: "История взросления сироты, которая учится отстаивать достоинство и искать своё место в мире.", hasWorld: true,
   },
   {
     id: "nineteen-eighty-four", kind: "book", title: "1984", coverSrc: "/brand/covers/nineteen-eighty-four.webp",
