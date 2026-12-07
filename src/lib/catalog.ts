@@ -95,7 +95,7 @@ export function catalogEntries(): CatalogEntry[] {
         coverage: publicDetails[work.id]?.coverage ?? getStoryGuide(work.id)?.coverage,
         level: work.hasWorld || work.id === "inception" || work.id === "interstellar" ? "world" : getStoryGuide(work.id) ? "guide" : "card",
         worldReadiness: readyWorldIds.has(work.id) ? "ready" : work.hasWorld ? "partial" : undefined,
-        freeMaterials: work.id === "interstellar" || work.id === "inception" || work.id === "harry-potter-film",
+        freeMaterials: work.id === "interstellar" || work.id === "inception" || work.id === "harry-potter-film" || work.id === "arrival",
         materials: work.id === "interstellar" ? ["Рисованный мир", "Герои и связи", "Время и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.id === "the-prestige" || work.id === "arrival" ? ["Рисованный мир", "Герои и связи", "Две линии событий", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
           : getStoryGuide(work.id) ? ["Герои завязки", "Темы и вопросы", "Закладка", "Личные заметки"] : ["Закладка", "Личные заметки"],

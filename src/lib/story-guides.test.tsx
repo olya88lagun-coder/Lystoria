@@ -22,9 +22,14 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       expect(isGuestFreeWorld(id)).toBe(true)
       continue
     }
-    if (id === "the-prestige" || id === "arrival") {
+    if (id === "the-prestige") {
       expect(getWork(id)?.hasWorld).toBe(true)
       expect(isGuestFreeWorld(id)).toBe(false)
+      continue
+    }
+    if (id === "arrival") {
+      expect(getWork(id)?.hasWorld).toBe(true)
+      expect(isGuestFreeWorld(id)).toBe(true)
       continue
     }
     expect(getWork(id)?.hasWorld).toBe(false)

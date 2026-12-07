@@ -5,7 +5,7 @@ import { buildWorldPayload } from "@/lib/world-payload"
 import { resolveDiscussionTarget } from "@/lib/discussion-target"
 import { getWork } from "@/lib/works"
 
-it("keeps Arrival closed until the verified full-view bookmark", () => {
+it("keeps Arrival spoilers closed until the verified full-view bookmark", () => {
   expect(getWork("arrival")?.hasWorld).toBe(true)
   expect(getWork("arrival")?.headerSrc).toBe("/places/arrival/header.webp")
   expect(canOpenArrivalAnalysis({ kind: "timecode", seconds: 7000, label: "На 1 ч 56 мин" })).toBe(false)
