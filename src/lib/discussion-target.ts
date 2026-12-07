@@ -79,6 +79,23 @@ const crimeTopics: Record<string, string[]> = {
   "place:sonya-room": ["lazarus", "confession-sonya", "renewal"],
 }
 
+const prestigeTopics: Record<string, string[]> = {
+  "character:angier": ["diaries", "tesla-machine", "cost-of-prestige"],
+  "character:borden": ["transported-man", "diaries", "cost-of-prestige"],
+  "character:cutter": ["three-parts", "cost-of-prestige"],
+  "character:olivia": ["diaries", "cost-of-prestige"],
+  "character:sarah": ["transported-man", "cost-of-prestige"],
+  "character:julia": ["cost-of-prestige"],
+  "character:tesla": ["tesla-machine"],
+  "character:alley": ["tesla-machine"],
+  "character:fallon": ["transported-man", "cost-of-prestige"],
+  "character:jess": ["cost-of-prestige"],
+  "place:stage": ["three-parts", "transported-man", "cost-of-prestige"],
+  "place:workshop": ["three-parts", "transported-man"],
+  "place:tesla-lab": ["tesla-machine"],
+  "place:borden-home": ["transported-man", "cost-of-prestige"],
+}
+
 const interstellarTopics: Record<string, string[]> = {
   'character:cooper':['time','messages','tesseract'],
   'character:murph':['messages','tesseract','ending'],
@@ -105,7 +122,7 @@ export function resolveDiscussionTarget(world: World | null | undefined, bookmar
   if (!entity?.name || !isUnlocked(entity.unlockedAt, bookmark)) return null
   const key = `${target.kind}:${entity.id}`
   const events = world.timeline.filter(e => isUnlocked(e.unlockedAt, bookmark) && (target.kind === "character" ? e.characterIds?.includes(entity.id) : e.placeIds?.includes(entity.id)))
-  const ids = (world.workId === "master-and-margarita" ? masterTopics : world.workId === "little-prince" ? littlePrinceTopics : world.workId === "harry-potter-film" ? harryTopics : world.workId === "interstellar" ? interstellarTopics : world.workId === "crime-and-punishment" ? crimeTopics : {})[key] ?? []
+  const ids = (world.workId === "master-and-margarita" ? masterTopics : world.workId === "little-prince" ? littlePrinceTopics : world.workId === "harry-potter-film" ? harryTopics : world.workId === "interstellar" ? interstellarTopics : world.workId === "crime-and-punishment" ? crimeTopics : world.workId === "the-prestige" ? prestigeTopics : {})[key] ?? []
   const topics = ids.flatMap(id => world.confusionNodes.filter(n => n.id === id && isUnlocked(n.unlockedAt, bookmark)))
   const facts = [
     entity.name,

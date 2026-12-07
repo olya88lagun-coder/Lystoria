@@ -117,3 +117,21 @@
   .interstellar-time-points { gap: .45rem; }
   .interstellar-time-points button { font-size: .8rem; padding: .45rem .65rem; }
 }
+.prestige-place-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; }
+.prestige-place-grid h3 { margin-top: 1rem; font: 500 1.7rem/1.2 var(--font-display),Georgia,serif; }
+.prestige-place-grid p { line-height: 1.8; margin-top: .7rem; }
+.prestige-sequences { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; margin-block: 1.5rem; }
+.prestige-sequences h3 { font: 500 1.65rem/1.2 var(--font-display),Georgia,serif; margin-bottom: 1rem; }
+.prestige-sequences ol { display: grid; gap: .6rem; list-style: decimal; padding-left: 1.4rem; }
+.prestige-sequences button { width: 100%; text-align: left; justify-content: start; }
+.prestige-sequences button[aria-pressed="true"] { background: #244936; color: #faebcc; }
+.prestige-event-detail { border-block: 1px solid #a58a5b66; padding: 1.5rem 0; margin-bottom: 1.5rem; }
+.prestige-event-detail > div { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.prestige-exemplar .master-tabs button { color: #e8d9b9; }
+.prestige-exemplar .film-eyebrow { color: #79502c; }
+.prestige-exemplar .master-cover h3 { overflow-wrap: normal; }
+@media(max-width:700px) {
+  .prestige-place-grid,.prestige-sequences { grid-template-columns: 1fr; }
+  .prestige-exemplar .master-cover .text-center { padding: .35rem; }
+  .prestige-exemplar .master-cover h3 { font-size: .65rem; }
+}
