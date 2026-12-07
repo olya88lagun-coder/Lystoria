@@ -1,0 +1,205 @@
+"use client"
+
+import { useCallback, useEffect, useState } from "react"
+import { useAccess } from "@/lib/access-context"
+
+type Step = "idle" | "email" | "code" | "done"
+
+export function AuthControls() {
+  const { refresh } = useAccess()
+  const [open, setOpen] = useState(false)
+  const [step, setStep] = useState<Step>("idle")
+  const [email, setEmail] = useState("")
+  const [code, setCode] = useState("")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [sessionEmail, setSessionEmail] = useState<string | null>(null)
+  const [devCode, setDevCode] = useState<string | null>(null)
+
+  const loadMe = useCallback(async () => {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" })
+      const data = (await res.json()) as { authenticated?: boolean; email?: string }
+      setSessionEmail(data.authenticated ? data.email ?? null : null)
+    } catch {
+      setSessionEmail(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadMe()
+  }, [loadMe])
+
+  async function requestCode(event: React.FormEvent) {
+    event.preventDefault()
+    setBusy(true)
+    setError(null)
+    setDevCode(null)
+    try {
+      const res = await fetch("/api/auth/request-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      })
+      const data = (await res.json()) as { error?: string; devCode?: string }
+      if (!res.ok) {
+        setError(data.error ?? "Не удалось отправить код")
+        return
+      }
+      if (data.devCode) setDevCode(data.devCode)
+      setStep("code")
+    } catch {
+      setError("Нет связи с сервером")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function verifyCode(event: React.FormEvent) {
+    event.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await fetch("/api/auth/verify-code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+      })
+      const data = (await res.json()) as { error?: string; email?: string }
+      if (!res.ok) {
+        setError(data.error ?? "Не удалось подтвердить код")
+        return
+      }
+      setSessionEmail(data.email ?? email)
+      setStep("done")
+      setOpen(false)
+      await refresh()
+      await loadMe()
+    } catch {
+      setError("Нет связи с сервером")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function logout() {
+    setBusy(true)
+    try {
+      await fetch("/api/auth/logout", { method: "POST" })
+      setSessionEmail(null)
+      setStep("idle")
+      setEmail("")
+      setCode("")
+      await refresh()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="auth-controls">
+      {sessionEmail ? (
+        <div className="auth-session">
+          <span className="auth-email" title={sessionEmail}>
+            {sessionEmail}
+          </span>
+          <button type="button" className="auth-link-btn" onClick={() => void logout()} disabled={busy}>
+            Выйти
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="auth-link-btn"
+          onClick={() => {
+            setOpen(true)
+            setStep("email")
+            setError(null)
+          }}
+        >
+          Войти
+        </button>
+      )}
+
+      {open && (
+        <div className="auth-modal-backdrop" role="presentation" onClick={() => setOpen(false)}>
+          <div
+            className="auth-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auth-modal-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h2 id="auth-modal-title">Вход в Листорию</h2>
+            <p className="auth-modal-lead">Код придёт на почту. Пароль не нужен.</p>
+            {step === "email" && (
+              <form onSubmit={(e) => void requestCode(e)} className="auth-form">
+                <label>
+                  Email
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={busy}
+                  />
+                </label>
+                {error && <p className="auth-error">{error}</p>}
+                <div className="auth-actions">
+                  <button type="button" onClick={() => setOpen(false)} disabled={busy}>
+                    Отмена
+                  </button>
+                  <button type="submit" disabled={busy}>
+                    Получить код
+                  </button>
+                </div>
+              </form>
+            )}
+            {step === "code" && (
+              <form onSubmit={(e) => void verifyCode(e)} className="auth-form">
+                <p className="auth-hint">Код отправлен на {email}</p>
+                {devCode && (
+                  <p className="auth-dev-code">
+                    Dev-код: <strong>{devCode}</strong>
+                  </p>
+                )}
+                <label>
+                  Код из письма
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    required
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    disabled={busy}
+                  />
+                </label>
+                {error && <p className="auth-error">{error}</p>}
+                <div className="auth-actions">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("email")
+                      setCode("")
+                      setError(null)
+                    }}
+                    disabled={busy}
+                  >
+                    Назад
+                  </button>
+                  <button type="submit" disabled={busy}>
+                    Войти
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}

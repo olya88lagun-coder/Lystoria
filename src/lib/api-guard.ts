@@ -1,16 +1,12 @@
 import { NextResponse } from "next/server"
 import {
-  getIdentity,
-  requireIdentity,
-  type VerifiedIdentity,
-} from "../../cursor/identity"
-import {
   BodyTooLargeError,
   clientKeyFromRequest,
   consumeRateLimitShared,
   readLimitedJsonBody,
   type RateLimitConfig,
 } from "@/lib/http-limits"
+import { resolveViewer, type AppIdentity } from "@/lib/auth/viewer"
 
 export type ApiRoutePolicy = {
   /** Stable id used in rate-limit buckets (`route:<id>:user:...`). */
@@ -60,17 +56,22 @@ export const API_ROUTE_POLICIES = {
   media: {
     id: "media",
     maxBodyBytes: 0,
-    // Cast + atlas pages request many images at once.
     rateLimit: { windowMs: 60_000, maxRequests: 600 },
     rateLimitMessage:
       "Слишком много запросов к изображениям. Подождите немного.",
+  },
+  auth: {
+    id: "auth",
+    maxBodyBytes: 4_000,
+    rateLimit: { windowMs: 60_000, maxRequests: 20 },
+    rateLimitMessage: "Слишком много попыток входа. Подождите немного.",
   },
 } as const satisfies Record<string, ApiRoutePolicy>
 
 export type ApiRouteId = keyof typeof API_ROUTE_POLICIES
 
 export type GuardedJsonPost<T> = {
-  identity: VerifiedIdentity
+  identity: AppIdentity
   body: T
   policy: ApiRoutePolicy
 }
@@ -78,7 +79,7 @@ export type GuardedJsonPost<T> = {
 export type GuardedJsonPostAllowGuest<T> =
   | {
       mode: "verified"
-      identity: VerifiedIdentity
+      identity: AppIdentity
       body: T
       policy: ApiRoutePolicy
     }
@@ -143,7 +144,6 @@ async function readBodyOrReject<T>(
 /**
  * Shared entry for mutating API routes:
  * identity → rate limit → bounded JSON body.
- * Keeps Cursor security review notes from recurring route-by-route.
  */
 export async function guardJsonPost<T>(
   request: Request,
@@ -157,8 +157,13 @@ export async function guardJsonPost<T>(
     )
   }
 
-  const identity = await requireIdentity(request)
-  if (identity instanceof Response) return identity
+  const identity = await resolveViewer(request)
+  if (!identity) {
+    return NextResponse.json(
+      { error: "Нужен вход. Войдите по email на сайте." },
+      { status: 401 }
+    )
+  }
 
   const limited = await rateLimitOrReject(request, policy, identity.sub)
   if (limited) return limited
@@ -170,7 +175,6 @@ export async function guardJsonPost<T>(
 
 /**
  * Like guardJsonPost, but anonymous public visitors may continue as guests.
- * Used for free shelf / free-world routes. Paid AI and checkout stay strict.
  */
 export async function guardJsonPostAllowGuest<T>(
   request: Request,
@@ -184,8 +188,8 @@ export async function guardJsonPostAllowGuest<T>(
     )
   }
 
-  const identity = await getIdentity(request)
-  if (identity.verified) {
+  const identity = await resolveViewer(request)
+  if (identity) {
     const limited = await rateLimitOrReject(request, policy, identity.sub)
     if (limited) return limited
     const body = await readBodyOrReject<T>(request, policy)

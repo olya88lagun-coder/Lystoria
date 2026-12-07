@@ -11,6 +11,7 @@ import {
   Map,
   NotebookPen,
 } from "lucide-react"
+import { AuthControls } from "@/components/auth-controls"
 import { BRAND_MASCOT_SRC } from "@/lib/brand"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
@@ -75,20 +76,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <Link
-          href="/stats"
-          className="story-profile"
-          aria-label="Мой вкус"
-          title={
-            ready
-              ? `${state.sparks} искр · серия ${state.streak.count}`
-              : "Мой вкус"
-          }
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={mediaUrl(BRAND_MASCOT_SRC)!} alt="" />
-          <span>Мой вкус</span>
-        </Link>
+        <div className="story-header-actions">
+          <AuthControls />
+          <Link
+            href="/stats"
+            className="story-profile"
+            aria-label="Мой вкус"
+            title={
+              ready
+                ? `${state.sparks} искр · серия ${state.streak.count}`
+                : "Мой вкус"
+            }
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={mediaUrl(BRAND_MASCOT_SRC)!} alt="" />
+            <span>Мой вкус</span>
+          </Link>
+        </div>
       </header>
       {personal && <nav className="personal-nav" aria-label="Моя комната — разделы">
         {personalLinks.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}><Icon size={17} aria-hidden="true" />{label}</Link>)}

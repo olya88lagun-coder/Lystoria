@@ -45,8 +45,8 @@ export function getPlan(id: string): PlanOffer | undefined {
 }
 
 /**
- * Free personal-beta worlds gifted to any signed-in viewer (no checkout).
- * Paid exemplars like Chernobyl are NOT in this list.
+ * Free personal-beta worlds without checkout (guests + signed-in free tier).
+ * Paid exemplars (Prestige, Chernobyl) stay out of this list.
  */
 export function freePersonalBetaWorldIds(): string[] {
   return [
@@ -57,8 +57,6 @@ export function freePersonalBetaWorldIds(): string[] {
     "little-prince",
     "crime-and-punishment",
     "nineteen-eighty-four",
-    // Temporary: no public sign-in on VPS yet. Keep Arrival and Jane Eyre
-    // open to guests until free/paid access is decided; Prestige/Chernobyl stay closed.
     "arrival",
     "jane-eyre",
   ]

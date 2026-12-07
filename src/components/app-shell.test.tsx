@@ -8,7 +8,7 @@ import { WorldCatalog } from "./world-catalog"
 vi.mock("next/navigation", () => ({ usePathname: () => "/diary" }))
 
 it("keeps all personal sections reachable and calls statistics My Taste", () => {
-  const html = renderToStaticMarkup(<StoreProvider><AppShell><p>Содержимое</p></AppShell></StoreProvider>)
+  const html = renderToStaticMarkup(<StoreProvider><AccessProvider><AppShell><p>Содержимое</p></AppShell></AccessProvider></StoreProvider>)
   for (const href of ["/catalog", "/games", "/room", "/diary", "/journeys", "/stats", "/about"]) expect(html).toContain(`href="${href}"`)
   expect(html).toContain("Моя комната")
   expect(html).toContain('aria-label="Мой вкус"')

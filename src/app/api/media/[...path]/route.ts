@@ -13,7 +13,7 @@ import { canReadMediaPath } from "@/lib/media-access"
 import { canOpenArrivalAnalysis, requiresArrivalFullView } from "@/lib/arrival-workspace"
 import { canOpenPrestigeAnalysis, requiresPrestigeFullView } from "@/lib/prestige-workspace"
 import { loadServerBookmark } from "@/lib/progress-server"
-import { getIdentity } from "../../../../../cursor/identity"
+import { resolveViewer } from "@/lib/auth/viewer"
 
 export const runtime = "nodejs"
 
@@ -41,8 +41,8 @@ export async function GET(
     return NextResponse.json({ error: "Некорректный путь" }, { status: 400 })
   }
 
-  const identity = await getIdentity(request)
-  const viewerKey = identity.verified ? identity.sub : "guest"
+  const identity = await resolveViewer(request)
+  const viewerKey = identity?.sub ?? "guest"
   const policy = API_ROUTE_POLICIES.media
   const rateKey = `${policy.id}:${clientKeyFromRequest(request, viewerKey)}`
   const rate = await consumeRateLimitShared(
@@ -64,7 +64,7 @@ export async function GET(
   }
 
   try {
-    const grants = identity.verified
+    const grants = identity
       ? await loadWorldGrantsCached(identity.sub, {
           email: identity.email,
           emailVerified: identity.emailVerified,
@@ -81,13 +81,11 @@ export async function GET(
 
     if (requiresPrestigeFullView(parts) || requiresArrivalFullView(parts)) {
       const workId = requiresArrivalFullView(parts) ? "arrival" : "the-prestige"
-      // Guest-free worlds already passed the grant check. Until public sign-in
-      // exists, do not demand a Cursor identity for their post-view art; the
-      // page still unlocks by the local/server bookmark. Closed paid worlds
-      // keep the verified full-view gate.
+      // Free worlds unlock post-view art by local/server bookmark without forcing
+      // a paid grant. Paid exemplars require a signed-in viewer with full view.
       if (!isGuestFreeWorld(workId)) {
-        if (!identity.verified) {
-          return NextResponse.json({ error: "Сначала отметьте полный просмотр фильма" }, { status: 403 })
+        if (!identity) {
+          return NextResponse.json({ error: "Сначала войдите и отметьте полный просмотр фильма" }, { status: 403 })
         }
         const stage = identity.stage === "preview" ? "preview" : "production"
         const bookmark = await loadServerBookmark(identity.sub, workId, stage)
