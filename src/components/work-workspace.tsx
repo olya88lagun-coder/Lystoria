@@ -19,6 +19,7 @@ import { useAccess } from "@/lib/access-context"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import { mediaUrl } from "@/lib/media-url"
+import { workHeroSrc } from "@/lib/work-hero"
 import type { Work } from "@/lib/types"
 import { WorkWorldProvider, useWorkWorld } from "@/lib/work-world-context"
 import { CuratedBookWorkspace } from "./curated-book-workspace"
@@ -64,8 +65,7 @@ function WorkWorkspaceBody({
     availableTabs.some((t) => t.id === initialTab) ? initialTab! : guide ? "guide" : "bookmark"
   )
   const depthOpen = canAccessDepth(work.id)
-  const background =
-    mediaUrl(work.headerSrc) ?? mediaUrl(payload?.atmosphere?.imageSrc)
+  const background = mediaUrl(workHeroSrc(work, payload?.atmosphere?.imageSrc))
   const openTab = availableTabs.find((t) => t.id === tab)!
   function chooseTab(id: string) {
     setTab(id)

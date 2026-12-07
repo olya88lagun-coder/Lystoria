@@ -3,14 +3,14 @@
 .master-book button, .master-book input, .master-book textarea, .master-book select { font: inherit; }
 .master-book button:focus-visible, .master-book a:focus-visible, .master-book input:focus-visible, .master-book textarea:focus-visible, .master-book select:focus-visible, .personal-file-label:focus-within { outline: 3px solid #bb8548; outline-offset: 4px; }
 .master-book ::selection { background: #d9af6f; color: #10281f; }
-.master-hero { max-width: 1200px; margin: auto; padding: 2rem 2.5rem 2.8rem; color: #f1e4c6; }
-.master-breadcrumb { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 2rem; color: #c9ba9c; font-size: .75rem; }
-.master-hero-grid { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 2.25rem; align-items: center; }
+.master-hero { max-width: none; margin: 0; padding-block: 2rem 3rem; color: #f1e4c6; background-size: cover; background-position: center; }
+.master-breadcrumb { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 auto 2rem; color: #c9ba9c; font-size: .75rem; max-width: 1120px; padding-inline: 1.5rem; box-sizing: border-box; width: 100%; }
+.master-hero-grid { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 2.25rem; align-items: center; max-width: 1120px; margin-inline: auto; min-height: 290px; padding-inline: 1.5rem; box-sizing: border-box; width: 100%; }
 .master-cover { width: 140px; }
 .master-author { display: inline-block; color: #dfb77a; margin-bottom: .8rem; font-size: .95rem; text-underline-offset: .3rem; }
-.master-hero h1 { font: 500 clamp(2.6rem, 5vw, 4rem)/1.05 var(--font-display), Georgia, serif; text-wrap: balance; }
+.master-hero h1 { font: 500 clamp(2.25rem, 4.5vw, 3.7rem)/1.05 var(--font-display), Georgia, serif; text-wrap: balance; max-width: 760px; }
 .master-meta { color: #c9ba9c; margin-top: 1rem; font-size: .8rem; }
-.master-lead { margin-top: 1.4rem; max-width: 66ch; color: #e4d7bc; font-size: .95rem; line-height: 1.8; }
+.master-lead { margin-top: 1.4rem; max-width: 650px; color: #e4d7bc; font-size: .95rem; line-height: 1.8; }
 .master-progress { padding: 1.3rem max(1.5rem, calc((100% - 1120px)/2)); background: #18392b; color: #f1e4c6; border-block: 1px solid #9e825451; }
 .master-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 .master-progress-row strong { font-size: 1rem; font-weight: 600; }
@@ -199,11 +199,6 @@
   .master-book .cast-world-gallery .cast-focus-person > img { width: min(100%, 240px); }
 }
 @media (max-width: 360px) { .master-tabs { padding-inline: 1rem; } .master-sheet { padding-inline: 1rem; } }
-.crime-book .master-hero { max-width: none; background-size: cover; background-position: center; padding-block: 2rem 3rem; }
-.crime-book .master-breadcrumb, .crime-book .master-hero-grid { max-width: 1120px; margin-inline: auto; }
-.crime-book .master-hero-grid { min-height: 290px; }
-.crime-book .master-hero h1 { font-size: clamp(2.25rem, 4.5vw, 3.7rem); max-width: 760px; }
-.crime-book .master-lead { max-width: 650px; }
 .crime-readings { margin-bottom: 2.5rem; }
 .crime-topic-buttons { display: flex; flex-wrap: wrap; gap: .55rem; margin-block: 1.25rem; }
 .crime-topic-buttons button { text-align: left; font-size: .86rem; }
@@ -212,9 +207,9 @@
 .crime-reading h3 { font-family: var(--font-display), Georgia, serif; font-size: 1.65rem; line-height: 1.25; }
 .crime-reading p { margin-top: 1rem; line-height: 1.75; }
 @media (max-width: 640px) {
-  .crime-book .master-hero { background-position: 62% center; }
-  .crime-book .master-hero-grid { min-height: 0; }
-  .crime-book .master-hero h1 { font-size: 2.15rem; }
-  .crime-book .master-cover .text-center { padding: .25rem; }
-  .crime-book .master-cover h3 { font-size: .56rem; }
+  .master-hero { background-position: 62% center; }
+  .master-hero-grid { min-height: 0; }
+  .master-hero h1 { font-size: 2.15rem; }
+  .master-cover .text-center { padding: .25rem; }
+  .master-cover h3 { font-size: .56rem; }
 }
