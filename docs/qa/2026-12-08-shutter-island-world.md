@@ -1,6 +1,6 @@
 # «Остров проклятых» — приёмка мира
 
-Дата: 8 декабря 2026. Ветка: `cursor/shutter-island-world-27a6`. Фильм Мартина Скорсезе 2010, ID `shutter-island`.
+Дата: 8 декабря 2026. Ветка реализации: `cursor/shutter-island-world-27a6`. Фильм Мартина Скорсезе 2010, ID `shutter-island`.
 
 ## Что сделано
 
@@ -10,6 +10,23 @@
 - Бесплатный доступ: `freePersonalBetaWorldIds`.
 - Манифест: `docs/art/2026-12-08-shutter-island-art-manifest.json`.
 
-## Проверки
+## Локальные проверки
 
-Локально: `npm test`, `npm run build`. После мержа сверить `/api/health` и `/work/shutter-island`.
+| Проверка | Результат |
+|---|---|
+| `npm test` | 309+ тестов на ветке мира, OK |
+| `npm run build` | OK |
+
+## Установка на сайте
+
+| Проверка | Результат |
+|---|---|
+| PR | [#42](https://github.com/olya88lagun-coder/Lystoria/pull/42), merge `5f70ec3bd996ec928818274527cea16a4b60fd67` |
+| Совместная версия с Элджерноном | `/api/health` = `eed9f095ea598dd335c7d9a6a2d34f59d980bc62` (после [#43](https://github.com/olya88lagun-coder/Lystoria/pull/43)) |
+| `/work/shutter-island` | 200 · 4 вкладки · блок «Мой просмотр» |
+| Медиа | шапка и обложка 200; sha256 шапки совпал с манифестом; портрет/места гостю 200 (free personal-beta) |
+| Каталог | плашка «Мир создан»; карточка в фильтре «С готовым миром» |
+
+## Ограничения
+
+Живой Yandex по фильму не проверялся; production-прогресс пользователей не менялся.

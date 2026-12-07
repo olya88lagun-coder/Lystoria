@@ -1,6 +1,6 @@
 # «Цветы для Элджернона» — приёмка мира
 
-Дата: 8 декабря 2026. Ветка: `cursor/flowers-algernon-world-27a6`. Роман 1966, ID `flowers-for-algernon`.
+Дата: 8 декабря 2026. Ветка реализации: `cursor/flowers-algernon-world-27a6`. Роман Дэниела Киза 1966, ID `flowers-for-algernon`.
 
 ## Что сделано
 
@@ -8,7 +8,25 @@
 - 16 WebP; семья и парк только после отчёта 17; обложка не менялась.
 - 10 героев, 5 мест, 8 разборов, тест 4+2.
 - Бесплатный доступ: `freePersonalBetaWorldIds`.
+- Манифест: `docs/art/2026-12-08-flowers-for-algernon-art-manifest.json`.
 
-## Проверки
+## Локальные проверки
 
-Локально: `npm test`, `npm run build`. После мержа сверить `/api/health` и `/work/flowers-for-algernon`.
+| Проверка | Результат |
+|---|---|
+| `npm test` | 315 тестов после rebase на main с Островом, OK |
+| `npm run build` | OK |
+
+## Установка на сайте
+
+| Проверка | Результат |
+|---|---|
+| PR | [#43](https://github.com/olya88lagun-coder/Lystoria/pull/43), merge `eed9f095ea598dd335c7d9a6a2d34f59d980bc62` |
+| `/api/health` | `eed9f095ea598dd335c7d9a6a2d34f59d980bc62` |
+| `/work/flowers-for-algernon` | 200 · 4 вкладки · прогресс по отчётам |
+| Медиа | шапка и обложка 200; sha256 шапки совпал с манифестом; портрет Чарли гостю 200 (free personal-beta) |
+| Каталог | плашка «Мир создан»; карточка в фильтре «С готовым миром» |
+
+## Ограничения
+
+Живой Yandex по роману не проверялся; production-прогресс пользователей не менялся.
