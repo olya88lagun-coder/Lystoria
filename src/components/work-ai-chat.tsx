@@ -104,6 +104,7 @@ export function WorkAiChat({
           message: trimmed,
           history,
           discussionTarget,
+          bookmark: synced.bookmark,
         }),
       })
       const data = (await response.json()) as {
@@ -172,7 +173,9 @@ export function WorkAiChat({
         </p>
       ) : (
         <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
-          {fallbackReason === "provider_refused"
+          {fallbackReason === "guest_prepared"
+            ? "Сейчас доступны подготовленные разборы до вашей главы. Выберите вопрос или уточните героя и сцену."
+            : fallbackReason === "provider_refused"
             ? preparedAnswer ? "Yandex AI не ответил. Ниже — подготовленный разбор по доступным материалам." : "Yandex AI не ответил. Подходящего разбора пока нет — можно выбрать другой вопрос."
             : mode === "local"
             ? fallbackReason === "provider_unavailable"

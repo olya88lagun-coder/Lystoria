@@ -3,11 +3,14 @@
 import { useRef, useState } from "react"
 import type { UnderstandingQuestion } from "@/lib/types"
 
-export function BookUnderstandingCheck({ questions, onSave, onOpenNotes, onReview }: {
+export function BookUnderstandingCheck({ questions, onSave, onOpenNotes, onReview, workTitle = "Преступления и наказания", boundaryLabel = "После эпилога", savedBoundary = "эпилогу" }: {
   questions: UnderstandingQuestion[]
   onSave: (text: string) => void
   onOpenNotes: () => void
   onReview: (topicId: string) => void
+  workTitle?: string
+  boundaryLabel?: string
+  savedBoundary?: string
 }) {
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
@@ -29,7 +32,7 @@ export function BookUnderstandingCheck({ questions, onSave, onOpenNotes, onRevie
   }
 
   return <div className="film-quiz">
-    <p className="film-eyebrow">После эпилога · без таймера</p>
+    <p className="film-eyebrow">{boundaryLabel} · без таймера</p>
     <h2 ref={heading} tabIndex={-1}>{finished ? "Что осталось после чтения" : "Проверить понимание"}</h2>
     <p>Четыре вопроса о прочитанном и два о вашем восприятии. Личные трактовки не оцениваются. Результат сохраняется только по вашей кнопке.</p>
     {!finished ? <>
@@ -51,9 +54,9 @@ export function BookUnderstandingCheck({ questions, onSave, onOpenNotes, onRevie
       <p>С текстом совпало {matched} из {observations.length} наблюдений. Это повод вернуться к деталям, а не оценка глубины вашего чтения.</p>
       <ul className="film-quiz-results">{questions.map(q => <li key={q.id}><strong>{q.title}</strong><p>{q.options.find(o => o.id === answers[q.id])?.text}</p><small>{q.kind === "reflection" ? "Личное прочтение — без оценки" : answers[q.id] === q.correctId ? "Наблюдение совпало" : "Полезно вернуться к сцене"}</small><br /><button className="master-text-button" onClick={() => onReview(q.topicId)}>Открыть разбор</button></li>)}</ul>
       <div className="film-quiz-actions"><button className="master-primary" disabled={saved} onClick={() => {
-        onSave(["Проверка понимания «Преступления и наказания»", `Наблюдения: ${matched} из ${observations.length}. Личные прочтения без оценки.`, ...questions.map(q => { const answer = q.options.find(o => o.id === answers[q.id]); return `${q.title}\nМой ответ: ${answer?.text}\n${answer?.feedback}` })].join("\n\n")); setSaved(true)
+        onSave([`Проверка понимания «${workTitle}»`, `Наблюдения: ${matched} из ${observations.length}. Личные прочтения без оценки.`, ...questions.map(q => { const answer = q.options.find(o => o.id === answers[q.id]); return `${q.title}\nМой ответ: ${answer?.text}\n${answer?.feedback}` })].join("\n\n")); setSaved(true)
       }}>{saved ? "Ответы сохранены" : "Сохранить ответы в мои записи"}</button><button className="master-secondary" onClick={() => { setIndex(0); setAnswers({}); setDraft(""); setFinished(false); setSaved(false); requestAnimationFrame(() => heading.current?.focus()) }}>Пройти ещё раз</button>{saved && <button className="master-text-button" onClick={onOpenNotes}>Открыть мои записи</button>}</div>
-      {saved && <p role="status">Личная запись сохранена в этом браузере с привязкой к эпилогу.</p>}
+      {saved && <p role="status">Личная запись сохранена в этом браузере с привязкой к {savedBoundary}.</p>}
     </>}
   </div>
 }

@@ -9,6 +9,17 @@ afterEach(() => {
 })
 
 describe("runAi gateway", () => {
+  it("keeps public Orwell answers local even when a provider is configured", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn()
+    vi.stubGlobal("fetch", provider)
+    const result = await runAi({ feature: "companion", workId: "nineteen-eighty-four", bookmark: { kind: "chapter", index: 1, label: "Часть I · глава 1" }, message: "Почему дневник — больше, чем личная запись?", preparedOnly: true })
+    expect(provider).not.toHaveBeenCalled()
+    expect(result.mode).toBe("local")
+    expect(result.fallbackReason).toBe("guest_prepared")
+    expect(result.reply).not.toMatch(/Чаррингтон|комнат[ае] 101|Джули/)
+  })
   it("grounds Crime and Punishment only in the reader's completed part and chapter", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"

@@ -22,9 +22,10 @@ export const works: Work[] = [
   },
   {
     id: "nineteen-eighty-four", kind: "book", title: "1984", coverSrc: "/brand/covers/nineteen-eighty-four.webp",
+    headerSrc: "/places/nineteen-eighty-four/header.webp",
     author: "Джордж Оруэлл", year: 1949, country: "Великобритания", genre: "Антиутопия",
     coverTone: "from-[#27292c] via-[#65514b] to-[#b88b71]",
-    synopsis: "Уинстон Смит живёт в обществе тотального надзора. Язык, память и повседневные привычки становятся вопросами личной свободы.", hasWorld: false,
+    synopsis: "Уинстон Смит живёт в обществе тотального надзора. Язык, память и повседневные привычки становятся вопросами личной свободы.", hasWorld: true,
   },
   {
     id: "harry-potter-book", kind: "book", title: "Гарри Поттер и философский камень", coverSrc: "/brand/covers/harry-potter-book.webp",

@@ -148,6 +148,10 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
     return { reply: "Сначала подтвердите полный просмотр в блоке «Мой просмотр». Таймкод сохраняет ваше место, но не задаёт границу спойлеров. Пока доступны вводный путеводитель и личные записи.", mode: "local", usage: createUsage(input, "local") }
   }
   const ctx = buildContext(input.workId, input.bookmark, input.thinWorld, input.discussionTarget)
+  if (input.preparedOnly) {
+    const prepared = preparedTopicReply(input.feature, input.message, ctx, input.history)
+    return { reply: prepared ?? localAiReply(input.feature, input.message, ctx, input.history), mode: "local", fallbackReason: "guest_prepared", preparedAnswer: Boolean(prepared), suggestedPrompts: (ctx.discussion?.prompts ?? ctx.confusionNodes.map(node => node.title)).slice(0, 3) }
+  }
   let system = buildSystemPrompt(input.feature, ctx) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
 
   if (input.workId === "harry-potter-film") system += "\nОбсуждается только фильм Гарри Поттер и философский камень (2001), не роман и не продолжения. Не приписывай фильму книжную загадку зелий и сцены поздних частей. Артур Уизли в первом фильме не появляется. Отличай магическое правило защиты Лили от психологической трактовки. Не раскрывай будущую историю Снейпа. Обсуждение всего первого фильма разрешено явной отметкой просмотра."
