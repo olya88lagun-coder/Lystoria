@@ -22,7 +22,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       expect(isGuestFreeWorld(id)).toBe(true)
       continue
     }
-    if (id === "the-prestige") {
+    if (id === "the-prestige" || id === "arrival") {
       expect(getWork(id)?.hasWorld).toBe(true)
       expect(isGuestFreeWorld(id)).toBe(false)
       continue
@@ -46,18 +46,22 @@ it("renders editorial material immediately without a subscription gate", () => {
   }
 })
 
-it("opens a guide by default and rejects links to nonexistent world tabs", () => {
+it("routes Arrival to the film workspace with four sections and a safe intro", () => {
   const work = getWork("arrival")!
   const render = (tab?: string) => renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab={tab} /></AccessProvider></StoreProvider>)
-  for (const html of [render(), render("cast")]) {
-    expect(html).toContain("За чем наблюдать")
-    expect(html).not.toContain(">Места и время</button>")
-    expect(html).not.toContain(">Досье</button>")
-    expect(html).not.toContain("Открываем страницы этого мира")
-  }
-  expect(render("diary")).toContain("Заметки")
-  expect(render("companion")).toContain("строгая защита от спойлеров пока недоступна")
-  expect(render("companion")).not.toContain("сможет говорить строго до неё")
+  const about = render()
+  expect(about).toContain("За чем наблюдать")
+  expect(about).toContain('aria-label="Мой просмотр"')
+  expect(about.match(/role="tab"/g)).toHaveLength(4)
+  expect(about).not.toContain("louise.webp")
+  const cast = render("cast")
+  expect(cast).toContain('aria-label="Мой просмотр"')
+  expect(cast).not.toContain("louise.webp")
+  expect(cast).not.toContain(">Досье</button>")
+  expect(render("diary")).toContain("Личные заметки")
+  const companion = render("companion")
+  expect(companion).toMatch(/Сначала досмотрите фильм|Открываем материалы до сохранённой границы/)
+  expect(companion).not.toContain("louise.webp")
 })
 
 it("uses a report bookmark for the Algernon novel", () => {

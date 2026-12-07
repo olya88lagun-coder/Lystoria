@@ -10,6 +10,7 @@ import {
   consumeRateLimitShared,
 } from "@/lib/http-limits"
 import { canReadMediaPath } from "@/lib/media-access"
+import { canOpenArrivalAnalysis, requiresArrivalFullView } from "@/lib/arrival-workspace"
 import { canOpenPrestigeAnalysis, requiresPrestigeFullView } from "@/lib/prestige-workspace"
 import { loadServerBookmark } from "@/lib/progress-server"
 import { getIdentity } from "../../../../../cursor/identity"
@@ -78,13 +79,15 @@ export async function GET(
       )
     }
 
-    if (requiresPrestigeFullView(parts)) {
+    if (requiresPrestigeFullView(parts) || requiresArrivalFullView(parts)) {
       if (!identity.verified) {
         return NextResponse.json({ error: "Сначала отметьте полный просмотр фильма" }, { status: 403 })
       }
       const stage = identity.stage === "preview" ? "preview" : "production"
-      const bookmark = await loadServerBookmark(identity.sub, "the-prestige", stage)
-      if (!bookmark || !canOpenPrestigeAnalysis(bookmark)) {
+      const workId = requiresArrivalFullView(parts) ? "arrival" : "the-prestige"
+      const bookmark = await loadServerBookmark(identity.sub, workId, stage)
+      const open = workId === "arrival" ? canOpenArrivalAnalysis : canOpenPrestigeAnalysis
+      if (!bookmark || !open(bookmark)) {
         return NextResponse.json({ error: "Материалы откроются после полного просмотра фильма" }, { status: 403 })
       }
     }

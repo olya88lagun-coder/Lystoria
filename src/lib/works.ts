@@ -58,10 +58,10 @@ export const works: Work[] = [
     synopsis: "Привычный мир Трумана выглядит безупречно. Небольшие несоответствия заставляют присмотреться к тому, как устроена эта повседневность.", hasWorld: false,
   },
   {
-    id: "arrival", kind: "film", title: "Прибытие", coverSrc: "/brand/covers/arrival.webp",
+    id: "arrival", kind: "film", title: "Прибытие", coverSrc: "/brand/covers/arrival.webp", headerSrc: "/places/arrival/header.webp",
     author: "Дени Вильнёв", year: 2016, durationMinutes: 116, country: "США", genre: "Научная фантастика",
     coverTone: "from-[#303c3e] via-[#6d7974] to-[#bcb798]",
-    synopsis: "После появления загадочных кораблей лингвист Луиза Бэнкс ищет способ установить контакт. История о языке, доверии и понимании.", hasWorld: false,
+    synopsis: "После появления загадочных кораблей лингвист Луиза Бэнкс ищет способ установить контакт. История о языке, доверии и понимании.", hasWorld: true,
   },
   {
     id: "dead-poets-society", kind: "film", title: "Общество мёртвых поэтов", coverSrc: "/brand/covers/dead-poets-society.webp",
