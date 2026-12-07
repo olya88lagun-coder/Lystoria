@@ -15,6 +15,7 @@ import { PersonalBookQuotes } from "./personal-book-quotes"
 import { BookUnderstandingCheck } from "./book-understanding-check"
 import { orwellChapterLabel } from "@/lib/orwell-chapters"
 import { crimeChapterLabel } from "@/lib/crime-chapters"
+import { flowersForAlgernonChapterLabel } from "@/lib/flowers-for-algernon-chapters"
 import { WorldAccessGate } from "./world-access-gate"
 import { useStore } from "@/lib/store"
 import { useAccess } from "@/lib/access-context"
@@ -55,8 +56,11 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const depth = canAccessDepth(work.id)
   const isCrime = work.id === "crime-and-punishment"
   const isOrwell = work.id === "nineteen-eighty-four"
-  const structured = isCrime || isOrwell
-  const readingLabel = (index: number) => isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : `Глава ${index}`
+  const isAlgernon = work.id === "flowers-for-algernon"
+  const structured = isCrime || isOrwell || isAlgernon
+  const unit = isAlgernon ? "отчёт" : "глава"
+  const readingLabel = (index: number) =>
+    isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : `Глава ${index}`
   const check = ready && depth ? payload?.world?.understandingCheck : undefined
   const topics = ready && depth ? payload?.unlocked.confusionNodes ?? [] : []
 
@@ -113,14 +117,15 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       </div>
     </header>
     <section className="master-progress" aria-label="Мой прогресс">
-      <div className="master-progress-row"><div><strong>{!storeReady ? "Загружаем ваш прогресс…" : chapter ? structured ? `Прочитано: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong><p>Укажите последнюю полностью прочитанную главу. Материалы открываются до её конца.</p></div><button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{chapter ? "Изменить главу" : "Указать главу"}</button></div>
+      <div className="master-progress-row"><div><strong>{!storeReady ? "Загружаем ваш прогресс…" : chapter ? structured ? `Прочитано: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong><p>Укажите последний полностью прочитанный {unit}. Материалы открываются до его конца.</p></div><button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{chapter ? `Изменить ${unit}` : `Указать ${unit}`}</button></div>
       {editing && <form id="master-progress-editor" className="master-progress-editor" onSubmit={event => { event.preventDefault(); void saveProgress() }}>
-        <label htmlFor="master-read-chapter">Последняя прочитанная глава<select ref={chapterSelect} id="master-read-chapter" value={draft} disabled={!ready || saving || !chapters.length} onChange={event => setDraft(Number(event.target.value))}><option value={0}>Ещё не начал(а)</option>{chapters.map(g => <option key={g.index} value={g.index}>{structured ? readingLabel(g.index) : g.label}</option>)}</select></label>
+        <label htmlFor="master-read-chapter">{isAlgernon ? "Номер отчёта" : "Последняя прочитанная глава"}<select ref={chapterSelect} id="master-read-chapter" value={draft} disabled={!ready || saving || !chapters.length} onChange={event => setDraft(Number(event.target.value))}><option value={0}>Ещё не начал(а)</option>{chapters.map(g => <option key={g.index} value={g.index}>{structured ? readingLabel(g.index) : g.label}</option>)}</select></label>
         {isCrime && <p className="master-small">Шесть частей и эпилог. Выбирайте часть и главу по своему изданию; номера страниц не нужны.</p>}
         {isOrwell && <p className="master-small">Три части: 8, 10 и 6 глав. Приложение о новоязе отмечается отдельно. Выбирайте часть и главу, а не номер страницы.</p>}
+        {isAlgernon && <p className="master-small">Семнадцать отчётов Чарли. Выбирайте номер отчёта по своему изданию романа 1966 года, а не страницу.</p>}
         <button className="master-primary" disabled={!ready || saving || !chapters.length}>{saving ? "Сохраняем…" : "Сохранить прогресс"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => { setEditing(false); editorButton.current?.focus() }}>Отмена</button>
-        {!ready && <p role="status">Загружаем список глав…</p>}
-        {ready && !chapters.length && <p>Список глав сейчас недоступен. Попробуйте обновить материалы ниже.</p>}
+        {!ready && <p role="status">Загружаем список {isAlgernon ? "отчётов" : "глав"}…</p>}
+        {ready && !chapters.length && <p>Список {isAlgernon ? "отчётов" : "глав"} сейчас недоступен. Попробуйте обновить материалы ниже.</p>}
       </form>}
       {saveError && <p role="alert" className="master-error">{saveError}</p>}{saved && <p className="master-save-notice" role="status">{saved}</p>}
     </section>
@@ -137,7 +142,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         <section id="master-panel-about" role="tabpanel" aria-labelledby="master-tab-about" hidden={section !== "about"}>
           <div className="master-overview"><div><h2>{copy.heading}</h2><p>{copy.introduction}</p>
             <div className="master-themes"><h3>{copy.pointersHeading}</h3><dl>{copy.pointers.map(([title, text]) => <Fragment key={title}><dt>{title}</dt><dd>{text}</dd></Fragment>)}</dl></div>
-          </div><aside className="master-aside"><h3>{chapter ? "Продолжим с вашей главы" : "Начните со своего места"}</h3><p>{chapter ? ready && payload?.chapterGuides.find(g => g.index === chapter)?.hint || "Откроем героев, места и вопросы до прочитанной главы." : "Читаете книгу вне сайта? Укажите, сколько глав уже прочитали: так мы сохраним границу спойлеров."}</p><button className="master-primary" onClick={() => chapter ? choose("discuss") : editProgress()}>{chapter ? "Обсудить с лисом" : "Указать прочитанную главу"}</button><button className="master-text-button" onClick={() => choose("world")}>Посмотреть героев и связи</button><div className="master-author-card"><img src={mediaUrl(`/brand/authors/${author.id}.webp`)} width={64} height={80} alt={`Рисованный портрет: ${author.name}`} /><Link href={`/catalog/books/authors/${author.id}`}>Об авторе: {author.name}</Link></div></aside></div>
+          </div><aside className="master-aside"><h3>{chapter ? (isAlgernon ? "Продолжим с вашего отчёта" : "Продолжим с вашей главы") : "Начните со своего места"}</h3><p>{chapter ? ready && payload?.chapterGuides.find(g => g.index === chapter)?.hint || (isAlgernon ? "Откроем героев, места и вопросы до прочитанного отчёта." : "Откроем героев, места и вопросы до прочитанной главы.") : `Читаете книгу вне сайта? Укажите, сколько ${isAlgernon ? "отчётов" : "глав"} уже прочитали: так мы сохраним границу спойлеров.`}</p><button className="master-primary" onClick={() => chapter ? choose("discuss") : editProgress()}>{chapter ? "Обсудить с лисом" : isAlgernon ? "Указать прочитанный отчёт" : "Указать прочитанную главу"}</button><button className="master-text-button" onClick={() => choose("world")}>Посмотреть героев и связи</button><div className="master-author-card"><img src={mediaUrl(`/brand/authors/${author.id}.webp`)} width={64} height={80} alt={`Рисованный портрет: ${author.name}`} /><Link href={`/catalog/books/authors/${author.id}`}>Об авторе: {author.name}</Link></div></aside></div>
         </section>
         <section id="master-panel-world" role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
           <div className="master-subnav" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>

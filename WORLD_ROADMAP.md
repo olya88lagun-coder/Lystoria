@@ -8,7 +8,9 @@
 
 **Вход по email на проде.** [PR №41](https://github.com/olya88lagun-coder/Lystoria/pull/41), `19fe4d4…`. Resend + сессия; owner через `ECHO_LIBRARY_OWNER_EMAILS` на VPS.
 
-**Сейчас в работе: «Остров проклятых».** Ветка `cursor/shutter-island-world-27a6`. 14 принятых иллюстраций из ZIP; затем «Цветы для Элджернона».
+**«Остров проклятых» в main.** [PR №42](https://github.com/olya88lagun-coder/Lystoria/pull/42), `5f70ec3…`. После деплоя сверить `/api/health` и `/work/shutter-island`.
+
+**Сейчас в работе: «Цветы для Элджернона».** Ветка `cursor/flowers-algernon-world-27a6`. 16 принятых иллюстраций.
 
 **«Джейн Эйр» в main.** [PR №39](https://github.com/olya88lagun-coder/Lystoria/pull/39), `05f66da…`.
 
@@ -87,8 +89,8 @@
 
 | Группа | Произведения / ID |
 |---|---|
-| Книги | Евгений Онегин / `eugene-onegin`; Гарри Поттер и философский камень / `harry-potter-book`; Гордость и предубеждение / `pride-and-prejudice`; **Цветы для Элджернона / `flowers-for-algernon` — следующий после Острова**; Джейн Эйр / `jane-eyre` — в main |
-| Фильмы | **Остров проклятых / `shutter-island` — в работе**; Побег из Шоушенка / `shawshank-redemption`; Шоу Трумана / `truman-show`; Общество мёртвых поэтов / `dead-poets-society`; Сталкер / `stalker` |
+| Книги | Евгений Онегин / `eugene-onegin`; Гарри Поттер и философский камень / `harry-potter-book`; Гордость и предубеждение / `pride-and-prejudice`; **Цветы для Элджернона / `flowers-for-algernon` — в работе**; Джейн Эйр / `jane-eyre` — в main |
+| Фильмы | Остров проклятых / `shutter-island` — в main (PR №42); Побег из Шоушенка / `shawshank-redemption`; Шоу Трумана / `truman-show`; Общество мёртвых поэтов / `dead-poets-society`; Сталкер / `stalker` |
 | Сериалы | Разделение / `severance`; Тьма / `dark`; Шерлок / `sherlock` |
 
 «Сталкер» не выбирать ближайшим образцом: пользователь его не смотрела. Книгу и фильм о Гарри Поттере вести отдельно. Для длинных сериалов сначала согласовать конкретный сезон и проверить посерийную разметку.
