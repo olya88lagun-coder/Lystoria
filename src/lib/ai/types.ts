@@ -10,6 +10,8 @@ export type AiHistoryMessage = {
 }
 
 export type AiRequest = {
+  /** Server-selected public editorial mode; never calls a remote provider. */
+  preparedOnly?: boolean
   discussionTarget?: DiscussionTarget
   feature: AiFeature
   workId: string
@@ -26,7 +28,7 @@ export type AiMode = "yandex" | "local"
 export type AiResponse = {
   reply: string
   mode: AiMode
-  fallbackReason?: "not_configured" | "provider_unavailable" | "provider_refused"
+  fallbackReason?: "not_configured" | "provider_unavailable" | "provider_refused" | "guest_prepared"
   preparedAnswer?: boolean
   suggestedPrompts?: string[]
   providerIssue?: ProviderIssue

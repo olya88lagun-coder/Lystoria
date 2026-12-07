@@ -13,6 +13,7 @@ import { WorkConfusion } from "./work-confusion"
 import { WorkDiary } from "./work-diary"
 import { PersonalBookQuotes } from "./personal-book-quotes"
 import { BookUnderstandingCheck } from "./book-understanding-check"
+import { orwellChapterLabel } from "@/lib/orwell-chapters"
 import { crimeChapterLabel } from "@/lib/crime-chapters"
 import { WorldAccessGate } from "./world-access-gate"
 import { useStore } from "@/lib/store"
@@ -53,7 +54,9 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const max = chapters.length ? Math.max(...chapters.map(g => g.index)) : copy.chapters
   const depth = canAccessDepth(work.id)
   const isCrime = work.id === "crime-and-punishment"
-  const readingLabel = (index: number) => isCrime ? crimeChapterLabel(index) : `Глава ${index}`
+  const isOrwell = work.id === "nineteen-eighty-four"
+  const structured = isCrime || isOrwell
+  const readingLabel = (index: number) => isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : `Глава ${index}`
   const check = ready && depth ? payload?.world?.understandingCheck : undefined
   const topics = ready && depth ? payload?.unlocked.confusionNodes ?? [] : []
 
@@ -103,17 +106,18 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   }
 
   return <article className={`work-page master-book${isCrime ? " crime-book" : ""}`}>
-    <header className="master-hero" style={isCrime ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.65) 55%,rgba(9,30,21,.1)),url("${mediaUrl(work.headerSrc)}")` } : undefined}>
+    <header className="master-hero" style={work.headerSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.65) 55%,rgba(9,30,21,.1)),url("${mediaUrl(work.headerSrc)}")` } : undefined}>
       <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact /></div>
         <div><Link className="master-author" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link><h1>{work.title}</h1><p className="master-meta">{copy.meta}</p><p className="master-lead">{copy.lead}</p></div>
       </div>
     </header>
     <section className="master-progress" aria-label="Мой прогресс">
-      <div className="master-progress-row"><div><strong>{!storeReady ? "Загружаем ваш прогресс…" : chapter ? isCrime ? `Прочитано: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong><p>Укажите последнюю полностью прочитанную главу. Материалы открываются до её конца.</p></div><button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{chapter ? "Изменить главу" : "Указать главу"}</button></div>
+      <div className="master-progress-row"><div><strong>{!storeReady ? "Загружаем ваш прогресс…" : chapter ? structured ? `Прочитано: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong><p>Укажите последнюю полностью прочитанную главу. Материалы открываются до её конца.</p></div><button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{chapter ? "Изменить главу" : "Указать главу"}</button></div>
       {editing && <form id="master-progress-editor" className="master-progress-editor" onSubmit={event => { event.preventDefault(); void saveProgress() }}>
-        <label htmlFor="master-read-chapter">Последняя прочитанная глава<select ref={chapterSelect} id="master-read-chapter" value={draft} disabled={!ready || saving || !chapters.length} onChange={event => setDraft(Number(event.target.value))}><option value={0}>Ещё не начал(а)</option>{chapters.map(g => <option key={g.index} value={g.index}>{isCrime ? readingLabel(g.index) : g.label}</option>)}</select></label>
+        <label htmlFor="master-read-chapter">Последняя прочитанная глава<select ref={chapterSelect} id="master-read-chapter" value={draft} disabled={!ready || saving || !chapters.length} onChange={event => setDraft(Number(event.target.value))}><option value={0}>Ещё не начал(а)</option>{chapters.map(g => <option key={g.index} value={g.index}>{structured ? readingLabel(g.index) : g.label}</option>)}</select></label>
         {isCrime && <p className="master-small">Шесть частей и эпилог. Выбирайте часть и главу по своему изданию; номера страниц не нужны.</p>}
+        {isOrwell && <p className="master-small">Три части: 8, 10 и 6 глав. Приложение о новоязе отмечается отдельно. Выбирайте часть и главу, а не номер страницы.</p>}
         <button className="master-primary" disabled={!ready || saving || !chapters.length}>{saving ? "Сохраняем…" : "Сохранить прогресс"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => { setEditing(false); editorButton.current?.focus() }}>Отмена</button>
         {!ready && <p role="status">Загружаем список глав…</p>}
         {ready && !chapters.length && <p>Список глав сейчас недоступен. Попробуйте обновить материалы ниже.</p>}
@@ -141,12 +145,12 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         </section>
         <section id="master-panel-discuss" ref={discussionPanel} tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>
           <div className="master-subnav" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button>{check && <button aria-pressed={mode === "quiz"} onClick={() => { setMode("quiz"); setSection("discuss") }}>Проверить понимание</button>}</div>
-          {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
+          {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
           {mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
-            {isCrime && topics.length > 0 && <section className="crime-readings" aria-label="Подготовленные разборы"><h2>Вернуться к сцене</h2><p>Только до прочитанной главы. События и возможные трактовки отмечены в самом разборе.</p><div className="crime-topic-buttons">{topics.map(topic => <button className="master-secondary" key={topic.id} aria-pressed={(reviewedTopic ?? topics[topics.length - 1]?.id) === topic.id} onClick={() => setReviewedTopic(topic.id)}>{topic.title}</button>)}</div>{(() => { const topic = topics.find(t => t.id === reviewedTopic) ?? topics[topics.length - 1]; return topic ? <article className="crime-reading" aria-live="polite"><p className="story-eyebrow">Подготовленный разбор · {topic.unlockedAt.label}</p><h3>{topic.title}</h3><p>{topic.summary}</p><p><em>{topic.discussionQuestion}</em></p></article> : null })()}</section>}
+            {structured && topics.length > 0 && <section className="crime-readings" aria-label="Подготовленные разборы"><h2>Вернуться к сцене</h2><p>Только до прочитанной главы. События и возможные трактовки отмечены в самом разборе.</p><div className="crime-topic-buttons">{topics.map(topic => <button className="master-secondary" key={topic.id} aria-pressed={(reviewedTopic ?? topics[topics.length - 1]?.id) === topic.id} onClick={() => setReviewedTopic(topic.id)}>{topic.title}</button>)}</div>{(() => { const topic = topics.find(t => t.id === reviewedTopic) ?? topics[topics.length - 1]; return topic ? <article className="crime-reading" aria-live="polite"><p className="story-eyebrow">Подготовленный разбор · {topic.unlockedAt.label}</p><h3>{topic.title}</h3><p>{topic.summary}</p><p><em>{topic.discussionQuestion}</em></p></article> : null })()}</section>}
             <WorkConfusion work={work} bookmark={bookmark} />
           </>}
-          {isCrime && !check && chapter < 41 && <p className="master-small">После эпилога здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
+          {structured && !check && chapter < (isOrwell ? 24 : 41) && <p className="master-small">{isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
         </section>
         <section id="master-panel-records" role="tabpanel" aria-labelledby="master-tab-records" hidden={section !== "records"}>
           <h2>То, что хочется оставить</h2><p className="master-records-intro">Мысли, цитаты и впечатления от книги — в одном месте. Записи сохраняются в этом браузере.</p>
@@ -154,6 +158,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           <WorkDiary work={work} bookmark={bookmark} title="Мои мысли о книге" />
           <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p></details>
         </section>
+        {isOrwell && <details className="master-rating"><summary>О материалах и источниках</summary><p>Основа — роман Джорджа Оруэлла, три части и приложение. Разборы отделяют события от объяснений персонажей и возможных прочтений. Иллюстрации — художественные образы, не карта города.</p><p><a href="https://www.orwellfoundation.com/wp-content/uploads/2010/09/Nineteen-Eighty-Four.pdf" target="_blank" rel="noreferrer">Первая глава · Orwell Foundation</a> · <a href="https://orwell.ru/library/novels/1984/english/" target="_blank" rel="noreferrer">Структура и текст романа · Orwell.ru</a></p></details>}
       </div>
     </div>
   </article>

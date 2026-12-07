@@ -4,12 +4,15 @@ import { loadWorldGrants } from "@/lib/access-server"
 import { runAi } from "@/lib/ai/gateway"
 import { AI_PAYLOAD_LIMITS } from "@/lib/ai/rate-limit"
 import type { AiFeature, AiHistoryMessage } from "@/lib/ai/types"
-import { guardJsonPost, isGuardResponse } from "@/lib/api-guard"
-import { loadServerBookmark } from "@/lib/progress-server"
+import { guardJsonPostAllowGuest, isGuardResponse } from "@/lib/api-guard"
+import { loadServerBookmark, normalizeBookmarkForWork } from "@/lib/progress-server"
+import { isGuestFreeWorld } from "@/lib/guest-access"
+import type { Bookmark } from "@/lib/types"
 import { getWork } from "@/lib/works"
 import type { DiscussionTarget } from "@/lib/discussion-target"
 
 type AiBody = {
+  bookmark?: Bookmark
   discussionTarget?: DiscussionTarget
   feature?: AiFeature
   workId?: string
@@ -36,7 +39,7 @@ function sanitizeHistory(
 }
 
 export async function POST(request: Request) {
-  const guarded = await guardJsonPost<AiBody>(request, "ai")
+  const guarded = await guardJsonPostAllowGuest<AiBody>(request, "ai")
   if (isGuardResponse(guarded)) return guarded
 
   const { identity, body } = guarded
@@ -75,6 +78,20 @@ export async function POST(request: Request) {
       )
     }
 
+    if (guarded.mode === "guest") {
+      // Public editorial answers only. Never create an owner, load shared
+      // progress, or call the paid provider for an anonymous visitor.
+      if (body.workId !== "nineteen-eighty-four" || !isGuestFreeWorld(body.workId)) {
+        return NextResponse.json({ error: "Для этого разговора нужен вход." }, { status: 401 })
+      }
+      const bookmark = body.bookmark && normalizeBookmarkForWork(body.workId, body.bookmark)
+      if (!bookmark || bookmark.kind !== "chapter" || bookmark.index < 1) {
+        return NextResponse.json({ error: "Сначала укажите прочитанную главу." }, { status: 409 })
+      }
+      const result = await runAi({ feature: body.feature, workId: body.workId, bookmark, message, history: sanitizeHistory(body.history), discussionTarget: body.discussionTarget, preparedOnly: true })
+      return NextResponse.json({ ...result, bookmark }, { headers: { "cache-control": "private, no-store" } })
+    }
+    const identity = guarded.identity
     const bookmark = await loadServerBookmark(
       identity.sub,
       body.workId,
