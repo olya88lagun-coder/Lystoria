@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { guestFreeGrants } from "@/lib/guest-access"
 import { canReadMediaPath, workIdFromMediaPath } from "@/lib/media-access"
+import { canOpenArrivalAnalysis, arrivalCompletedBookmark, requiresArrivalFullView } from "@/lib/arrival-workspace"
 import { canOpenPrestigeAnalysis, prestigeCompletedBookmark, requiresPrestigeFullView } from "@/lib/prestige-workspace"
 
 describe("media access", () => {
@@ -28,6 +29,17 @@ describe("media access", () => {
     expect(requiresPrestigeFullView(["places", "the-prestige", "header.webp"])).toBe(false)
     expect(canOpenPrestigeAnalysis(prestigeCompletedBookmark())).toBe(true)
     expect(canOpenPrestigeAnalysis({ kind: "timecode", seconds: 7800, label: "01:..." })).toBe(false)
+  })
+
+  it("keeps the Arrival header public and the remaining artwork behind full-view verification", () => {
+    expect(canReadMediaPath(["places", "arrival", "header.webp"], {})).toEqual({ ok: true })
+    const portrait = canReadMediaPath(["portraits", "arrival", "louise.webp"], {})
+    expect(portrait.ok).toBe(false)
+    if (!portrait.ok) expect(portrait.status).toBe(403)
+    expect(requiresArrivalFullView(["places", "arrival", "lakeside-house.webp"])).toBe(true)
+    expect(requiresArrivalFullView(["places", "arrival", "header.webp"])).toBe(false)
+    expect(canOpenArrivalAnalysis(arrivalCompletedBookmark())).toBe(true)
+    expect(canOpenArrivalAnalysis({ kind: "timecode", seconds: 6960, label: "01:..." })).toBe(false)
   })
 
   it("blocks closed-world portraits without a grant", () => {

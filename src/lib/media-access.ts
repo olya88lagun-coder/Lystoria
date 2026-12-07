@@ -6,7 +6,8 @@ import {
 } from "@/lib/access"
 import type { StoredGrant } from "@/lib/access-server"
 import { getWork } from "@/lib/works"
-import { isPrestigeHeaderPath, requiresPrestigeFullView } from "@/lib/prestige-workspace"
+import { isArrivalHeaderPath } from "@/lib/arrival-workspace"
+import { isPrestigeHeaderPath } from "@/lib/prestige-workspace"
 
 /**
  * Map a public/ media path to the work it belongs to, if any.
@@ -53,10 +54,10 @@ export function canReadMediaPath(
     return { ok: true }
   }
 
-  // The public hero illustration is deliberately spoiler-safe. Every other
-  // Prestige illustration needs the normal closed-world grant and full-view
-  // check in the media route.
-  if (workId === "the-prestige" && isPrestigeHeaderPath(parts)) {
+  // Public hero illustrations are deliberately spoiler-safe. Every other
+  // closed-film illustration needs the normal grant and full-view check in
+  // the media route.
+  if ((workId === "the-prestige" && isPrestigeHeaderPath(parts)) || (workId === "arrival" && isArrivalHeaderPath(parts))) {
     return { ok: true }
   }
 
