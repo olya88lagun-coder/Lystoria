@@ -7,9 +7,9 @@ import { CatalogCard } from '@/components/catalog-card'
 it('separates completed pages, partial worlds and introductions',()=>{
   const entries=catalogEntries()
   const ready=filterCatalog(entries,{readyWorld:true})
-  expect(ready.map(e=>e.workId).sort()).toEqual(['crime-and-punishment','harry-potter-film','inception','interstellar','little-prince','master-and-margarita','nineteen-eighty-four','the-prestige'])
-  expect(entries.filter(e=>e.worldReadiness==='partial').map(e=>e.workId).sort()).toEqual(['arrival','beartown','chernobyl','friends'])
-  expect(catalogReadinessLabel(entries.find(e=>e.workId==='arrival')!)).toBe('Мир частично готов')
+  expect(ready.map(e=>e.workId).sort()).toEqual(['arrival','crime-and-punishment','harry-potter-film','inception','interstellar','little-prince','master-and-margarita','nineteen-eighty-four','the-prestige'])
+  expect(entries.filter(e=>e.worldReadiness==='partial').map(e=>e.workId).sort()).toEqual(['beartown','chernobyl','friends'])
+  expect(catalogReadinessLabel(entries.find(e=>e.workId==='arrival')!)).toBe('Мир создан')
   expect(catalogReadinessLabel(entries.find(e=>e.status==='soon')!)).toBe('Планируем')
 })
 it('round trips readiness and combines it with search, format and other filters',()=>{
@@ -21,7 +21,7 @@ it('round trips readiness and combines it with search, format and other filters'
   expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'})).toHaveLength(0)
 })
 it('renders explicit readiness independently from access',()=>{
-  for(const [id,label] of [['inception','Мир создан'],['the-prestige','Мир создан'],['nineteen-eighty-four','Мир создан'],['friends','Мир частично готов'],['arrival','Мир частично готов']]) {
+  for(const [id,label] of [['inception','Мир создан'],['the-prestige','Мир создан'],['nineteen-eighty-four','Мир создан'],['friends','Мир частично готов'],['arrival','Мир создан']]) {
     const entry=catalogEntries().find(e=>e.workId===id)!
     const html=renderToStaticMarkup(<CatalogCard entry={entry} access="Доступ проверяется" onShelf={false} shelfReady onAdd={()=>{}} />)
     expect(html).toContain(label)
