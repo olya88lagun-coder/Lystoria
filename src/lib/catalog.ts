@@ -60,6 +60,7 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
   "crime-and-punishment": { blurb: "Увидеть связи героев, вернуться к сложной сцене и обсудить выбор человека за его идеей — с рисованным Петербургом и личными записями.", mood: "Разобраться в смыслах", coverage: "Шесть частей и эпилог · материалы до прочитанной главы" },
   "the-prestige": { blurb: "Сопоставить версии событий, заметить устройство иллюзии и цену соперничества — с рисованными героями, местами и разбором фильма.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · полный разбор после фильма" },
   arrival: { blurb: "Заметить, сколько предположений скрыто в вопросе, и обсудить язык, время и выбор Луизы — с рисованным миром и разбором после просмотра.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · полный разбор после фильма" },
+  "shutter-island": { blurb: "Отделить наблюдение от догадки на закрытом острове — с рисованным миром и разбором после полного просмотра.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · полный разбор после фильма" },
   "jane-eyre": { blurb: "Проследить, как сирота отстаивает достоинство и ищет дом — с рисованными местами, героями, разбором сцен и личными записями.", mood: "Понаблюдать за отношениями", coverage: "38 глав · материалы до прочитанного" },
   interstellar: { blurb: "Сопоставить время и события, понять решения героев и связь Купера с Мёрф — с рисованным миром и разбором сцен.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · схема и полный разбор после" },
   inception: { blurb: "Различить героев, собрать уровни сна и обсудить сложные сцены — с рисованными портретами и пространствами.", mood: "Разобраться в смыслах", coverage: "Вводная часть до просмотра · полный разбор после полного просмотра" },
@@ -72,7 +73,7 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
   friends: { blurb: "Вернуться к любимой компании и понаблюдать за тем, как меняются дружба и отношения.", mood: "Отдохнуть и улыбнуться", coverage: "Материалы по сезонам 1–4" },
 }
 
-const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film", "interstellar", "crime-and-punishment", "the-prestige", "nineteen-eighty-four", "arrival", "jane-eyre"])
+const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film", "interstellar", "crime-and-punishment", "the-prestige", "nineteen-eighty-four", "arrival", "jane-eyre", "shutter-island"])
 export function catalogReadinessLabel(entry: CatalogEntry): string {
   if (entry.status === "soon") return "Планируем"
   if (entry.worldReadiness === "ready") return "Мир создан"
@@ -96,8 +97,8 @@ export function catalogEntries(): CatalogEntry[] {
         coverage: publicDetails[work.id]?.coverage ?? getStoryGuide(work.id)?.coverage,
         level: work.hasWorld || work.id === "inception" || work.id === "interstellar" ? "world" : getStoryGuide(work.id) ? "guide" : "card",
         worldReadiness: readyWorldIds.has(work.id) ? "ready" : work.hasWorld ? "partial" : undefined,
-        freeMaterials: work.id === "interstellar" || work.id === "inception" || work.id === "harry-potter-film" || work.id === "arrival" || work.id === "jane-eyre",
-        materials: work.id === "interstellar" ? ["Рисованный мир", "Герои и связи", "Время и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.id === "the-prestige" || work.id === "arrival" ? ["Рисованный мир", "Герои и связи", "Две линии событий", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "jane-eyre" || work.id === "nineteen-eighty-four" || work.id === "crime-and-punishment" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.hasWorld
+        freeMaterials: work.id === "interstellar" || work.id === "inception" || work.id === "harry-potter-film" || work.id === "arrival" || work.id === "jane-eyre" || work.id === "shutter-island",
+        materials: work.id === "interstellar" ? ["Рисованный мир", "Герои и связи", "Время и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.id === "the-prestige" || work.id === "arrival" || work.id === "shutter-island" ? ["Рисованный мир", "Герои и связи", "Две линии событий", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "jane-eyre" || work.id === "nineteen-eighty-four" || work.id === "crime-and-punishment" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
           : getStoryGuide(work.id) ? ["Герои завязки", "Темы и вопросы", "Закладка", "Личные заметки"] : ["Закладка", "Личные заметки"],
         coverTone: work.coverTone ?? "from-[#1a3328] to-[#10241c]",

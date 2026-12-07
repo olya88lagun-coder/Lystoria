@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest"
 import { guestFreeGrants } from "@/lib/guest-access"
 import { canReadMediaPath, workIdFromMediaPath } from "@/lib/media-access"
 import { canOpenArrivalAnalysis, arrivalCompletedBookmark, requiresArrivalFullView } from "@/lib/arrival-workspace"
+import {
+  canOpenShutterIslandAnalysis,
+  requiresShutterIslandFullView,
+  shutterIslandCompletedBookmark,
+} from "@/lib/shutter-island-workspace"
 import { canOpenPrestigeAnalysis, prestigeCompletedBookmark, requiresPrestigeFullView } from "@/lib/prestige-workspace"
 
 describe("media access", () => {
@@ -41,6 +46,19 @@ describe("media access", () => {
     expect(requiresArrivalFullView(["places", "arrival", "header.webp"])).toBe(false)
     expect(canOpenArrivalAnalysis(arrivalCompletedBookmark())).toBe(true)
     expect(canOpenArrivalAnalysis({ kind: "timecode", seconds: 6960, label: "01:..." })).toBe(false)
+
+    expect(canReadMediaPath(["places", "shutter-island", "header.webp"], {})).toEqual({ ok: true })
+    expect(canReadMediaPath(["portraits", "shutter-island", "teddy.webp"], {})).toMatchObject({
+      ok: false,
+    })
+    expect(
+      canReadMediaPath(["portraits", "shutter-island", "teddy.webp"], guestFreeGrants())
+    ).toEqual({ ok: true })
+    expect(requiresShutterIslandFullView(["places", "shutter-island", "lighthouse.webp"])).toBe(
+      true
+    )
+    expect(requiresShutterIslandFullView(["places", "shutter-island", "header.webp"])).toBe(false)
+    expect(canOpenShutterIslandAnalysis(shutterIslandCompletedBookmark())).toBe(true)
   })
 
   it("blocks closed-world portraits without a grant", () => {

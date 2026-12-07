@@ -7,6 +7,7 @@ import {
 import type { StoredGrant } from "@/lib/access-server"
 import { getWork } from "@/lib/works"
 import { isArrivalHeaderPath } from "@/lib/arrival-workspace"
+import { isShutterIslandHeaderPath } from "@/lib/shutter-island-workspace"
 import { isPrestigeHeaderPath } from "@/lib/prestige-workspace"
 
 /**
@@ -57,7 +58,11 @@ export function canReadMediaPath(
   // Public hero illustrations are deliberately spoiler-safe. Every other
   // closed-film illustration needs the normal grant and full-view check in
   // the media route.
-  if ((workId === "the-prestige" && isPrestigeHeaderPath(parts)) || (workId === "arrival" && isArrivalHeaderPath(parts))) {
+  if (
+    (workId === "the-prestige" && isPrestigeHeaderPath(parts)) ||
+    (workId === "arrival" && isArrivalHeaderPath(parts)) ||
+    (workId === "shutter-island" && isShutterIslandHeaderPath(parts))
+  ) {
     return { ok: true }
   }
 

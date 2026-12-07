@@ -17,6 +17,7 @@ import { harryWorld } from "@/lib/harry-potter-content"
 import { interstellarWorld } from "@/lib/interstellar-content"
 import { canOpenInterstellarAnalysis } from "@/lib/interstellar-workspace"
 import { canOpenArrivalAnalysis } from "@/lib/arrival-workspace"
+import { canOpenShutterIslandAnalysis } from "@/lib/shutter-island-workspace"
 
 function buildContext(
   workId: string,
@@ -145,7 +146,7 @@ function createUsage(
 }
 
 export async function runAi(input: AiRequest): Promise<AiResponse> {
-  if ((input.workId === "inception" && !canOpenInceptionAnalysis(input.bookmark)) || (input.workId === "harry-potter-film" && !canOpenHarryAnalysis(input.bookmark)) || (input.workId === "interstellar" && !canOpenInterstellarAnalysis(input.bookmark)) || (input.workId === "arrival" && !canOpenArrivalAnalysis(input.bookmark))) {
+  if ((input.workId === "inception" && !canOpenInceptionAnalysis(input.bookmark)) || (input.workId === "harry-potter-film" && !canOpenHarryAnalysis(input.bookmark)) || (input.workId === "interstellar" && !canOpenInterstellarAnalysis(input.bookmark)) || (input.workId === "arrival" && !canOpenArrivalAnalysis(input.bookmark)) || (input.workId === "shutter-island" && !canOpenShutterIslandAnalysis(input.bookmark))) {
     return { reply: "Сначала подтвердите полный просмотр в блоке «Мой просмотр». Таймкод сохраняет ваше место, но не задаёт границу спойлеров. Пока доступны вводный путеводитель и личные записи.", mode: "local", usage: createUsage(input, "local") }
   }
   const ctx = buildContext(input.workId, input.bookmark, input.thinWorld, input.discussionTarget)
@@ -158,6 +159,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
   if (input.workId === "harry-potter-film") system += "\nОбсуждается только фильм Гарри Поттер и философский камень (2001), не роман и не продолжения. Не приписывай фильму книжную загадку зелий и сцены поздних частей. Артур Уизли в первом фильме не появляется. Отличай магическое правило защиты Лили от психологической трактовки. Не раскрывай будущую историю Снейпа. Обсуждение всего первого фильма разрешено явной отметкой просмотра."
   if (input.workId === "interstellar") system += "\nОбсуждается весь фильм Интерстеллар (2014), не научный документальный фильм и не книга Кипа Торна. Различай показанные события, научный принцип, модель фильма и интерпретацию. Соотношение час/семь лет относится к Миллер, не ко всем участкам полёта. Тессеракт и передача данных через прошлое — научно-фантастические допущения. Любовь не представлена как экспериментально измеренная физическая сила. Мёрф сама распознаёт сообщение и завершает работу; не своди её к пассивному ожиданию. Не утверждай, что в кадре показана последующая встреча Купера с Амелией. Не придумывай точный возраст или универсальный калькулятор времени."
   if (input.workId === "arrival") system += "\nОбсуждается весь фильм Прибытие (2016) Дени Вильнёва, не рассказ Теда Чана как самостоятельный текст. Различай показанные события, внутреннее правило фильма о языке и времени и интерпретацию зрителя. Не выдавай гипотезу лингвистической относительности за доказанный научный факт. Кольцевые следы письма — художественные образцы, не точный словарь. Переход внутри корабля — атмосфера, не схема реальной гравитации. Не объясняй хронологию только подписью к дому."
+  if (input.workId === "shutter-island") system += "\nОбсуждается весь фильм Остров проклятых (2010) Мартина Скорсезе, не роман Лихейна как самостоятельный текст. Различай показанные события, объяснение Коули в маяке и личную трактовку финала. Не выдавай теорию «весь остров — галлюцинация» за равнодоказанную с сценой маяка. До подтверждения полного просмотра не раскрывай развязку."
   const configured = isYandexConfigured()
   let providerIssue: AiResponse["providerIssue"]
   if (configured) {

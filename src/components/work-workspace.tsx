@@ -28,6 +28,7 @@ import { HarryPotterFilmWorkspace } from "./harry-potter-film-workspace"
 import { InceptionFilmWorkspace } from "./inception-film-workspace"
 import { PrestigeFilmWorkspace } from "./prestige-film-workspace"
 import { ArrivalFilmWorkspace } from "./arrival-film-workspace"
+import { ShutterIslandFilmWorkspace } from "./shutter-island-film-workspace"
 
 const tabs = [
   { id: "guide", label: "Путеводитель", depth: false },
@@ -200,7 +201,7 @@ export function WorkWorkspace({
       bookmark={getProgress(work.id).bookmark}
       depthOpen={canAccessDepth(work.id)}
     >
-      {work.id === "arrival" ? <ArrivalFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "the-prestige" ? <PrestigeFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "interstellar" ? <InterstellarFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "harry-potter-film" ? <HarryPotterFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "inception" ? <InceptionFilmWorkspace work={work} initialTab={initialTab} /> : getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
+      {work.id === "arrival" ? <ArrivalFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "shutter-island" ? <ShutterIslandFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "the-prestige" ? <PrestigeFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "interstellar" ? <InterstellarFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "harry-potter-film" ? <HarryPotterFilmWorkspace work={work} initialTab={initialTab} /> : work.id === "inception" ? <InceptionFilmWorkspace work={work} initialTab={initialTab} /> : getBookWorkspace(work.id) ? <CuratedBookWorkspace work={work} initialTab={initialTab} /> : <WorkWorkspaceBody work={work} initialTab={initialTab} />}
     </WorkWorldProvider>
   )
 }

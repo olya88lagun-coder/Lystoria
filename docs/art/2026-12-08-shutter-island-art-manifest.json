@@ -1,0 +1,79 @@
+{
+  "workId": "shutter-island",
+  "title": "Остров проклятых",
+  "date": "2026-12-08",
+  "source": "shutter-island-illustrations-for-codex.zip",
+  "coverUntouched": "content/media/brand/covers/shutter-island.webp",
+  "files": [
+    {
+      "path": "content/media/places/shutter-island/ashecliffe.webp",
+      "bytes": 485508,
+      "sha256": "c90654cbcb1e8200ceb78d1eb61bab8f35500679a7a503e9784f94ef6a2ef082"
+    },
+    {
+      "path": "content/media/places/shutter-island/cemetery.webp",
+      "bytes": 352400,
+      "sha256": "938c0c6f677e132e03b8546d3061044fe2c802b1c1a75395ff0d2d406b5df8f0"
+    },
+    {
+      "path": "content/media/places/shutter-island/corridor.webp",
+      "bytes": 284878,
+      "sha256": "d1ad77d4fc9f51b11a059d5d555450bf1e8935830f0d00e5266e41481d32d9ec"
+    },
+    {
+      "path": "content/media/places/shutter-island/ferry.webp",
+      "bytes": 337584,
+      "sha256": "46bc01bad20ffe1207da375f40818d5a3ade36173ac23895b9710e727727110f"
+    },
+    {
+      "path": "content/media/places/shutter-island/header.webp",
+      "bytes": 280402,
+      "sha256": "0d63987c2712c81efeabe3f8f8bef92fd7d23ec21e1bf279a4e82db0ae95379f"
+    },
+    {
+      "path": "content/media/places/shutter-island/lighthouse.webp",
+      "bytes": 402136,
+      "sha256": "cbeaa14b54c217dd2f7ce186ae27563a449ebbb9f908075b950e44b73dd6940f"
+    },
+    {
+      "path": "content/media/places/shutter-island/office.webp",
+      "bytes": 269764,
+      "sha256": "2db067b7846c4d64effbc92e1de881f62c63937c9052fe516e4f7d8188939ae8"
+    },
+    {
+      "path": "content/media/portraits/shutter-island/cawley.webp",
+      "bytes": 246534,
+      "sha256": "b8b52c15dca1c89aae2e7d17e11dda7863a73bc1928c04a74d11c59b66282831"
+    },
+    {
+      "path": "content/media/portraits/shutter-island/chuck.webp",
+      "bytes": 207026,
+      "sha256": "8f8f19e36d6ccfa4d2403be683f10f1fbc43b83b061a635930a2ed8a1043fcbd"
+    },
+    {
+      "path": "content/media/portraits/shutter-island/dolores.webp",
+      "bytes": 282566,
+      "sha256": "f0f7198650f1729e757daba01d265fb0cb811f71dc59310eca7057d0424617c0"
+    },
+    {
+      "path": "content/media/portraits/shutter-island/naehring.webp",
+      "bytes": 203818,
+      "sha256": "3a1d5b502c1353031c5063be0a415eed280cc11b3b2cd77025c337527966f009"
+    },
+    {
+      "path": "content/media/portraits/shutter-island/noyce.webp",
+      "bytes": 235508,
+      "sha256": "41e57f76df07a9dc91adf33bd915566a8b184c83e0c7b0e0b8ca663c7c134704"
+    },
+    {
+      "path": "content/media/portraits/shutter-island/rachel.webp",
+      "bytes": 302168,
+      "sha256": "6c1bc4a14d3e2da2a1b7b325f95b6c55947aacbc23fdbf315e2af9fb738a073e"
+    },
+    {
+      "path": "content/media/portraits/shutter-island/teddy.webp",
+      "bytes": 251246,
+      "sha256": "baa85c9b0326bc8add6cd2562d8e101c2008fa60aef1ac0eebf921fe9f48f3d9"
+    }
+  ]
+}
