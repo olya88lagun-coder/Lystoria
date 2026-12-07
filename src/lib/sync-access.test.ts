@@ -19,7 +19,7 @@ describe("syncWorldAccess", () => {
     const snapshot = await syncWorldAccess()
     expect(snapshot.status).toBe("unauthorized")
     expect(snapshot.grants).toEqual({})
-    expect(snapshot.error).toMatch(/вход/i)
+    expect(snapshot.error).toMatch(/войдите|email/i)
   })
 
   it("keeps server grants when access sync succeeds", async () => {

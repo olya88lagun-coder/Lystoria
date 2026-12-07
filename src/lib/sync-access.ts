@@ -49,7 +49,7 @@ export async function syncWorldAccess(): Promise<AccessSnapshot> {
     if (response.status === 401 || response.status === 403) {
       return emptySnapshot(
         "unauthorized",
-        "Не удалось сверить доступ: самостоятельный вход на сайте ещё не подключён."
+        "Не удалось сверить доступ. Войдите по email и попробуйте снова."
       )
     }
     if (!response.ok) {

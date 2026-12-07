@@ -23,7 +23,7 @@ function listRouteFiles(dir: string): string[] {
 describe("API route policies", () => {
   it("declares identity + rate limit + body cap for every known route", () => {
     expect(Object.keys(API_ROUTE_POLICIES).sort()).toEqual(
-      ["access", "ai", "checkout", "media", "progress", "world"].sort()
+      ["access", "ai", "auth", "checkout", "media", "progress", "world"].sort()
     )
     for (const [id, policy] of Object.entries(API_ROUTE_POLICIES)) {
       if (id !== "media") {
@@ -47,9 +47,15 @@ describe("API route policies", () => {
         expect(source, file).not.toMatch(/(?:request|req)\.json\s*\(/)
         continue
       }
-      // GET media stream uses getIdentity (covers/brand allow anonymous guests).
+      // GET media stream resolves viewer optionally (covers/brand allow guests).
       if (file.includes(`${join("api", "media")}`)) {
-        expect(source, file).toContain("getIdentity")
+        expect(source, file).toContain("resolveViewer")
+        continue
+      }
+      // Auth OTP routes use the auth policy + limited JSON helper, not guardJsonPost.
+      if (file.includes(`${join("api", "auth")}`)) {
+        expect(source, file).toMatch(/API_ROUTE_POLICIES\.auth|readLimitedJsonBody|guardJsonPost/)
+        expect(source, file).not.toMatch(/request\.json\s*\(/)
         continue
       }
       expect(source, file).toMatch(/guardJsonPost(AllowGuest)?/)
