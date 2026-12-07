@@ -6,6 +6,7 @@ const chapters: Record<string, number> = {
   "little-prince": 27,
   "crime-and-punishment": 41,
   "nineteen-eighty-four": 25,
+  "jane-eyre": 38,
   beartown: 24,
 }
 const seasons: Record<string, number[]> = {

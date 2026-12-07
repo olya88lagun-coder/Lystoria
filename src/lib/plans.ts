@@ -57,9 +57,10 @@ export function freePersonalBetaWorldIds(): string[] {
     "little-prince",
     "crime-and-punishment",
     "nineteen-eighty-four",
-    // Temporary: no public sign-in on VPS yet. Keep Arrival open to guests
-    // until free/paid access is decided; Prestige/Chernobyl stay closed.
+    // Temporary: no public sign-in on VPS yet. Keep Arrival and Jane Eyre
+    // open to guests until free/paid access is decided; Prestige/Chernobyl stay closed.
     "arrival",
+    "jane-eyre",
   ]
 }
 
