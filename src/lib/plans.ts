@@ -60,6 +60,7 @@ export function freePersonalBetaWorldIds(): string[] {
     "arrival",
     "jane-eyre",
     "shutter-island",
+    "flowers-for-algernon",
   ]
 }
 

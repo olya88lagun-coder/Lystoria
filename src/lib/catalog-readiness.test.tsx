@@ -7,7 +7,7 @@ import { CatalogCard } from '@/components/catalog-card'
 it('separates completed pages, partial worlds and introductions',()=>{
   const entries=catalogEntries()
   const ready=filterCatalog(entries,{readyWorld:true})
-  expect(ready.map(e=>e.workId).sort()).toEqual(['arrival','crime-and-punishment','harry-potter-film','inception','interstellar','jane-eyre','little-prince','master-and-margarita','nineteen-eighty-four','shutter-island','the-prestige'])
+  expect(ready.map(e=>e.workId).sort()).toEqual(['arrival','crime-and-punishment','flowers-for-algernon','harry-potter-film','inception','interstellar','jane-eyre','little-prince','master-and-margarita','nineteen-eighty-four','shutter-island','the-prestige'])
   expect(entries.filter(e=>e.worldReadiness==='partial').map(e=>e.workId).sort()).toEqual(['beartown','chernobyl','friends'])
   expect(catalogReadinessLabel(entries.find(e=>e.workId==='arrival')!)).toBe('Мир создан')
   expect(catalogReadinessLabel(entries.find(e=>e.status==='soon')!)).toBe('Планируем')

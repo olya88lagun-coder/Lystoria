@@ -27,7 +27,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       expect(isGuestFreeWorld(id)).toBe(false)
       continue
     }
-    if (id === "arrival" || id === "jane-eyre" || id === "shutter-island") {
+    if (id === "arrival" || id === "jane-eyre" || id === "shutter-island" || id === "flowers-for-algernon") {
       expect(getWork(id)?.hasWorld).toBe(true)
       expect(isGuestFreeWorld(id)).toBe(true)
       continue
@@ -72,5 +72,6 @@ it("routes Arrival to the film workspace with four sections and a safe intro", (
 it("uses a report bookmark for the Algernon novel", () => {
   const work = getWork("flowers-for-algernon")!
   const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab="bookmark" /></AccessProvider></StoreProvider>)
-  expect(html).toContain("Номер отчёта")
+  expect(html).toContain("прочитанный отчёт")
+  expect(html).toContain("Семнадцать отчётов")
 })
