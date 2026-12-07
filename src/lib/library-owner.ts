@@ -13,7 +13,7 @@
 const LOCAL_DEV_OWNER_EMAILS = ["library-owner@example.com"]
 
 function isPublishedHost(): boolean {
-  return Boolean(process.env.CURSOR_APP_ID || process.env.VERCEL)
+  return process.env.NODE_ENV === "production" || Boolean(process.env.LYSTORIA_STANDALONE || process.env.CURSOR_APP_ID || process.env.VERCEL)
 }
 
 export function libraryOwnerEmails(): string[] {

@@ -2,7 +2,7 @@
 // Tells a private or team app who its signed-in viewer is. Call requireIdentity(request) in a route handler, or getIdentity(request) when a viewer is optional.
 // getIdentity, requireIdentity and verifyIdentity return a signed-in person (userId) or an API key the gate admitted (kind "person" or "key"; a key has ownerUserId or ownerTeamId). On a team app a key's teamRole is "service": requireTeamRole matches roles exactly, so "admin" and "member" refuse keys; list "service" to admit them.
 // On the published host, functions use the web signature (export async function GET(request)), so pass that web Request. The Node form, getIdentity(req) with req.headers a plain object, is for local servers such as http.createServer or Express; a bare Headers object or headers object also works.
-// Locally, with neither CURSOR_APP_ID nor VERCEL set, a request without the header reads as the simulated viewer in ./identity.dev (simulated: true, empty token). A deployed app never takes that branch.
+// Local development only: without platform/standalone configuration, a missing header may use ./identity.dev. Production and standalone always fail closed.
 
 import { DEV_VIEWER } from "./identity.dev.js";
 
@@ -262,11 +262,10 @@ function trimmed(value: string | undefined): string {
 
 /**
  * What a request without the header resolves to. In a deployed app that is
- * missing_header, always: CURSOR_APP_ID is set by the platform for every
- * published app, and VERCEL by the host, so either one being present
- * ends the dev path before the sibling's viewer is even looked at, so the
- * sibling publishing with the app changes nothing in production. Only when
- * both are absent does the helper return that viewer, marked simulated,
+ * missing_header: production, standalone, CURSOR_APP_ID and VERCEL each
+ * disable simulation before the sibling's viewer is even looked at.
+ * A VPS need not set platform-specific variables, so NODE_ENV is essential.
+ * Only local development without those deployment markers returns that viewer, marked simulated,
  * with an empty token so a forwarded token fails closed. The viewer never
  * comes from the request, so a visitor cannot choose it.
  */
@@ -274,7 +273,7 @@ function devViewer(): Identity {
   if (typeof process === "undefined") {
     return { verified: false, reason: "missing_header" };
   }
-  if (trimmed(process.env.CURSOR_APP_ID) !== "" || trimmed(process.env.VERCEL) !== "") {
+  if (process.env.NODE_ENV === "production" || trimmed(process.env.LYSTORIA_STANDALONE) !== "" || trimmed(process.env.CURSOR_APP_ID) !== "" || trimmed(process.env.VERCEL) !== "") {
     return { verified: false, reason: "missing_header" };
   }
   const value: unknown = DEV_VIEWER;
