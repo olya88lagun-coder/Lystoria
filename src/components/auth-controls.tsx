@@ -14,6 +14,7 @@ export function AuthControls() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [sessionEmail, setSessionEmail] = useState<string | null>(null)
+  const [meReady, setMeReady] = useState(false)
   const [devCode, setDevCode] = useState<string | null>(null)
 
   const loadMe = useCallback(async () => {
@@ -23,6 +24,8 @@ export function AuthControls() {
       setSessionEmail(data.authenticated ? data.email ?? null : null)
     } catch {
       setSessionEmail(null)
+    } finally {
+      setMeReady(true)
     }
   }, [])
 
@@ -98,7 +101,11 @@ export function AuthControls() {
 
   return (
     <div className="auth-controls">
-      {sessionEmail ? (
+      {!meReady ? (
+        <span className="auth-link-btn auth-link-btn--pending" aria-hidden="true">
+          …
+        </span>
+      ) : sessionEmail ? (
         <div className="auth-session">
           <span className="auth-email" title={sessionEmail}>
             {sessionEmail}
