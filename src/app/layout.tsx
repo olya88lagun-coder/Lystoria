@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Manrope, Cormorant_Garamond, Literata } from "next/font/google"
+import { Analytics } from "@/components/analytics"
 import { AppShell } from "@/components/app-shell"
 import { AccessProvider } from "@/lib/access-context"
 import { StoreProvider } from "@/lib/store"
@@ -39,6 +40,7 @@ export default function RootLayout({
       >
         <StoreProvider>
           <AccessProvider>
+            <Analytics />
             <AppShell>{children}</AppShell>
           </AccessProvider>
         </StoreProvider>
