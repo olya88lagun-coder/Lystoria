@@ -198,6 +198,22 @@ const prestigeTopics: Record<string, string[]> = {
   "place:borden-home": ["transported-man", "cost-of-prestige"],
 }
 
+const shutterIslandTopics: Record<string, string[]> = {
+  "character:teddy": ["marshals-arrival", "who-to-trust", "dreams-dolores", "lighthouse-truth", "fact-vs-story"],
+  "character:chuck": ["marshals-arrival", "who-to-trust", "lighthouse-truth"],
+  "character:cawley": ["missing-patient", "who-to-trust", "lighthouse-truth", "fact-vs-story"],
+  "character:naehring": ["who-to-trust", "ward-c"],
+  "character:dolores": ["dreams-dolores", "fact-vs-story"],
+  "character:rachel": ["missing-patient", "marshals-arrival"],
+  "character:noyce": ["ward-c", "who-to-trust"],
+  "place:ferry": ["marshals-arrival"],
+  "place:ashecliffe": ["marshals-arrival", "missing-patient", "who-to-trust"],
+  "place:office": ["missing-patient", "who-to-trust", "lighthouse-truth"],
+  "place:corridor": ["ward-c"],
+  "place:lighthouse": ["lighthouse-truth", "fact-vs-story"],
+  "place:cemetery": ["dreams-dolores", "fact-vs-story"],
+}
+
 const arrivalTopics: Record<string, string[]> = {
   "character:louise": ["first-question", "language-time", "louise-choice", "memory-future"],
   "character:ian": ["first-question", "language-time", "weapon-gift", "science-boundary"],
@@ -239,7 +255,7 @@ export function resolveDiscussionTarget(world: World | null | undefined, bookmar
   if (!entity?.name || !isUnlocked(entity.unlockedAt, bookmark)) return null
   const key = `${target.kind}:${entity.id}`
   const events = world.timeline.filter(e => isUnlocked(e.unlockedAt, bookmark) && (target.kind === "character" ? e.characterIds?.includes(entity.id) : e.placeIds?.includes(entity.id)))
-  const ids = (world.workId === "master-and-margarita" ? masterTopics : world.workId === "little-prince" ? littlePrinceTopics : world.workId === "harry-potter-film" ? harryTopics : world.workId === "interstellar" ? interstellarTopics : world.workId === "crime-and-punishment" ? crimeTopics : world.workId === "the-prestige" ? prestigeTopics : world.workId === "arrival" ? arrivalTopics : world.workId === "nineteen-eighty-four" ? orwellTopics : world.workId === "jane-eyre" ? janeEyreTopics : {})[key] ?? []
+  const ids = (world.workId === "master-and-margarita" ? masterTopics : world.workId === "little-prince" ? littlePrinceTopics : world.workId === "harry-potter-film" ? harryTopics : world.workId === "interstellar" ? interstellarTopics : world.workId === "crime-and-punishment" ? crimeTopics : world.workId === "the-prestige" ? prestigeTopics : world.workId === "arrival" ? arrivalTopics : world.workId === "shutter-island" ? shutterIslandTopics : world.workId === "nineteen-eighty-four" ? orwellTopics : world.workId === "jane-eyre" ? janeEyreTopics : {})[key] ?? []
   const topics = ids.flatMap(id => world.confusionNodes.filter(n => n.id === id && isUnlocked(n.unlockedAt, bookmark)))
   const facts = [
     entity.name,

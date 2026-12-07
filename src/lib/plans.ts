@@ -59,6 +59,7 @@ export function freePersonalBetaWorldIds(): string[] {
     "nineteen-eighty-four",
     "arrival",
     "jane-eyre",
+    "shutter-island",
   ]
 }
 
