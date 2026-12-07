@@ -13,6 +13,7 @@ declare global {
 }
 
 const COUNTER_ID = 114920387
+const PRIVATE_PREFIXES = ["/api/", "/room/", "/diary/", "/stats/", "/plans/"]
 
 export function Analytics() {
   const pathname = usePathname()
@@ -44,7 +45,9 @@ export function Analytics() {
       }
     }
 
-    const url = `${window.location.origin}${pathname}${window.location.search}`
+    if (PRIVATE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return
+
+    const url = `${window.location.origin}${pathname}`
     window.ym(COUNTER_ID, "hit", url, { title: document.title })
   }, [pathname])
 
