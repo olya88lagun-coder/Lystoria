@@ -33,4 +33,4 @@
 
 - [x] Wire search input, alphabet row, light list, empty state
 - [x] Run unit tests / build smoke
-- [ ] Commit
+- [x] Commit
