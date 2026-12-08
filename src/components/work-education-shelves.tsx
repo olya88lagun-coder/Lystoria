@@ -15,6 +15,8 @@ import {
 } from "@/lib/glossary-nav"
 import { WorkMotiveCards } from "./work-motive-cards"
 import { WorkCreationPath } from "./work-creation-path"
+import { TatianaLetter } from "./tatiana-letter"
+import { OneginStanzaScroll } from "./onegin-stanza-scroll"
 
 type ShelfId = "words" | "form" | "meanings"
 
@@ -41,6 +43,15 @@ export function WorkEducationShelves({
   const [letter, setLetter] = useState<string | null>(null)
   const [theme, setTheme] = useState<GlossaryThemeId | null>(null)
   const [visibleCount, setVisibleCount] = useState(GLOSSARY_PAGE_SIZE)
+  const [azOpen, setAzOpen] = useState(false)
+
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 900px)")
+    setAzOpen(mq.matches)
+    const onChange = () => setAzOpen(mq.matches)
+    mq.addEventListener("change", onChange)
+    return () => mq.removeEventListener("change", onChange)
+  }, [])
 
   const counts = useMemo(
     () => ({
@@ -50,7 +61,8 @@ export function WorkEducationShelves({
         education.creationStory.length +
         education.essays.length +
         (education.motiveScenes?.length ?? 0) +
-        (education.creationTimeline?.length ? 1 : 0),
+        (education.creationTimeline?.length ? 1 : 0) +
+        (education.letterArtifact ? 1 : 0),
     }),
     [education]
   )
@@ -163,32 +175,44 @@ export function WorkEducationShelves({
             </div>
           ) : null}
 
-          <div className="flex flex-wrap gap-1" role="group" aria-label="Буквы словаря">
-            {glossaryAlphabetLetters.map((item) => {
-              const enabled = availableLetters.includes(item)
-              const active = letter === item
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  disabled={!enabled}
-                  aria-pressed={active}
-                  onClick={() => {
-                    if (!enabled) return
-                    setLetter((current) => (current === item ? null : item))
-                  }}
-                  className={
-                    active
-                      ? "min-w-8 rounded-md bg-[#1f3a2d] px-1.5 py-1 text-center text-xs font-medium text-[#f7f1e6]"
-                      : enabled
-                        ? "min-w-8 rounded-md border border-[#c9b18a] bg-[#fffaf0] px-1.5 py-1 text-center text-xs text-[#1f2a22] hover:border-[#8d5e2b]"
-                        : "min-w-8 rounded-md px-1.5 py-1 text-center text-xs text-[#c4b49a]"
-                  }
-                >
-                  {item}
-                </button>
-              )
-            })}
+          <div className="glossary-az">
+            <button
+              type="button"
+              className="glossary-az-toggle"
+              aria-expanded={azOpen}
+              onClick={() => setAzOpen((value) => !value)}
+            >
+              Азбука{letter ? ` · ${letter}` : ""}
+            </button>
+            {azOpen ? (
+              <div className="flex flex-wrap gap-1" role="group" aria-label="Буквы словаря">
+                {glossaryAlphabetLetters.map((item) => {
+                  const enabled = availableLetters.includes(item)
+                  const active = letter === item
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      disabled={!enabled}
+                      aria-pressed={active}
+                      onClick={() => {
+                        if (!enabled) return
+                        setLetter((current) => (current === item ? null : item))
+                      }}
+                      className={
+                        active
+                          ? "min-w-8 rounded-md bg-[#1f3a2d] px-1.5 py-1 text-center text-xs font-medium text-[#f7f1e6]"
+                          : enabled
+                            ? "min-w-8 rounded-md border border-[#c9b18a] bg-[#fffaf0] px-1.5 py-1 text-center text-xs text-[#1f2a22] hover:border-[#8d5e2b]"
+                            : "min-w-8 rounded-md px-1.5 py-1 text-center text-xs text-[#c4b49a]"
+                      }
+                    >
+                      {item}
+                    </button>
+                  )
+                })}
+              </div>
+            ) : null}
           </div>
 
           {visible.length === 0 ? (
@@ -273,6 +297,13 @@ export function WorkEducationShelves({
           <p className="text-sm leading-relaxed text-[#3d3226]">
             {education.stanzaLesson.summary}
           </p>
+          {education.stanzaLesson.reveal ? (
+            <OneginStanzaScroll
+              label={education.stanzaLesson.reveal.label}
+              lines={education.stanzaLesson.reveal.lines}
+              note={education.stanzaLesson.reveal.note}
+            />
+          ) : null}
           {education.stanzaLesson.sampleStanzas.map((sample) => (
             <div
               key={sample.label}
@@ -292,6 +323,9 @@ export function WorkEducationShelves({
 
       {shelf === "meanings" ? (
         <div className="space-y-4">
+          {education.letterArtifact ? (
+            <TatianaLetter artifact={education.letterArtifact} />
+          ) : null}
           {education.creationTimeline?.length || education.heroRoute?.length ? (
             <WorkCreationPath
               timeline={education.creationTimeline ?? []}

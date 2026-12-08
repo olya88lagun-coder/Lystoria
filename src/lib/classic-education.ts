@@ -63,6 +63,17 @@ export type StanzaLesson = EducationGate & {
   title: string
   summary: string
   sampleStanzas: { label: string; text: string; note: string }[]
+  /** Optional verse for scroll/line reveal (public-domain text). */
+  reveal?: { label: string; lines: string[]; note: string }
+}
+
+/** Interactive letter artifact (public-domain excerpt). */
+export type LetterArtifact = EducationGate & {
+  id: string
+  title: string
+  lead: string
+  lines: string[]
+  footnote: string
 }
 
 export type ClassicActivity = EducationGate & {
@@ -138,6 +149,7 @@ export type ClassicEducation = {
   psychPortraits: PsychPortrait[]
   essays: ClassicEssay[]
   stanzaLesson: StanzaLesson | null
+  letterArtifact?: LetterArtifact | null
   activities: ClassicActivity[]
   compositionStudio: CompositionStudio
   quiz: ClassicQuiz | null
@@ -203,6 +215,11 @@ export function filterClassicEducation(
     isEducationItemOpen(education.stanzaLesson, bookmark, options)
       ? education.stanzaLesson
       : null
+  const letter =
+    education.letterArtifact &&
+    isEducationItemOpen(education.letterArtifact, bookmark, options)
+      ? education.letterArtifact
+      : null
 
   return {
     glossary: filterGateList(education.glossary, bookmark, options),
@@ -215,6 +232,7 @@ export function filterClassicEducation(
     ),
     essays: filterGateList(education.essays, bookmark, options),
     stanzaLesson: stanza,
+    letterArtifact: letter,
     activities: filterGateList(education.activities, bookmark, options),
     compositionStudio: {
       intro: education.compositionStudio.intro,
