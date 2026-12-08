@@ -217,9 +217,9 @@ Aside blocks (Onegin first; other curated books get sticky + CTA parity where sa
 
 **Behavior:** reader picks one motive; optional «Сохранить мысль» → `addNote`; no correct/incorrect scoring.
 
-- [ ] **Step 1: TDD** unlock filter by chapter
-- [ ] **Step 2: UI**
-- [ ] **Step 3: Commit** `feat(onegin): motive cards for key scenes`
+- [x] **Step 1: TDD** unlock filter by chapter
+- [x] **Step 2: UI**
+- [x] **Step 3: Commit** `feat(onegin): motive cards for key scenes` (в составе depth PR)
 
 **Phase 3 exit:** epoch matches visual language; motives deliver the pedagogical win from audit 1.
 
@@ -238,14 +238,14 @@ Ensure shareable:
 - `?tab=companion` / `?tab=confusion`
 - Hash `#about-words` scrolls after load when tab=about
 
-- [ ] Commit `feat(master-book): reliable tab deep links and about hashes`
+- [x] Commit `feat(master-book): reliable tab deep links and about hashes` (в составе depth PR)
 
 ### Task 4.2: Creation timeline + route sketch (if time)
 
 - Compact 1823–1831 timeline under «Смыслы» / creationStory
 - Simple SVG or button strip for route Петербург→деревня→Москва→Петербург linking atlas pins
 
-- [ ] Commit only if polished; else leave checklist in WORLD_ROADMAP backlog
+- [x] Commit: timeline + hero route strip wired to atlas
 
 ---
 

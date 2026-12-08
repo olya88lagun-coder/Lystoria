@@ -1,5 +1,6 @@
 import { mediaUrl } from "@/lib/media-url"
 import { cn } from "@/lib/utils"
+import { ZoomableImage } from "./zoomable-image"
 
 export function BookCover({
   title,
@@ -8,6 +9,7 @@ export function BookCover({
   coverSrc,
   className,
   compact = false,
+  zoomable = false,
 }: {
   title: string
   author?: string
@@ -16,8 +18,11 @@ export function BookCover({
   className?: string
   /** Smaller type and padding for dense grids (catalog). */
   compact?: boolean
+  /** Allow enlarging the cover art (avoid inside links/buttons). */
+  zoomable?: boolean
 }) {
   const illustrated = coverSrc?.startsWith("/brand/covers/") ?? false
+  const coverUrl = coverSrc ? mediaUrl(coverSrc) ?? coverSrc : undefined
   return (
     <div
       className={cn(
@@ -28,11 +33,11 @@ export function BookCover({
         className
       )}
     >
-      {coverSrc ? (
+      {coverUrl ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={mediaUrl(coverSrc) ?? coverSrc}
+            src={coverUrl}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
             decoding="async"
@@ -42,10 +47,19 @@ export function BookCover({
           <div
             className={
               illustrated
-                ? "absolute inset-0 bg-black/5"
-                : "absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25"
+                ? "absolute inset-0 bg-black/5 pointer-events-none"
+                : "absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25 pointer-events-none"
             }
           />
+          {zoomable ? (
+            <ZoomableImage
+              src={coverUrl}
+              alt={`Обложка: ${title}`}
+              caption={title}
+              className="book-cover-zoom"
+              imgClassName="sr-only"
+            />
+          ) : null}
         </>
       ) : (
         <>

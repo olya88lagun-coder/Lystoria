@@ -12,6 +12,8 @@
 .author-directory-entry > div > p:not(.author-meta) { font-size: .85rem; line-height: 1.8; color: #d8cbb3; }
 .author-directory-portrait { display: block; border-radius: .6rem; }
 .author-portrait { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border: 1px solid #b18a4d70; border-radius: .6rem; box-shadow: 0 12px 30px #0004; }
+.author-portrait-zoom { display: block; width: 100%; }
+.author-portrait-zoom .author-portrait { width: 100%; }
 .author-profile-hero { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
 .author-profile-hero > div { min-width: 0; }
 .author-profile-hero figcaption { margin-top: .7rem; color: #b9ab90; font-size: .65rem; line-height: 1.6; text-align: center; }

@@ -102,6 +102,35 @@ export type ClassicQuiz = {
   questions: QuizQuestion[]
 }
 
+export type MotiveOption = {
+  id: string
+  label: string
+  hint?: string
+}
+
+/** Key scene with hypotheses — reader chooses, no right/wrong grade. */
+export type MotiveScene = EducationGate & {
+  id: string
+  title: string
+  sceneLabel: string
+  prompt: string
+  quote?: string
+  motives: MotiveOption[]
+}
+
+export type CreationTimelineBeat = EducationGate & {
+  id: string
+  year: string
+  title: string
+  body: string
+}
+
+export type HeroRouteStop = EducationGate & {
+  id: string
+  label: string
+  placeId: string
+}
+
 export type ClassicEducation = {
   glossary: GlossaryEntry[]
   creationStory: CreationStory[]
@@ -112,6 +141,9 @@ export type ClassicEducation = {
   activities: ClassicActivity[]
   compositionStudio: CompositionStudio
   quiz: ClassicQuiz | null
+  motiveScenes?: MotiveScene[]
+  creationTimeline?: CreationTimelineBeat[]
+  heroRoute?: HeroRouteStop[]
 }
 
 export type EducationFilterOptions = {
@@ -193,5 +225,14 @@ export function filterClassicEducation(
       ),
     },
     quiz: finished ? education.quiz : null,
+    motiveScenes: education.motiveScenes
+      ? filterGateList(education.motiveScenes, bookmark, options)
+      : undefined,
+    creationTimeline: education.creationTimeline
+      ? filterGateList(education.creationTimeline, bookmark, options)
+      : undefined,
+    heroRoute: education.heroRoute
+      ? filterGateList(education.heroRoute, bookmark, options)
+      : undefined,
   }
 }

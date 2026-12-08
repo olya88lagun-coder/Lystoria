@@ -6,6 +6,7 @@ import { getBookWorkspace } from "@/lib/book-workspaces"
 import { getAuthorForWork } from "@/lib/authors"
 import { useEffect, useRef, useState } from "react"
 import { BookCover } from "./book-cover"
+import { ZoomableImage } from "./zoomable-image"
 import { WorkCast } from "./work-cast"
 import { WorkAtlas } from "./work-atlas"
 import { WorkCompanion } from "./work-companion"
@@ -43,6 +44,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const [section, setSection] = useState<MasterSection>(() => resolveMasterSection(initialTab))
   const [worldSection, setWorldSection] = useState(initialTab === "atlas" ? "atlas" : "cast")
   const [focusedCharacterId, setFocusedCharacterId] = useState<string>()
+  const [focusedPlaceId, setFocusedPlaceId] = useState<string>()
   const [discussionTarget, setDiscussionTarget] = useState<DiscussionTarget | null>(null)
   const discussionPanel = useRef<HTMLElement>(null)
   const [mode, setMode] = useState(initialTab === "confusion" ? "explain" : "talk")
@@ -91,7 +93,17 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   }, [storeReady, chapter, initialTab])
 
   useEffect(() => {
+    if (typeof window === "undefined") return
+    const hash = window.location.hash.replace(/^#/, "")
+    if (!hash || section !== "about") return
+    requestAnimationFrame(() => {
+      document.getElementById(hash)?.scrollIntoView({ block: "start" })
+    })
+  }, [section, education])
+
+  useEffect(() => {
     setFocusedCharacterId(undefined)
+    setFocusedPlaceId(undefined)
     setDiscussionTarget(null)
     setReviewedTopic(undefined)
   }, [chapter])
@@ -99,7 +111,15 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   function updateUrl(id: MasterSection, worldView = worldSection, discussionMode = mode) {
     const url = new URL(window.location.href)
     url.searchParams.set("tab", id === "world" ? worldView : id === "discuss" ? discussionMode === "explain" ? "confusion" : "companion" : id)
+    if (id !== "about") url.hash = ""
     window.history.replaceState(null, "", url.toString())
+  }
+
+  function openAtlasPlace(placeId: string) {
+    setFocusedPlaceId(placeId)
+    setWorldSection("atlas")
+    setSection("world")
+    updateUrl("world", "atlas")
   }
 
   function choose(id: MasterSection) { setSection(id); updateUrl(id) }
@@ -153,7 +173,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   return <article className="work-page master-book">
     <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
       <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
-      <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact /></div>
+      <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact zoomable /></div>
         <div><Link className="master-author" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link><h1>{work.title}</h1><p className="master-meta">{copy.meta}</p><p className="master-lead">{copy.lead}</p></div>
       </div>
     </header>
@@ -192,7 +212,15 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
                   <dl>{copy.pointers.map(([title, text]) => <Fragment key={title}><dt>{title}</dt><dd>{text}</dd></Fragment>)}</dl>
                 </div>
               </div>
-              {education ? <div className="master-education-block"><WorkEducationShelves education={education} /></div> : null}
+              {education ? (
+                <div className="master-education-block">
+                  <WorkEducationShelves
+                    education={education}
+                    onSaveThought={(text) => addNote(work.id, bookmark, text)}
+                    onOpenPlace={openAtlasPlace}
+                  />
+                </div>
+              ) : null}
               {education?.eraGuide.length ? (
                 <div id="about-era" className="master-era">
                   <h3>Эпоха и быт</h3>
@@ -201,7 +229,16 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
                       const art = placeArt(card.placeId)
                       return (
                         <article key={card.id} className="master-era-card">
-                          {art ? <img src={art} alt="" width={480} height={320} loading="lazy" decoding="async" /> : null}
+                          {art ? (
+                            <ZoomableImage
+                              src={art}
+                              alt={card.title}
+                              caption={card.title}
+                              width={480}
+                              height={320}
+                              imgClassName="master-era-card-image"
+                            />
+                          ) : null}
                           <div>
                             <h4>{card.title}</h4>
                             <p>{card.body}</p>
@@ -227,7 +264,15 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
                 {education?.eraGuide.length ? <a href="#about-era">Эпоха и быт</a> : null}
               </nav>
               <div className="master-author-card">
-                <img src={mediaUrl(`/brand/authors/${author.id}.webp`)} width={96} height={120} alt={`Рисованный портрет: ${author.name}`} />
+                <ZoomableImage
+                  src={mediaUrl(`/brand/authors/${author.id}.webp`) ?? `/api/media/brand/authors/${author.id}.webp`}
+                  alt={`Рисованный портрет: ${author.name}`}
+                  caption={author.name}
+                  width={96}
+                  height={120}
+                  imgClassName="master-author-card-image"
+                  className="master-author-card-zoom"
+                />
                 <div>
                   <p className="master-author-card-label">Об авторе</p>
                   <Link href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>
@@ -239,7 +284,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         </section>
         <section id="master-panel-world" role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
           <div className="master-subnav" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
-          {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast key={`cast:${chapter}`} work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={id => discuss(id ? { kind: "character", id } : null)} /> : <WorkAtlas key={`atlas:${chapter}`} work={work} bookmark={bookmark} onCharacter={id => { setFocusedCharacterId(id); chooseWorld("cast") }} onDiscuss={id => discuss({ kind: "place", id })} />}
+          {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast key={`cast:${chapter}`} work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={id => discuss(id ? { kind: "character", id } : null)} /> : <WorkAtlas key={`atlas:${chapter}:${focusedPlaceId ?? ""}`} work={work} bookmark={bookmark} initialPlaceId={focusedPlaceId} onCharacter={id => { setFocusedCharacterId(id); chooseWorld("cast") }} onDiscuss={id => discuss({ kind: "place", id })} />}
         </section>
         <section id="master-panel-discuss" ref={discussionPanel} tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>
           <div className="master-subnav" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button>{check && <button aria-pressed={mode === "quiz"} onClick={() => { setMode("quiz"); setSection("discuss") }}>Проверить понимание</button>}</div>

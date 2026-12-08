@@ -12,7 +12,7 @@
 
 **«Сталкер» установлен и проверен 8 декабря.** [PR №47](https://github.com/olya88lagun-coder/Lystoria/pull/47), `/api/health` = `41d9050521375fa604b17d6e279ed35947c7db96`. 12 иллюстраций, путь по Зоне, граница до просмотра, free personal beta. [Приёмка](docs/qa/2026-12-08-stalker-world.md). Плашка «Мир создан» — follow-up ready.
 
-**«Евгений Онегин» на сайте 8 декабря.** `/api/health` включает мир; школьный эталон (словарь, строфа, эссе, задания, мастерская сочинений, quiz) в `CuratedBookWorkspace`. Плашка «Мир создан»; словарь: поиск и алфавит (PR #53). Следующий этап — эталонный UI/UX: [спека](docs/superpowers/specs/2026-12-08-onegin-exemplar-ux-design.md), [план](docs/superpowers/plans/2026-12-08-onegin-exemplar-ux.md). Базовая [спека мира](docs/superpowers/specs/2026-12-08-onegin-classic-world-design.md), [манифест](docs/art/2026-12-08-onegin-art-manifest.json).
+**«Евгений Онегин» на сайте 8 декабря.** `/api/health` включает мир; школьный эталон в `CuratedBookWorkspace`. Плашка «Мир создан». Эталонный UX (словарь-инструмент, sticky aside, эпоха) — PR #55. В работе глубина: lightbox картинок, интерактив связей, карточки мотивов, лента 1823–1831 / маршрут, расширенные биографии авторов — ветка `cursor/onegin-exemplar-depth-ced3`. [Спека UX](docs/superpowers/specs/2026-12-08-onegin-exemplar-ux-design.md), [план](docs/superpowers/plans/2026-12-08-onegin-exemplar-ux.md), [спека мира](docs/superpowers/specs/2026-12-08-onegin-classic-world-design.md), [манифест](docs/art/2026-12-08-onegin-art-manifest.json).
 
 **Свободный этап:** доводка (Чернобыль / Медвежий угол / Друзья) или следующий кандидат из резерва — параллельно с публикацией Онегина.
 

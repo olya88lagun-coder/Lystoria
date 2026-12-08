@@ -6,19 +6,21 @@ import { buildAtlasPins, buildAtlasRails, getPlaceContext } from "@/lib/atlas"
 import { mediaUrl } from "@/lib/media-url"
 import type { Bookmark, World } from "@/lib/types"
 import { CharacterPortraitImage } from "./character-portrait"
+import { ZoomableImage } from "./zoomable-image"
 
 const chapterLabel = (bookmark: Bookmark) =>
   bookmark.kind === "chapter" && !bookmark.label ? `Глава ${bookmark.index}` : bookmark.label
 
 export function MasterAtlas({
-  world, bookmark, onCharacter, onDiscuss,
+  world, bookmark, onCharacter, onDiscuss, initialPlaceId,
 }: {
   world: World
   bookmark: Bookmark
   onCharacter?: (id: string) => void
   onDiscuss?: (id: string) => void
+  initialPlaceId?: string
 }) {
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(initialPlaceId ?? null)
   const detailRef = useRef<HTMLElement>(null)
   const pins = buildAtlasPins(world, bookmark)
   const open = pins.filter(pin => pin.unlocked && pin.name)
@@ -68,8 +70,16 @@ export function MasterAtlas({
 
       <section id="master-place-detail" ref={detailRef} tabIndex={-1} aria-label={`Место: ${selected.name}`} className="master-place-detail">
         <div className="master-place-scene">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {selected.imageSrc && <img src={mediaUrl(selected.imageSrc)} alt={selected.name} width={720} height={540} loading="lazy" decoding="async" />}
+          {selected.imageSrc ? (
+            <ZoomableImage
+              src={mediaUrl(selected.imageSrc) ?? selected.imageSrc}
+              alt={selected.name}
+              caption={selected.name}
+              width={720}
+              height={540}
+              imgClassName="master-place-scene-image"
+            />
+          ) : null}
           <p>{world.layerLabels?.[selected.layer] ?? selected.layer} · Знакомо с {chapterLabel(selected.unlockedAt).toLowerCase().replace("глава", "главы")}</p>
         </div>
         <div className="master-place-story">
