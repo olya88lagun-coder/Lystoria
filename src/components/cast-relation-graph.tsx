@@ -36,12 +36,18 @@ export function CastRelationGraph({
   const mobileDetailRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!selectedEdgeId || !mobileDetailRef.current) return
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
     mobileDetailRef.current.scrollIntoView({
       block: "nearest",
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
+      behavior: reduce ? "auto" : "smooth",
     })
+    // Extra nudge so both action buttons clear the sticky bottom nav.
+    const navClearance = 88
+    const rect = mobileDetailRef.current.getBoundingClientRect()
+    const overflow = rect.bottom - (window.innerHeight - navClearance)
+    if (overflow > 0) {
+      window.scrollBy({ top: overflow + 8, behavior: reduce ? "auto" : "smooth" })
+    }
   }, [selectedEdgeId])
   if (openNodes.length < 2) return null
 

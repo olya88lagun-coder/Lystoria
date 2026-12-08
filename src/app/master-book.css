@@ -537,7 +537,12 @@
   .cast-constellation-eyebrow-desktop { display: none !important; }
   .cast-constellation-eyebrow-mobile { display: block; }
   .cast-constellation-lead-mobile { display: block; margin: 0; color: #5a4a36; font-size: .9rem; line-height: 1.65; }
-  .cast-mobile-relations { display: grid; gap: 1rem; margin-top: .35rem; }
+  .cast-mobile-relations {
+    display: grid;
+    gap: 1rem;
+    margin-top: .35rem;
+    padding-bottom: 5.75rem; /* clear sticky bottom nav when a card expands */
+  }
   .master-book .cast-world-gallery .cast-edge-detail { display: none; }
   .cast-mobile-strip {
     display: grid;
