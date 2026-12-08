@@ -15,9 +15,8 @@ export function WorkActivitiesQuiz({
 }: {
   education: ClassicEducation
 }) {
-  const [activityId, setActivityId] = useState<string | null>(
-    education.activities[0]?.id ?? null
-  )
+  const activities = education.activities
+  const [activityIndex, setActivityIndex] = useState(0)
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [revealed, setRevealed] = useState(false)
@@ -28,6 +27,12 @@ export function WorkActivitiesQuiz({
   const question = questions[step]
   const chosen = question ? answers[question.id] : undefined
 
+  const safeActivityIndex = Math.min(
+    Math.max(activityIndex, 0),
+    Math.max(activities.length - 1, 0)
+  )
+  const openActivity = activities[safeActivityIndex] ?? null
+
   const score = useMemo(() => {
     if (!quiz) return null
     let right = 0
@@ -36,9 +41,6 @@ export function WorkActivitiesQuiz({
     }
     return { right, total: quiz.questions.length }
   }, [answers, quiz])
-
-  const openActivity =
-    education.activities.find((activity) => activity.id === activityId) ?? null
 
   function pickOption(optionIndex: number) {
     if (!question) return
@@ -77,37 +79,58 @@ export function WorkActivitiesQuiz({
         <header className="classic-studio-header">
           <p className="classic-studio-eyebrow">Практика</p>
           <h2>Задания</h2>
-          <p>Одно задание на экране — спокойно и по делу.</p>
+          <p>Одно задание за раз — в своём темпе.</p>
         </header>
 
-        {education.activities.length ? (
+        {activities.length && openActivity ? (
           <>
-            <div className="classic-activity-nav" role="tablist" aria-label="Список заданий">
-              {education.activities.map((activity, index) => (
-                <button
+            <div className="classic-activity-progress" aria-hidden="true">
+              {activities.map((activity, index) => (
+                <span
                   key={activity.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={activityId === activity.id}
-                  onClick={() => setActivityId(activity.id)}
-                >
-                  <span>{index + 1}</span>
-                  {activity.title}
-                </button>
+                  className={
+                    index < safeActivityIndex
+                      ? "is-done"
+                      : index === safeActivityIndex
+                        ? "is-current"
+                        : undefined
+                  }
+                />
               ))}
             </div>
-            {openActivity ? (
-              <article className="classic-activity-card" aria-live="polite">
-                <p className="classic-studio-eyebrow">
-                  {ACTIVITY_KIND_LABEL[openActivity.kind]}
-                </p>
-                <h3>{openActivity.title}</h3>
-                <p>{openActivity.prompt}</p>
-                {openActivity.hint ? (
-                  <p className="classic-activity-hint">Подсказка: {openActivity.hint}</p>
-                ) : null}
-              </article>
-            ) : null}
+            <p className="classic-quiz-step-label">
+              Задание {safeActivityIndex + 1} из {activities.length}
+            </p>
+            <article className="classic-activity-card" aria-live="polite">
+              <p className="classic-studio-eyebrow">
+                {ACTIVITY_KIND_LABEL[openActivity.kind]}
+              </p>
+              <h3>{openActivity.title}</h3>
+              <p>{openActivity.prompt}</p>
+              {openActivity.hint ? (
+                <p className="classic-activity-hint">Подсказка: {openActivity.hint}</p>
+              ) : null}
+              <div className="classic-quiz-nav">
+                <button
+                  type="button"
+                  className="master-secondary"
+                  onClick={() => setActivityIndex((i) => Math.max(0, i - 1))}
+                  disabled={safeActivityIndex === 0}
+                >
+                  Назад
+                </button>
+                <button
+                  type="button"
+                  className="master-primary"
+                  onClick={() =>
+                    setActivityIndex((i) => Math.min(activities.length - 1, i + 1))
+                  }
+                  disabled={safeActivityIndex >= activities.length - 1}
+                >
+                  {safeActivityIndex >= activities.length - 1 ? "Конец" : "Дальше"}
+                </button>
+              </div>
+            </article>
           </>
         ) : (
           <p className="classic-studio-empty">Задания появятся по мере чтения.</p>
