@@ -27,6 +27,7 @@ import { syncBookmarkToServer } from "@/lib/sync-progress"
 import { mediaUrl } from "@/lib/media-url"
 import { workHeroSrc } from "@/lib/work-hero"
 import { masterSections, resolveMasterSection, type MasterSection } from "@/lib/master-sections"
+import { progressHintForState } from "@/lib/master-progress-copy"
 import type { Work, WorkProgressStatus } from "@/lib/types"
 import type { DiscussionTarget } from "@/lib/discussion-target"
 
@@ -64,15 +65,24 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const isOnegin = work.id === "eugene-onegin"
   const structured = isCrime || isOrwell || isAlgernon || isOnegin
   const unitAccusative = isAlgernon ? "отчёт" : "главу"
-  const progressHint = isAlgernon
-    ? "Укажите последний полностью прочитанный отчёт. Материалы открываются до его конца."
-    : "Укажите последнюю полностью прочитанную главу. Материалы открываются до её конца."
+  const progressHint = progressHintForState({
+    chapter,
+    storeReady,
+    unit: isAlgernon ? "report" : "chapter",
+  })
   const readingLabel = (index: number) =>
     isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : `Глава ${index}`
   const check = ready && depth ? payload?.world?.understandingCheck : undefined
   const topics = ready && depth ? payload?.unlocked.confusionNodes ?? [] : []
   const education = ready && depth ? payload?.education ?? null : null
   const finished = chapter > 0 && chapter >= max
+  const openThroughLabel = chapter > 0
+    ? isAlgernon
+      ? `Сейчас открыто: отчёты 1–${chapter}`
+      : `Сейчас открыто: главы 1–${chapter}`
+    : null
+  const placeArt = (placeId?: string) =>
+    placeId && isOnegin ? mediaUrl(`/places/eugene-onegin/${placeId}.webp`) : undefined
 
   useEffect(() => {
     if (!storeReady || initialEditorOpened.current) return
@@ -148,7 +158,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       </div>
     </header>
     <section className="master-progress" aria-label="Мой прогресс">
-      <div className="master-progress-row"><div><strong>{!storeReady ? "Загружаем ваш прогресс…" : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong><p>{progressHint}</p></div><div className="master-progress-actions"><button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{chapter ? `Изменить ${unitAccusative}` : `Указать ${unitAccusative}`}</button>{!finished && <button type="button" className="master-secondary" disabled={!storeReady || saving || !ready || !max} onClick={() => void markFinished()}>Прочитано</button>}</div></div>
+      <div className="master-progress-row"><div><strong>{!storeReady ? "Загружаем ваш прогресс…" : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong>{progressHint ? <p>{progressHint}</p> : null}</div><div className="master-progress-actions"><button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{chapter ? `Изменить ${unitAccusative}` : `Указать ${unitAccusative}`}</button>{!finished && <button type="button" className="master-secondary" disabled={!storeReady || saving || !ready || !max} onClick={() => void markFinished()}>Прочитано</button>}</div></div>
       {editing && <form id="master-progress-editor" className="master-progress-editor" onSubmit={event => { event.preventDefault(); void saveProgress() }}>
         <label htmlFor="master-read-chapter">{isAlgernon ? "Номер отчёта" : "Последняя прочитанная глава"}<select ref={chapterSelect} id="master-read-chapter" value={draft} disabled={!ready || saving || !chapters.length} onChange={event => setDraft(Number(event.target.value))}><option value={0}>Ещё не начал(а)</option>{chapters.map(g => <option key={g.index} value={g.index}>{structured ? readingLabel(g.index) : g.label}</option>)}</select></label>
         {isCrime && <p className="master-small">Шесть частей и эпилог. Выбирайте часть и главу по своему изданию; номера страниц не нужны.</p>}
@@ -172,11 +182,60 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         {syncError && <p className="master-error" role="status">{syncError}</p>}
         {error && <div className="master-error" role="alert"><p>{error}</p><button className="master-text-button" onClick={() => void refresh()}>Повторить загрузку материалов</button></div>}
         <section id="master-panel-about" role="tabpanel" aria-labelledby="master-tab-about" hidden={section !== "about"}>
-          <div className="master-overview"><div><h2>{copy.heading}</h2><p>{copy.introduction}</p>
-            <div className="master-themes"><h3>{copy.pointersHeading}</h3><dl>{copy.pointers.map(([title, text]) => <Fragment key={title}><dt>{title}</dt><dd>{text}</dd></Fragment>)}</dl></div>
-            {education ? <div className="master-education-block"><WorkEducationShelves education={education} /></div> : null}
-            {education?.eraGuide.length ? <div className="master-themes"><h3>Эпоха и быт</h3><dl>{education.eraGuide.map(card => <Fragment key={card.id}><dt>{card.title}</dt><dd>{card.body}</dd></Fragment>)}</dl></div> : null}
-          </div><aside className="master-aside"><h3>{chapter ? (isAlgernon ? "Продолжим с вашего отчёта" : "Продолжим с вашей главы") : "Начните со своего места"}</h3><p>{chapter ? ready && payload?.chapterGuides.find(g => g.index === chapter)?.hint || (isAlgernon ? "Откроем героев, места и вопросы до прочитанного отчёта." : "Откроем героев, места и вопросы до прочитанной главы.") : `Читаете книгу вне сайта? Укажите, сколько ${isAlgernon ? "отчётов" : "глав"} уже прочитали: так мы сохраним границу спойлеров.`}</p><button className="master-primary" onClick={() => chapter ? choose("discuss") : editProgress()}>{chapter ? "Обсудить с лисом" : isAlgernon ? "Указать прочитанный отчёт" : "Указать прочитанную главу"}</button>{!finished && <button className="master-secondary" disabled={!ready || saving || !max} onClick={() => void markFinished()}>Прочитано целиком</button>}<button className="master-text-button" onClick={() => choose("world")}>Посмотреть героев и связи</button><div className="master-author-card"><img src={mediaUrl(`/brand/authors/${author.id}.webp`)} width={64} height={80} alt={`Рисованный портрет: ${author.name}`} /><Link href={`/catalog/books/authors/${author.id}`}>Об авторе: {author.name}</Link></div></aside></div>
+          <div className="master-overview">
+            <div>
+              <div id="about-intro">
+                <h2>{copy.heading}</h2>
+                <p>{copy.introduction}</p>
+                <div className="master-themes">
+                  <h3>{copy.pointersHeading}</h3>
+                  <dl>{copy.pointers.map(([title, text]) => <Fragment key={title}><dt>{title}</dt><dd>{text}</dd></Fragment>)}</dl>
+                </div>
+              </div>
+              {education ? <div className="master-education-block"><WorkEducationShelves education={education} /></div> : null}
+              {education?.eraGuide.length ? (
+                <div id="about-era" className="master-era">
+                  <h3>Эпоха и быт</h3>
+                  <div className="master-era-grid">
+                    {education.eraGuide.map(card => {
+                      const art = placeArt(card.placeId)
+                      return (
+                        <article key={card.id} className="master-era-card">
+                          {art ? <img src={art} alt="" width={480} height={320} loading="lazy" decoding="async" /> : null}
+                          <div>
+                            <h4>{card.title}</h4>
+                            <p>{card.body}</p>
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+            <aside className="master-aside">
+              {openThroughLabel ? <p className="master-aside-status">{openThroughLabel}</p> : null}
+              <h3>{chapter ? (isAlgernon ? "Продолжим с вашего отчёта" : "Продолжим с вашей главы") : "Начните со своего места"}</h3>
+              <p>{chapter ? ready && payload?.chapterGuides.find(g => g.index === chapter)?.hint || (isAlgernon ? "Откроем героев, места и вопросы до прочитанного отчёта." : "Откроем героев, места и вопросы до прочитанной главы.") : `Читаете книгу вне сайта? Укажите, сколько ${isAlgernon ? "отчётов" : "глав"} уже прочитали: так мы сохраним границу спойлеров.`}</p>
+              <button className="master-primary" onClick={() => chapter ? choose("discuss") : editProgress()}>{chapter ? "Обсудить с лисом" : isAlgernon ? "Указать прочитанный отчёт" : "Указать прочитанную главу"}</button>
+              {!finished && <button className="master-secondary master-aside-secondary" disabled={!ready || saving || !max} onClick={() => void markFinished()}>Прочитано целиком</button>}
+              <button className="master-secondary master-aside-secondary" onClick={() => choose("world")}>Посмотреть героев и связи</button>
+              <nav className="master-aside-toc" aria-label="На этой странице">
+                <p>На странице</p>
+                <a href="#about-intro">Введение</a>
+                {education ? <a href="#about-words">Слова</a> : null}
+                {education?.eraGuide.length ? <a href="#about-era">Эпоха и быт</a> : null}
+              </nav>
+              <div className="master-author-card">
+                <img src={mediaUrl(`/brand/authors/${author.id}.webp`)} width={96} height={120} alt={`Рисованный портрет: ${author.name}`} />
+                <div>
+                  <p className="master-author-card-label">Об авторе</p>
+                  <Link href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>
+                  <p className="master-author-card-note">Портрет и другие произведения в каталоге.</p>
+                </div>
+              </div>
+            </aside>
+          </div>
         </section>
         <section id="master-panel-world" role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
           <div className="master-subnav" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
