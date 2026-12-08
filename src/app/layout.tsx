@@ -26,6 +26,9 @@ export const metadata: Metadata = {
   title: "Листория — спутник к книгам, фильмам и сериалам",
   description:
     "Листория — личный спутник после книги, фильма или сериала: закладка без спойлеров, собеседник, герои и дневник.",
+  verification: {
+    yandex: "02790126ab474cb6",
+  },
 }
 
 export default function RootLayout({
