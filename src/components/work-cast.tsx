@@ -36,22 +36,10 @@ export function WorkCast({
   function selectCharacter(id: string) {
     setSelectedId(id)
     setSelectedEdgeId(null)
-    if (largeCards) requestAnimationFrame(() => {
-      const detail = detailRef.current
-      if (!detail) return
-      detail.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
-      detail.focus({ preventScroll: true })
-    })
   }
   function selectEdge(edge: CastGraphEdge) {
     setSelectedEdgeId(edge.id)
     setSelectedId(edge.from)
-    if (largeCards) requestAnimationFrame(() => {
-      detailRef.current?.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "start",
-      })
-    })
   }
   const graph = useMemo(
     () => (payload?.world ? buildCastGraph(payload.world, bookmark, 900) : null),
@@ -73,7 +61,7 @@ export function WorkCast({
     )
   const open = graph.nodes.filter((node) => node.unlocked)
   const selected =
-    open.find((node) => node.id === selectedId) ?? open[open.length - 1]
+    open.find((node) => node.id === selectedId) ?? open[0] ?? null
   const locked = graph.nodes.filter((node) => !node.unlocked)
   const edges = selected
     ? graph.edges.filter(
@@ -93,7 +81,7 @@ export function WorkCast({
       <div className="cast-story-canvas">
         <div className="cast-caption">
           <h2>Лица этой истории</h2>
-          <p>Выбери героя или линию связи — откроем отношения</p>
+          <p>Выберите героя или связь — откроем отношения</p>
         </div>
         {open.length ? (
           <div className="cast-focus-view">
@@ -141,7 +129,7 @@ export function WorkCast({
                   <h3>{selected.name}</h3>
                   <p>{selected.role}</p>
                   {largeCards && <><p className="cast-focus-description">{selected.portrait?.description}</p><button onClick={() => onDiscuss?.(selected.id)} className="copper-button cast-focus-discuss">Обсудить с лисом <MessageCircle size={18} aria-hidden="true" /></button></>}
-                  <span>Связи, открытые к твоей закладке</span>
+                  <span>Связи, открытые к вашей закладке</span>
                 </div>
                 <div className="cast-connection-panel">
                   {selectedEdge && edgeFrom && edgeTo ? (
@@ -153,10 +141,10 @@ export function WorkCast({
                       <p className="cast-connection-description">{selectedEdge.relation}</p>
                       <div className="cast-edge-actions">
                         <button type="button" className="master-secondary" onClick={() => selectCharacter(edgeFrom.id)}>
-                          К {edgeFrom.shortLabel}
+                          Открыть: {edgeFrom.name}
                         </button>
                         <button type="button" className="master-secondary" onClick={() => selectCharacter(edgeTo.id)}>
-                          К {edgeTo.shortLabel}
+                          Открыть: {edgeTo.name}
                         </button>
                         <button type="button" className="copper-button" onClick={() => onDiscuss?.(edgeFrom.id)}>
                           Обсудить связь <MessageCircle size={16} aria-hidden="true" />
@@ -220,7 +208,7 @@ export function WorkCast({
           <div className="cast-empty">
             <BookInvitation />
             <h3>Герои ещё за первой страницей</h3>
-            <p>Поставь закладку — и лица этой истории начнут открываться.</p>
+            <p>Поставьте закладку — и лица этой истории начнут открываться.</p>
           </div>
         )}
         {locked.length > 0 && (
