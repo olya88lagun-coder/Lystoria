@@ -61,6 +61,7 @@ export function freePersonalBetaWorldIds(): string[] {
     "jane-eyre",
     "shutter-island",
     "flowers-for-algernon",
+    "stalker",
   ]
 }
 

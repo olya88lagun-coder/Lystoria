@@ -27,7 +27,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       expect(isGuestFreeWorld(id)).toBe(false)
       continue
     }
-    if (id === "arrival" || id === "jane-eyre" || id === "shutter-island" || id === "flowers-for-algernon") {
+    if (id === "arrival" || id === "jane-eyre" || id === "shutter-island" || id === "flowers-for-algernon" || id === "stalker") {
       expect(getWork(id)?.hasWorld).toBe(true)
       expect(isGuestFreeWorld(id)).toBe(true)
       continue
@@ -38,7 +38,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
     expect(liveClosedWorldIds()).not.toContain(id)
   }
   expect(getStoryGuide("unknown-work")).toBeUndefined()
-  expect(catalogEntries().find(e => e.workId === "stalker")?.level).toBe("guide")
+  expect(catalogEntries().find(e => e.workId === "stalker")?.level).toBe("world")
 })
 
 it("renders editorial material immediately without a subscription gate", () => {
@@ -67,6 +67,25 @@ it("routes Arrival to the film workspace with four sections and a safe intro", (
   const companion = render("companion")
   expect(companion).toMatch(/Сначала досмотрите фильм|Открываем материалы до сохранённой границы/)
   expect(companion).not.toContain("louise.webp")
+})
+
+it("routes Stalker to the film workspace with a zone path intro", () => {
+  const work = getWork("stalker")!
+  const render = (tab?: string) =>
+    renderToStaticMarkup(
+      <StoreProvider>
+        <AccessProvider>
+          <WorkWorkspace work={work} initialTab={tab} />
+        </AccessProvider>
+      </StoreProvider>
+    )
+  const about = render()
+  expect(about).toContain("За чем наблюдать")
+  expect(about).toContain("Андрея Тарковского")
+  expect(about.match(/role="tab"/g)).toHaveLength(4)
+  expect(about).not.toContain("room-threshold.webp")
+  expect(render("companion")).toMatch(/Сначала досмотрите фильм|Открываем материалы до сохранённой границы/)
+  expect(render("diary")).toContain("Личные заметки")
 })
 
 it("uses a report bookmark for the Algernon novel", () => {

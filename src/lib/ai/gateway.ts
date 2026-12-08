@@ -18,6 +18,7 @@ import { interstellarWorld } from "@/lib/interstellar-content"
 import { canOpenInterstellarAnalysis } from "@/lib/interstellar-workspace"
 import { canOpenArrivalAnalysis } from "@/lib/arrival-workspace"
 import { canOpenShutterIslandAnalysis } from "@/lib/shutter-island-workspace"
+import { canOpenStalkerAnalysis } from "@/lib/stalker-workspace"
 
 function buildContext(
   workId: string,
@@ -146,7 +147,7 @@ function createUsage(
 }
 
 export async function runAi(input: AiRequest): Promise<AiResponse> {
-  if ((input.workId === "inception" && !canOpenInceptionAnalysis(input.bookmark)) || (input.workId === "harry-potter-film" && !canOpenHarryAnalysis(input.bookmark)) || (input.workId === "interstellar" && !canOpenInterstellarAnalysis(input.bookmark)) || (input.workId === "arrival" && !canOpenArrivalAnalysis(input.bookmark)) || (input.workId === "shutter-island" && !canOpenShutterIslandAnalysis(input.bookmark))) {
+  if ((input.workId === "inception" && !canOpenInceptionAnalysis(input.bookmark)) || (input.workId === "harry-potter-film" && !canOpenHarryAnalysis(input.bookmark)) || (input.workId === "interstellar" && !canOpenInterstellarAnalysis(input.bookmark)) || (input.workId === "arrival" && !canOpenArrivalAnalysis(input.bookmark)) || (input.workId === "shutter-island" && !canOpenShutterIslandAnalysis(input.bookmark)) || (input.workId === "stalker" && !canOpenStalkerAnalysis(input.bookmark))) {
     return { reply: "Сначала подтвердите полный просмотр в блоке «Мой просмотр». Таймкод сохраняет ваше место, но не задаёт границу спойлеров. Пока доступны вводный путеводитель и личные записи.", mode: "local", usage: createUsage(input, "local") }
   }
   const ctx = buildContext(input.workId, input.bookmark, input.thinWorld, input.discussionTarget)
@@ -160,6 +161,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
   if (input.workId === "interstellar") system += "\nОбсуждается весь фильм Интерстеллар (2014), не научный документальный фильм и не книга Кипа Торна. Различай показанные события, научный принцип, модель фильма и интерпретацию. Соотношение час/семь лет относится к Миллер, не ко всем участкам полёта. Тессеракт и передача данных через прошлое — научно-фантастические допущения. Любовь не представлена как экспериментально измеренная физическая сила. Мёрф сама распознаёт сообщение и завершает работу; не своди её к пассивному ожиданию. Не утверждай, что в кадре показана последующая встреча Купера с Амелией. Не придумывай точный возраст или универсальный калькулятор времени."
   if (input.workId === "arrival") system += "\nОбсуждается весь фильм Прибытие (2016) Дени Вильнёва, не рассказ Теда Чана как самостоятельный текст. Различай показанные события, внутреннее правило фильма о языке и времени и интерпретацию зрителя. Не выдавай гипотезу лингвистической относительности за доказанный научный факт. Кольцевые следы письма — художественные образцы, не точный словарь. Переход внутри корабля — атмосфера, не схема реальной гравитации. Не объясняй хронологию только подписью к дому."
   if (input.workId === "shutter-island") system += "\nОбсуждается весь фильм Остров проклятых (2010) Мартина Скорсезе, не роман Лихейна как самостоятельный текст. Различай показанные события, объяснение Коули в маяке и личную трактовку финала. Не выдавай теорию «весь остров — галлюцинация» за равнодоказанную с сценой маяка. До подтверждения полного просмотра не раскрывай развязку."
+  if (input.workId === "stalker") system += "\nОбсуждается весь фильм Сталкер (1979) Андрея Тарковского, не роман «Пикник на обочине» и не компьютерная игра как самостоятельные тексты. Различай показанные события, внутреннее правило Зоны в фильме и трактовку зрителя. Не подменяй монтаж Тарковского сюжетом игры. Не объясняй финальный эпизод дочери одной только подписью к портрету. До подтверждения полного просмотра не раскрывай развязку."
   if (input.workId === "flowers-for-algernon") system += "\nОбсуждается роман Дэниела Киза «Цветы для Элджернона» 1966 года, не рассказ 1959 года и не экранизация. Держи границу по открытому отчёту читателя. Различай голос Чарли, факт сцены и трактовку. Не своди героя к диагнозу и не оценивай достоинство человека только шкалой интеллекта. Не раскрывай поздние семейные линии и финал до соответствующего отчёта."
   const configured = isYandexConfigured()
   let providerIssue: AiResponse["providerIssue"]

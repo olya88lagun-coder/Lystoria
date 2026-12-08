@@ -147,6 +147,7 @@ export const works: Work[] = [
   {
     id: "stalker",
     coverSrc: "/brand/covers/stalker.webp",
+    headerSrc: "/places/stalker/header.webp",
     durationMinutes: 163,
     kind: "film",
     title: "Сталкер",
@@ -155,8 +156,9 @@ export const works: Work[] = [
     country: "СССР",
     genre: "Научная фантастика",
     coverTone: "from-[#2c2416] via-[#4a5c3a] to-[#8b7355]",
-    synopsis: "Проводник ведёт Писателя и Профессора в Зону. Вводный путеводитель помогает присмотреться к доверию, желаниям и ритму путешествия.",
-    hasWorld: false,
+    synopsis:
+      "Проводник ведёт Писателя и Профессора в Зону. Закрытый мир Листории ведёт по пути без спойлеров до просмотра и открывает полный разбор после.",
+    hasWorld: true,
   },
   {
     id: "chernobyl",

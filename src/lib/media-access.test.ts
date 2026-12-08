@@ -7,6 +7,11 @@ import {
   requiresShutterIslandFullView,
   shutterIslandCompletedBookmark,
 } from "@/lib/shutter-island-workspace"
+import {
+  canOpenStalkerAnalysis,
+  requiresStalkerFullView,
+  stalkerCompletedBookmark,
+} from "@/lib/stalker-workspace"
 import { canOpenPrestigeAnalysis, prestigeCompletedBookmark, requiresPrestigeFullView } from "@/lib/prestige-workspace"
 
 describe("media access", () => {
@@ -59,6 +64,17 @@ describe("media access", () => {
     )
     expect(requiresShutterIslandFullView(["places", "shutter-island", "header.webp"])).toBe(false)
     expect(canOpenShutterIslandAnalysis(shutterIslandCompletedBookmark())).toBe(true)
+
+    expect(canReadMediaPath(["places", "stalker", "header.webp"], {})).toEqual({ ok: true })
+    expect(canReadMediaPath(["portraits", "stalker", "stalker.webp"], {})).toMatchObject({
+      ok: false,
+    })
+    expect(canReadMediaPath(["portraits", "stalker", "stalker.webp"], guestFreeGrants())).toEqual({
+      ok: true,
+    })
+    expect(requiresStalkerFullView(["places", "stalker", "room-threshold.webp"])).toBe(true)
+    expect(requiresStalkerFullView(["places", "stalker", "header.webp"])).toBe(false)
+    expect(canOpenStalkerAnalysis(stalkerCompletedBookmark())).toBe(true)
   })
 
   it("blocks closed-world portraits without a grant", () => {

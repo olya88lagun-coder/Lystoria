@@ -16,9 +16,15 @@ import {
 
 describe("world access", () => {
   it("treats thin shelf works as free", () => {
-    const resolved = resolveWorldAccess("stalker", {})
+    const resolved = resolveWorldAccess("shawshank-redemption", {})
     expect(resolved.kind).toBe("free")
     expect(canUseClosedDepth(resolved)).toBe(true)
+  })
+
+  it("opens Stalker through the free personal-beta grant", () => {
+    const grants = personalBetaGrants(false)
+    expect(grants.stalker?.access).toBe("owned")
+    expect(resolveWorldAccess("stalker", grants).kind).toBe("owned")
   })
 
   it("locks closed worlds without a grant", () => {

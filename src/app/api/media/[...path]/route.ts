@@ -15,6 +15,10 @@ import {
   canOpenShutterIslandAnalysis,
   requiresShutterIslandFullView,
 } from "@/lib/shutter-island-workspace"
+import {
+  canOpenStalkerAnalysis,
+  requiresStalkerFullView,
+} from "@/lib/stalker-workspace"
 import { canOpenPrestigeAnalysis, requiresPrestigeFullView } from "@/lib/prestige-workspace"
 import { loadServerBookmark } from "@/lib/progress-server"
 import { resolveViewer } from "@/lib/auth/viewer"
@@ -86,13 +90,16 @@ export async function GET(
     if (
       requiresPrestigeFullView(parts) ||
       requiresArrivalFullView(parts) ||
-      requiresShutterIslandFullView(parts)
+      requiresShutterIslandFullView(parts) ||
+      requiresStalkerFullView(parts)
     ) {
-      const workId = requiresShutterIslandFullView(parts)
-        ? "shutter-island"
-        : requiresArrivalFullView(parts)
-          ? "arrival"
-          : "the-prestige"
+      const workId = requiresStalkerFullView(parts)
+        ? "stalker"
+        : requiresShutterIslandFullView(parts)
+          ? "shutter-island"
+          : requiresArrivalFullView(parts)
+            ? "arrival"
+            : "the-prestige"
       // Free worlds unlock post-view art by local/server bookmark without forcing
       // a paid grant. Paid exemplars require a signed-in viewer with full view.
       if (!isGuestFreeWorld(workId)) {
@@ -102,11 +109,13 @@ export async function GET(
         const stage = identity.stage === "preview" ? "preview" : "production"
         const bookmark = await loadServerBookmark(identity.sub, workId, stage)
         const open =
-          workId === "shutter-island"
-            ? canOpenShutterIslandAnalysis
-            : workId === "arrival"
-              ? canOpenArrivalAnalysis
-              : canOpenPrestigeAnalysis
+          workId === "stalker"
+            ? canOpenStalkerAnalysis
+            : workId === "shutter-island"
+              ? canOpenShutterIslandAnalysis
+              : workId === "arrival"
+                ? canOpenArrivalAnalysis
+                : canOpenPrestigeAnalysis
         if (!bookmark || !open(bookmark)) {
           return NextResponse.json({ error: "Материалы откроются после полного просмотра фильма" }, { status: 403 })
         }
