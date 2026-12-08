@@ -797,47 +797,26 @@
   font-size: .95rem;
   line-height: 1.75;
 }
-.classic-activity-nav {
+.classic-activity-progress {
   display: flex;
-  flex-wrap: wrap;
-  gap: .5rem;
-  margin: 1.1rem 0 1rem;
+  gap: .35rem;
+  margin: 1.1rem 0 .55rem;
 }
-.classic-activity-nav button {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  min-height: 42px;
-  padding: .45rem .85rem;
-  border: 1px solid #c9b18a;
+.classic-activity-progress span {
+  flex: 1;
+  height: .35rem;
   border-radius: 999px;
-  background: #fffaf0;
-  color: #3d3226;
-  font-size: .82rem;
-  text-align: left;
+  background: #d9c5a0;
 }
-.classic-activity-nav button span {
-  display: inline-grid;
-  place-items: center;
-  width: 1.35rem;
-  height: 1.35rem;
-  border-radius: 50%;
-  background: #e8d2a5;
-  color: #5a3d1c;
-  font-size: .72rem;
-  font-weight: 700;
-}
-.classic-activity-nav button[aria-selected="true"] {
-  border-color: #8d5e2b;
-  background: #e8d2a5;
-  color: #1f2a22;
-}
+.classic-activity-progress span.is-current { background: #8d5e2b; }
+.classic-activity-progress span.is-done { background: #b8894a; }
 .classic-activity-card {
   border: 1px solid #c9b18a99;
   border-radius: 1.1rem;
   background: #fffaf0;
   padding: 1.1rem 1.05rem;
 }
+.classic-activity-card .classic-quiz-nav { margin-top: 1.15rem; }
 .classic-activity-hint {
   margin-top: .85rem !important;
   padding: .75rem .9rem;
@@ -935,22 +914,33 @@
 /* Scene readings: select instead of pill soup */
 .master-book .crime-readings {
   margin-bottom: 2.25rem;
-  padding: 1.25rem 1.2rem 1.4rem;
+  padding: 1.45rem 1.3rem 1.55rem;
   border: 1px solid #c9b18a;
-  border-radius: 1.35rem;
-  background: linear-gradient(180deg, #fffdf7, #f6ebd4);
+  border-radius: 1.4rem;
+  background:
+    radial-gradient(90% 70% at 0% 0%, #ead9b044, transparent 55%),
+    linear-gradient(180deg, #fffdf7, #f6ebd4);
   color: #1f2a22;
+  box-shadow: 0 16px 34px #00000012;
+}
+.master-book .crime-readings-eyebrow {
+  margin: 0;
+  font-size: .68rem;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #8d5e2b;
 }
 .master-book .crime-readings h2 {
+  margin: .35rem 0 0;
   font: 600 clamp(1.5rem, 2.4vw, 2rem)/1.15 var(--font-display), Georgia, serif;
   color: #1f3a2d;
 }
 .master-book .crime-readings > p {
   margin-top: .55rem;
   color: #5a4a36;
-  font-size: .9rem;
+  font-size: .92rem;
   line-height: 1.7;
-  max-width: 54ch;
+  max-width: 48ch;
 }
 .master-book .crime-topic-select {
   display: grid;
@@ -975,19 +965,33 @@
 }
 .master-book .crime-reading {
   border: 1px solid #c9b18a99;
-  border-radius: 1.1rem;
-  background: #fffaf0;
-  padding: 1.2rem 1.1rem;
+  border-radius: 1.15rem;
+  background:
+    linear-gradient(90deg, #00000006 0, transparent 14px),
+    #fffaf0;
+  padding: 1.25rem 1.15rem 1.3rem;
   max-width: none;
+  box-shadow: inset 0 1px 0 #fff8;
 }
 .master-book .crime-reading h3 {
+  margin-top: .35rem;
   font: 600 1.45rem/1.2 var(--font-display), Georgia, serif;
   color: #1f3a2d;
 }
 .master-book .crime-reading p {
   margin-top: .85rem;
   color: #3d3226;
-  line-height: 1.8;
+  line-height: 1.85;
+  font-size: .98rem;
+}
+.master-book .crime-reading-question {
+  margin-top: 1rem !important;
+  padding: .85rem 1rem;
+  border-left: 3px solid #c9b18a;
+  background: #fff5df;
+  color: #4a3b28 !important;
+  font-size: 1.02rem !important;
+  line-height: 1.7 !important;
 }
 .master-book .crime-topic-buttons { display: none; }
 .master-hero-lifespan {
@@ -996,17 +1000,6 @@
   color: #e6bd7e;
 }
 @media (max-width: 640px) {
-  .classic-activity-nav {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-    gap: .45rem;
-  }
-  .classic-activity-nav button {
-    width: 100%;
-    border-radius: .85rem;
-    padding: .55rem .7rem;
-    font-size: .78rem;
-  }
   .master-book .crime-topic-select { max-width: none; }
   .classic-quiz-progress {
     position: sticky;
