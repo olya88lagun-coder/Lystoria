@@ -120,6 +120,16 @@
 .prestige-place-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; }
 .prestige-place-grid h3 { margin-top: 1rem; font: 500 1.7rem/1.2 var(--font-display),Georgia,serif; }
 .prestige-place-grid p { line-height: 1.8; margin-top: .7rem; }
+.prestige-place-card { display: block; width: 100%; margin: 0; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; color: inherit; border-radius: 12px; }
+.prestige-place-card:focus-visible { outline: 2px solid #8d5e2b; outline-offset: 4px; }
+.prestige-place-card:hover .film-level-art { filter: brightness(1.03); }
+.prestige-place-card-action { display: inline-block; margin-top: .85rem; color: #825025; font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+.film-cast-grid > .film-character-card,
+.film-cast-grid > .film-character-card-wrap > .film-character-card { display: block; width: 100%; margin: 0; padding-top: 1.25rem; border: 0; border-top: 1px solid #a58c5e66; background: transparent; text-align: left; cursor: pointer; color: inherit; }
+.film-cast-grid > .film-character-card:focus-visible,
+.film-cast-grid > .film-character-card-wrap > .film-character-card:focus-visible { outline: 2px solid #8d5e2b; outline-offset: 4px; }
+.film-cast-grid > .film-character-card-wrap { min-width: 0; }
+.film-character-card-action { display: inline-block; margin-top: .7rem; color: #825025; font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
 .prestige-sequences { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; margin-block: 1.5rem; }
 .prestige-sequences h3 { font: 500 1.65rem/1.2 var(--font-display),Georgia,serif; margin-bottom: 1rem; }
 .prestige-sequences ol { display: grid; gap: .6rem; list-style: decimal; padding-left: 1.4rem; }

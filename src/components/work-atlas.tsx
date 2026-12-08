@@ -221,6 +221,15 @@ export function WorkAtlas({
                         {selected.note}
                       </p>
                     ) : null}
+                    {onDiscuss ? (
+                      <button
+                        type="button"
+                        className="copper-button mt-2"
+                        onClick={() => onDiscuss(selected.id)}
+                      >
+                        Обсудить это место с лисом
+                      </button>
+                    ) : null}
                   </>
                 ) : (
                   <>

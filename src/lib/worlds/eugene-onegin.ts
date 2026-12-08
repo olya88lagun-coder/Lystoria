@@ -142,6 +142,7 @@ export const eugeneOneginWorld: World = {
       unlockedAt: ch(1),
       layer: "petersburg",
       map: { x: 78, y: 28 },
+      imageSrc: placeImage("petersburg-youth"),
     },
     {
       id: "larin-drawing-room",
