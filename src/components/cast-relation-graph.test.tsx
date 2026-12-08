@@ -18,8 +18,11 @@ it("renders a full-bleed constellation with clickable edge labels for Onegin", (
     />
   )
   expect(html).toContain("cast-constellation")
+  expect(html).toContain("cast-mobile-relations")
   expect(html).toContain("Кто с кем связан")
+  expect(html).toContain("Герои и связи")
   expect(html).toContain("Онегин")
   expect(html).toContain("Татьяна")
   expect(html).toContain("разговор в саду")
+  expect(html).toContain("карточки связей крупным текстом")
 })

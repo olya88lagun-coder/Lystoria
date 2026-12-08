@@ -25,7 +25,7 @@ it("shows the early gallery without future identities or duplicate detail panels
   expect(html).not.toContain("margarita-v2.jpg")
   expect(html).not.toContain("Маргарита")
   expect(html).not.toContain("cast-character-panel")
-  expect(html.match(/alt="Воланд"/g)).toHaveLength(1)
+  expect(html.match(/alt="Берлиоз"/g)).toHaveLength(1)
   expect(html).toContain('aria-controls="cast-detail-master-and-margarita"')
 })
 it("opens Margarita only at chapter nineteen with the revised portrait", () => {
@@ -59,6 +59,6 @@ it("shows Little Prince portraits as large contextual cards without future peopl
 it("selects a known character from the atlas and falls back safely for a future one", () => {
   expect(render(1, "master-and-margarita", "berlioz")).toContain('aria-label="Герой: Берлиоз"')
   const early = render(1, "master-and-margarita", "margarita")
-  expect(early).toContain('aria-label="Герой: Воланд"')
+  expect(early).toContain('aria-label="Герой: Берлиоз"')
   expect(early).not.toContain("margarita-v2.jpg")
 })

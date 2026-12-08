@@ -64,10 +64,10 @@ export function ZoomableImage({
       </button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogPortal>
-          <DialogOverlay className="bg-black/80 supports-backdrop-filter:backdrop-blur-sm" />
+          <DialogOverlay className="z-[100] bg-black/80 supports-backdrop-filter:backdrop-blur-sm" />
           <DialogPrimitive.Popup
             data-slot="dialog-content"
-            className="zoomable-image-dialog fixed top-1/2 left-1/2 z-50 w-full max-w-[min(96vw,920px)] -translate-x-1/2 -translate-y-1/2 border-0 bg-transparent p-3 outline-none"
+            className="zoomable-image-dialog fixed top-1/2 left-1/2 z-[110] w-full max-w-[min(96vw,920px)] -translate-x-1/2 -translate-y-1/2 border-0 bg-transparent p-3 outline-none"
           >
             <DialogTitle className="sr-only">{label}</DialogTitle>
             <DialogDescription className="sr-only">

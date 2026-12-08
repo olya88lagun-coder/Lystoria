@@ -77,7 +77,7 @@ export function WorkActivitiesQuiz({
         <header className="classic-studio-header">
           <p className="classic-studio-eyebrow">Практика</p>
           <h2>Задания</h2>
-          <p>Одно задание на экране — спокойно, без стены текста.</p>
+          <p>Одно задание на экране — спокойно и по делу.</p>
         </header>
 
         {education.activities.length ? (

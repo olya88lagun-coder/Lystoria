@@ -303,7 +303,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
               return (
                 <section className="crime-readings" aria-label="Подготовленные разборы">
                   <h2>Вернуться к сцене</h2>
-                  <p>Только до прочитанной главы. Выберите разбор — ниже один текст, без стены кнопок.</p>
+                  <p>Только до прочитанной главы. Выберите разбор — ниже откроется один текст.</p>
                   <div className="crime-topic-select">
                     <label htmlFor="crime-topic-picker">Сцена для разбора</label>
                     <select
