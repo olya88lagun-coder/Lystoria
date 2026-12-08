@@ -13,8 +13,14 @@ import {
   redactChapterGuides,
   redactEpisodeGuides,
 } from "@/lib/guide-redact"
+import { filterClassicEducation } from "@/lib/classic-education"
 import { getWork } from "@/lib/works"
-import { emptyUnlockedWorld, getUnlockedWorld, getWorld } from "@/lib/worlds"
+import {
+  emptyUnlockedWorld,
+  getClassicEducation,
+  getUnlockedWorld,
+  getWorld,
+} from "@/lib/worlds"
 import { redactWorldForBookmark } from "@/lib/world-redact"
 
 export type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -49,6 +55,7 @@ export function buildWorldPayload(
       dossierSummary: work?.hasWorld
         ? "Курируемый мир закрыт доступом — откройте его в каталоге или на странице планов."
         : "Тонкий слой: закладка и заметки есть, курируемого мира пока нет.",
+      education: null,
     }
   }
 
@@ -66,6 +73,14 @@ export function buildWorldPayload(
           )
         : undefined
 
+  const rawEducation = getClassicEducation(workId)
+  const lastChapterIndex = world.chapterGuides?.length
+    ? Math.max(...world.chapterGuides.map((g) => g.index))
+    : undefined
+  const education = rawEducation
+    ? filterClassicEducation(rawEducation, bookmark, { lastChapterIndex })
+    : null
+
   const dossierSummary = [
     bookmark.kind === "chapter" && bookmark.index === 0
       ? "Мир ещё закрыт — поставьте первую главу, и досье наполнится."
@@ -74,6 +89,9 @@ export function buildWorldPayload(
         : [
             `Открыто героев: ${unlocked.characters.length} из ${world.characters.length}.`,
             `Мест: ${unlocked.places.length} из ${world.places.length}.`,
+            education
+              ? `Слов в словаре: ${education.glossary.length}.`
+              : undefined,
             guide?.hint || undefined,
           ]
             .filter(Boolean)
@@ -103,5 +121,6 @@ export function buildWorldPayload(
     companionPrompts: companionPrompts(work, bookmark),
     confusionPrompts: confusionPrompts(work, bookmark),
     dossierSummary,
+    education,
   }
 }

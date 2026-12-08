@@ -1,6 +1,8 @@
 import "server-only"
 
+import type { ClassicEducation } from "@/lib/classic-education"
 import type { Bookmark, World } from "@/lib/types"
+import { eugeneOneginEducation } from "@/lib/worlds/eugene-onegin-education"
 import { oneginQuiz } from "@/lib/worlds/eugene-onegin-quiz"
 
 const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
@@ -310,4 +312,8 @@ export const eugeneOneginWorld: World = {
       unlockedAt: ch(2),
     },
   ],
+}
+
+export function getEugeneOneginEducation(): ClassicEducation {
+  return eugeneOneginEducation
 }

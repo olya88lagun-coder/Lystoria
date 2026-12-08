@@ -1,0 +1,185 @@
+import { isUnlocked } from "@/lib/bookmark"
+import type { Bookmark } from "@/lib/types"
+
+/** Gate: either a chapter/episode bookmark, or only after the novel is finished. */
+export type EducationGate =
+  | { unlockedAt: Bookmark; requiresFinished?: false }
+  | { requiresFinished: true; unlockedAt?: Bookmark }
+
+export type GlossaryEntry = EducationGate & {
+  id: string
+  term: string
+  meaning: string
+  context?: string
+  whyItMatters?: string
+}
+
+export type CreationStory = EducationGate & {
+  id: string
+  title: string
+  body: string
+}
+
+export type EraGuideCard = EducationGate & {
+  id: string
+  title: string
+  body: string
+  /** Optional place id to pin the card near an atlas location. */
+  placeId?: string
+}
+
+export type PsychPortrait = EducationGate & {
+  id: string
+  characterId: string
+  title: string
+  wants: string
+  fears: string
+  contradiction: string
+  choice: string
+}
+
+export type ClassicEssay = EducationGate & {
+  id: string
+  title: string
+  schoolQuestion: string
+  body: string
+  readerPrompt: string
+}
+
+export type StanzaLesson = EducationGate & {
+  id: string
+  title: string
+  summary: string
+  sampleStanzas: { label: string; text: string; note: string }[]
+}
+
+export type ClassicActivity = EducationGate & {
+  id: string
+  title: string
+  prompt: string
+  kind: "notice" | "compare" | "argue" | "form"
+  hint?: string
+}
+
+export type CompositionPrompt = EducationGate & {
+  id: string
+  title: string
+  schoolQuestion: string
+  scaffold: string[]
+}
+
+export type CompositionStudio = {
+  intro: string
+  prompts: CompositionPrompt[]
+}
+
+export type QuizQuestion = {
+  id: string
+  prompt: string
+  options: string[]
+  /** 0-based index into options */
+  correctIndex: number
+  why: string
+}
+
+export type ClassicQuiz = {
+  id: string
+  requiresFinished: true
+  title: string
+  intro: string
+  questions: QuizQuestion[]
+}
+
+export type ClassicEducation = {
+  glossary: GlossaryEntry[]
+  creationStory: CreationStory[]
+  eraGuide: EraGuideCard[]
+  psychPortraits: PsychPortrait[]
+  essays: ClassicEssay[]
+  stanzaLesson: StanzaLesson | null
+  activities: ClassicActivity[]
+  compositionStudio: CompositionStudio
+  quiz: ClassicQuiz | null
+}
+
+export type EducationFilterOptions = {
+  /** Explicit «прочитал целиком» / dossier status finished. */
+  finished?: boolean
+  /** Last chapter index for this work — bookmark at/after it counts as finished. */
+  lastChapterIndex?: number
+}
+
+export function isWorkFinished(
+  bookmark: Bookmark,
+  options: EducationFilterOptions = {}
+): boolean {
+  if (options.finished) return true
+  if (
+    typeof options.lastChapterIndex === "number" &&
+    bookmark.kind === "chapter" &&
+    bookmark.index >= options.lastChapterIndex
+  ) {
+    return true
+  }
+  return false
+}
+
+export function isEducationItemOpen(
+  gate: EducationGate,
+  bookmark: Bookmark,
+  options: EducationFilterOptions = {}
+): boolean {
+  const finished = isWorkFinished(bookmark, options)
+  if (gate.requiresFinished) {
+    return finished
+  }
+  if (gate.unlockedAt) {
+    return isUnlocked(gate.unlockedAt, bookmark)
+  }
+  return false
+}
+
+function filterGateList<T extends EducationGate>(
+  items: T[],
+  bookmark: Bookmark,
+  options: EducationFilterOptions
+): T[] {
+  return items.filter((item) => isEducationItemOpen(item, bookmark, options))
+}
+
+/** Client-safe education slice: only open glossary/essays/etc. Quiz omitted until finished. */
+export function filterClassicEducation(
+  education: ClassicEducation,
+  bookmark: Bookmark,
+  options: EducationFilterOptions = {}
+): ClassicEducation {
+  const finished = isWorkFinished(bookmark, options)
+  const stanza =
+    education.stanzaLesson &&
+    isEducationItemOpen(education.stanzaLesson, bookmark, options)
+      ? education.stanzaLesson
+      : null
+
+  return {
+    glossary: filterGateList(education.glossary, bookmark, options),
+    creationStory: filterGateList(education.creationStory, bookmark, options),
+    eraGuide: filterGateList(education.eraGuide, bookmark, options),
+    psychPortraits: filterGateList(
+      education.psychPortraits,
+      bookmark,
+      options
+    ),
+    essays: filterGateList(education.essays, bookmark, options),
+    stanzaLesson: stanza,
+    activities: filterGateList(education.activities, bookmark, options),
+    compositionStudio: {
+      intro: education.compositionStudio.intro,
+      prompts: filterGateList(
+        education.compositionStudio.prompts,
+        bookmark,
+        options
+      ),
+    },
+    quiz: finished ? education.quiz : null,
+  }
+}

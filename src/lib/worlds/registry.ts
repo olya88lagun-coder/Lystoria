@@ -17,7 +17,11 @@ import { janeEyreWorld } from "@/lib/worlds/jane-eyre"
 import { shutterIslandWorld } from "@/lib/worlds/shutter-island"
 import { flowersForAlgernonWorld } from "@/lib/worlds/flowers-for-algernon"
 import { stalkerWorld } from "@/lib/worlds/stalker"
-import { eugeneOneginWorld } from "@/lib/worlds/eugene-onegin"
+import {
+  eugeneOneginWorld,
+  getEugeneOneginEducation,
+} from "@/lib/worlds/eugene-onegin"
+import type { ClassicEducation } from "@/lib/classic-education"
 
 const worldsByWorkId: Record<string, World> = {
   "harry-potter-film": harryPotterFilmWorld,
@@ -37,12 +41,23 @@ const worldsByWorkId: Record<string, World> = {
   "eugene-onegin": eugeneOneginWorld,
 }
 
+const educationByWorkId: Record<string, () => ClassicEducation> = {
+  "eugene-onegin": getEugeneOneginEducation,
+}
+
 export function getWorld(workId: string): World | undefined {
   const work = getWork(workId)
   if (!work?.hasWorld) {
     return undefined
   }
   return worldsByWorkId[workId]
+}
+
+export function getClassicEducation(
+  workId: string
+): ClassicEducation | undefined {
+  const loader = educationByWorkId[workId]
+  return loader ? loader() : undefined
 }
 
 export type UnlockedWorldView = {
