@@ -39,6 +39,6 @@
 - [x] Catalog materials string for onegin; readyWorldIds only after site verify (or leave partial until ready PR)
 - [x] WORLD_ROADMAP: in progress / local ready
 - [x] npm test + build
-- [ ] PR to GitHub Lystoria
+- [x] PR to GitHub Lystoria
 
 **Note:** Public «Мир создан» (`readyWorldIds`) after health check on site — second small PR if needed.
