@@ -409,10 +409,17 @@
   gap: 2.2rem;
   align-items: center;
   padding: 2rem clamp(1.5rem, 3vw, 4rem);
-  min-height: 295px;
-  background: #142b21 center/cover no-repeat;
+  min-height: min(56.25vw, 70vh);
+  background-color: #142b21;
+  background-size: 100% 100%, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
   color: #fff0d0;
   border-bottom: 2px solid #bda16d;
+}
+.world-hero--contain {
+  background-size: 100% 100%, contain;
+  min-height: clamp(280px, 42vw, 480px);
 }
 .world-cover {
   width: 145px;
@@ -1763,10 +1770,13 @@
     display: none;
   }
   .world-hero {
-    min-height: 240px;
+    min-height: max(240px, min(56.25vw, 70vh));
     gap: 1.2rem;
     padding: 1.5rem;
-    background-position: 65% center;
+    background-position: center, center;
+  }
+  .world-hero--contain {
+    min-height: clamp(240px, 68vw, 380px);
   }
   .world-cover {
     width: 95px;

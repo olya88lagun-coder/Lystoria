@@ -22,6 +22,7 @@ import { useAccess } from "@/lib/access-context"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
 import { mediaUrl } from "@/lib/media-url"
+import { workHeroSrc } from "@/lib/work-hero"
 import { masterSections, resolveMasterSection, type MasterSection } from "@/lib/master-sections"
 import type { Work, WorkProgressStatus } from "@/lib/types"
 import type { DiscussionTarget } from "@/lib/discussion-target"
@@ -109,8 +110,10 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     if (!editing) requestAnimationFrame(() => chapterSelect.current?.focus())
   }
 
-  return <article className={`work-page master-book${isCrime ? " crime-book" : ""}`}>
-    <header className="master-hero" style={work.headerSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.65) 55%,rgba(9,30,21,.1)),url("${mediaUrl(work.headerSrc)}")` } : undefined}>
+  const heroSrc = mediaUrl(workHeroSrc(work))
+  const heroFit = work.headerSrc ? "cover" : "contain"
+  return <article className="work-page master-book">
+    <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
       <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact /></div>
         <div><Link className="master-author" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link><h1>{work.title}</h1><p className="master-meta">{copy.meta}</p><p className="master-lead">{copy.lead}</p></div>

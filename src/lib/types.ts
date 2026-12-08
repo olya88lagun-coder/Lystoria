@@ -13,7 +13,7 @@ export type Work = {
   coverTone?: string
   /** Curated cover art path, e.g. `/covers/master-and-margarita.jpg`. */
   coverSrc?: string
-  /** Wide hero illustration, e.g. `/places/<world>/header.webp`. */
+  /** Wide full-bleed hero; if omitted the page falls back to `coverSrc`. */
   headerSrc?: string
   synopsis?: string
   hasWorld?: boolean
