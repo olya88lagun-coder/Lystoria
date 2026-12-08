@@ -10,9 +10,10 @@ export const works: Work[] = [
   },
   {
     id: "eugene-onegin", kind: "book", title: "Евгений Онегин", coverSrc: "/brand/covers/eugene-onegin.webp",
+    headerSrc: "/places/eugene-onegin/header.webp",
     author: "Александр Пушкин", year: 1833, country: "Россия", genre: "Роман в стихах",
     coverTone: "from-[#18333d] via-[#46606b] to-[#b5ad8f]",
-    synopsis: "Светские привычки, деревенская жизнь и поиски близости. Роман в стихах, где голос рассказчика не менее важен, чем судьбы героев.", hasWorld: false,
+    synopsis: "Светские привычки, деревенская жизнь и поиски близости. Роман в стихах, где голос рассказчика не менее важен, чем судьбы героев.", hasWorld: true,
   },
   {
     id: "jane-eyre", kind: "book", title: "Джейн Эйр", coverSrc: "/brand/covers/jane-eyre.webp",

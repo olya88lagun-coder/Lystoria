@@ -17,6 +17,7 @@ import { janeEyreWorld } from "@/lib/worlds/jane-eyre"
 import { shutterIslandWorld } from "@/lib/worlds/shutter-island"
 import { flowersForAlgernonWorld } from "@/lib/worlds/flowers-for-algernon"
 import { stalkerWorld } from "@/lib/worlds/stalker"
+import { eugeneOneginWorld } from "@/lib/worlds/eugene-onegin"
 
 const worldsByWorkId: Record<string, World> = {
   "harry-potter-film": harryPotterFilmWorld,
@@ -33,6 +34,7 @@ const worldsByWorkId: Record<string, World> = {
   "shutter-island": shutterIslandWorld,
   "flowers-for-algernon": flowersForAlgernonWorld,
   stalker: stalkerWorld,
+  "eugene-onegin": eugeneOneginWorld,
 }
 
 export function getWorld(workId: string): World | undefined {
