@@ -298,8 +298,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
           {mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
             {structured && topics.length > 0 && (() => {
-              const activeId = reviewedTopic ?? topics[topics.length - 1]?.id
-              const topic = topics.find(t => t.id === activeId) ?? topics[topics.length - 1]
+              const activeId = reviewedTopic ?? topics[0]?.id
+              const topic = topics.find(t => t.id === activeId) ?? topics[0]
               return (
                 <section className="crime-readings" aria-label="Подготовленные разборы">
                   <p className="crime-readings-eyebrow">Разборы</p>
