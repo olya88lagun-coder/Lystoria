@@ -8,6 +8,22 @@
 .authors-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
 .author-directory-entry { display: grid; grid-template-columns: minmax(0, 1fr) 140px; align-items: center; gap: 1.5rem; padding-block: 2rem; border-bottom: 1px solid #8b775850; }
 .author-meta { font-size: .75rem; color: #c5af88; }
+.author-lifespan {
+  margin: 0 0 .35rem;
+  font: 600 clamp(1.15rem, 2vw, 1.55rem)/1.1 var(--font-display), Georgia, serif;
+  color: #e6bd7e;
+  letter-spacing: .02em;
+}
+.author-lifespan-hero {
+  margin: .85rem 0 .4rem;
+  font-size: clamp(1.5rem, 3vw, 2.15rem);
+  color: #f1c886;
+}
+.author-lifespan-bio {
+  margin: 0 0 1.1rem;
+  color: #86552e;
+  font-size: 1.15rem;
+}
 .author-directory-entry h2 { margin: .7rem 0; font: 600 clamp(1.8rem, 2.6vw, 2.5rem)/1.1 var(--font-display), Georgia, serif; }
 .author-directory-entry > div > p:not(.author-meta) { font-size: .85rem; line-height: 1.8; color: #d8cbb3; }
 .author-directory-portrait { display: block; border-radius: .6rem; }

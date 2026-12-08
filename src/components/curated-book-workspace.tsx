@@ -276,6 +276,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
                 <div>
                   <p className="master-author-card-label">Об авторе</p>
                   <Link href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>
+                  <p className="master-author-card-years" aria-label={`Годы жизни: ${author.years}`}>{author.years} · {author.country}</p>
                   <p className="master-author-card-note">Портрет и другие произведения в каталоге.</p>
                 </div>
               </div>

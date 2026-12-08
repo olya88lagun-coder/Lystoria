@@ -54,7 +54,7 @@ export function WorkCast({
     })
   }
   const graph = useMemo(
-    () => (payload?.world ? buildCastGraph(payload.world, bookmark) : null),
+    () => (payload?.world ? buildCastGraph(payload.world, bookmark, 900) : null),
     [payload, bookmark]
   )
   if (!ready)
