@@ -1,0 +1,71 @@
+{
+  "workId": "stalker",
+  "title": "Сталкер",
+  "date": "2026-12-08",
+  "source": "stalker-illustrations-for-codex_2dc8.zip",
+  "processing": "Original WebP copied without re-encoding",
+  "displayPolicy": "ST-01 before viewing; ST-02–ST-11 after full viewing; ST-12 only in post-view analysis; cover brand/covers/stalker.webp preserved",
+  "coverUntouched": "content/media/brand/covers/stalker.webp",
+  "files": [
+    {
+      "path": "content/media/places/stalker/cafe.webp",
+      "bytes": 330802,
+      "sha256": "7d5259c9b74b8da6cd800f06a2b03f233d5d3a4841f940deebec42a371c3fdd7"
+    },
+    {
+      "path": "content/media/places/stalker/flooded-ruins.webp",
+      "bytes": 482596,
+      "sha256": "7be9afe3b7c0322d039d2c1c2121946892030211598a005163111caa7b0e6bf3"
+    },
+    {
+      "path": "content/media/places/stalker/header.webp",
+      "bytes": 284908,
+      "sha256": "cfe2e0ea19fe0946513ebcafba126c34d4fd91e1fb6a55edbd829b202d8b29d9"
+    },
+    {
+      "path": "content/media/places/stalker/railway.webp",
+      "bytes": 489784,
+      "sha256": "b589699e3c81302c555a23cdc47112051b319b4f56272a81549a308fdfa25e16"
+    },
+    {
+      "path": "content/media/places/stalker/room-threshold.webp",
+      "bytes": 378232,
+      "sha256": "aa54fa8bc61357e0dd626df589c057f6b6d2295cc8f9004a5f5778455be002b8"
+    },
+    {
+      "path": "content/media/places/stalker/sand-hall.webp",
+      "bytes": 341138,
+      "sha256": "79543bac1857398c80a57cf77901e06974ed21306135c67e85111355d2717886"
+    },
+    {
+      "path": "content/media/places/stalker/tunnel.webp",
+      "bytes": 397610,
+      "sha256": "011047b787082625b4483d9d20280f9cc0621f22b8f1982068c6885792396fdc"
+    },
+    {
+      "path": "content/media/portraits/stalker/daughter.webp",
+      "bytes": 292582,
+      "sha256": "05efe96910cf375ebc808a1d347623d11b8235f991f0fbf7a73fd82643c1d8e2"
+    },
+    {
+      "path": "content/media/portraits/stalker/professor.webp",
+      "bytes": 277642,
+      "sha256": "c56fd7ee5f2791e37945b439aae59ca00e94dc43a01f345c78b45ef87ca64ee9"
+    },
+    {
+      "path": "content/media/portraits/stalker/stalker.webp",
+      "bytes": 259882,
+      "sha256": "3e12271fb25d60ea86b447bdc59b60648ce0ca6e258648938487f3b42caed815"
+    },
+    {
+      "path": "content/media/portraits/stalker/wife.webp",
+      "bytes": 290092,
+      "sha256": "dd4c7472dcb9db3035cfd537b8d62773baedabc02ddd78c26ee99c6df0e0d5d2"
+    },
+    {
+      "path": "content/media/portraits/stalker/writer.webp",
+      "bytes": 307944,
+      "sha256": "f8db710a39adf4c926729c999f6372b4c5712c0b77be8c9400b5c8af2be62ef0"
+    }
+  ]
+}

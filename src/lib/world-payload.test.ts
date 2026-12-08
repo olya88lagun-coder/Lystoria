@@ -104,7 +104,7 @@ describe("buildWorldPayload", () => {
   })
 
   it("keeps thin works without curated graphs", () => {
-    const payload = buildWorldPayload("stalker", chapter(1), {})
+    const payload = buildWorldPayload("shawshank-redemption", chapter(1), {})
     expect(payload.depth).toBe(false)
     expect(payload.world).toBeNull()
     expect(payload.dossierSummary).toMatch(/тонкий слой/i)
