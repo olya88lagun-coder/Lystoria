@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { ArrowUpRight, LockKeyhole, MapPin } from "lucide-react"
+import { ArrowUpRight, ChevronDown, LockKeyhole, MapPin } from "lucide-react"
 import { buildAtlasPins, buildAtlasRails, getPlaceContext } from "@/lib/atlas"
 import { mediaUrl } from "@/lib/media-url"
 import type { Bookmark, World } from "@/lib/types"
@@ -61,7 +61,7 @@ export function MasterAtlas({
           <span className="master-place-copy">
             <small>{world.layerLabels?.[place.layer] ?? place.layer} · {chapterLabel(place.unlockedAt)}</small>
             <span className="master-place-name">{place.name}</span>
-            <span className="master-place-open">Рассмотреть место <ArrowUpRight size={16} aria-hidden="true" /></span>
+            <span className="master-place-open">Рассмотреть место <ChevronDown size={16} aria-hidden="true" /></span>
           </span>
         </button>)}
       </div>

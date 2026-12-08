@@ -6,12 +6,24 @@ export type EducationGate =
   | { unlockedAt: Bookmark; requiresFinished?: false }
   | { requiresFinished: true; unlockedAt?: Bookmark }
 
+export type GlossaryThemeId = "society" | "byt" | "poetics" | "duel"
+
+export const GLOSSARY_THEME_LABELS: Record<GlossaryThemeId, string> = {
+  society: "Свет и люди",
+  byt: "Быт",
+  poetics: "Поэтика",
+  duel: "Дуэль и честь",
+}
+
 export type GlossaryEntry = EducationGate & {
   id: string
   term: string
   meaning: string
+  theme?: GlossaryThemeId
   context?: string
   whyItMatters?: string
+  quote?: string
+  readerPrompt?: string
 }
 
 export type CreationStory = EducationGate & {

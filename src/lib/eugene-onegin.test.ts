@@ -38,6 +38,7 @@ describe("eugene-onegin world", () => {
 
   it("opens classic education layers by chapter and quiz when finished", () => {
     expect(payload(1).education?.glossary.length).toBeGreaterThan(0)
+    expect(payload(8).education?.glossary.every((entry) => entry.theme)).toBe(true)
     expect(payload(1).education?.quiz).toBeNull()
     expect(payload(8).education?.quiz?.questions.length).toBeGreaterThanOrEqual(8)
     expect(payload(8).education?.stanzaLesson).toBeTruthy()

@@ -1,11 +1,17 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import type { ClassicEducation } from "@/lib/classic-education"
+import { useEffect, useMemo, useState } from "react"
+import {
+  GLOSSARY_THEME_LABELS,
+  type ClassicEducation,
+  type GlossaryThemeId,
+} from "@/lib/classic-education"
 import {
   filterGlossaryEntries,
   glossaryAlphabetLetters,
   glossaryInitialLetters,
+  GLOSSARY_PAGE_SIZE,
+  paginateGlossary,
 } from "@/lib/glossary-nav"
 
 type ShelfId = "words" | "form" | "meanings"
@@ -16,6 +22,8 @@ const SHELVES: { id: ShelfId; label: string }[] = [
   { id: "meanings", label: "Смыслы" },
 ]
 
+const THEME_ORDER: GlossaryThemeId[] = ["society", "byt", "poetics", "duel"]
+
 export function WorkEducationShelves({
   education,
 }: {
@@ -25,6 +33,8 @@ export function WorkEducationShelves({
   const [openId, setOpenId] = useState<string | null>(null)
   const [query, setQuery] = useState("")
   const [letter, setLetter] = useState<string | null>(null)
+  const [theme, setTheme] = useState<GlossaryThemeId | null>(null)
+  const [visibleCount, setVisibleCount] = useState(GLOSSARY_PAGE_SIZE)
 
   const counts = useMemo(
     () => ({
@@ -40,13 +50,30 @@ export function WorkEducationShelves({
     [education.glossary]
   )
 
-  const visibleGlossary = useMemo(
-    () => filterGlossaryEntries(education.glossary, { query, letter }),
-    [education.glossary, query, letter]
+  const availableThemes = useMemo(() => {
+    const present = new Set(
+      education.glossary.map((entry) => entry.theme).filter(Boolean)
+    )
+    return THEME_ORDER.filter((id) => present.has(id))
+  }, [education.glossary])
+
+  const filteredGlossary = useMemo(
+    () => filterGlossaryEntries(education.glossary, { query, letter, theme }),
+    [education.glossary, query, letter, theme]
   )
 
+  const { visible, remaining } = useMemo(
+    () => paginateGlossary(filteredGlossary, visibleCount),
+    [filteredGlossary, visibleCount]
+  )
+
+  useEffect(() => {
+    setVisibleCount(GLOSSARY_PAGE_SIZE)
+    setOpenId(null)
+  }, [query, letter, theme])
+
   return (
-    <section className="space-y-4" aria-label="Образовательные полки">
+    <section id="about-words" className="space-y-4" aria-label="Образовательные полки">
       <div>
         <p className="text-xs uppercase tracking-[0.16em] text-[#8d5e2b]">
           Классика
@@ -88,20 +115,45 @@ export function WorkEducationShelves({
             <input
               type="search"
               value={query}
-              onChange={(event) => {
-                setQuery(event.target.value)
-                setOpenId(null)
-              }}
+              onChange={(event) => setQuery(event.target.value)}
               placeholder="Боливар, хандра, фараон…"
               className="w-full rounded-[1rem] border border-[#c9b18a] bg-[#fffaf0] px-3 py-2.5 text-sm text-[#1f2a22] outline-none ring-[#8d5e2b] placeholder:text-[#9a8463] focus:ring-2"
             />
           </label>
 
-          <div
-            className="flex flex-wrap gap-1"
-            role="group"
-            aria-label="Буквы словаря"
-          >
+          {availableThemes.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Темы словаря">
+              <button
+                type="button"
+                aria-pressed={theme === null}
+                onClick={() => setTheme(null)}
+                className={
+                  theme === null
+                    ? "rounded-md bg-[#1f3a2d] px-2.5 py-1.5 text-xs font-medium text-[#f7f1e6]"
+                    : "rounded-md border border-[#c9b18a] bg-[#fffaf0] px-2.5 py-1.5 text-xs text-[#1f2a22]"
+                }
+              >
+                Все
+              </button>
+              {availableThemes.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={theme === id}
+                  onClick={() => setTheme((current) => (current === id ? null : id))}
+                  className={
+                    theme === id
+                      ? "rounded-md bg-[#1f3a2d] px-2.5 py-1.5 text-xs font-medium text-[#f7f1e6]"
+                      : "rounded-md border border-[#c9b18a] bg-[#fffaf0] px-2.5 py-1.5 text-xs text-[#1f2a22]"
+                  }
+                >
+                  {GLOSSARY_THEME_LABELS[id]}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Буквы словаря">
             {glossaryAlphabetLetters.map((item) => {
               const enabled = availableLetters.includes(item)
               const active = letter === item
@@ -114,7 +166,6 @@ export function WorkEducationShelves({
                   onClick={() => {
                     if (!enabled) return
                     setLetter((current) => (current === item ? null : item))
-                    setOpenId(null)
                   }}
                   className={
                     active
@@ -130,72 +181,100 @@ export function WorkEducationShelves({
             })}
           </div>
 
-          {visibleGlossary.length === 0 ? (
+          {visible.length === 0 ? (
             <p className="rounded-[1.2rem] border border-dashed border-[#c9b18a] bg-[#fffaf0] px-4 py-3 text-sm text-[#4a3b28]">
               Нет такого слова в открытой части словаря.
             </p>
           ) : (
-            <ul className="space-y-2">
-              {visibleGlossary.map((entry) => {
-                const open = openId === entry.id
-                return (
-                  <li key={entry.id}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenId(open ? null : entry.id)}
-                      className="w-full rounded-[1.2rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-3 text-left text-[#1f2a22] shadow-[0_1px_0_rgba(31,42,34,0.04)]"
-                    >
-                      <span className="font-[family-name:var(--font-display)] text-lg text-[#1f3a2d]">
-                        {entry.term}
-                      </span>
-                      {open ? (
-                        <span className="mt-2 block space-y-2 text-sm leading-relaxed text-[#3d3226]">
-                          <span className="block">{entry.meaning}</span>
-                          {entry.context ? (
-                            <span className="block text-[#5a4a36]">
-                              В романе: {entry.context}
-                            </span>
-                          ) : null}
-                          {entry.whyItMatters ? (
-                            <span className="block text-[#1f3a2d]">
-                              Зачем: {entry.whyItMatters}
+            <>
+              <ul className="space-y-2">
+                {visible.map((entry) => {
+                  const open = openId === entry.id
+                  return (
+                    <li key={entry.id}>
+                      <button
+                        type="button"
+                        onClick={() => setOpenId(open ? null : entry.id)}
+                        className="w-full rounded-[1.2rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-3 text-left text-[#1f2a22] shadow-[0_1px_0_rgba(31,42,34,0.04)]"
+                      >
+                        <span className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-[family-name:var(--font-display)] text-lg text-[#1f3a2d]">
+                            {entry.term}
+                          </span>
+                          {entry.unlockedAt && "label" in entry.unlockedAt ? (
+                            <span className="text-xs text-[#6a5840]">
+                              {entry.unlockedAt.label}
                             </span>
                           ) : null}
                         </span>
-                      ) : (
-                        <span className="mt-1 block text-sm text-[#5a4a36]">
-                          {entry.meaning}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                )
-              })}
-            </ul>
+                        {open ? (
+                          <span className="mt-2 block space-y-2 text-sm leading-relaxed text-[#3d3226]">
+                            <span className="block">{entry.meaning}</span>
+                            {entry.context ? (
+                              <span className="block text-[#5a4a36]">
+                                В романе: {entry.context}
+                              </span>
+                            ) : null}
+                            {entry.whyItMatters ? (
+                              <span className="block text-[#1f3a2d]">
+                                Зачем: {entry.whyItMatters}
+                              </span>
+                            ) : null}
+                            {entry.quote ? (
+                              <span className="block border-l-2 border-[#c9b18a] pl-3 italic text-[#4a3b28]">
+                                {entry.quote}
+                              </span>
+                            ) : null}
+                            {entry.readerPrompt ? (
+                              <span className="block rounded-xl border border-[#d4a05a]/50 bg-[#fff5df] px-3 py-2 text-[#1f3a2d]">
+                                {entry.readerPrompt}
+                              </span>
+                            ) : null}
+                          </span>
+                        ) : (
+                          <span className="mt-1 block text-sm text-[#5a4a36]">
+                            {entry.meaning}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+              {remaining > 0 ? (
+                <button
+                  type="button"
+                  className="master-secondary w-full border-[#c9b18a] text-[#1f2a22]"
+                  onClick={() => setVisibleCount((count) => count + GLOSSARY_PAGE_SIZE)}
+                >
+                  Показать ещё · {remaining}
+                </button>
+              ) : null}
+            </>
           )}
         </div>
       ) : null}
 
       {shelf === "form" && education.stanzaLesson ? (
-        <div className="space-y-3 rounded-[1.35rem] border border-[#8d6a45]/55 bg-[#5c4a38] px-4 py-4 text-[#f7efe2]">
-          <h4 className="font-[family-name:var(--font-display)] text-xl text-[#fff8ee]">
+        <div className="space-y-3 rounded-[1.35rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-4 text-[#1f2a22]">
+          <h4 className="font-[family-name:var(--font-display)] text-xl text-[#1f3a2d]">
             {education.stanzaLesson.title}
           </h4>
-          <p className="text-sm leading-relaxed text-[#f0e6d4]">
+          <p className="text-sm leading-relaxed text-[#3d3226]">
             {education.stanzaLesson.summary}
           </p>
           {education.stanzaLesson.sampleStanzas.map((sample) => (
             <div
               key={sample.label}
-              className="rounded-[1.1rem] border border-[#aa9066]/45 bg-[#4a3b2e] px-3 py-3"
+              className="rounded-[1.1rem] border border-[#c9b18a]/70 bg-[#fff5df] px-3 py-3"
             >
-              <p className="text-xs uppercase tracking-[0.14em] text-[#f0d7a8]">
+              <p className="text-xs uppercase tracking-[0.14em] text-[#8d5e2b]">
                 {sample.label}
               </p>
-              <pre className="mt-2 whitespace-pre-wrap font-sans text-sm text-[#fff8ee]">
+              <pre className="mt-2 whitespace-pre-wrap font-sans text-sm text-[#1f2a22]">
                 {sample.text}
               </pre>
-              <p className="mt-2 text-sm text-[#e8dcc6]">{sample.note}</p>
+              <p className="mt-2 text-sm text-[#5a4a36]">{sample.note}</p>
             </div>
           ))}
         </div>
@@ -206,34 +285,30 @@ export function WorkEducationShelves({
           {education.creationStory.map((story) => (
             <li
               key={story.id}
-              className="rounded-[1.35rem] border border-[#8d6a45]/55 bg-[#5c4a38] px-4 py-4"
+              className="rounded-[1.35rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-4"
             >
-              <p className="text-xs uppercase tracking-[0.14em] text-[#f0d7a8]">
+              <p className="text-xs uppercase tracking-[0.14em] text-[#8d5e2b]">
                 История создания
               </p>
-              <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[#fff8ee]">
+              <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[#1f3a2d]">
                 {story.title}
               </h4>
-              <p className="mt-2 text-sm leading-relaxed text-[#f0e6d4]">
-                {story.body}
-              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[#3d3226]">{story.body}</p>
             </li>
           ))}
           {education.essays.map((essay) => (
             <li
               key={essay.id}
-              className="rounded-[1.35rem] border border-[#8d6a45]/55 bg-[#5c4a38] px-4 py-4"
+              className="rounded-[1.35rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-4"
             >
-              <p className="text-xs uppercase tracking-[0.14em] text-[#f0d7a8]">
+              <p className="text-xs uppercase tracking-[0.14em] text-[#8d5e2b]">
                 Эссе · {essay.schoolQuestion}
               </p>
-              <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[#fff8ee]">
+              <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[#1f3a2d]">
                 {essay.title}
               </h4>
-              <p className="mt-2 text-sm leading-relaxed text-[#f0e6d4]">
-                {essay.body}
-              </p>
-              <p className="mt-3 rounded-[1rem] border border-[#d4a05a]/40 bg-[#3f3226] px-3 py-2 text-sm text-[#f0d7a8]">
+              <p className="mt-2 text-sm leading-relaxed text-[#3d3226]">{essay.body}</p>
+              <p className="mt-3 rounded-[1rem] border border-[#d4a05a]/50 bg-[#fff5df] px-3 py-2 text-sm text-[#1f3a2d]">
                 {essay.readerPrompt}
               </p>
             </li>

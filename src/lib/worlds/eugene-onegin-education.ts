@@ -11,6 +11,9 @@ export const eugeneOneginEducation: ClassicEducation = {
   glossary: [
   {
     id: "khandra",
+    theme: "society",
+    quote: "«Недуг, которого причину / Давно бы отыскать пора…»",
+    readerPrompt: "Это болезнь, поза или способ объяснить себе скуку?",
     term: "Хандра",
     meaning: "Тоска, скука, душевная усталость без ясной причины.",
     context: "Слово становится «визитной карточкой» Онегина в первой главе.",
@@ -19,6 +22,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "dandy",
+    theme: "society",
     term: "Денди",
     meaning: "Изысканно одетый светский мужчина, следящий за модой и манерами.",
     context: "Петербургский быт Онегина.",
@@ -27,6 +31,9 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "bolivar",
+    theme: "society",
+    quote: "«Покамест в утреннем уборе, / Надев широкий боливар…»",
+    readerPrompt: "Что эта шляпа говорит о желании Онегина быть «как принято»?",
     term: "Боливар",
     meaning: "Широкополая шляпа, модный аксессуар эпохи.",
     context: "Детали туалета Онегина.",
@@ -35,6 +42,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "breget",
+    theme: "society",
+    quote: "«Пока недремлющий брегет / Не прозвонит ему обед»",
     term: "Брегет",
     meaning: "Дорогие карманные часы известной фирмы.",
     context: "Ритуал петербургского дня.",
@@ -43,6 +52,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "cortege",
+    theme: "society",
     term: "Кортеж",
     meaning: "Торжественная процессия, свита.",
     context: "Светские выезды и театр.",
@@ -51,6 +61,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "lorgnette",
+    theme: "society",
+    quote: "Театр и лорнет: взгляд как светская игра.",
     term: "Лорнет",
     meaning: "Очки на ручке для рассматривания в театре и на балу.",
     context: "Театральные сцены.",
@@ -59,6 +71,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "pharaoh",
+    theme: "society",
+    quote: "Ночная игра «в фараон» — ещё один способ прожигать скуку.",
     term: "Фараон",
     meaning: "Азартная карточная игра.",
     context: "Ночная жизнь света.",
@@ -67,6 +81,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "childe",
+    theme: "society",
     term: "Чайлд-Гарольд",
     meaning: "Герой Байрона, тип разочарованного странника.",
     context: "Сравнение с байроническим героем.",
@@ -75,6 +90,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "anacreon",
+    theme: "poetics",
     term: "Анакреон",
     meaning: "Древнегреческий поэт лёгкой лирики.",
     context: "Круг чтения и остроумия.",
@@ -83,6 +99,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "oui",
+    theme: "society",
     term: "Oui",
     meaning: "«Да» по-французски.",
     context: "Речь образованного дворянства.",
@@ -91,6 +108,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "madame",
+    theme: "society",
     term: "Мадам",
     meaning: "Гувернантка; обращение к женщине.",
     context: "Воспитание в дворянском доме.",
@@ -99,6 +117,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "monsieur",
+    theme: "society",
     term: "Мосье",
     meaning: "Учитель-француз; обращение к мужчине.",
     context: "Детство Онегина.",
@@ -107,6 +126,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "svet",
+    theme: "society",
     term: "Свет",
     meaning: "Светское общество.",
     context: "Петербургские сцены.",
@@ -115,6 +135,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "theocrit",
+    theme: "poetics",
     term: "Теокрит",
     meaning: "Античный поэт пастушеских идиллий.",
     context: "Деревенские мотивы и учёность.",
@@ -123,6 +144,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "elegy",
+    theme: "poetics",
     term: "Элегия",
     meaning: "Лирическое стихотворение грустного раздумья.",
     context: "Поэзия Ленского.",
@@ -131,6 +153,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "eclogue",
+    theme: "poetics",
     term: "Эклога",
     meaning: "Пастушеское стихотворение-идиллия.",
     context: "Литературный язык Ленского.",
@@ -139,6 +162,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "ode",
+    theme: "poetics",
     term: "Ода",
     meaning: "Торжественное стихотворение.",
     context: "Литературный фон эпохи.",
@@ -147,6 +171,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "album",
+    theme: "byt",
     term: "Альбом",
     meaning: "Книга для стихов, рисунков и записей гостей.",
     context: "Деревенский и светский быт.",
@@ -155,6 +180,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "samovar",
+    theme: "byt",
+    quote: "«…и чай / Вечерний дружеский самовар»",
     term: "Самовар",
     meaning: "Прибор для чаепития; символ домашнего круга.",
     context: "Быт Лариных.",
@@ -163,6 +190,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "usadba",
+    theme: "byt",
+    quote: "Усадьба — и сцена, и характер деревенских глав.",
     term: "Усадьба",
     meaning: "Помещичий дом с хозяйством.",
     context: "Деревенские главы.",
@@ -171,6 +200,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "barin",
+    theme: "byt",
     term: "Барин",
     meaning: "Господин, помещик.",
     context: "Деревенский мир.",
@@ -179,6 +209,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "krepost",
+    theme: "byt",
     term: "Крепостные",
     meaning: "Зависимые крестьяне помещика.",
     context: "Фон усадебной жизни.",
@@ -187,6 +218,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "roman",
+    theme: "poetics",
+    quote: "«Ей рано нравились романы; / Они ей заменяли всё»",
     term: "Роман",
     meaning: "Любовный роман как книга, которую читают девушки.",
     context: "Круг чтения Татьяны.",
@@ -195,6 +228,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "richardson",
+    theme: "poetics",
     term: "Ричардсон",
     meaning: "Английский романист XVIII века.",
     context: "Чтение Татьяны.",
@@ -203,6 +237,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "rousseau",
+    theme: "poetics",
     term: "Руссо",
     meaning: "Философ и автор «Новой Элоизы».",
     context: "Книжный мир Татьяны.",
@@ -211,6 +246,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "grandison",
+    theme: "poetics",
     term: "Грандисон",
     meaning: "Добродетельный герой Ричардсона.",
     context: "Образцы «идеального» героя в чтении.",
@@ -219,6 +255,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "clarissa",
+    theme: "poetics",
     term: "Кларисса",
     meaning: "Героиня Ричардсона.",
     context: "Женские образцы в романах.",
@@ -227,6 +264,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "nanya",
+    theme: "byt",
+    quote: "Няня — голос домашнего мира рядом с книжным.",
     term: "Няня",
     meaning: "Забота и народная речь рядом с барышней.",
     context: "Ночные разговоры Татьяны.",
@@ -235,6 +274,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "balle",
+    theme: "society",
     term: "Бал",
     meaning: "Светское собрание с танцами.",
     context: "Петербург и именины.",
@@ -243,6 +283,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "cotillion",
+    theme: "society",
     term: "Котильон",
     meaning: "Бальный танец-игра.",
     context: "Танцевальный код света.",
@@ -251,6 +292,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "mazurka",
+    theme: "society",
     term: "Мазурка",
     meaning: "Живой бальный танец.",
     context: "Сцены танца.",
@@ -259,6 +301,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "lancier",
+    theme: "society",
     term: "Лансье",
     meaning: "Парный бальный танец.",
     context: "Бальный ритуал.",
@@ -267,6 +310,9 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "duel",
+    theme: "duel",
+    quote: "«Теперь сходитесь.» Холодно / И твёрдо, тихо, самовластно…",
+    readerPrompt: "Что сильнее толкает героев: честь, злость или невозможность остановиться?",
     term: "Дуэль",
     meaning: "Поединок по правилам чести.",
     context: "Конфликт и «как принято».",
@@ -275,6 +321,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "sekundant",
+    theme: "duel",
+    quote: "Секундант держит ритуал, когда чувства уже не удерживают.",
     term: "Секундант",
     meaning: "Посредник и свидетель на дуэли.",
     context: "Процедура поединка.",
@@ -283,6 +331,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "pistol",
+    theme: "duel",
     term: "Пистолет",
     meaning: "Оружие поединка.",
     context: "Зимняя сцена.",
@@ -291,6 +340,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "vendetta",
+    theme: "society",
     term: "Вендетта",
     meaning: "Кровная месть.",
     context: "Контекст чести и обиды.",
@@ -299,6 +349,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "kibitka",
+    theme: "byt",
     term: "Кибитка",
     meaning: "Крытая повозка.",
     context: "Дорога, переезды.",
@@ -307,6 +358,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "verst",
+    theme: "byt",
     term: "Верста",
     meaning: "Старая мера длины (около 1,07 км).",
     context: "Дорога и деревня.",
@@ -315,6 +367,9 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "kabinet",
+    theme: "byt",
+    quote: "«Стоял сей мудрый кабинет…»",
+    readerPrompt: "Что кабинет рассказывает о хозяине, когда его нет в комнате?",
     term: "Кабинет",
     meaning: "Комната для чтения и дел.",
     context: "Усадьба Онегина.",
@@ -323,6 +378,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "tome",
+    theme: "byt",
     term: "Том",
     meaning: "Отдельная книга многотомника.",
     context: "Чтение и полки.",
@@ -331,6 +387,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "epigraph",
+    theme: "poetics",
     term: "Эпиграф",
     meaning: "Цитата в начале главы.",
     context: "Композиция романа.",
@@ -339,6 +396,9 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "strofa",
+    theme: "poetics",
+    quote: "Четырнадцать строк со схемой AbAb ccdd EffE gg — «онегинская строфа».",
+    readerPrompt: "Где в выбранной строфе сюжет, а где улыбка рассказчика?",
     term: "Строфа",
     meaning: "Повторяющаяся стиховая конструкция.",
     context: "Форма романа.",
@@ -347,6 +407,8 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "iamb",
+    theme: "poetics",
+    quote: "Ямб задаёт шаг строфы так же, как этикет — шаг бала.",
     term: "Ямб",
     meaning: "Двусложный размер с ударением на втором слоге.",
     context: "Метр романа.",
@@ -355,6 +417,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "caesura",
+    theme: "poetics",
     term: "Цезура",
     meaning: "Пауза внутри стиха.",
     context: "Звучание строки.",
@@ -363,6 +426,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "enjambement",
+    theme: "poetics",
     term: "Перенос",
     meaning: "Смысл перетекает из строки в строку.",
     context: "Живость пушкинского стиха.",
@@ -371,6 +435,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "ironia",
+    theme: "poetics",
     term: "Ирония",
     meaning: "Скрытая насмешка или двойной смысл.",
     context: "Голос повествователя.",
@@ -379,6 +444,7 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "povestv",
+    theme: "poetics",
     term: "Повествователь",
     meaning: "Тот, кто ведёт рассказ и комментирует.",
     context: "Весь роман.",
@@ -387,6 +453,9 @@ export const eugeneOneginEducation: ClassicEducation = {
   },
   {
     id: "digression",
+    theme: "poetics",
+    quote: "Отступления рассказчика — часть романа, не «лишний комментарий».",
+    readerPrompt: "Где голос рассказчика спорит с героем?",
     term: "Отступление",
     meaning: "Лирическое или рассуждающее отклонение от сюжета.",
     context: "Авторские главы.",
