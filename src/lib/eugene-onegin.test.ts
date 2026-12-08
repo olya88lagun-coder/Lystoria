@@ -92,7 +92,8 @@ describe("eugene-onegin world", () => {
 
   it("locks art hashes in the manifest and preserves cover", () => {
     const manifest = JSON.parse(readFileSync("docs/art/2026-12-08-onegin-art-manifest.json", "utf8"))
-    expect(manifest.files).toHaveLength(13)
+    expect(manifest.files).toHaveLength(14)
+    expect(manifest.files.some((file: { path: string }) => file.path.endsWith("petersburg-youth.webp"))).toBe(true)
     expect(manifest.coverUntouched).toBe("content/media/brand/covers/eugene-onegin.webp")
     for (const file of manifest.files) {
       const bytes = readFileSync(file.path)

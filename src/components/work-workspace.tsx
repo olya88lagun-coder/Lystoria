@@ -165,7 +165,13 @@ function WorkWorkspaceBody({
                   onDiscuss={() => chooseTab("companion")}
                 />
               )}
-              {tab === "atlas" && <WorkAtlas work={work} bookmark={bookmark} />}
+              {tab === "atlas" && (
+                <WorkAtlas
+                  work={work}
+                  bookmark={bookmark}
+                  onDiscuss={() => chooseTab("companion")}
+                />
+              )}
               {tab === "confusion" && (
                 <WorkConfusion work={work} bookmark={bookmark} />
               )}

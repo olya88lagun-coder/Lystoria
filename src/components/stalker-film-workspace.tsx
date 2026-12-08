@@ -22,6 +22,8 @@ import {
   type StalkerFilmSection,
 } from "@/lib/stalker-workspace"
 import type { Bookmark, Work } from "@/lib/types"
+import { IllustratedPlaceCard } from "./illustrated-place-card"
+import { IllustratedCharacterCard } from "./illustrated-character-card"
 
 type Mode = "companion" | "explain" | "quiz"
 
@@ -420,23 +422,13 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                       </p>
                       <div className="film-cast-grid">
                         {world.characters.map(person => (
-                          <section key={person.id}>
-                            {person.portrait?.imageSrc && (
-                              <img
-                                className="film-character-art"
-                                src={mediaUrl(person.portrait.imageSrc)}
-                                width={768}
-                                height={1024}
-                                loading="lazy"
-                                alt={`Рисованный портрет: ${person.name}`}
-                              />
-                            )}
-                            <h3>{person.name}</h3>
-                            <p>{person.role}</p>
-                            <button className="master-text-button" onClick={() => discuss({ kind: "character", id: person.id })}>
-                              Обсудить героя
-                            </button>
-                          </section>
+                          <IllustratedCharacterCard
+                            key={person.id}
+                            name={person.name}
+                            role={person.role}
+                            imageSrc={person.portrait?.imageSrc}
+                            onDiscuss={() => discuss({ kind: "character", id: person.id })}
+                          />
                         ))}
                       </div>
                       <h3 className="film-heading">Что связывает героев</h3>
@@ -463,23 +455,13 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                       <h2>Пространства пути</h2>
                       <div className="prestige-place-grid">
                         {world.places.map(place => (
-                          <section key={place.id}>
-                            {place.imageSrc && (
-                              <img
-                                className="film-level-art"
-                                src={mediaUrl(place.imageSrc)}
-                                width={1200}
-                                height={900}
-                                loading="lazy"
-                                alt={place.name}
-                              />
-                            )}
-                            <h3>{place.name}</h3>
-                            <p>{place.note}</p>
-                            <button className="master-text-button" onClick={() => discuss({ kind: "place", id: place.id })}>
-                              Обсудить место
-                            </button>
-                          </section>
+                          <IllustratedPlaceCard
+                            key={place.id}
+                            name={place.name}
+                            note={place.note}
+                            imageSrc={place.imageSrc}
+                            onDiscuss={() => discuss({ kind: "place", id: place.id })}
+                          />
                         ))}
                       </div>
                       <h2 className="film-heading">Путь по Зоне</h2>
