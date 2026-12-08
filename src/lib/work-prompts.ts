@@ -298,7 +298,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
       .find((row) => seconds >= row.minSeconds)
     return matched?.prompts ?? DEFAULT_COMPANION
   }
-  if (work.id === "master-and-margarita" || work.id === "little-prince" || work.id === "crime-and-punishment" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon") {
+  if (work.id === "master-and-margarita" || work.id === "little-prince" || work.id === "crime-and-punishment" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") {
     const topics = getUnlockedWorld(work.id, bookmark).confusionNodes
     return topics.length ? topics.slice(-3).map(topic => topic.title) : DEFAULT_COMPANION
   }
@@ -328,7 +328,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
 }
 
 export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
-  if (work.id === "crime-and-punishment" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon") return companionPrompts(work, bookmark)
+  if (work.id === "crime-and-punishment" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") return companionPrompts(work, bookmark)
   const unlocked = getUnlockedWorld(work.id, bookmark)
   if (unlocked.confusionNodes.length > 0) {
     return unlocked.confusionNodes.slice(-3).map((node) => node.title)

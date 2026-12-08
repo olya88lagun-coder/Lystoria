@@ -1,0 +1,75 @@
+{
+  "workId": "eugene-onegin",
+  "title": "Евгений Онегин",
+  "date": "2026-12-08",
+  "processing": "Original WebP copied without re-encoding",
+  "displayPolicy": "EO header/atmosphere before reading; portraits and places unlock by chapter; cover brand/covers/eugene-onegin.webp preserved",
+  "coverUntouched": "content/media/brand/covers/eugene-onegin.webp",
+  "files": [
+    {
+      "path": "content/media/atmospheres/eugene-onegin.webp",
+      "bytes": 418852,
+      "sha256": "996500a0a66890bf022e6a44d10ee3c4df23abd9d917822454a74fcd03605cf0"
+    },
+    {
+      "path": "content/media/places/eugene-onegin/garden-path.webp",
+      "bytes": 524886,
+      "sha256": "66fe0ab41fcebb40f386df0a6bccc9bed880c5715ac117dd55024122a137c917"
+    },
+    {
+      "path": "content/media/places/eugene-onegin/header.webp",
+      "bytes": 418852,
+      "sha256": "996500a0a66890bf022e6a44d10ee3c4df23abd9d917822454a74fcd03605cf0"
+    },
+    {
+      "path": "content/media/places/eugene-onegin/larin-drawing-room.webp",
+      "bytes": 356492,
+      "sha256": "da27528e65d7b7bd949a4c39a1c8c0627be80332cfd0fb2394a237aa53ccc12d"
+    },
+    {
+      "path": "content/media/places/eugene-onegin/onegin-study.webp",
+      "bytes": 350470,
+      "sha256": "ca0c872db174d00378a6c6f4ae4e6b7f9cad9df050b877f299d98de1c50bacc5"
+    },
+    {
+      "path": "content/media/places/eugene-onegin/petersburg-hall.webp",
+      "bytes": 383002,
+      "sha256": "539f9788f4814ba13c03490def231cd2f15de6d8fd8e87e625a9c251e39df7f0"
+    },
+    {
+      "path": "content/media/places/eugene-onegin/winter-clearing.webp",
+      "bytes": 428098,
+      "sha256": "f31cd2962d5e1431f5e8191a9b8fb1346849d11f79ea1c2bf772c89a0b1769bb"
+    },
+    {
+      "path": "content/media/places/eugene-onegin/writing-desk.webp",
+      "bytes": 339356,
+      "sha256": "9f669ab4ceb79ffcfa4062922fc0793e60dfe47b0751be5bb5a4dcdd3938b763"
+    },
+    {
+      "path": "content/media/portraits/eugene-onegin/lenskii.webp",
+      "bytes": 284194,
+      "sha256": "5b7acf9bc636db38aed8ab311b1e099b16c04c262670bbcebc69cf0c84059151"
+    },
+    {
+      "path": "content/media/portraits/eugene-onegin/olga.webp",
+      "bytes": 302676,
+      "sha256": "48cd16daa0485a9a43b42b2b96e59a9d8f5b4c9e507c6647eda46045decd5b29"
+    },
+    {
+      "path": "content/media/portraits/eugene-onegin/onegin.webp",
+      "bytes": 278068,
+      "sha256": "cdecbccac700b01800a4afe4898e7b0a88252500c351b876deacb918f43a954c"
+    },
+    {
+      "path": "content/media/portraits/eugene-onegin/silhouette.webp",
+      "bytes": 278068,
+      "sha256": "cdecbccac700b01800a4afe4898e7b0a88252500c351b876deacb918f43a954c"
+    },
+    {
+      "path": "content/media/portraits/eugene-onegin/tatiana.webp",
+      "bytes": 345726,
+      "sha256": "7cd22e83d09686e5c67fa0ca29a8173029fb223f37eaf4f4d4c11bb074f2df86"
+    }
+  ]
+}
