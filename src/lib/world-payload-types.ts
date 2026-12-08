@@ -1,4 +1,5 @@
 import type { ResolvedAccess } from "@/lib/access"
+import type { ClassicEducation } from "@/lib/classic-education"
 import type {
   Bookmark,
   ChapterGuide,
@@ -33,6 +34,8 @@ export type WorldClientPayload = {
   companionPrompts: string[]
   confusionPrompts: string[]
   dossierSummary: string
+  /** Filtered classic-education package when this world has one. */
+  education: ClassicEducation | null
 }
 
 export type { Bookmark }

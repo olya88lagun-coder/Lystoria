@@ -32,8 +32,15 @@ describe("eugene-onegin world", () => {
     expect(normalizeBookmarkForWork(id, ch(8))?.label).toBe("Глава 8. Петербургский зал")
     expect(normalizeBookmarkForWork(id, ch(9))).toBeNull()
     expect(catalogEntries().find((entry) => entry.workId === id)?.level).toBe("world")
-    expect(catalogEntries().find((entry) => entry.workId === id)?.worldReadiness).toBe("partial")
+    expect(catalogEntries().find((entry) => entry.workId === id)?.worldReadiness).toBe("ready")
     expect(catalogEntries().find((entry) => entry.workId === id)?.freeMaterials).toBe(true)
+  })
+
+  it("opens classic education layers by chapter and quiz when finished", () => {
+    expect(payload(1).education?.glossary.length).toBeGreaterThan(0)
+    expect(payload(1).education?.quiz).toBeNull()
+    expect(payload(8).education?.quiz?.questions.length).toBeGreaterThanOrEqual(8)
+    expect(payload(8).education?.stanzaLesson).toBeTruthy()
   })
 
   it("keeps later places and the quiz closed until their chapters", () => {

@@ -31,6 +31,8 @@
 .master-progress-row { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; }
 .master-progress-row strong { font-size: 1rem; font-weight: 600; }
 .master-progress-row p { font-size: .75rem; line-height: 1.7; color: #d5c9af; margin-top: .3rem; max-width: 70ch; }
+.master-progress-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; flex-shrink: 0; }
+.master-education-block { margin-top: 2rem; }
 .master-secondary, .master-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: .7rem 1.1rem; border-radius: 9px; font-size: .85rem !important; line-height: 1.5; text-align: center; }
 .master-secondary { border: 1px solid #9e8254; background: transparent; color: inherit; }
 .master-secondary:hover { background: #b59c6d20; }
@@ -194,9 +196,10 @@
   .master-author { font-size: .8rem; margin-bottom: .5rem; }
   .master-meta { font-size: .75rem; line-height: 1.6; margin-top: .7rem; }
   .master-lead { margin: 1.1rem 0 0 calc(-78px - 1.1rem); font-size: .85rem; }
-  .master-progress-row { gap: 1rem; align-items: start; }
+  .master-progress-row { gap: 1rem; align-items: start; flex-wrap: wrap; }
   .master-progress-row strong { font-size: .85rem; }
-  .master-progress-row .master-secondary { flex-shrink: 0; padding-inline: .7rem; max-width: 120px; }
+  .master-progress-actions { width: 100%; }
+  .master-progress-actions .master-secondary { flex-shrink: 0; padding-inline: .7rem; }
   .master-progress-editor { align-items: stretch; }
   .master-progress-editor label { flex-basis: 100%; min-width: 0; }
   .master-tabs { justify-content: space-between; gap: .3rem; padding: .6rem 1.5rem 0; }

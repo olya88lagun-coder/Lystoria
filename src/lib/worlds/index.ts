@@ -8,6 +8,7 @@ import "server-only"
 export { getWork, works } from "@/lib/works"
 export {
   emptyUnlockedWorld,
+  getClassicEducation,
   getUnlockedWorld,
   getWorld,
   type UnlockedWorldView,
