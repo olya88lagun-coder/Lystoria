@@ -30,11 +30,13 @@ export function WorkAtlas({
   bookmark,
   onCharacter,
   onDiscuss,
+  initialPlaceId,
 }: {
   work: Work
   bookmark: Bookmark
   onCharacter?: (id: string) => void
   onDiscuss?: (id: string) => void
+  initialPlaceId?: string
 }) {
   const { ready, payload } = useWorkWorld()
   const world = payload?.world ?? null
@@ -67,7 +69,15 @@ export function WorkAtlas({
   }
 
   if (Boolean(getBookWorkspace(work.id))) {
-    return <MasterAtlas world={world} bookmark={bookmark} onCharacter={onCharacter} onDiscuss={onDiscuss} />
+    return (
+      <MasterAtlas
+        world={world}
+        bookmark={bookmark}
+        onCharacter={onCharacter}
+        onDiscuss={onDiscuss}
+        initialPlaceId={initialPlaceId}
+      />
+    )
   }
 
   const selected =

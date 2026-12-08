@@ -5,7 +5,8 @@ import { getBookWorkspace } from "@/lib/book-workspaces"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { LockKeyhole, MessageCircle } from "lucide-react"
 import { CharacterPortraitImage } from "./character-portrait"
-import { buildCastGraph } from "@/lib/cast-graph"
+import { CastRelationGraph } from "./cast-relation-graph"
+import { buildCastGraph, type CastGraphEdge } from "@/lib/cast-graph"
 import { mediaUrl } from "@/lib/media-url"
 import { BRAND_MASCOT_SRC } from "@/lib/brand"
 import type { Bookmark, Work } from "@/lib/types"
@@ -24,6 +25,7 @@ export function WorkCast({
 }) {
   const { ready, error, payload } = useWorkWorld()
   const [selectedId, setSelectedId] = useState<string | null>(initialCharacterId ?? null)
+  const [selectedEdgeId, setSelectedEdgeId] = useState<string | null>(null)
   const largeCards = Boolean(getBookWorkspace(work.id))
   const detailRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -33,11 +35,22 @@ export function WorkCast({
   }, [initialCharacterId])
   function selectCharacter(id: string) {
     setSelectedId(id)
+    setSelectedEdgeId(null)
     if (largeCards) requestAnimationFrame(() => {
       const detail = detailRef.current
       if (!detail) return
       detail.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
       detail.focus({ preventScroll: true })
+    })
+  }
+  function selectEdge(edge: CastGraphEdge) {
+    setSelectedEdgeId(edge.id)
+    setSelectedId(edge.from)
+    if (largeCards) requestAnimationFrame(() => {
+      detailRef.current?.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "start",
+      })
     })
   }
   const graph = useMemo(
@@ -67,12 +80,20 @@ export function WorkCast({
         (edge) => edge.from === selected.id || edge.to === selected.id
       )
     : []
+  const selectedEdge =
+    graph.edges.find((edge) => edge.id === selectedEdgeId) ?? null
+  const edgeFrom = selectedEdge
+    ? open.find((node) => node.id === selectedEdge.from)
+    : null
+  const edgeTo = selectedEdge
+    ? open.find((node) => node.id === selectedEdge.to)
+    : null
   return (
     <section className={largeCards ? "cast-world cast-world-gallery" : "cast-world"} aria-label="Герои и связи">
       <div className="cast-story-canvas">
         <div className="cast-caption">
           <h2>Лица этой истории</h2>
-          <p>Выбери героя — проследим его связи</p>
+          <p>Выбери героя или линию связи — откроем отношения</p>
         </div>
         {open.length ? (
           <div className="cast-focus-view">
@@ -97,6 +118,15 @@ export function WorkCast({
                 </button>
               ))}
             </div>
+            {largeCards ? (
+              <CastRelationGraph
+                graph={graph}
+                selectedId={selected?.id ?? null}
+                selectedEdgeId={selectedEdgeId}
+                onSelectNode={selectCharacter}
+                onSelectEdge={selectEdge}
+              />
+            ) : null}
             {selected && (
               <div className="cast-connections" key={selected.id} ref={detailRef} id={`cast-detail-${work.id}`} tabIndex={largeCards ? -1 : undefined} aria-label={largeCards ? `Герой: ${selected.name}` : undefined}>
                 <div className="cast-focus-person">
@@ -106,55 +136,83 @@ export function WorkCast({
                     portrait={selected.portrait}
                     size="hero"
                     alt={selected.name}
+                    zoomable
                   />
                   <h3>{selected.name}</h3>
                   <p>{selected.role}</p>
                   {largeCards && <><p className="cast-focus-description">{selected.portrait?.description}</p><button onClick={() => onDiscuss?.(selected.id)} className="copper-button cast-focus-discuss">Обсудить с лисом <MessageCircle size={18} aria-hidden="true" /></button></>}
                   <span>Связи, открытые к твоей закладке</span>
                 </div>
-                <ul
-                  className="cast-connection-cards"
-                  aria-label={"Связи: " + selected.name}
-                >
-                  {edges.map((edge) => {
-                    const from = open.find((n) => n.id === edge.from)
-                    const to = open.find((n) => n.id === edge.to)
-                    const other = edge.from === selected.id ? to : from
-                    if (!from || !to || !other) return null
-                    return (
-                      <li key={edge.id}>
-                        <button
-                          onClick={() => selectCharacter(other.id)}
-                          aria-label={"Посмотреть связи: " + other.name}
-                        >
-                          <CharacterPortraitImage
-                            id={"relation-" + edge.id}
-                            unlocked
-                            portrait={other.portrait}
-                            size="md"
-                            alt=""
-                          />
-                          <span>
-                            <strong>
-                              {from.name} <span aria-hidden="true">→</span>{" "}
-                              {to.name}
-                            </strong>
-                            <span className="cast-connection-description">
-                              {edge.relation}
-                            </span>
-                            <small>Посмотреть связи</small>
-                          </span>
+                <div className="cast-connection-panel">
+                  {selectedEdge && edgeFrom && edgeTo ? (
+                    <article className="cast-edge-detail" aria-live="polite">
+                      <p className="story-eyebrow">Связь</p>
+                      <h4>
+                        {edgeFrom.name} <span aria-hidden="true">·</span> {edgeTo.name}
+                      </h4>
+                      <p className="cast-connection-description">{selectedEdge.relation}</p>
+                      <div className="cast-edge-actions">
+                        <button type="button" className="master-secondary" onClick={() => selectCharacter(edgeFrom.id)}>
+                          К {edgeFrom.shortLabel}
                         </button>
+                        <button type="button" className="master-secondary" onClick={() => selectCharacter(edgeTo.id)}>
+                          К {edgeTo.shortLabel}
+                        </button>
+                        <button type="button" className="copper-button" onClick={() => onDiscuss?.(edgeFrom.id)}>
+                          Обсудить связь <MessageCircle size={16} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </article>
+                  ) : null}
+                  <ul
+                    className="cast-connection-cards"
+                    aria-label={"Связи: " + selected.name}
+                  >
+                    {edges.map((edge) => {
+                      const from = open.find((n) => n.id === edge.from)
+                      const to = open.find((n) => n.id === edge.to)
+                      const other = edge.from === selected.id ? to : from
+                      if (!from || !to || !other) return null
+                      return (
+                        <li key={edge.id}>
+                          <button
+                            onClick={() => (largeCards ? selectEdge(edge) : selectCharacter(other.id))}
+                            aria-pressed={selectedEdgeId === edge.id}
+                            aria-label={
+                              largeCards
+                                ? `Открыть связь: ${from.name} и ${to.name}`
+                                : "Посмотреть связи: " + other.name
+                            }
+                          >
+                            <CharacterPortraitImage
+                              id={"relation-" + edge.id}
+                              unlocked
+                              portrait={other.portrait}
+                              size="md"
+                              alt=""
+                            />
+                            <span>
+                              <strong>
+                                {from.name} <span aria-hidden="true">→</span>{" "}
+                                {to.name}
+                              </strong>
+                              <span className="cast-connection-description">
+                                {edge.relation}
+                              </span>
+                              <small>{largeCards ? "Открыть связь" : "Посмотреть связи"}</small>
+                            </span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                    {!edges.length && (
+                      <li className="cast-no-connections">
+                        Связи этого героя ещё не открыты. Они появятся по мере
+                        чтения.
                       </li>
-                    )
-                  })}
-                  {!edges.length && (
-                    <li className="cast-no-connections">
-                      Связи этого героя ещё не открыты. Они появятся по мере
-                      чтения.
-                    </li>
-                  )}
-                </ul>
+                    )}
+                  </ul>
+                </div>
               </div>
             )}
           </div>

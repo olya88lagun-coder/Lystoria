@@ -933,4 +933,169 @@ export const eugeneOneginEducation: ClassicEducation = {
       },
     ],
   },
+  motiveScenes: [
+    {
+      id: "motive-letter",
+      sceneLabel: "Письмо",
+      title: "Зачем Татьяна пишет?",
+      prompt: "Что сильнее всего двигает её в ночной сцене письма?",
+      quote: "Ночь, стол, смелость — и риск сделать чувство словами.",
+      unlockedAt: ch(3),
+      motives: [
+        {
+          id: "letter-truth",
+          label: "Нужна правда чувства",
+          hint: "Молчание для неё хуже возможного отказа.",
+        },
+        {
+          id: "letter-book",
+          label: "Книжный образец любви",
+          hint: "Романы научили, как «должно» признаваться.",
+        },
+        {
+          id: "letter-isolation",
+          label: "Одиночество в доме",
+          hint: "Некому иначе услышать её внутренний голос.",
+        },
+        {
+          id: "letter-fate",
+          label: "Вера в судьбу",
+          hint: "Она отдаёт решение «высшему» порядку, а не расчёту.",
+        },
+      ],
+    },
+    {
+      id: "motive-refusal",
+      sceneLabel: "Отказ",
+      title: "Почему Онегин так отвечает в саду?",
+      prompt: "Какая гипотеза лучше объясняет его прямоту?",
+      unlockedAt: ch(4),
+      motives: [
+        {
+          id: "refuse-freedom",
+          label: "Сохранить свободу",
+          hint: "Брак и чужие ожидания кажутся клеткой.",
+        },
+        {
+          id: "refuse-honest",
+          label: "Честность без чуткости",
+          hint: "Он говорит «правду», не слыша, как она ранит.",
+        },
+        {
+          id: "refuse-boredom",
+          label: "Страх повторить скуку",
+          hint: "Он уже устал от ролей и не верит в новое чувство.",
+        },
+        {
+          id: "refuse-mentor",
+          label: "Поза наставника",
+          hint: "Ему удобнее учить, чем рискнуть ответить взаимностью.",
+        },
+      ],
+    },
+    {
+      id: "motive-duel",
+      sceneLabel: "Дуэль",
+      title: "Что толкает к зимней встрече?",
+      prompt: "Где кончается шутка и начинается кодекс?",
+      unlockedAt: ch(6),
+      motives: [
+        {
+          id: "duel-pride",
+          label: "Уязвлённая честь",
+          hint: "Публичная обида не отпускает Ленского.",
+        },
+        {
+          id: "duel-inertia",
+          label: "Инерция правил",
+          hint: "Проще идти по ритуалу, чем передумать под взглядом света.",
+        },
+        {
+          id: "duel-onegin-vanity",
+          label: "Суетность Онегина",
+          hint: "Ему важнее не выглядеть смешным, чем остановить беду.",
+        },
+        {
+          id: "duel-misread",
+          label: "Непрочитанная дружба",
+          hint: "Они плохо слышат друг друга в момент выбора.",
+        },
+      ],
+    },
+    {
+      id: "motive-finale",
+      sceneLabel: "Финал",
+      title: "Почему финальный ответ такой?",
+      prompt: "Что важнее в поздней петербургской встрече?",
+      unlockedAt: ch(8),
+      motives: [
+        {
+          id: "finale-duty",
+          label: "Долг и данное слово",
+          hint: "Она держит выбранную жизнь, даже когда сердце дрогнуло.",
+        },
+        {
+          id: "finale-growth",
+          label: "Другая Татьяна",
+          hint: "Опыт изменил её: это не месть и не каприз.",
+        },
+        {
+          id: "finale-onegin-late",
+          label: "Онегин опоздал к себе",
+          hint: "Он научился чувствовать слишком поздно для этой истории.",
+        },
+        {
+          id: "finale-open",
+          label: "Пушкин оставляет щель",
+          hint: "Финал держит напряжение, а не выдаёт медаль.",
+        },
+      ],
+    },
+  ],
+  creationTimeline: [
+    {
+      id: "tl-1823",
+      year: "1823",
+      title: "Начало в Кишинёве",
+      body: "Пушкин начинает роман в ссылке: рождается голос повествователя и фигура светского героя.",
+      unlockedAt: ch(1),
+    },
+    {
+      id: "tl-1825",
+      year: "1825",
+      title: "Первая глава в печати",
+      body: "Читатели встречают Онегина по главам — как сериал эпохи, а не как закрытую книгу.",
+      unlockedAt: ch(1),
+    },
+    {
+      id: "tl-1826-28",
+      year: "1826–1828",
+      title: "Деревня, письмо, сад",
+      body: "Растут главы о Лариных: письмо, отказ, деревенский круг. Роман набирает тепло и горечь.",
+      unlockedAt: ch(3),
+    },
+    {
+      id: "tl-1830",
+      year: "1830",
+      title: "Болдинская осень",
+      body: "Интенсивная работа: сюжет уплотняется, звучит зрелый итог пути героев.",
+      unlockedAt: ch(6),
+    },
+    {
+      id: "tl-1831",
+      year: "1831",
+      title: "Роман собран",
+      body: "Пушкин завершает целое. Главы, писавшиеся годами, складываются в одну судьбу.",
+      unlockedAt: ch(8),
+    },
+  ],
+  heroRoute: [
+    { id: "route-petersburg", label: "Петербург", placeId: "petersburg-youth", unlockedAt: ch(1) },
+    { id: "route-village", label: "Деревня", placeId: "larin-drawing-room", unlockedAt: ch(2) },
+    { id: "route-letter", label: "Письмо", placeId: "writing-desk", unlockedAt: ch(3) },
+    { id: "route-garden", label: "Сад", placeId: "garden-path", unlockedAt: ch(4) },
+    { id: "route-duel", label: "Зима", placeId: "winter-clearing", unlockedAt: ch(6) },
+    { id: "route-study", label: "Кабинет", placeId: "onegin-study", unlockedAt: ch(7) },
+    { id: "route-return", label: "Снова Петербург", placeId: "petersburg-hall", unlockedAt: ch(8) },
+  ],
 }

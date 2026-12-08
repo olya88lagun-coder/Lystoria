@@ -13,6 +13,8 @@ import {
   GLOSSARY_PAGE_SIZE,
   paginateGlossary,
 } from "@/lib/glossary-nav"
+import { WorkMotiveCards } from "./work-motive-cards"
+import { WorkCreationPath } from "./work-creation-path"
 
 type ShelfId = "words" | "form" | "meanings"
 
@@ -26,8 +28,12 @@ const THEME_ORDER: GlossaryThemeId[] = ["society", "byt", "poetics", "duel"]
 
 export function WorkEducationShelves({
   education,
+  onSaveThought,
+  onOpenPlace,
 }: {
   education: ClassicEducation
+  onSaveThought?: (text: string) => void
+  onOpenPlace?: (placeId: string) => void
 }) {
   const [shelf, setShelf] = useState<ShelfId>("words")
   const [openId, setOpenId] = useState<string | null>(null)
@@ -40,7 +46,11 @@ export function WorkEducationShelves({
     () => ({
       words: education.glossary.length,
       form: education.stanzaLesson ? 1 : 0,
-      meanings: education.creationStory.length + education.essays.length,
+      meanings:
+        education.creationStory.length +
+        education.essays.length +
+        (education.motiveScenes?.length ?? 0) +
+        (education.creationTimeline?.length ? 1 : 0),
     }),
     [education]
   )
@@ -281,39 +291,51 @@ export function WorkEducationShelves({
       ) : null}
 
       {shelf === "meanings" ? (
-        <ul className="space-y-3">
-          {education.creationStory.map((story) => (
-            <li
-              key={story.id}
-              className="rounded-[1.35rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-4"
-            >
-              <p className="text-xs uppercase tracking-[0.14em] text-[#8d5e2b]">
-                История создания
-              </p>
-              <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[#1f3a2d]">
-                {story.title}
-              </h4>
-              <p className="mt-2 text-sm leading-relaxed text-[#3d3226]">{story.body}</p>
-            </li>
-          ))}
-          {education.essays.map((essay) => (
-            <li
-              key={essay.id}
-              className="rounded-[1.35rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-4"
-            >
-              <p className="text-xs uppercase tracking-[0.14em] text-[#8d5e2b]">
-                Эссе · {essay.schoolQuestion}
-              </p>
-              <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[#1f3a2d]">
-                {essay.title}
-              </h4>
-              <p className="mt-2 text-sm leading-relaxed text-[#3d3226]">{essay.body}</p>
-              <p className="mt-3 rounded-[1rem] border border-[#d4a05a]/50 bg-[#fff5df] px-3 py-2 text-sm text-[#1f3a2d]">
-                {essay.readerPrompt}
-              </p>
-            </li>
-          ))}
-        </ul>
+        <div className="space-y-4">
+          {education.creationTimeline?.length || education.heroRoute?.length ? (
+            <WorkCreationPath
+              timeline={education.creationTimeline ?? []}
+              route={education.heroRoute ?? []}
+              onOpenPlace={onOpenPlace}
+            />
+          ) : null}
+          {education.motiveScenes?.length ? (
+            <WorkMotiveCards scenes={education.motiveScenes} onSaveThought={onSaveThought} />
+          ) : null}
+          <ul className="space-y-3">
+            {education.creationStory.map((story) => (
+              <li
+                key={story.id}
+                className="rounded-[1.35rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-4"
+              >
+                <p className="text-xs uppercase tracking-[0.14em] text-[#8d5e2b]">
+                  История создания
+                </p>
+                <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[#1f3a2d]">
+                  {story.title}
+                </h4>
+                <p className="mt-2 text-sm leading-relaxed text-[#3d3226]">{story.body}</p>
+              </li>
+            ))}
+            {education.essays.map((essay) => (
+              <li
+                key={essay.id}
+                className="rounded-[1.35rem] border border-[#c9b18a] bg-[#fffaf0] px-4 py-4"
+              >
+                <p className="text-xs uppercase tracking-[0.14em] text-[#8d5e2b]">
+                  Эссе · {essay.schoolQuestion}
+                </p>
+                <h4 className="mt-1 font-[family-name:var(--font-display)] text-xl text-[#1f3a2d]">
+                  {essay.title}
+                </h4>
+                <p className="mt-2 text-sm leading-relaxed text-[#3d3226]">{essay.body}</p>
+                <p className="mt-3 rounded-[1rem] border border-[#d4a05a]/50 bg-[#fff5df] px-3 py-2 text-sm text-[#1f3a2d]">
+                  {essay.readerPrompt}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </section>
   )

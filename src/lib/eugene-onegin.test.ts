@@ -42,6 +42,11 @@ describe("eugene-onegin world", () => {
     expect(payload(1).education?.quiz).toBeNull()
     expect(payload(8).education?.quiz?.questions.length).toBeGreaterThanOrEqual(8)
     expect(payload(8).education?.stanzaLesson).toBeTruthy()
+    expect(payload(3).education?.motiveScenes?.map((scene) => scene.id)).toContain("motive-letter")
+    expect(payload(3).education?.motiveScenes?.map((scene) => scene.id)).not.toContain("motive-duel")
+    expect(payload(8).education?.motiveScenes).toHaveLength(4)
+    expect(payload(1).education?.creationTimeline?.length).toBeGreaterThan(0)
+    expect(payload(8).education?.heroRoute?.at(-1)?.placeId).toBe("petersburg-hall")
   })
 
   it("keeps later places and the quiz closed until their chapters", () => {

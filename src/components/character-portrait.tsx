@@ -9,6 +9,7 @@ import type { CharacterPortrait } from "@/lib/types"
 import { mediaUrl } from "@/lib/media-url"
 import { DEFAULT_SILHOUETTE_SRC } from "@/lib/world-assets"
 import { cn } from "@/lib/utils"
+import { ZoomableImage } from "./zoomable-image"
 
 type PortraitVisualProps = {
   id: string
@@ -23,6 +24,8 @@ type PortraitVisualProps = {
   className?: string
   size?: "sm" | "md" | "lg" | "hero"
   alt?: string
+  /** Open lightbox on click. Do not use inside another button. */
+  zoomable?: boolean
 }
 
 const sizeClass = {
@@ -41,25 +44,39 @@ export function CharacterPortraitImage({
   className,
   size = "md",
   alt = "",
+  zoomable = false,
 }: PortraitVisualProps & { alt?: string }) {
   const src =
     mediaUrl(
       unlocked && portrait?.imageSrc ? portrait.imageSrc : silhouetteSrc
     ) ?? silhouetteSrc
+  const imgClassName = cn(
+    "object-cover",
+    size === "hero" ? "rounded-2xl" : "rounded-full",
+    sizeClass[size],
+    active && "ring-2 ring-[#d4a05a] ring-offset-2 ring-offset-[#07140f]",
+    !unlocked && "opacity-80 saturate-50",
+    className
+  )
+
+  if (zoomable && unlocked && portrait?.imageSrc) {
+    return (
+      <ZoomableImage
+        src={src}
+        alt={alt}
+        caption={alt || undefined}
+        imgClassName={imgClassName}
+        className={cn("zoomable-portrait", sizeClass[size])}
+      />
+    )
+  }
 
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={unlocked ? alt : ""}
-      className={cn(
-        "object-cover",
-        size === "hero" ? "rounded-2xl" : "rounded-full",
-        sizeClass[size],
-        active && "ring-2 ring-[#d4a05a] ring-offset-2 ring-offset-[#07140f]",
-        !unlocked && "opacity-80 saturate-50",
-        className
-      )}
+      className={imgClassName}
       decoding="async"
       loading="lazy"
       draggable={false}

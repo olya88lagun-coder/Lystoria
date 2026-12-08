@@ -3,9 +3,26 @@ import { authors, authorBooks, type Author } from "@/lib/authors"
 import { BooksNavigation } from "./books-navigation"
 import { BookCover } from "./book-cover"
 import { mediaUrl } from "@/lib/media-url"
+import { ZoomableImage } from "./zoomable-image"
 
-function AuthorPortrait({ author, eager = false }: { author: Author; eager?: boolean }) {
-  return <img src={mediaUrl(`/brand/authors/${author.id}.webp`)} width={640} height={800} alt={`Рисованный портрет: ${author.name}`} loading={eager ? "eager" : "lazy"} decoding="async" className="author-portrait" />
+function AuthorPortrait({ author, eager = false, zoomable = false }: { author: Author; eager?: boolean; zoomable?: boolean }) {
+  const src = mediaUrl(`/brand/authors/${author.id}.webp`) ?? `/api/media/brand/authors/${author.id}.webp`
+  const alt = `Рисованный портрет: ${author.name}`
+  if (zoomable) {
+    return (
+      <ZoomableImage
+        src={src}
+        alt={alt}
+        caption={author.name}
+        width={640}
+        height={800}
+        loading={eager ? "eager" : "lazy"}
+        imgClassName="author-portrait"
+        className="author-portrait-zoom"
+      />
+    )
+  }
+  return <img src={src} width={640} height={800} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" className="author-portrait" />
 }
 
 function AuthorBreadcrumb({ name }: { name?: string }) {
@@ -49,11 +66,11 @@ export function AuthorProfile({ author }: { author: Author }) {
       <p className="author-meta">{author.years} · {author.country}</p>
       <p className="author-profile-lead">{author.introduction}</p>
       </div>
-      <figure><AuthorPortrait author={author} eager /><figcaption>Художественный портрет Листории</figcaption></figure>
+      <figure><AuthorPortrait author={author} eager zoomable /><figcaption>Художественный портрет Листории · нажмите, чтобы увеличить</figcaption></figure>
     </header>
     <BooksNavigation active="authors" />
     <div className="author-reading paper-surface">
-      <section aria-labelledby="author-bio-title"><p className="story-kicker">Человек за страницами</p><h2 id="author-bio-title">Краткая биография</h2>{author.biography.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</section>
+      <section aria-labelledby="author-bio-title"><p className="story-kicker">Человек за страницами</p><h2 id="author-bio-title">Биография</h2>{author.biography.map(paragraph => <p key={paragraph.slice(0, 48)}>{paragraph}</p>)}</section>
       <section aria-labelledby="author-style-title"><h2 id="author-style-title">На что обратить внимание при чтении</h2><ul>{author.readingNotes.map(note => <li key={note}>{note}</li>)}</ul><p className="author-editorial-note">Наблюдения редакции Листории — ориентиры для собственного чтения.</p></section>
       <details className="author-sources"><summary>Источники биографии</summary><ul>{author.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul></details>
     </div>
