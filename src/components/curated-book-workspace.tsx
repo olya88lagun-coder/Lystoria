@@ -174,7 +174,13 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
       <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact zoomable /></div>
-        <div><Link className="master-author" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link><h1>{work.title}</h1><p className="master-meta">{copy.meta}</p><p className="master-lead">{copy.lead}</p></div>
+        <div>
+          <Link className="master-author" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>
+          <p className="master-hero-lifespan" aria-label={`Годы жизни: ${author.years}`}>{author.years}</p>
+          <h1>{work.title}</h1>
+          <p className="master-meta">{copy.meta}</p>
+          <p className="master-lead">{copy.lead}</p>
+        </div>
       </div>
     </header>
     <section className="master-progress" aria-label="Мой прогресс">
@@ -291,7 +297,36 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           <div className="master-subnav" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button>{check && <button aria-pressed={mode === "quiz"} onClick={() => { setMode("quiz"); setSection("discuss") }}>Проверить понимание</button>}</div>
           {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
           {mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
-            {structured && topics.length > 0 && <section className="crime-readings" aria-label="Подготовленные разборы"><h2>Вернуться к сцене</h2><p>Только до прочитанной главы. События и возможные трактовки отмечены в самом разборе.</p><div className="crime-topic-buttons">{topics.map(topic => <button className="master-secondary" key={topic.id} aria-pressed={(reviewedTopic ?? topics[topics.length - 1]?.id) === topic.id} onClick={() => setReviewedTopic(topic.id)}>{topic.title}</button>)}</div>{(() => { const topic = topics.find(t => t.id === reviewedTopic) ?? topics[topics.length - 1]; return topic ? <article className="crime-reading" aria-live="polite"><p className="story-eyebrow">Подготовленный разбор · {topic.unlockedAt.label}</p><h3>{topic.title}</h3><p>{topic.summary}</p><p><em>{topic.discussionQuestion}</em></p></article> : null })()}</section>}
+            {structured && topics.length > 0 && (() => {
+              const activeId = reviewedTopic ?? topics[topics.length - 1]?.id
+              const topic = topics.find(t => t.id === activeId) ?? topics[topics.length - 1]
+              return (
+                <section className="crime-readings" aria-label="Подготовленные разборы">
+                  <h2>Вернуться к сцене</h2>
+                  <p>Только до прочитанной главы. Выберите разбор — ниже один текст, без стены кнопок.</p>
+                  <div className="crime-topic-select">
+                    <label htmlFor="crime-topic-picker">Сцена для разбора</label>
+                    <select
+                      id="crime-topic-picker"
+                      value={activeId}
+                      onChange={event => setReviewedTopic(event.target.value)}
+                    >
+                      {topics.map(item => (
+                        <option key={item.id} value={item.id}>{item.title}</option>
+                      ))}
+                    </select>
+                  </div>
+                  {topic ? (
+                    <article className="crime-reading" aria-live="polite">
+                      <p className="story-eyebrow">Подготовленный разбор · {topic.unlockedAt.label}</p>
+                      <h3>{topic.title}</h3>
+                      <p>{topic.summary}</p>
+                      <p><em>{topic.discussionQuestion}</em></p>
+                    </article>
+                  ) : null}
+                </section>
+              )
+            })()}
             {education ? <WorkActivitiesQuiz education={education} /> : null}
             <WorkConfusion work={work} bookmark={bookmark} />
           </>}
