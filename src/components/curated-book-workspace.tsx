@@ -302,10 +302,11 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
               const topic = topics.find(t => t.id === activeId) ?? topics[topics.length - 1]
               return (
                 <section className="crime-readings" aria-label="Подготовленные разборы">
-                  <h2>Вернуться к сцене</h2>
-                  <p>Только до прочитанной главы. Выберите разбор — ниже откроется один текст.</p>
+                  <p className="crime-readings-eyebrow">Разборы</p>
+                  <h2>Сцена в фокусе</h2>
+                  <p>Только до вашей закладки. Выберите сцену — ниже один спокойный текст.</p>
                   <div className="crime-topic-select">
-                    <label htmlFor="crime-topic-picker">Сцена для разбора</label>
+                    <label htmlFor="crime-topic-picker">Сцена</label>
                     <select
                       id="crime-topic-picker"
                       value={activeId}
@@ -318,10 +319,10 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
                   </div>
                   {topic ? (
                     <article className="crime-reading" aria-live="polite">
-                      <p className="story-eyebrow">Подготовленный разбор · {topic.unlockedAt.label}</p>
+                      <p className="story-eyebrow">{topic.unlockedAt.label}</p>
                       <h3>{topic.title}</h3>
                       <p>{topic.summary}</p>
-                      <p><em>{topic.discussionQuestion}</em></p>
+                      <p className="crime-reading-question"><em>{topic.discussionQuestion}</em></p>
                     </article>
                   ) : null}
                 </section>
