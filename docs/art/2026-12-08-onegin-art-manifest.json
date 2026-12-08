@@ -37,6 +37,11 @@
       "sha256": "539f9788f4814ba13c03490def231cd2f15de6d8fd8e87e625a9c251e39df7f0"
     },
     {
+      "path": "content/media/places/eugene-onegin/petersburg-youth.webp",
+      "bytes": 136692,
+      "sha256": "35f9d560461f52dbaa144f41df32ba144936accd80d2dea9415ccfc2e531d430"
+    },
+    {
       "path": "content/media/places/eugene-onegin/winter-clearing.webp",
       "bytes": 428098,
       "sha256": "f31cd2962d5e1431f5e8191a9b8fb1346849d11f79ea1c2bf772c89a0b1769bb"
