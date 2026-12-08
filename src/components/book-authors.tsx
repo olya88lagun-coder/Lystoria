@@ -44,7 +44,9 @@ export function AuthorsDirectory() {
     <p className="authors-count">Писателей в каталоге: {authors.length} · По алфавиту фамилий</p>
     <div className="authors-grid">{authors.map(author => {
       return <article className="author-directory-entry" key={author.id}>
-        <div><p className="author-meta">{author.years} · {author.country}</p>
+        <div>
+          <p className="author-lifespan" aria-label={`Годы жизни: ${author.years}`}>{author.years}</p>
+          <p className="author-meta">{author.country}</p>
           <h2><Link href={`/catalog/books/authors/${author.id}`}>{author.name}</Link></h2>
           <p>{author.introduction}</p>
           <Link href={`/catalog/books/authors/${author.id}`} className="author-read-link" aria-label={`Об авторе: ${author.name}`}>Биография и книги <span aria-hidden="true">↗</span></Link>
@@ -63,14 +65,20 @@ export function AuthorProfile({ author }: { author: Author }) {
       <div>
       <p className="story-eyebrow">Автор в Листории</p>
       <h1>{author.name}</h1>
-      <p className="author-meta">{author.years} · {author.country}</p>
+      <p className="author-lifespan author-lifespan-hero" aria-label={`Годы жизни: ${author.years}`}>{author.years}</p>
+      <p className="author-meta">{author.country}</p>
       <p className="author-profile-lead">{author.introduction}</p>
       </div>
       <figure><AuthorPortrait author={author} eager zoomable /><figcaption>Художественный портрет Листории · нажмите, чтобы увеличить</figcaption></figure>
     </header>
     <BooksNavigation active="authors" />
     <div className="author-reading paper-surface">
-      <section aria-labelledby="author-bio-title"><p className="story-kicker">Человек за страницами</p><h2 id="author-bio-title">Биография</h2>{author.biography.map(paragraph => <p key={paragraph.slice(0, 48)}>{paragraph}</p>)}</section>
+      <section aria-labelledby="author-bio-title">
+        <p className="story-kicker">Человек за страницами</p>
+        <h2 id="author-bio-title">Биография</h2>
+        <p className="author-lifespan author-lifespan-bio">{author.years} · {author.country}</p>
+        {author.biography.map(paragraph => <p key={paragraph.slice(0, 48)}>{paragraph}</p>)}
+      </section>
       <section aria-labelledby="author-style-title"><h2 id="author-style-title">На что обратить внимание при чтении</h2><ul>{author.readingNotes.map(note => <li key={note}>{note}</li>)}</ul><p className="author-editorial-note">Наблюдения редакции Листории — ориентиры для собственного чтения.</p></section>
       <details className="author-sources"><summary>Источники биографии</summary><ul>{author.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul></details>
     </div>
