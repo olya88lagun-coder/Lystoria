@@ -32,6 +32,7 @@ export const masterAndMargaritaWorld: World = {
   layerLabels: {
     moscow: "Москва",
     pilate: "Ершалаим",
+    between: "Между мирами",
   },
   chapterGuides: [
     {
@@ -191,8 +192,13 @@ export const masterAndMargaritaWorld: World = {
     },
     {
       index: 32,
-      label: "Глава 32. Прощание и вечный приют",
+      label: "Глава 32. Прощение и вечный приют",
       hint: "Финал двух планов: покой, прощение и вечный приют.",
+    },
+    {
+      index: 33,
+      label: "Эпилог",
+      hint: "После московских событий остаются разные объяснения и память Ивана. Сопоставьте их с последней главой, не сводя сон к готовому ответу.",
     },
   ],
   characters: [
@@ -626,6 +632,18 @@ export const masterAndMargaritaWorld: World = {
       label: "Пилат пытается поправить судьбу Иуды",
       axis: "pilate",
       unlockedAt: ch(25),
+    },
+    {
+      id: "light-and-peace", label: "Левий Матвей передаёт просьбу о Мастере",
+      axis: "between", unlockedAt: ch(29),
+    },
+    {
+      id: "pilate-freedom", label: "История Пилата получает завершение",
+      axis: "between", unlockedAt: ch(32),
+    },
+    {
+      id: "ivan-memory", label: "Иван возвращается к пережитому в сновидении",
+      axis: "moscow", unlockedAt: ch(33),
     },
   ],
   confusionNodes: [

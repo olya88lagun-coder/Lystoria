@@ -1,3 +1,4 @@
+import { masterEducation, schoolStudies } from "./school-literature"
 import "server-only"
 
 import { isUnlocked } from "@/lib/bookmark"
@@ -43,6 +44,7 @@ const worldsByWorkId: Record<string, World> = {
 
 const educationByWorkId: Record<string, () => ClassicEducation> = {
   "eugene-onegin": getEugeneOneginEducation,
+  "master-and-margarita": () => masterEducation,
 }
 
 export function getWorld(workId: string): World | undefined {
@@ -57,7 +59,7 @@ export function getClassicEducation(
   workId: string
 ): ClassicEducation | undefined {
   const loader = educationByWorkId[workId]
-  return loader ? loader() : undefined
+  return loader ? { ...loader(), study: schoolStudies[workId] } : undefined
 }
 
 export type UnlockedWorldView = {

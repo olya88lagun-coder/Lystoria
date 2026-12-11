@@ -1,3 +1,4 @@
+import type { LiteraryStudy } from "./literary-study"
 import { isUnlocked } from "@/lib/bookmark"
 import type { Bookmark } from "@/lib/types"
 
@@ -143,6 +144,7 @@ export type HeroRouteStop = EducationGate & {
 }
 
 export type ClassicEducation = {
+  study?: LiteraryStudy
   glossary: GlossaryEntry[]
   creationStory: CreationStory[]
   eraGuide: EraGuideCard[]
@@ -222,6 +224,16 @@ export function filterClassicEducation(
       : null
 
   return {
+    study: education.study ? {
+      parallels: filterGateList(education.study.parallels, bookmark, options).filter(item =>
+        isUnlocked({ kind: "chapter", index: item.a.chapter, label: "" }, bookmark) &&
+        isUnlocked({ kind: "chapter", index: item.b.chapter, label: "" }, bookmark)),
+      scenes: filterGateList(education.study.scenes, bookmark, options).filter(scene => isUnlocked({ kind: "chapter", index: scene.chapter, label: "" }, bookmark)).map(scene => ({
+        ...scene,
+        interpretation: isUnlocked({ kind: "chapter", index: Math.max(scene.chapter, scene.interpretationChapter), label: "" }, bookmark) ? scene.interpretation : "",
+      })),
+      debates: filterGateList(education.study.debates, bookmark, options),
+    } : undefined,
     glossary: filterGateList(education.glossary, bookmark, options),
     creationStory: filterGateList(education.creationStory, bookmark, options),
     eraGuide: filterGateList(education.eraGuide, bookmark, options),
