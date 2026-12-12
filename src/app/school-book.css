@@ -423,7 +423,7 @@
 .school-path-group button[aria-label^="Эпилог"] { width: 108px; }
 
 /* Mobile reading: readable fields and generous targets without input zoom. */
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   .school-book :is(input, textarea, select) { font-size: 1rem !important; }
   .school-book :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: 44px; }
   .school-book .school-study-tabs button { min-width: 44px; }
@@ -433,3 +433,8 @@
 
 .school-book .work-ai-history:focus-visible { outline: 2px solid #f3d89b; outline-offset: 3px; }
 .school-book .work-ai-history { overscroll-behavior-y: contain; }
+
+/* Keep focused fields visible when landscape or a short viewport leaves little room. */
+@media (max-height: 500px) and (max-width: 1023px) {
+  .school-book .master-progress, .school-book .school-lab-toolbar { position: static; }
+}

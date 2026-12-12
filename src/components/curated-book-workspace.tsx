@@ -214,7 +214,15 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
 
   const heroSrc = mediaUrl(workHeroSrc(work))
   const heroFit = work.headerSrc ? "cover" : "contain"
-  return <article ref={schoolRoot} className={`work-page master-book${isSchool ? " school-book" : ""}`} data-edition={isSchool ? work.id : undefined}>
+  return <article ref={schoolRoot} className={`work-page master-book${isSchool ? " school-book" : ""}`} data-edition={isSchool ? work.id : undefined} onFocusCapture={event => {
+    if (!isSchool || !window.matchMedia("(max-height: 500px) and (max-width: 1023px)").matches) return
+    const field = event.target
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement)) return
+    // Native focus scrolling does not account for the fixed mobile navigation.
+    requestAnimationFrame(() => {
+      if (document.activeElement === field) field.scrollIntoView({ block: "center", behavior: "instant" })
+    })
+  }}>
     {isSchool ? <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady} onBegin={() => chapter ? choose("world") : selectReadChapter(0)} onExplore={() => choose("about")} /> : <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
       <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact zoomable /></div>
