@@ -38,3 +38,7 @@
 - Docker/VPS, реальная авторизация, Yandex и публикация не проверены этой приёмкой. Публичный статус «эталон» автоматически не повышается.
 
 Ориентиры проверки: [Web Interface Guidelines](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md), [WAI Carousel Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/carousel/), [WCAG Label in Name](https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html).
+
+## Мобильная доводка перед выпуском
+
+[Повторный аудит и исправления мобильного интерфейса](2026-12-12-school-literature-mobile-a11y.md): поля 16 px, доступная прокрутка разговора, короткие экраны, эпилог и ограничения физической проверки.
