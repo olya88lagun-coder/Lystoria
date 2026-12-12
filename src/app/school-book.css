@@ -421,3 +421,15 @@
 
 .school-book .work-ai-message-label { opacity: 1; }
 .school-path-group button[aria-label^="Эпилог"] { width: 108px; }
+
+/* Mobile reading: readable fields and generous targets without input zoom. */
+@media (max-width: 767px) {
+  .school-book :is(input, textarea, select) { font-size: 1rem !important; }
+  .school-book :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select) { min-height: 44px; }
+  .school-book .school-study-tabs button { min-width: 44px; }
+  .school-book .school-composition summary { min-height: 44px; padding-block: .6rem; cursor: pointer; }
+  .school-book .school-composition textarea { min-height: 140px; }
+}
+
+.school-book .work-ai-history:focus-visible { outline: 2px solid #f3d89b; outline-offset: 3px; }
+.school-book .work-ai-history { overscroll-behavior-y: contain; }

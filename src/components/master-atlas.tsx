@@ -9,8 +9,10 @@ import { CharacterPortraitImage } from "./character-portrait"
 import { ZoomableImage } from "./zoomable-image"
 import { SchoolAtlasMap } from "./school-atlas-map"
 
-const chapterLabel = (bookmark: Bookmark) =>
-  bookmark.kind === "chapter" && !bookmark.label ? `Глава ${bookmark.index}` : bookmark.label
+const chapterLabel = (bookmark: Bookmark, workId: string) =>
+  workId === "master-and-margarita" && bookmark.kind === "chapter" && bookmark.index === 33
+    ? "Эпилог"
+    : bookmark.kind === "chapter" && !bookmark.label ? `Глава ${bookmark.index}` : bookmark.label
 
 export function MasterAtlas({
   world, bookmark, onCharacter, onDiscuss, initialPlaceId,
@@ -52,7 +54,7 @@ export function MasterAtlas({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {place.imageSrc && <img src={mediaUrl(place.imageSrc)} alt="" loading="lazy" decoding="async" width={720} height={540} />}
           <span className="master-place-copy">
-            <small>{world.layerLabels?.[place.layer] ?? place.layer} · {chapterLabel(place.unlockedAt)}</small>
+            <small>{world.layerLabels?.[place.layer] ?? place.layer} · {chapterLabel(place.unlockedAt, world.workId)}</small>
             <span className="master-place-name">{place.name}</span>
             <span className="master-place-open">Рассмотреть место <ChevronDown size={16} aria-hidden="true" /></span>
           </span>
@@ -85,7 +87,7 @@ export function MasterAtlas({
               imgClassName="master-place-scene-image"
             />
           ) : null}
-          <p>{world.layerLabels?.[selected.layer] ?? selected.layer} · Знакомо с {chapterLabel(selected.unlockedAt).toLowerCase().replace("глава", "главы")}</p>
+          <p>{world.layerLabels?.[selected.layer] ?? selected.layer} · Знакомо с {chapterLabel(selected.unlockedAt, world.workId).toLowerCase().replace("глава", "главы")}</p>
         </div>
         <div className="master-place-story">
           <h3>{selected.name}</h3>
@@ -93,7 +95,7 @@ export function MasterAtlas({
           {onDiscuss && <button type="button" className="master-primary master-place-discuss" onClick={() => onDiscuss(selected.id)}>Обсудить это место с лисом</button>}
           <h4>Что здесь произошло</h4>
           {context?.events.length ? <ol className="master-place-events">
-            {context.events.map(event => <li key={event.id}><small>{chapterLabel(event.unlockedAt)}</small><p>{event.label}</p></li>)}
+            {context.events.map(event => <li key={event.id}><small>{chapterLabel(event.unlockedAt, world.workId)}</small><p>{event.label}</p></li>)}
           </ol> : <p className="master-atlas-muted">События этого места ещё не открыты до вашей главы.</p>}
           {!!context?.characters.length && <div className="master-place-people">
             <h4>С этим местом связаны</h4>
@@ -116,7 +118,7 @@ export function MasterAtlas({
           {rails.map(rail => <section key={rail.axis} aria-label={`Линия: ${rail.label}`}>
             <h4>{rail.label}</h4>
             <ol>{rail.events.map(event => <li key={event.id}>
-              <small>{chapterLabel(event.unlockedAt)}</small>
+              <small>{chapterLabel(event.unlockedAt, world.workId)}</small>
               <p>{event.label}</p>
               {!!event.placeIds?.length && <div className="master-event-places">
                 {open.filter(place => event.placeIds?.includes(place.id)).map(place =>

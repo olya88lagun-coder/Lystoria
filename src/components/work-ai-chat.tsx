@@ -217,7 +217,7 @@ export function WorkAiChat({
         </div>
       </div>
 
-      <div className="max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
+      <div role="log" aria-label={`История: ${title}`} aria-live="polite" aria-relevant="additions text" tabIndex={0} className="work-ai-history max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
         {messages.length === 0 && (
           <p className="text-sm text-[#d7cbb6]/70">{emptyHint}</p>
         )}
