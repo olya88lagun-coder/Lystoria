@@ -1,3 +1,4 @@
+import { reviewSchoolEducation } from "./school-education-review"
 import { masterEducation, schoolStudies } from "./school-literature"
 import "server-only"
 
@@ -59,7 +60,7 @@ export function getClassicEducation(
   workId: string
 ): ClassicEducation | undefined {
   const loader = educationByWorkId[workId]
-  return loader ? { ...loader(), study: schoolStudies[workId] } : undefined
+  return loader ? reviewSchoolEducation(workId, { ...loader(), study: schoolStudies[workId] }) : undefined
 }
 
 export type UnlockedWorldView = {

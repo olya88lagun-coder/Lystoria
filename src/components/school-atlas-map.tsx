@@ -1,0 +1,50 @@
+"use client"
+
+import { useId, useState } from "react"
+import type { AtlasPlacePin } from "@/lib/atlas"
+
+/** A literary diagram, deliberately not a claim about geographical distances. */
+export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }: {
+  workId: string; places: AtlasPlacePin[]; selectedId?: string; labels: Record<string, string>; onSelect: (id: string) => void
+}) {
+  const [layer, setLayer] = useState("all")
+  const id = useId().replace(/:/g, "")
+  const onegin = workId === "eugene-onegin"
+  const layers = [...new Set(places.map(place => place.layer))]
+  const visible = places.filter(place => layer === "all" || place.layer === layer)
+  const numbered = places.map((place, index) => ({ ...place, number: index + 1 }))
+  const connections = layers.flatMap(axis => {
+    const group = visible.filter(place => place.layer === axis).sort((a, b) => (a.unlockedAt.kind === "chapter" ? a.unlockedAt.index : 0) - (b.unlockedAt.kind === "chapter" ? b.unlockedAt.index : 0))
+    return group.slice(1).map((place, index) => ({ a: group[index], b: place }))
+  })
+  return <div className="school-atlas-map">
+    <div className="school-map-toolbar" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>
+    <div className="school-map-scroll" role="region" tabIndex={0} aria-label="Схема мест; на узком экране прокручивается по горизонтали">
+      <div className="school-map-board">
+        <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
+          <defs><pattern id={`${id}-lines`} width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a79e86" strokeWidth=".5" opacity=".2" /></pattern></defs>
+          <rect width="600" height="420" fill="#eee4d0" /><rect width="600" height="420" fill={`url(#${id}-lines)`} />
+          {onegin ? <>
+            <path d="M-25 290Q110 190 193 265T410 300T630 170" fill="none" stroke="#76949c" strokeWidth="38" opacity=".22" />
+            <path d="M-25 290Q110 190 193 265T410 300T630 170" fill="none" stroke="#597680" strokeWidth="1" opacity=".45" />
+            <path d="M330 0Q280 110 357 180M270 420Q290 350 250 290" fill="none" stroke="#a99770" strokeWidth="2" strokeDasharray="3 6" />
+            {[65,100,140,195,235,280].map((x, i) => <g key={x} opacity=".25" transform={`translate(${x} ${40 + i % 3 * 20})`}><path d="M0 29L10 0L20 29ZM3 20L10 5L17 20Z" fill="#64745d" /><path d="M10 28V39" stroke="#64745d" /></g>)}
+            <path d="M445 90V58H464V46H480V58H500V90M439 90H507M450 66H458M470 66H478M489 66H496M455 77H490" fill="none" stroke="#8f7954" opacity=".3" />
+          </> : <>
+            <path d="M-20 310Q80 360 170 280T340 320Q390 330 420 360" fill="none" stroke="#76949c" strokeWidth="32" opacity=".22" />
+            <path d="M-20 310Q80 360 170 280T340 320Q390 330 420 360" fill="none" stroke="#597680" strokeWidth="1" opacity=".45" />
+            <path d="M385 0Q345 150 400 245T380 440" fill="none" stroke="#a08e6d" strokeWidth="1" strokeDasharray="4 7" />
+            <path d="M414 347Q485 270 600 330M410 368Q490 315 600 350M405 385Q495 353 600 380" fill="none" stroke="#ae976a" opacity=".3" />
+            {[65,105,150,205,250].map((x, i) => <path key={x} d={`M${x} 85V${45 + i % 2 * 12}l15 -8l15 8V85M${x+8} 62v8m14-8v8M${x+8} 75v8m14-8v8`} fill="none" stroke="#8f7954" opacity=".3" />)}
+            <path d="M435 110V83H448V62H456V83H470V110M479 110V83Q491 65 503 83V110M427 110H515" fill="none" stroke="#8f7954" opacity=".3" />
+          </>}
+          {connections.map(({ a, b }) => <path className="school-map-connection" key={`${a.id}-${b.id}`} d={`M${a.x*6} ${a.y*4.2} Q${(a.x+b.x)*3+12} ${(a.y+b.y)*2.1-20} ${b.x*6} ${b.y*4.2}`} fill="none" stroke="#987340" strokeWidth="1.5" strokeDasharray="3 5" />)}
+        </svg>
+        {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${place.x}%`, top: `${place.y}%` }} aria-label={`На карте: ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
+        <span className="school-map-imprint" aria-hidden="true">{onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : "МОСКВА · ЕРШАЛАИМ"}</span>
+      </div>
+    </div>
+    <p className="school-map-caption">Литературная схема: расстояния условны. Пунктир связывает открытые места одной линии по главам, а не изображает маршрут героя. На телефоне карту можно прокрутить; все места доступны списком ниже.</p>
+    <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? `глава ${place.unlockedAt.index}` : place.unlockedAt.label}</small></span></button></li>)}</ol>
+  </div>
+}

@@ -7,6 +7,7 @@ import { mediaUrl } from "@/lib/media-url"
 import type { Bookmark, World } from "@/lib/types"
 import { CharacterPortraitImage } from "./character-portrait"
 import { ZoomableImage } from "./zoomable-image"
+import { SchoolAtlasMap } from "./school-atlas-map"
 
 const chapterLabel = (bookmark: Bookmark) =>
   bookmark.kind === "chapter" && !bookmark.label ? `Глава ${bookmark.index}` : bookmark.label
@@ -27,6 +28,7 @@ export function MasterAtlas({
   const selected = open.find(pin => pin.id === selectedId) ?? open[0]
   const rails = buildAtlasRails(world, bookmark).filter(rail => rail.events.length)
   const context = selected ? getPlaceContext(world, selected.id, bookmark) : null
+  const school = ["eugene-onegin", "master-and-margarita"].includes(world.workId)
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {
@@ -42,21 +44,10 @@ export function MasterAtlas({
     })
   }
 
-  return <section className="master-atlas" aria-label="Места и события книги">
-    <header className="master-atlas-heading">
-      <p className="story-eyebrow">География истории</p>
-      <h2>Места, где всё происходит</h2>
-      <p>Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано.</p>
-    </header>
-    {!selected ? <div className="master-atlas-empty">
-      <MapPin size={30} aria-hidden="true" />
-      <h3>{rails.length ? "Первые места ещё впереди" : "История ещё впереди"}</h3>
-      <p>{rails.length ? "Уже прочитанные события доступны ниже. Иллюстрированные места откроются по мере чтения." : "Отметьте первую прочитанную главу в блоке «Мой прогресс» — и откроются первые места."}</p>
-    </div> : <>
-      <div className="master-place-grid" aria-label="Выбрать место">
+  const placeGallery = <div className="master-place-grid" aria-label="Выбрать место">
         {open.map(place => <button key={place.id} type="button"
           aria-label={`Выбрать место: ${place.name}`}
-          aria-pressed={selected.id === place.id} aria-controls="master-place-detail"
+          aria-pressed={selected?.id === place.id} aria-controls="master-place-detail"
           onClick={() => selectPlace(place.id)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           {place.imageSrc && <img src={mediaUrl(place.imageSrc)} alt="" loading="lazy" decoding="async" width={720} height={540} />}
@@ -67,6 +58,20 @@ export function MasterAtlas({
           </span>
         </button>)}
       </div>
+
+  return <section className="master-atlas" aria-label="Места и события книги">
+    <header className="master-atlas-heading">
+      <p className="story-eyebrow">География истории</p>
+      <h2>Места, где всё происходит</h2>
+      <p>Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано.</p>
+    </header>
+    {school && <SchoolAtlasMap workId={world.workId} places={open} selectedId={selected?.id} labels={world.layerLabels ?? {}} onSelect={selectPlace} />}
+    {!selected ? <div className="master-atlas-empty">
+      <MapPin size={30} aria-hidden="true" />
+      <h3>{rails.length ? "Первые места ещё впереди" : "История ещё впереди"}</h3>
+      <p>{rails.length ? "Уже прочитанные события доступны ниже. Иллюстрированные места откроются по мере чтения." : "Отметьте первую прочитанную главу в блоке «Мой прогресс» — и откроются первые места."}</p>
+    </div> : <>
+      {school ? <details className="school-atlas-plates"><summary>Иллюстрированные места · {open.length}</summary>{placeGallery}</details> : placeGallery}
 
       <section id="master-place-detail" ref={detailRef} tabIndex={-1} aria-label={`Место: ${selected.name}`} className="master-place-detail">
         <div className="master-place-scene">

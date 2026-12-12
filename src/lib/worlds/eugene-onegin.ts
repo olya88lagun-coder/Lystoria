@@ -3,7 +3,7 @@ import "server-only"
 import type { ClassicEducation } from "@/lib/classic-education"
 import type { Bookmark, World } from "@/lib/types"
 import { eugeneOneginEducation } from "@/lib/worlds/eugene-onegin-education"
-import { oneginQuiz } from "@/lib/worlds/eugene-onegin-quiz"
+import { schoolOneginUnderstanding } from "./school-onegin-quiz"
 
 const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   kind: "chapter",
@@ -74,7 +74,7 @@ export const eugeneOneginWorld: World = {
       hint: "Поздний свет, встреча и разговор, в котором герои уже другие.",
     },
   ],
-  understandingCheck: { unlockedAt: ch(8), questions: oneginQuiz },
+  understandingCheck: { unlockedAt: ch(8), questions: schoolOneginUnderstanding },
   characters: [
     {
       id: "onegin",

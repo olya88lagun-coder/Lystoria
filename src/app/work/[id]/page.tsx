@@ -15,7 +15,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const url = `https://lystoria.ru/work/${id}`
   return {
     title, description, alternates: { canonical: url },
-    openGraph: { title, description, url, type: "website", locale: "ru_RU", siteName: "Листория" },
+    twitter: { card: "summary_large_image", title, description, images: [`https://lystoria.ru/og/${id}.jpg`] },
+    openGraph: { title, description, url, type: "website", locale: "ru_RU", siteName: "Листория", images: [{ url: `https://lystoria.ru/og/${id}.jpg`, width: 1200, height: 630, alt: `${work.title} · Листория` }] },
   }
 }
 

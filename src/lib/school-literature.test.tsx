@@ -35,16 +35,19 @@ describe("school literature boundaries", () => {
     expect(scene?.interpretation).toBe("")
     expect(payload("eugene-onegin", 6).education?.study?.scenes.find(s => s.id === "dream")?.interpretation).toMatch(/дуэль/)
   })
-  it("checks both sides of a parallel even if its outer gate is accidentally early", () => {
+  it("seals each future side even if its outer gate is accidentally early", () => {
     const raw = getClassicEducation("eugene-onegin")!
     const altered = { ...raw, study: { ...raw.study!, parallels: raw.study!.parallels.map(item => ({ ...item, unlockedAt: ch(1) })) } }
-    expect(filterClassicEducation(altered, ch(3)).study?.parallels).toEqual([])
+    const result = filterClassicEducation(altered, ch(3)).study!.parallels
+    expect(result.length).toBeGreaterThan(0)
+    expect(result.every(item => item.b.locked)).toBe(true)
+    expect(JSON.stringify(result)).not.toMatch(/И предаюсь моей судьбе|Онегин пишет Татьяне/)
   })
   it("removes late scenes, questions and positions after moving backwards", () => {
     for (const id of ["eugene-onegin", "master-and-margarita"]) {
       const early = payload(id, 1).education!
       expect(early.study?.scenes.every(s => s.chapter <= 1)).toBe(true)
-      expect(early.study?.parallels).toHaveLength(0)
+      expect(early.study?.parallels.every(item => item.b.locked)).toBe(true)
       expect(early.quiz).toBeNull()
       expect(JSON.stringify(early)).not.toMatch(/winter-clearing|final-answer|Память после объяснений|Фриду|Цена роли хозяйки/)
     }

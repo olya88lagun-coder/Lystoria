@@ -65,7 +65,7 @@ describe("eugene-onegin world", () => {
     expect(payload(7).unlocked.places.map((p) => p.id)).not.toContain("petersburg-hall")
     expect(payload(8).unlocked.places.map((p) => p.id)).toContain("petersburg-hall")
     expect(payload(7).world?.understandingCheck).toBeUndefined()
-    expect(payload(8).world?.understandingCheck?.questions).toHaveLength(6)
+    expect(payload(8).world?.understandingCheck?.questions).toHaveLength(10)
   })
 
   it("opens every prepared topic at its reading boundary", () => {
@@ -81,9 +81,9 @@ describe("eugene-onegin world", () => {
     expect(resolveDiscussionTarget(payload(8).world, ch(8), { kind: "character", id: "tatiana" })?.prompts.length).toBeGreaterThan(0)
   })
 
-  it("uses four observations and two ungraded readings with valid topics", () => {
+  it("uses eight textual facts and two ungraded readings with valid topics", () => {
     const questions = payload(8).world!.understandingCheck!.questions
-    expect(questions.filter((q) => q.kind === "observation")).toHaveLength(4)
+    expect(questions.filter((q) => q.kind === "observation")).toHaveLength(8)
     expect(questions.filter((q) => q.kind === "reflection")).toHaveLength(2)
     for (const q of questions) {
       expect(payload(8).unlocked.confusionNodes.some((n) => n.id === q.topicId)).toBe(true)

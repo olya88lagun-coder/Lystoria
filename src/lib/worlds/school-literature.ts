@@ -1,4 +1,5 @@
 import "server-only"
+import { addSchoolStudyDetails } from "./school-literature-details"
 import type { ClassicEducation } from "@/lib/classic-education"
 import type { LiteraryStudy, StudySource } from "@/lib/literary-study"
 
@@ -88,3 +89,6 @@ export const masterEducation: ClassicEducation = {
     { id: "q8", prompt: "Какая часть следует после главы 32?", options: ["Третья часть", "Эпилог", "Второе посвящение"], correctIndex: 1, why: "Эпилог возвращает читателя к последствиям московских событий и памяти Ивана." },
   ] },
 }
+
+// Add referenced excerpts and independent chapter gates on the server only.
+addSchoolStudyDetails(schoolStudies)
