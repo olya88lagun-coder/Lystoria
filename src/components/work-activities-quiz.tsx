@@ -55,7 +55,7 @@ export function WorkActivitiesQuiz({
       return
     }
     setStep((current) => current + 1)
-    setRevealed(Boolean(answers[questions[step + 1]?.id ?? ""]))
+    setRevealed(answers[questions[step + 1]?.id ?? ""] !== undefined)
   }
 
   function goPrev() {

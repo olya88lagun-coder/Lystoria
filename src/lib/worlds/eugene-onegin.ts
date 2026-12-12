@@ -3,7 +3,7 @@ import "server-only"
 import type { ClassicEducation } from "@/lib/classic-education"
 import type { Bookmark, World } from "@/lib/types"
 import { eugeneOneginEducation } from "@/lib/worlds/eugene-onegin-education"
-import { oneginQuiz } from "@/lib/worlds/eugene-onegin-quiz"
+import { schoolOneginUnderstanding } from "./school-onegin-quiz"
 
 const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   kind: "chapter",
@@ -74,12 +74,12 @@ export const eugeneOneginWorld: World = {
       hint: "Поздний свет, встреча и разговор, в котором герои уже другие.",
     },
   ],
-  understandingCheck: { unlockedAt: ch(8), questions: oneginQuiz },
+  understandingCheck: { unlockedAt: ch(8), questions: schoolOneginUnderstanding },
   characters: [
     {
       id: "onegin",
       name: "Евгений Онегин",
-      role: "Светский герой с хандрой. Хочет свободы от чужих ожиданий; боится оказаться обычным; прямота у него часто сильнее чуткости.",
+      role: "Петербургский дворянин. Рассказчик знакомит нас с его образованием, светскими привычками и хандрой.",
       unlockedAt: ch(1),
       portrait: {
         description: "Молодой петербургский дворянин: холодная элегантность, усталый взгляд.",
@@ -91,7 +91,7 @@ export const eugeneOneginWorld: World = {
     {
       id: "tatiana",
       name: "Татьяна Ларина",
-      role: "Читательница и душа романа. Хочет правды чувства; боится предать собственный голос; позже учится держать достоинство без отказа от себя.",
+      role: "Старшая сестра Ольги. Много читает и держится в стороне от привычных развлечений.",
       unlockedAt: ch(2),
       portrait: {
         description: "Задумчивая девушка с открытым лицом, тихая сила.",
@@ -103,7 +103,7 @@ export const eugeneOneginWorld: World = {
     {
       id: "lenskii",
       name: "Владимир Ленский",
-      role: "Поэт и сосед. Хочет идеала и гармонии; боится насмешки; нежность вспыхивает рядом с упрямством чести.",
+      role: "Сосед Онегина, молодой поэт. Вернулся из Германии и влюблён в Ольгу.",
       unlockedAt: ch(2),
       portrait: {
         description: "Юный поэт с горящими глазами и романтическим пылом.",
@@ -115,7 +115,7 @@ export const eugeneOneginWorld: World = {
     {
       id: "olga",
       name: "Ольга Ларина",
-      role: "Светлая сестра. Живое участие в настоящем; кажется «простой» — и становится зеркалом чужих фантазий.",
+      role: "Младшая сестра Татьяны. Рассказчик показывает её через привычный образ юной красавицы.",
       unlockedAt: ch(2),
       portrait: {
         description: "Живая румяная девушка, открытая улыбка.",
@@ -292,6 +292,13 @@ export const eugeneOneginWorld: World = {
       discussionQuestion:
         "Что важнее в кабинете — книги на полках или следы, как ими пользовались?",
       unlockedAt: ch(7),
+    },
+    {
+      id: "tatiana-final-response",
+      title: "Что сказано в финальном ответе Татьяны?",
+      summary: "Наблюдение по тексту: в главе VIII финальный ответ — устный разговор при личной встрече Татьяны и Онегина в Петербурге, не письмо. Она признаёт, что любит Онегина, говорит о своём замужестве, просит его оставить её и намерена хранить верность мужу. Письмо Татьяны из главы III — раннее признание; в главе VIII письма пишет Онегин, а заключительное объяснение Татьяна произносит при встрече. Нельзя подменять её финальный отказ описанием смелости раннего письма.\n\nВозможное прочтение: решение можно обсуждать через обязательство, личный выбор и сомнение в причинах поздней страсти Онегина. Эти объяснения нужно подтверждать репликами сцены; они не заменяют различия между сохраняющимся чувством и отказом изменить принятую жизнь. Источник: А. С. Пушкин, «Евгений Онегин», глава VIII, строфы XLII–XLVIII.",
+      discussionQuestion: "Какие слова показывают сохраняющееся чувство, а какие — решение героини?",
+      unlockedAt: ch(8),
     },
     {
       id: "late-petersburg",

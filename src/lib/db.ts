@@ -5,7 +5,12 @@ import pg from "pg"
 
 const databaseUrl = process.env.DATABASE_URL?.trim() ?? ""
 let pool: pg.Pool | undefined
-let local: Promise<PGlite> | undefined
+// Next bundles route handlers separately and reloads modules during development.
+// All handlers in this process must share the same local database. PostgreSQL
+// remains the storage backend whenever DATABASE_URL is configured.
+const runtime = globalThis as typeof globalThis & {
+  __lystoriaLocalDatabase?: Promise<PGlite>
+}
 
 export async function sql<T = Record<string, unknown>>(
   text: string,
@@ -15,11 +20,11 @@ export async function sql<T = Record<string, unknown>>(
     pool ??= new pg.Pool({ connectionString: databaseUrl, max: 5 })
     return (await pool.query(text, params)).rows as T[]
   }
-  local ??= startLocal().catch((error: unknown) => {
-    local = undefined
+  runtime.__lystoriaLocalDatabase ??= startLocal().catch((error: unknown) => {
+    runtime.__lystoriaLocalDatabase = undefined
     throw error
   })
-  const db = await local
+  const db = await runtime.__lystoriaLocalDatabase
   // Re-check pending migrations on a long-lived Next process that booted
   // before newer SQL files existed.
   await applyPendingMigrations(db)

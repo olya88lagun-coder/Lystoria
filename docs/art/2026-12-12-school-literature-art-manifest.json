@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-12",
+  "tool": "Built-in image_gen",
+  "policy": "New sibling assets only. Accepted portraits, covers and place images preserved.",
+  "prompts": {
+    "dream": "Landscape 4:3 painterly gouache/drybrush and fine linocut on paper. Navy, parchment, muted amber, lilac and frost. Adult Tatiana with chestnut wavy hair, modest ivory 1820s dress and dark shawl. Each scene follows Pushkin V, X–XXIV; no text or photorealistic/3D imagery.",
+    "master": "Landscape 16:9 rich painterly oil/gouache, 1930s Moscow, navy/lilac/amber. Each scene follows chapters 13,21,23. No readable text, no modern skyline. Ball is a symbolic image, not a costume reconstruction.",
+    "correction": "Preserve figures, expressions, hands, clothing, flowers/broom and painterly texture. Replace distant 1950s Stalinist skyscraper with low old Moscow roofs. In flight remove tower red star, leave unmarked spire."
+  },
+  "assets": [
+    {
+      "work": "eugene-onegin",
+      "path": "content/media/places/eugene-onegin/dream-01-night.webp",
+      "gate": 5,
+      "prompt": "Ночь перед сном: окно, зеркало, свеча; художественное соединение предшествующих сну мгновений.",
+      "sourceFile": "exec-63a32546-e705-4c99-a5b4-fdb9f4e3c336.png",
+      "sourceSha256": "e5507f3a96aff51d4434e7cc6ea871b59f700866dd9b7d0e3350f969593a0a9b",
+      "sha256": "9cba77e9a60a8a2a909cb2a656364d0d004ec723885641db9419df46780fae2f",
+      "width": 1440,
+      "height": 1080,
+      "bytes": 282592
+    },
+    {
+      "work": "eugene-onegin",
+      "path": "content/media/places/eugene-onegin/dream-02-bridge.webp",
+      "gate": 5,
+      "prompt": "Татьяна опирается на лапу медведя над двумя обледенелыми жердями.",
+      "sourceFile": "exec-bc5502f0-e94d-41fd-8085-fbdf74f5e800.png",
+      "sourceSha256": "610ec8297c4bde350760b5c9e0cfae7eebb228d0792143ebe020fc36bce4a438",
+      "sha256": "a921f6f1279529fb3f977cebda5be5cd302eb0de0fd0b3dd1bbe51bbb273cac9",
+      "width": 1440,
+      "height": 1080,
+      "bytes": 382262
+    },
+    {
+      "work": "eugene-onegin",
+      "path": "content/media/places/eugene-onegin/dream-03-feast.webp",
+      "gate": 5,
+      "prompt": "Гротескный пир через дверной проём: сочетания человеческих и звериных частей.",
+      "sourceFile": "exec-d832a0a1-3ca8-4739-92cd-cb59a6080170.png",
+      "sourceSha256": "e3c3770e8473f1e4f1f60c9115cf25163fb884a219fb8c23e131ecf42b7938a9",
+      "sha256": "7bfcd7703a8a2943e3fb22792bdc82adfc7ebfe61cafc48109b3144c0163bc09",
+      "width": 1440,
+      "height": 1080,
+      "bytes": 364190
+    },
+    {
+      "work": "eugene-onegin",
+      "path": "content/media/places/eugene-onegin/dream-04-host.webp",
+      "gate": 5,
+      "prompt": "Онегин управляет гостями жестом; Татьяна у двери.",
+      "sourceFile": "exec-1e44317b-386f-405e-857a-cae6cda8e24a.png",
+      "sourceSha256": "f8269796aa4d50d1e0e63cd543764b756401e8ccba317d4544fc58b1841393b6",
+      "sha256": "7d774dd699cbe0013cfe1ebcedbe868927ede121d93542e9567d68d07be36236",
+      "width": 1440,
+      "height": 1080,
+      "bytes": 308802
+    },
+    {
+      "work": "eugene-onegin",
+      "path": "content/media/places/eugene-onegin/dream-05-knife.webp",
+      "gate": 5,
+      "prompt": "Символический нож и падающий поэт, без изображения раны.",
+      "sourceFile": "exec-e837d744-8850-4ee2-8645-f37348084a2e.png",
+      "sourceSha256": "21556107b0861004c51a00708c582a273f7f1ef0e114079127ea7eb67ef7b82b",
+      "sha256": "0d66275980a97d12d401626f5dfa4f64e034d6689839d0036b708808b11e3b4b",
+      "width": 1440,
+      "height": 1080,
+      "bytes": 178460
+    },
+    {
+      "work": "eugene-onegin",
+      "path": "content/media/places/eugene-onegin/dream-06-morning.webp",
+      "gate": 5,
+      "prompt": "Татьяна утром в постели читает сонник.",
+      "sourceFile": "exec-b90c6763-f0d2-455d-b231-cc8a832b626e.png",
+      "sourceSha256": "bf48723945d22d87c541e264ecf09a5da469aa2bd15a24b5f4657cdef5ef3943",
+      "sha256": "c4280522497532eaa4f689197cc224b61f5b8413c0fdcc3e0c080502d12e27b2",
+      "width": 1440,
+      "height": 1080,
+      "bytes": 320442
+    },
+    {
+      "work": "master-and-margarita",
+      "path": "content/media/places/master-and-margarita/flight-1930s.webp",
+      "gate": 21,
+      "prompt": "Маргарита на метле над Москвой 1930-х; исправленный силуэт без сталинской высотки.",
+      "sourceFile": "exec-76b56967-b71b-494f-beb2-97fe0504ea0f.png",
+      "sourceSha256": "4e9d93d584ce8791204557f4b2f65bff971a6b4f3be5da634cd8993dfa43f20d",
+      "sha256": "b2cb9a1008f02bdc36da25b608f2507fff6be0aae7c09a2dbd89067e4977b694",
+      "width": 1440,
+      "height": 810,
+      "bytes": 138840
+    },
+    {
+      "work": "master-and-margarita",
+      "path": "content/media/places/master-and-margarita/ball-candles.webp",
+      "gate": 23,
+      "prompt": "Символический бал со свечами и хозяйкой на лестнице; условный костюм.",
+      "sourceFile": "exec-1c2bd448-d3cb-414a-8b66-7e41b156455d.png",
+      "sourceSha256": "68e6efb008d071d3c7eed33c9e7d35f34d7ebfce22f754c9236fa651646f7d3a",
+      "sha256": "ed5abf7f11051f5cc3fd90cc394248aa3bcec31a3d4bd24987914f3fd8810232",
+      "width": 1440,
+      "height": 810,
+      "bytes": 194646
+    },
+    {
+      "work": "master-and-margarita",
+      "path": "content/media/places/master-and-margarita/yellow-flowers-1930s.webp",
+      "gate": 13,
+      "prompt": "Встреча в переулке, жёлтый букет без названия вида; удалена высотка 1950-х.",
+      "sourceFile": "exec-487d1ae2-8d2c-4d3f-be83-197e85ee9a87.png",
+      "sourceSha256": "a22c24efcd4678c1da4e2145a0b6b2060d5338cee590c82482c7726e7f9e016c",
+      "sha256": "f775efb61a7d9a9c950783a9dc68f84477f09bfc73c7ca9461a7460f54d105ce",
+      "width": 1440,
+      "height": 810,
+      "bytes": 134920
+    }
+  ],
+  "og": [
+    {
+      "work": "eugene-onegin",
+      "path": "public/og/eugene-onegin.jpg",
+      "url": "/og/eugene-onegin.jpg",
+      "width": 1200,
+      "height": 630,
+      "gate": 0,
+      "sha256": "be90f512b6c7145066a3d98208fd06b18bf4eea8c65ba44cf83726b3975be01f",
+      "bytes": 115258,
+      "source": "C:\\Users\\olya8\\.codex\\worktrees\\school-literature-exemplars\\lystoria\\content\\media\\places\\eugene-onegin\\header.webp"
+    },
+    {
+      "work": "master-and-margarita",
+      "path": "public/og/master-and-margarita.jpg",
+      "url": "/og/master-and-margarita.jpg",
+      "width": 1200,
+      "height": 630,
+      "gate": 0,
+      "sha256": "de882c89d7518ad434a23bb9cfc99f26971eb0ef7edf4193692d0ea9f7175311",
+      "bytes": 143250,
+      "source": "C:\\Users\\olya8\\.codex\\worktrees\\school-literature-exemplars\\lystoria\\content\\media\\places\\master-and-margarita\\header.webp"
+    }
+  ]
+}

@@ -1,6 +1,9 @@
 "use client"
 
 import Link from "next/link"
+import { SchoolBookHero, SchoolOverview, SchoolReadingPath, isSchoolExemplar } from "./school-book-chrome"
+import { SchoolStudy } from "./school-study"
+import { SchoolComposition } from "./school-composition"
 import { Fragment } from "react"
 import { getBookWorkspace } from "@/lib/book-workspaces"
 import { getAuthorForWork } from "@/lib/authors"
@@ -37,7 +40,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const author = getAuthorForWork(work.id)!
   const { getProgress, setBookmark, patchProgress, addNote, ready: storeReady } = useStore()
   const { ready, payload, error, refresh } = useWorkWorld()
-  const { canAccessDepth, syncError } = useAccess()
+  const { canAccessDepth, syncError, status: accessStatus } = useAccess()
   const progress = getProgress(work.id)
   const bookmark = progress.bookmark
   const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
@@ -47,7 +50,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const [focusedPlaceId, setFocusedPlaceId] = useState<string>()
   const [discussionTarget, setDiscussionTarget] = useState<DiscussionTarget | null>(null)
   const discussionPanel = useRef<HTMLElement>(null)
-  const [mode, setMode] = useState(initialTab === "confusion" ? "explain" : "talk")
+  const [mode, setMode] = useState(initialTab === "confusion" ? "explain" : initialTab === "practice" ? "practice" : "talk")
   const [reviewedTopic, setReviewedTopic] = useState<string>()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(chapter)
@@ -58,6 +61,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const editorButton = useRef<HTMLButtonElement>(null)
   const chapterSelect = useRef<HTMLSelectElement>(null)
   const initialEditorOpened = useRef(false)
+  const schoolRoot = useRef<HTMLElement>(null)
+  const progressBar = useRef<HTMLElement>(null)
   const chapters = ready ? payload?.chapterGuides ?? [] : []
   const max = chapters.length ? Math.max(...chapters.map(g => g.index)) : copy.chapters
   const depth = canAccessDepth(work.id)
@@ -65,7 +70,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const isOrwell = work.id === "nineteen-eighty-four"
   const isAlgernon = work.id === "flowers-for-algernon"
   const isOnegin = work.id === "eugene-onegin"
-  const structured = isCrime || isOrwell || isAlgernon || isOnegin
+  const isSchool = isSchoolExemplar(work.id)
+  const structured = isCrime || isOrwell || isAlgernon || isSchool
   const unitAccusative = isAlgernon ? "отчёт" : "главу"
   const progressHint = progressHintForState({
     chapter,
@@ -73,7 +79,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     unit: isAlgernon ? "report" : "chapter",
   })
   const readingLabel = (index: number) =>
-    isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : `Глава ${index}`
+    isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : work.id === "master-and-margarita" && index === 33 ? "Эпилог" : `Глава ${index}`
   const check = ready && depth ? payload?.world?.understandingCheck : undefined
   const topics = ready && depth ? payload?.unlocked.confusionNodes ?? [] : []
   const education = ready && depth ? payload?.education ?? null : null
@@ -97,7 +103,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     const hash = window.location.hash.replace(/^#/, "")
     if (!hash || section !== "about") return
     requestAnimationFrame(() => {
-      document.getElementById(hash)?.scrollIntoView({ block: "start" })
+      (document.getElementById(hash) ?? (isSchool && hash === "about-words" ? document.getElementById("school-study") : null))?.scrollIntoView({ block: "start" })
     })
   }, [section, education])
 
@@ -108,9 +114,27 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     setReviewedTopic(undefined)
   }, [chapter])
 
+  useEffect(() => {
+    if (!isSchool || !schoolRoot.current || !progressBar.current) return
+    const bar = progressBar.current
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const top = parseFloat(getComputedStyle(bar).top) || 0
+        schoolRoot.current?.style.setProperty("--school-sticky-offset", `${Math.ceil(top + bar.getBoundingClientRect().height + 8)}px`)
+      })
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(bar)
+    window.addEventListener("resize", update)
+    update()
+    return () => { observer.disconnect(); window.removeEventListener("resize", update); cancelAnimationFrame(frame) }
+  }, [isSchool])
+
   function updateUrl(id: MasterSection, worldView = worldSection, discussionMode = mode) {
     const url = new URL(window.location.href)
-    url.searchParams.set("tab", id === "world" ? worldView : id === "discuss" ? discussionMode === "explain" ? "confusion" : "companion" : id)
+    url.searchParams.set("tab", id === "world" ? worldView : id === "discuss" ? discussionMode === "explain" ? "confusion" : discussionMode === "practice" ? "practice" : "companion" : id)
     if (id !== "about") url.hash = ""
     window.history.replaceState(null, "", url.toString())
   }
@@ -122,7 +146,20 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     updateUrl("world", "atlas")
   }
 
-  function choose(id: MasterSection) { setSection(id); updateUrl(id) }
+  function choose(id: MasterSection, focusPanel = true) {
+    setSection(id); updateUrl(id)
+    if (isSchool && focusPanel) requestAnimationFrame(() => {
+      const panel = document.getElementById(`master-panel-${id}`)
+      panel?.scrollIntoView({ block: "start" }); panel?.focus({ preventScroll: true })
+    })
+  }
+  function selectReadChapter(index: number) {
+    setDraft(index); setEditing(true); setSaveError(""); setSaved("")
+    requestAnimationFrame(() => {
+      document.getElementById("master-progress-editor")?.scrollIntoView({ block: "center" })
+      chapterSelect.current?.focus({ preventScroll: true })
+    })
+  }
   function discuss(target: DiscussionTarget | null = null) {
     setDiscussionTarget(target); setMode("talk"); setSection("discuss")
     updateUrl("discuss", worldSection, "talk")
@@ -164,14 +201,29 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
 
   async function markFinished() {
     if (!max) return
+    if (isSchool) { selectReadChapter(max); return }
     setDraft(max)
     await saveProgress(max, true)
   }
 
+  useEffect(() => {
+    if (!isSchool || !saved) return
+    const timer = window.setTimeout(() => setSaved(""), 4500)
+    return () => window.clearTimeout(timer)
+  }, [isSchool, saved])
+
   const heroSrc = mediaUrl(workHeroSrc(work))
   const heroFit = work.headerSrc ? "cover" : "contain"
-  return <article className="work-page master-book">
-    <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
+  return <article ref={schoolRoot} className={`work-page master-book${isSchool ? " school-book" : ""}`} data-edition={isSchool ? work.id : undefined} onFocusCapture={event => {
+    if (!isSchool || !window.matchMedia("(max-height: 500px) and (max-width: 1023px)").matches) return
+    const field = event.target
+    if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement)) return
+    // Native focus scrolling does not account for the fixed mobile navigation.
+    requestAnimationFrame(() => {
+      if (document.activeElement === field) field.scrollIntoView({ block: "center", behavior: "instant" })
+    })
+  }}>
+    {isSchool ? <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady} onBegin={() => chapter ? choose("world") : selectReadChapter(0)} onExplore={() => choose("about")} /> : <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
       <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact zoomable /></div>
         <div>
@@ -182,16 +234,19 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           <p className="master-lead">{copy.lead}</p>
         </div>
       </div>
-    </header>
-    <section className="master-progress" aria-label="Мой прогресс">
+    </header>}
+    <section ref={progressBar} className="master-progress" aria-label="Мой прогресс">
       <div className="master-progress-row"><div><strong>{!storeReady ? "Загружаем ваш прогресс…" : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong>{progressHint ? <p>{progressHint}</p> : null}</div><div className="master-progress-actions"><button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{chapter ? `Изменить ${unitAccusative}` : `Указать ${unitAccusative}`}</button>{!finished && <button type="button" className="master-secondary" disabled={!storeReady || saving || !ready || !max} onClick={() => void markFinished()}>Прочитано</button>}</div></div>
+      {isSchool && <div className="school-progress-line" role="progressbar" aria-label="Прочитано" aria-valuemin={0} aria-valuemax={max} aria-valuenow={chapter}><span style={{ width: `${Math.min(100, chapter / max * 100)}%` }} /></div>}
       {editing && <form id="master-progress-editor" className="master-progress-editor" onSubmit={event => { event.preventDefault(); void saveProgress() }}>
         <label htmlFor="master-read-chapter">{isAlgernon ? "Номер отчёта" : "Последняя прочитанная глава"}<select ref={chapterSelect} id="master-read-chapter" value={draft} disabled={!ready || saving || !chapters.length} onChange={event => setDraft(Number(event.target.value))}><option value={0}>Ещё не начал(а)</option>{chapters.map(g => <option key={g.index} value={g.index}>{structured ? readingLabel(g.index) : g.label}</option>)}</select></label>
         {isCrime && <p className="master-small">Шесть частей и эпилог. Выбирайте часть и главу по своему изданию; номера страниц не нужны.</p>}
         {isOrwell && <p className="master-small">Три части: 8, 10 и 6 глав. Приложение о новоязе отмечается отдельно. Выбирайте часть и главу, а не номер страницы.</p>}
         {isAlgernon && <p className="master-small">Семнадцать отчётов Чарли. Выбирайте номер отчёта по своему изданию романа 1966 года, а не страницу.</p>}
         {isOnegin && <p className="master-small">Восемь глав романа в стихах. Кнопка «Прочитано» открывает материалы до конца, включая проверку понимания.</p>}
-        <button className="master-primary" disabled={!ready || saving || !chapters.length}>{saving ? "Сохраняем…" : "Сохранить прогресс"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => { setEditing(false); editorButton.current?.focus() }}>Отмена</button>
+        {isSchool && draft > chapter && <div className="school-progress-warning" role="status">Откроются материалы {draft === 33 ? "до конца романа, включая эпилог" : `глав 1–${draft}`}. Подтвердите, что прочитали до этого места. Имена и события следующих глав здесь скрыты.</div>}
+        {isSchool && draft < chapter && <p className="school-progress-warning">Поздние материалы снова закроются. Ваши заметки и планы сочинений сохранятся.</p>}
+        <button className="master-primary" disabled={!ready || saving || !chapters.length}>{saving ? "Сохраняем…" : isSchool && draft > chapter ? "Подтвердить прочитанное" : "Сохранить прогресс"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => { setEditing(false); editorButton.current?.focus() }}>Отмена</button>
         {!ready && <p role="status">Загружаем список {isAlgernon ? "отчётов" : "глав"}…</p>}
         {ready && !chapters.length && <p>Список {isAlgernon ? "отчётов" : "глав"} сейчас недоступен. Попробуйте обновить материалы ниже.</p>}
       </form>}
@@ -202,12 +257,17 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return
         event.preventDefault(); const current = masterSections.findIndex(s => s.id === section)
         const index = event.key === "Home" ? 0 : event.key === "End" ? 3 : (current + (event.key === "ArrowRight" ? 1 : 3)) % 4
-        choose(masterSections[index].id); buttons.current[index]?.focus()
-      }}>{masterSections.map((s, index) => <button key={s.id} ref={node => { buttons.current[index] = node }} id={`master-tab-${s.id}`} role="tab" aria-selected={section === s.id} aria-controls={`master-panel-${s.id}`} tabIndex={section === s.id ? 0 : -1} onClick={() => choose(s.id)}>{s.label}</button>)}</div>
+        choose(masterSections[index].id, false); buttons.current[index]?.focus()
+      }}>{masterSections.map((s, index) => <button key={s.id} ref={node => { buttons.current[index] = node }} id={`master-tab-${s.id}`} role="tab" aria-selected={section === s.id} aria-controls={`master-panel-${s.id}`} tabIndex={section === s.id ? 0 : -1} onClick={() => choose(s.id, false)}>{isSchool && <span className="school-tab-number" aria-hidden="true">0{index + 1}</span>}{s.label}</button>)}</div>
       <div className="master-sheet paper-surface">
         {syncError && <p className="master-error" role="status">{syncError}</p>}
         {error && <div className="master-error" role="alert"><p>{error}</p><button className="master-text-button" onClick={() => void refresh()}>Повторить загрузку материалов</button></div>}
-        <section id="master-panel-about" role="tabpanel" aria-labelledby="master-tab-about" hidden={section !== "about"}>
+        <section id="master-panel-about" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-about" hidden={section !== "about"}>
+          {isSchool ? <>
+            <SchoolOverview onegin={isOnegin} onWorld={() => choose("world")} onDiscuss={() => choose("discuss")} onRecords={() => choose("records")} onStudy={() => document.getElementById("school-study")?.scrollIntoView({ block: "start" })} />
+            <SchoolReadingPath ready={storeReady && ready && !saving} workId={work.id} chapter={chapter} max={max} guides={chapters} onChoose={selectReadChapter} onExplore={() => choose("world")} />
+            {!ready || accessStatus === "loading" ? <div className="school-empty" role="status">Открываем материалы до вашей главы…</div> : !depth ? <WorldAccessGate title="Мастерская чтения" /> : education ? <SchoolStudy key={chapter} workId={work.id} education={education} timeline={payload?.unlocked.timeline ?? []} onSave={text => addNote(work.id, bookmark, text)} /> : null}
+          </> : <>
           <div className="master-overview">
             <div>
               <div id="about-intro">
@@ -288,15 +348,16 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
               </div>
             </aside>
           </div>
+          </>}
         </section>
-        <section id="master-panel-world" role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
-          <div className="master-subnav" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
+        <section id="master-panel-world" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
+          <div className="master-subnav" role="group" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
           {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast key={`cast:${chapter}`} work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={id => discuss(id ? { kind: "character", id } : null)} /> : <WorkAtlas key={`atlas:${chapter}:${focusedPlaceId ?? ""}`} work={work} bookmark={bookmark} initialPlaceId={focusedPlaceId} onCharacter={id => { setFocusedCharacterId(id); chooseWorld("cast") }} onDiscuss={id => discuss({ kind: "place", id })} />}
         </section>
         <section id="master-panel-discuss" ref={discussionPanel} tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>
-          <div className="master-subnav" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button>{check && <button aria-pressed={mode === "quiz"} onClick={() => { setMode("quiz"); setSection("discuss") }}>Проверить понимание</button>}</div>
-          {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
-          {mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
+          {isSchool && <h2 className="school-discussion-title">Обсудить книгу</h2>}<div className="master-subnav" role="group" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button>{isSchool && education && <button aria-pressed={mode === "practice"} onClick={() => chooseMode("practice")}>Задания и проверка</button>}{check && <button aria-pressed={mode === "quiz"} onClick={() => { setMode("quiz"); setSection("discuss") }}>Проверить понимание</button>}</div>
+          {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(isOnegin ? { workTitle: "Евгения Онегина", boundaryLabel: "После восьмой главы", savedBoundary: "восьмой главе" } : {})} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
+          {mode === "practice" && isSchool && education ? <WorkActivitiesQuiz key={chapter} education={education} /> : mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
             {structured && topics.length > 0 && (() => {
               const activeId = reviewedTopic ?? topics[0]?.id
               const topic = topics.find(t => t.id === activeId) ?? topics[0]
@@ -328,14 +389,15 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
                 </section>
               )
             })()}
-            {education ? <WorkActivitiesQuiz education={education} /> : null}
+            {education && !isSchool ? <WorkActivitiesQuiz key={chapter} education={education} /> : null}
             <WorkConfusion work={work} bookmark={bookmark} />
           </>}
-          {structured && !check && chapter < (isOnegin ? 8 : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
+          {structured && !check && !education?.quiz && chapter < (isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
         </section>
-        <section id="master-panel-records" role="tabpanel" aria-labelledby="master-tab-records" hidden={section !== "records"}>
+        <section id="master-panel-records" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-records" hidden={section !== "records"}>
           <h2>То, что хочется оставить</h2><p className="master-records-intro">Мысли, цитаты и впечатления от книги — в одном месте. Записи сохраняются в этом браузере.</p>
-          {education ? <WorkCompositionStudio education={education} onUseDraft={text => addNote(work.id, bookmark, text)} /> : null}
+          {isSchool && !ready && <p role="status">Открываем мастерскую до вашей главы…</p>}
+          {education ? isSchool ? <SchoolComposition key={work.id} workId={work.id} education={education} onSave={text => addNote(work.id, bookmark, text)} /> : <WorkCompositionStudio education={education} onUseDraft={text => addNote(work.id, bookmark, text)} /> : null}
           <PersonalBookQuotes workId={work.id} bookmark={bookmark} />
           <WorkDiary work={work} bookmark={bookmark} title="Мои мысли о книге" />
           <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p></details>
