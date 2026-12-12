@@ -438,3 +438,7 @@
 @media (max-height: 500px) and (max-width: 1023px) {
   .school-book .master-progress, .school-book .school-lab-toolbar { position: static; }
 }
+
+/* Placeholder hints remain readable on both paper and dark writing panels. */
+.school-book .master-sheet :is(input, textarea)::placeholder { color: #665c4e; opacity: 1; }
+.school-book .master-sheet .echo-panel :is(input, textarea)::placeholder { color: #c9bda7; opacity: 1; }
