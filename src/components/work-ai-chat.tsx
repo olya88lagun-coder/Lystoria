@@ -199,7 +199,7 @@ export function WorkAiChat({
       />
 
       <div className="space-y-2">
-        <p className="text-[11px] uppercase tracking-[0.16em] text-[#d7cbb6]/55">
+        <p className="work-ai-prompts-label text-[11px] uppercase tracking-[0.16em] text-[#d7cbb6]/55">
           {promptsLabel}
         </p>
         <div className="flex flex-wrap gap-2">
@@ -217,7 +217,7 @@ export function WorkAiChat({
         </div>
       </div>
 
-      <div className="max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
+      <div role="log" aria-label={`История: ${title}`} aria-live="polite" aria-relevant="additions text" tabIndex={0} className="work-ai-history max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
         {messages.length === 0 && (
           <p className="text-sm text-[#d7cbb6]/70">{emptyHint}</p>
         )}
@@ -230,7 +230,7 @@ export function WorkAiChat({
                 : "mr-6 rounded-[1.35rem] rounded-bl-md border border-white/8 bg-[#1d3a30]/90 px-4 py-3 text-[#f4efe4] sm:mr-10"
             }
           >
-            <p className="mb-1 text-[11px] uppercase tracking-[0.18em] opacity-70">
+            <p className="work-ai-message-label mb-1 text-[11px] uppercase tracking-[0.18em] opacity-70">
               {item.role === "user"
                 ? "Вы"
                 : feature === "explain"

@@ -24,7 +24,7 @@ describe("readingProgress", () => {
         index: 16,
         label: "",
       }).percent
-    ).toBe(50)
+    ).toBe(48)
     expect(
       readingProgress("little-prince", {
         kind: "chapter",

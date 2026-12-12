@@ -2,7 +2,7 @@ import type { Bookmark } from "./types"
 import { getWork } from "./works"
 
 const chapters: Record<string, number> = {
-  "master-and-margarita": 32,
+  "master-and-margarita": 33,
   "little-prince": 27,
   "crime-and-punishment": 41,
   "nineteen-eighty-four": 25,

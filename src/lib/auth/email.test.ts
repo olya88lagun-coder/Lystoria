@@ -27,7 +27,7 @@ describe("otp + session", () => {
     const { token, session } = await createEmailSession(email)
     expect(session.viewerSub).toBe(`email:${email}`)
     expect((await readEmailSessionFromToken(token))?.email).toBe(email)
-  })
+  }, 20000) // Includes cold PGlite/WASM startup and real migrations.
 
   it("enforces resend cooldown", async () => {
     const email = `cool-${Date.now()}@example.com`

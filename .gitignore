@@ -42,3 +42,6 @@ next-env.d.ts
 
 .superpowers/
 /outputs/
+
+# Generated only after verified social-preview assets.
+/public/og-files.json

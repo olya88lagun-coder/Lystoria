@@ -116,7 +116,7 @@ export function WorkCast({
               />
             ) : null}
             {selected && (
-              <div className="cast-connections" key={selected.id} ref={detailRef} id={`cast-detail-${work.id}`} tabIndex={largeCards ? -1 : undefined} aria-label={largeCards ? `Герой: ${selected.name}` : undefined}>
+              <div role={largeCards ? "region" : undefined} className="cast-connections" key={selected.id} ref={detailRef} id={`cast-detail-${work.id}`} tabIndex={largeCards ? -1 : undefined} aria-label={largeCards ? `Герой: ${selected.name}` : undefined}>
                 <div className="cast-focus-person">
                   <CharacterPortraitImage
                     id={"focus-" + selected.id}

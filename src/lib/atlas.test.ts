@@ -23,9 +23,11 @@ describe("atlas board", () => {
     expect(variety?.unlocked).toBe(false)
   })
 
-  it("splits timeline into Moscow and Yerushalaim rails", () => {
+  it("keeps the three narrative rails without revealing late events", () => {
     const rails = buildAtlasRails(masterAndMargaritaWorld, ch(5))
-    expect(rails.map((r) => r.axis)).toEqual(["moscow", "pilate"])
+    expect(rails.map((r) => r.axis)).toEqual(["moscow", "pilate", "between"])
+    expect(rails[2].events).toEqual([])
+    expect(buildAtlasRails(masterAndMargaritaWorld, ch(29))[2].events.map(e => e.id)).toContain("light-and-peace")
     expect(rails[0].events.length).toBeGreaterThan(0)
     expect(rails[1].events.some((e) => e.id === "pilate-interrogation")).toBe(
       true

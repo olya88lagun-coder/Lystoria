@@ -4,6 +4,7 @@ ENV NEXT_TELEMETRY_DISABLED=1 LYSTORIA_STANDALONE=1
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+RUN node scripts/build-og-registry.mjs
 RUN npx next build
 
 FROM node:22-bookworm-slim AS web

@@ -5,6 +5,9 @@ outputs
 .env*
 *.tsbuildinfo
 README.md
-docs
+docs/*
+!docs/art
+docs/art/*
+!docs/art/2026-12-12-school-literature-art-manifest.json
 **/*.md
 !content/**/*.md

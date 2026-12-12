@@ -1,3 +1,4 @@
+import type { StudySource, LiteraryStudy } from "./literary-study"
 import { isUnlocked } from "@/lib/bookmark"
 import type { Bookmark } from "@/lib/types"
 
@@ -27,12 +28,14 @@ export type GlossaryEntry = EducationGate & {
 }
 
 export type CreationStory = EducationGate & {
+  source?: StudySource
   id: string
   title: string
   body: string
 }
 
 export type EraGuideCard = EducationGate & {
+  source?: StudySource
   id: string
   title: string
   body: string
@@ -143,6 +146,7 @@ export type HeroRouteStop = EducationGate & {
 }
 
 export type ClassicEducation = {
+  study?: LiteraryStudy
   glossary: GlossaryEntry[]
   creationStory: CreationStory[]
   eraGuide: EraGuideCard[]
@@ -222,6 +226,19 @@ export function filterClassicEducation(
       : null
 
   return {
+    study: education.study ? {
+      parallels: filterGateList(education.study.parallels, bookmark, options).filter(item =>
+        isUnlocked({ kind: "chapter", index: Math.min(item.a.chapter, item.b.chapter), label: "" }, bookmark)).map(item => ({
+        ...item,
+        a: isUnlocked({ kind: "chapter", index: item.a.chapter, label: "" }, bookmark) ? item.a : { locked: true as const, chapter: item.a.chapter },
+        b: isUnlocked({ kind: "chapter", index: item.b.chapter, label: "" }, bookmark) ? item.b : { locked: true as const, chapter: item.b.chapter },
+      })),
+      scenes: filterGateList(education.study.scenes, bookmark, options).filter(scene => isUnlocked({ kind: "chapter", index: scene.chapter, label: "" }, bookmark)).map(scene => ({
+        ...scene,
+        interpretation: isUnlocked({ kind: "chapter", index: Math.max(scene.chapter, scene.interpretationChapter), label: "" }, bookmark) ? scene.interpretation : "",
+      })),
+      debates: filterGateList(education.study.debates, bookmark, options),
+    } : undefined,
     glossary: filterGateList(education.glossary, bookmark, options),
     creationStory: filterGateList(education.creationStory, bookmark, options),
     eraGuide: filterGateList(education.eraGuide, bookmark, options),
