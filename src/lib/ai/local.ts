@@ -39,6 +39,9 @@ function matchTopic(message: string, ctx: AiContext) {
     .map((node) => {
       const title = tokens(node.title)
       const matches = title.filter((word) => query.includes(word)).length
+      // A reader may add textual evidence to a specific question. Require four
+      // anchors and nearly the entire title before ignoring that extra length.
+      const specificCoverage = title.length >= 4 && matches >= 4 && matches / title.length >= 0.8
       // A shared city or person alone is not evidence that two questions mean the same thing.
       const exact = normal(message) === normal(node.title)
       const alias =
@@ -56,7 +59,9 @@ function matchTopic(message: string, ctx: AiContext) {
           ? 100
           : alias
             ? 10
-            : matches >= 2
+            : specificCoverage
+              ? matches / title.length
+              : matches >= 2
               ? matches / Math.max(title.length, query.length)
               : singleProper
                 ? 0.5
