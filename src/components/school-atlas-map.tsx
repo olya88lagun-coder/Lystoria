@@ -18,7 +18,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     return group.slice(1).map((place, index) => ({ a: group[index], b: place }))
   })
   return <div className="school-atlas-map">
-    <div className="school-map-toolbar" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>
+    <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>
     <div className="school-map-scroll" role="region" tabIndex={0} aria-label="Схема мест; на узком экране прокручивается по горизонтали">
       <div className="school-map-board">
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
@@ -40,7 +40,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
           </>}
           {connections.map(({ a, b }) => <path className="school-map-connection" key={`${a.id}-${b.id}`} d={`M${a.x*6} ${a.y*4.2} Q${(a.x+b.x)*3+12} ${(a.y+b.y)*2.1-20} ${b.x*6} ${b.y*4.2}`} fill="none" stroke="#987340" strokeWidth="1.5" strokeDasharray="3 5" />)}
         </svg>
-        {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${place.x}%`, top: `${place.y}%` }} aria-label={`На карте: ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
+        {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${place.x}%`, top: `${place.y}%` }} aria-label={`На карте: ${place.number}. ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
         <span className="school-map-imprint" aria-hidden="true">{onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : "МОСКВА · ЕРШАЛАИМ"}</span>
       </div>
     </div>

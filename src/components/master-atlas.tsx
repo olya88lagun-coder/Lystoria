@@ -44,7 +44,7 @@ export function MasterAtlas({
     })
   }
 
-  const placeGallery = <div className="master-place-grid" aria-label="Выбрать место">
+  const placeGallery = <div className="master-place-grid" role="group" aria-label="Выбрать место">
         {open.map(place => <button key={place.id} type="button"
           aria-label={`Выбрать место: ${place.name}`}
           aria-pressed={selected?.id === place.id} aria-controls="master-place-detail"
@@ -98,9 +98,9 @@ export function MasterAtlas({
           {!!context?.characters.length && <div className="master-place-people">
             <h4>С этим местом связаны</h4>
             <ul>{context.characters.map(person => <li key={person.id}>
-              <button type="button" aria-label={`Открыть героя: ${person.name}`} onClick={() => onCharacter?.(person.id)} disabled={!onCharacter}>
+              <button type="button" aria-label={`Открыть героя: ${person.name}${person.role ? ` ${person.role}` : ""}`} onClick={() => onCharacter?.(person.id)} disabled={!onCharacter}>
                 <CharacterPortraitImage id={`place-person-${person.id}`} unlocked portrait={person.portrait} alt="" size="md" />
-                <span>{person.name}<small>{person.role}</small></span>
+                <span>{person.name} <small>{person.role}</small></span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </button>
             </li>)}</ul>

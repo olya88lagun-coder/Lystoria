@@ -26,17 +26,17 @@ export function SchoolStanzaLab({ lesson }: { lesson: StanzaLesson }) {
 
   return <div className="school-stanza-lab">
     <header><p className="school-eyebrow">Одна строфа · три способа увидеть</p><h3>{lesson.title}</h3><p>Выберите слой и строку. Рифма связывает окончания, размер задаёт ожидание, синтаксис ведёт мысль.</p></header>
-    <div className="school-lab-toolbar" aria-label="Слой разбора строфы">
+    <div className="school-lab-toolbar" role="group" aria-label="Слой разбора строфы">
       {([{ id: "rhyme", label: "Рифмы" }, { id: "meter", label: "Ритм и размер" }, { id: "thought", label: "Ход мысли" }] as const).map(item => <button key={item.id} aria-pressed={view === item.id} onClick={() => setView(item.id)}>{item.label}</button>)}
       <button className="school-lab-export" onClick={download}><Download size={16} aria-hidden="true" />Скачать схему SVG</button>
     </div>
     <div className="school-stanza-layout">
       <ol className="school-stanza-lines school-stanza-interactive" aria-label="Первая строфа первой главы">
         {lines.map((line, index) => <li key={index} data-rhyme={view === "rhyme" ? stanzaRhymes[index] : undefined} data-turn={view === "thought" ? stanzaTurns.findIndex(turn => index >= turn.from && index <= turn.to) : undefined}>
-          <button aria-label={`Строка ${index + 1}: ${line}${view === "rhyme" ? ` · рифма ${stanzaRhymes[index]}` : ""}`} aria-pressed={selected === index} aria-describedby={selected === index ? `${id}-detail` : undefined} onClick={() => setSelected(index)}>
-            <span className="school-line-number" aria-hidden="true">{index + 1}</span>
+          <button aria-label={`${index + 1} ${line}${view === "rhyme" ? ` ${stanzaRhymes[index]}` : ""}`} aria-pressed={selected === index} aria-describedby={selected === index ? `${id}-detail` : undefined} onClick={() => setSelected(index)}>
+            <span className="school-line-number" aria-hidden="true">{index + 1}</span>{" "}
             <span>{view === "meter" ? <MeterLine line={line} index={index} /> : line}</span>
-            {view === "rhyme" && <b aria-label={`Рифма ${stanzaRhymes[index]}`}>{stanzaRhymes[index]}</b>}
+            {view === "rhyme" && <> <b aria-hidden="true">{stanzaRhymes[index]}</b></>}
           </button>
         </li>)}
       </ol>

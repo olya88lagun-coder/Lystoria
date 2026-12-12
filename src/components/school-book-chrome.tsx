@@ -31,8 +31,8 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   </header>
 }
 
-export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onExplore }: {
-  workId: string; chapter: number; max: number; guides: ChapterGuide[]; onChoose: (index: number) => void; onExplore: () => void
+export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onExplore, ready = true }: {
+  ready?: boolean; workId: string; chapter: number; max: number; guides: ChapterGuide[]; onChoose: (index: number) => void; onExplore: () => void
 }) {
   const onegin = workId === "eugene-onegin"
   const groups = onegin ? [{ label: "Восемь глав — один путь", start: 1, end: max }] : [{ label: "Часть первая", start: 1, end: 18 }, { label: "Часть вторая", start: 19, end: Math.min(32, max) }, ...(max > 32 ? [{ label: "После финала", start: 33, end: 33 }] : [])]
@@ -40,8 +40,8 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
   return <section className="school-reading-path" aria-labelledby="school-path-title">
     <div className="school-section-heading"><div><p className="school-eyebrow">В вашем темпе</p><h2 id="school-path-title">Путь по книге</h2></div><span className="school-path-count">{chapter}<span> / {max > 32 ? "32 + эпилог" : max}</span></span></div>
     <p className="school-path-instruction">Отметьте последнюю прочитанную главу. Будущие события останутся за страницей.</p>
-    {groups.map(group => <div className="school-path-group" key={group.label}><h3>{group.label}</h3><ol>{Array.from({ length: group.end - group.start + 1 }, (_, i) => i + group.start).map(index => <li key={index}><button type="button" className={`${index <= chapter ? "is-read" : "is-locked"}${index === chapter ? " is-current" : ""}`} aria-current={index === chapter ? "step" : undefined} aria-label={`${index === 33 ? "Эпилог" : `Глава ${index}`}${index === chapter ? ", ваша закладка" : index < chapter ? ", прочитана" : ", выбрать как прочитанную"}`} onClick={() => onChoose(index)}>{index === 33 ? "Э" : String(index).padStart(2, "0")}<span aria-hidden="true">{index < chapter ? <Check size={11} /> : index > chapter ? <LockKeyhole size={10} /> : <Feather size={12} />}</span></button></li>)}</ol></div>)}
-    <div className="school-current-chapter"><span className="school-current-mark"><BookOpen size={22} aria-hidden="true" /></span><div><p className="school-eyebrow">{chapter ? "Ваша закладка" : "Первая страница"}</p><h3>{current?.label ?? (chapter ? `Глава ${chapter}` : "У каждой истории есть начало")}</h3><p>{current?.hint || "Читайте в своём издании. Здесь можно вернуться к деталям, героям и своим вопросам."}</p></div><button className="school-inline-link" onClick={chapter ? onExplore : () => onChoose(1)}>{chapter ? "К материалам" : "Указать главу"}<ArrowUpRight size={17} aria-hidden="true" /></button></div>
+    {groups.map(group => <div className="school-path-group" key={group.label}><h3>{group.label}</h3><ol>{Array.from({ length: group.end - group.start + 1 }, (_, i) => i + group.start).map(index => <li key={index}><button type="button" disabled={!ready} className={`${index <= chapter ? "is-read" : "is-locked"}${index === chapter ? " is-current" : ""}`} aria-current={index === chapter ? "step" : undefined} aria-label={`${index === 33 ? "Эпилог" : `Глава ${index}`}${index === chapter ? ", ваша закладка" : index < chapter ? ", прочитана" : ", выбрать как прочитанную"}`} onClick={() => onChoose(index)}>{index === 33 ? "Эпилог" : index}<span aria-hidden="true">{index < chapter ? <Check size={11} /> : index > chapter ? <LockKeyhole size={10} /> : <Feather size={12} />}</span></button></li>)}</ol></div>)}
+    <div className="school-current-chapter"><span className="school-current-mark"><BookOpen size={22} aria-hidden="true" /></span><div><p className="school-eyebrow">{chapter ? "Ваша закладка" : "Первая страница"}</p><h3>{current?.label ?? (chapter ? `Глава ${chapter}` : "У каждой истории есть начало")}</h3><p>{current?.hint || "Читайте в своём издании. Здесь можно вернуться к деталям, героям и своим вопросам."}</p></div><button className="school-inline-link" disabled={!ready} onClick={chapter ? onExplore : () => onChoose(1)}>{chapter ? "К материалам" : "Указать главу"}<ArrowUpRight size={17} aria-hidden="true" /></button></div>
   </section>
 }
 

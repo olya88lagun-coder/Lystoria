@@ -61,6 +61,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const editorButton = useRef<HTMLButtonElement>(null)
   const chapterSelect = useRef<HTMLSelectElement>(null)
   const initialEditorOpened = useRef(false)
+  const schoolRoot = useRef<HTMLElement>(null)
+  const progressBar = useRef<HTMLElement>(null)
   const chapters = ready ? payload?.chapterGuides ?? [] : []
   const max = chapters.length ? Math.max(...chapters.map(g => g.index)) : copy.chapters
   const depth = canAccessDepth(work.id)
@@ -111,6 +113,24 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     setDiscussionTarget(null)
     setReviewedTopic(undefined)
   }, [chapter])
+
+  useEffect(() => {
+    if (!isSchool || !schoolRoot.current || !progressBar.current) return
+    const bar = progressBar.current
+    let frame = 0
+    const update = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const top = parseFloat(getComputedStyle(bar).top) || 0
+        schoolRoot.current?.style.setProperty("--school-sticky-offset", `${Math.ceil(top + bar.getBoundingClientRect().height + 8)}px`)
+      })
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(bar)
+    window.addEventListener("resize", update)
+    update()
+    return () => { observer.disconnect(); window.removeEventListener("resize", update); cancelAnimationFrame(frame) }
+  }, [isSchool])
 
   function updateUrl(id: MasterSection, worldView = worldSection, discussionMode = mode) {
     const url = new URL(window.location.href)
@@ -194,7 +214,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
 
   const heroSrc = mediaUrl(workHeroSrc(work))
   const heroFit = work.headerSrc ? "cover" : "contain"
-  return <article className={`work-page master-book${isSchool ? " school-book" : ""}`} data-edition={isSchool ? work.id : undefined}>
+  return <article ref={schoolRoot} className={`work-page master-book${isSchool ? " school-book" : ""}`} data-edition={isSchool ? work.id : undefined}>
     {isSchool ? <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady} onBegin={() => chapter ? choose("world") : selectReadChapter(0)} onExplore={() => choose("about")} /> : <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
       <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact zoomable /></div>
@@ -207,7 +227,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         </div>
       </div>
     </header>}
-    <section className="master-progress" aria-label="Мой прогресс">
+    <section ref={progressBar} className="master-progress" aria-label="Мой прогресс">
       <div className="master-progress-row"><div><strong>{!storeReady ? "Загружаем ваш прогресс…" : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong>{progressHint ? <p>{progressHint}</p> : null}</div><div className="master-progress-actions"><button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{chapter ? `Изменить ${unitAccusative}` : `Указать ${unitAccusative}`}</button>{!finished && <button type="button" className="master-secondary" disabled={!storeReady || saving || !ready || !max} onClick={() => void markFinished()}>Прочитано</button>}</div></div>
       {isSchool && <div className="school-progress-line" role="progressbar" aria-label="Прочитано" aria-valuemin={0} aria-valuemax={max} aria-valuenow={chapter}><span style={{ width: `${Math.min(100, chapter / max * 100)}%` }} /></div>}
       {editing && <form id="master-progress-editor" className="master-progress-editor" onSubmit={event => { event.preventDefault(); void saveProgress() }}>
@@ -237,7 +257,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         <section id="master-panel-about" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-about" hidden={section !== "about"}>
           {isSchool ? <>
             <SchoolOverview onegin={isOnegin} onWorld={() => choose("world")} onDiscuss={() => choose("discuss")} onRecords={() => choose("records")} onStudy={() => document.getElementById("school-study")?.scrollIntoView({ block: "start" })} />
-            <SchoolReadingPath workId={work.id} chapter={chapter} max={max} guides={chapters} onChoose={selectReadChapter} onExplore={() => choose("world")} />
+            <SchoolReadingPath ready={storeReady && ready && !saving} workId={work.id} chapter={chapter} max={max} guides={chapters} onChoose={selectReadChapter} onExplore={() => choose("world")} />
             {!ready || accessStatus === "loading" ? <div className="school-empty" role="status">Открываем материалы до вашей главы…</div> : !depth ? <WorldAccessGate title="Мастерская чтения" /> : education ? <SchoolStudy key={chapter} workId={work.id} education={education} timeline={payload?.unlocked.timeline ?? []} onSave={text => addNote(work.id, bookmark, text)} /> : null}
           </> : <>
           <div className="master-overview">
@@ -323,11 +343,11 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           </>}
         </section>
         <section id="master-panel-world" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
-          <div className="master-subnav" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
+          <div className="master-subnav" role="group" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
           {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast key={`cast:${chapter}`} work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={id => discuss(id ? { kind: "character", id } : null)} /> : <WorkAtlas key={`atlas:${chapter}:${focusedPlaceId ?? ""}`} work={work} bookmark={bookmark} initialPlaceId={focusedPlaceId} onCharacter={id => { setFocusedCharacterId(id); chooseWorld("cast") }} onDiscuss={id => discuss({ kind: "place", id })} />}
         </section>
         <section id="master-panel-discuss" ref={discussionPanel} tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>
-          <div className="master-subnav" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button>{isSchool && education && <button aria-pressed={mode === "practice"} onClick={() => chooseMode("practice")}>Задания и проверка</button>}{check && <button aria-pressed={mode === "quiz"} onClick={() => { setMode("quiz"); setSection("discuss") }}>Проверить понимание</button>}</div>
+          {isSchool && <h2 className="school-discussion-title">Обсудить книгу</h2>}<div className="master-subnav" role="group" aria-label="Как обсудить книгу"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>Поговорить</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>Объяснить сцену</button>{isSchool && education && <button aria-pressed={mode === "practice"} onClick={() => chooseMode("practice")}>Задания и проверка</button>}{check && <button aria-pressed={mode === "quiz"} onClick={() => { setMode("quiz"); setSection("discuss") }}>Проверить понимание</button>}</div>
           {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(isOnegin ? { workTitle: "Евгения Онегина", boundaryLabel: "После восьмой главы", savedBoundary: "восьмой главе" } : {})} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
           {mode === "practice" && isSchool && education ? <WorkActivitiesQuiz key={chapter} education={education} /> : mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
             {structured && topics.length > 0 && (() => {
