@@ -30,7 +30,8 @@ it("renders curated book pages with a full-bleed hero background for current and
         </AccessProvider>
       </StoreProvider>,
     )
-    expect(html).toContain('class="work-page master-book"')
+    expect(html).toContain('class="work-page master-book')
+    if (work.id === "jane-eyre") expect(html).toContain('class="school-hero"')
     expect(html).not.toContain("crime-book")
     expect(html).toContain(mediaUrl(workHeroSrc(work))!)
   }
@@ -53,8 +54,8 @@ it("uses contain for cover-only curated heroes and cover for wide headers", () =
   const prince = renderToStaticMarkup(
     <StoreProvider><AccessProvider><WorkWorkspace work={getWork("little-prince")!} /></AccessProvider></StoreProvider>,
   )
-  expect(jane).toContain('class="master-hero"')
-  expect(jane).not.toContain("master-hero--contain")
+  expect(jane).toContain('class="school-hero"')
+  expect(jane).toContain(mediaUrl("/places/jane-eyre/header.webp")!)
   expect(prince).toContain("master-hero--contain")
 })
 
