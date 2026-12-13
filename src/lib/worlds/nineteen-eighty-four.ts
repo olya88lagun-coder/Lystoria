@@ -57,7 +57,7 @@ export const orwellWorld: World = {
       unlockedAt: ch(9),
     },
     {
-      index: 10, src: "scenes/chapter-10-golden-country.webp", alt: "Уинстон и Джулия встречаются за городом",
+      index: 10, src: "scenes/chapter-10-golden-country.png", alt: "Уинстон и Джулия встречаются за городом",
       description: "Уинстон и Джулия встречаются за городом. Открытое пространство резко отличается от серого города, но не доказывает, что наблюдение исчезло.",
       unlockedAt: ch(10),
     },
@@ -87,7 +87,7 @@ export const orwellWorld: World = {
       unlockedAt: ch(24),
     },
     {
-      index: 25, src: "scenes/appendix-newspeak.webp", alt: "Словарь и корректурные листы о новоязе",
+      index: 25, src: "scenes/appendix-newspeak.png", alt: "Словарь и корректурные листы о новоязе",
       description: "Старый словарь и корректурные листы обозначают работу над новоязом. Приложение описывает замысел проекта; сама иллюстрация не превращает его в точный календарь событий.",
       unlockedAt: ch(25),
     },
