@@ -64,7 +64,28 @@ export function redactWorldForBookmark(
     layerLabels: world.layerLabels,
     chapterGuides: redactChapterGuides(world.chapterGuides, bookmark),
     ...(world.chapterIllustrations
-      ? { chapterIllustrations: world.chapterIllustrations.filter((illustration) => isUnlocked(illustration.unlockedAt, bookmark)) }
+      ? {
+          chapterIllustrations: world.chapterIllustrations
+            .filter((illustration) =>
+              isUnlocked(illustration.unlockedAt, bookmark) ||
+              (world.workId === "nineteen-eighty-four" &&
+                bookmark.kind === "chapter" &&
+                bookmark.index === 0 &&
+                illustration.index === 1)
+            )
+            .map((illustration) =>
+              world.workId === "nineteen-eighty-four" &&
+              bookmark.kind === "chapter" &&
+              bookmark.index === 0 &&
+              illustration.index === 1
+                ? {
+                    ...illustration,
+                    alt: "Тусклая комната с окном и небольшим столом",
+                    description: "Первая иллюстрация читательского маршрута. Подробности сцены откроются после отметки главы.",
+                  }
+                : illustration
+            ),
+        }
       : {}),
     episodeGuides: redactEpisodeGuides(world.episodeGuides, bookmark),
     characters,
