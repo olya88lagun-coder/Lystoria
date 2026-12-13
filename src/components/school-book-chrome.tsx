@@ -20,9 +20,10 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   const edition = readingEdition(work.id)
   const janeEyre = work.id === "jane-eyre"
   const orwell = work.id === "nineteen-eighty-four"
-  const heroImage = janeEyre || orwell ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
+  const algernon = work.id === "flowers-for-algernon"
+  const heroImage = algernon ? mediaUrl(`/places/${work.id}/literary-map.png`) : janeEyre || orwell ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
   return <header className="school-hero" data-reading-edition={work.id}>
-    <img className="school-hero-art" src={heroImage} srcSet={janeEyre || orwell ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
+    <img className="school-hero-art" src={heroImage} srcSet={janeEyre || orwell || algernon ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
     <nav className="school-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Библиотека</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
     <div className="school-hero-content">
@@ -31,7 +32,7 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
       <h1>{edition.title[0]}{edition.title[1] && <>{" "}<br /><em>{edition.title[1]}</em></>}</h1>
       <p className="school-hero-meta">{edition.meta}</p>
       <p className="school-hero-lead">{edition.lead}</p>
-      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>Как устроена страница <ArrowDown size={16} aria-hidden="true" /></button></div>
+      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell || algernon ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>Как устроена страница <ArrowDown size={16} aria-hidden="true" /></button></div>
       <p className="school-hero-footnote"><ShieldCheck size={15} aria-hidden="true" /> Материалы открываются по мере чтения</p>
     </div>
     <div className="school-hero-caption" aria-hidden="true"><span>Иллюстрированный мир</span><b>{edition.caption}</b></div>
@@ -53,29 +54,30 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
 }) {
   const isMaster = workId === "master-and-margarita"
   const isOrwell = workId === "nineteen-eighty-four"
+  const isAlgernon = workId === "flowers-for-algernon"
   const edition = readingEdition(workId)
   const groups = edition.groups.filter(group => group.start <= max).map(group => ({ ...group, end: Math.min(group.end, max) }))
   const current = guides.find(g => g.index === chapter)
-  const totalRead = isMaster ? Math.min(chapter, 32) : isOrwell ? Math.min(chapter, 24) : chapter
-  const totalCount = isMaster ? 32 : isOrwell ? 24 : max
+  const totalRead = isMaster ? Math.min(chapter, 32) : isOrwell ? Math.min(chapter, 24) : isAlgernon ? Math.min(chapter, 17) : chapter
+  const totalCount = isMaster ? 32 : isOrwell ? 24 : isAlgernon ? 17 : max
   const progressPercent = totalCount ? Math.min(100, Math.round(totalRead / totalCount * 100)) : 0
   const progressLabel = isMaster
     ? "Прочитано глав: " + totalRead + " из 32" + (chapter > 32 ? "; эпилог прочитан" : "; эпилог ещё впереди")
     : isOrwell
       ? "Прочитано глав: " + totalRead + " из 24" + (chapter > 24 ? "; приложение прочитано" : "; приложение ещё впереди")
-      : "Прочитано глав: " + chapter + " из " + max
+      : isAlgernon ? "Прочитано отчётов: " + totalRead + " из 17" : "Прочитано глав: " + chapter + " из " + max
 
   return <section id="school-reading-path" className="school-reading-path" aria-labelledby="school-path-title">
     <div className="school-path-heading">
       <div className="school-path-heading-copy">
         <p className="school-eyebrow">Ваш читательский маршрут</p>
         <h2 id="school-path-title">Путь по книге</h2>
-        <p className="school-path-instruction"><LockKeyhole size={14} aria-hidden="true" /> Отметьте последнюю прочитанную главу — будущие материалы останутся скрыты.</p>
+        <p className="school-path-instruction"><LockKeyhole size={14} aria-hidden="true" /> Отметьте последний прочитанный {isAlgernon ? "отчёт" : "главу"} — будущие материалы останутся скрыты.</p>
       </div>
       <div className="school-path-progress">
         <div className="school-path-progress-label">
           <strong aria-label={progressLabel}>{totalRead}<span> / {totalCount}</span></strong>
-          <small>{chapter > 32 && isMaster ? "и эпилог" : chapter > 24 && isOrwell ? "и приложение" : "глав прочитано"}</small>
+          <small>{chapter > 32 && isMaster ? "и эпилог" : chapter > 24 && isOrwell ? "и приложение" : isAlgernon ? "отчётов прочитано" : "глав прочитано"}</small>
         </div>
         <div className="school-path-progress-track" role="progressbar" aria-label="Прогресс чтения" aria-valuemin={0} aria-valuemax={totalCount} aria-valuenow={totalRead}>
           <span style={{ width: progressPercent + "%" }} />
@@ -91,7 +93,7 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
         const lastNumber = readingUnitNumber(workId, group.end)
         const range = group.start === group.end
           ? readingUnitLabel(workId, group.start)
-          : "Главы " + firstNumber + "–" + lastNumber
+          : isAlgernon ? "Отчёты " + firstNumber + "–" + lastNumber : "Главы " + firstNumber + "–" + lastNumber
 
         return <details className="school-path-group" key={group.label} open={(chapter >= group.start && chapter <= group.end) || (!chapter && groupIndex === 0)}>
           <summary className="school-path-group-summary">
@@ -101,7 +103,7 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
             <ChevronDown size={17} aria-hidden="true" />
           </summary>
           <div className="school-path-group-content">
-            <ol aria-label={"Главы: " + group.label}>
+            <ol aria-label={(isAlgernon ? "Отчёты: " : "Главы: ") + group.label}>
               {Array.from({ length: groupTotal }, (_, i) => i + group.start).map(index => (
                 <li key={index}>
                   <button type="button" disabled={!ready} className={(index <= chapter ? "is-read" : "is-locked") + (index === chapter ? " is-current" : "")}
@@ -124,11 +126,11 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
       <span className="school-current-mark"><BookOpen size={19} aria-hidden="true" /></span>
       <div>
         <p className="school-eyebrow">{chapter ? "Ваша закладка" : "Первая страница"}</p>
-        <h3>{current?.label ?? (chapter ? "Глава " + chapter : "У каждой истории есть начало")}</h3>
+        <h3>{current?.label ?? (chapter ? isAlgernon ? "Отчёт " + chapter : "Глава " + chapter : "У каждой истории есть начало")}</h3>
         <p>{current?.hint || "Читайте в своём издании. Здесь можно вернуться к деталям, героям и своим вопросам."}</p>
       </div>
       <button className="school-inline-link" disabled={!ready} onClick={chapter ? onExplore : () => onChoose(1)}>
-        {chapter ? "К материалам" : "Указать главу"}<ArrowUpRight size={16} aria-hidden="true" />
+        {chapter ? "К материалам" : isAlgernon ? "Указать отчёт" : "Указать главу"}<ArrowUpRight size={16} aria-hidden="true" />
       </button>
     </div>
 
@@ -140,6 +142,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   const isOnegin = workId === "eugene-onegin"
   const isJaneEyre = workId === "jane-eyre"
   const isOrwell = workId === "nineteen-eighty-four"
+  const isAlgernon = workId === "flowers-for-algernon"
   const chapterCovers = isOrwell
     ? payload?.world?.chapterIllustrations ?? []
     : "chapterCovers" in edition ? edition.chapterCovers : []
@@ -166,14 +169,14 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
     if (coverDialog.current?.open) coverDialog.current.close()
   }
   const selectedDescriptionUnlocked = selectedCover
-    ? isOnegin || isJaneEyre || isOrwell ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
+    ? isOnegin || isJaneEyre || isOrwell || isAlgernon ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
     : false
 
   const covers = chapterCovers.map(cover => {
     const group = edition.groups.find(item => cover.index >= item.start && cover.index <= item.end) ?? edition.groups[0]
     const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
-    const read = isOnegin || isJaneEyre || isOrwell ? cover.index <= chapter : Boolean(group && group.end <= chapter)
-    const next = isOnegin || isJaneEyre || isOrwell ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
+    const read = isOnegin || isJaneEyre || isOrwell || isAlgernon ? cover.index <= chapter : Boolean(group && group.end <= chapter)
+    const next = isOnegin || isJaneEyre || isOrwell || isAlgernon ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
     return {
       ...cover,
       label,
@@ -189,17 +192,18 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
     <header className="school-visual-gallery-heading">
       <div>
         <p className="school-eyebrow">История в образах</p>
-        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : "Посмотрите на мир книги"}</h3>
+        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : "Посмотрите на мир книги"}</h3>
         <p>{isOnegin
           ? "От петербургского света до последней встречи. Нажмите на иллюстрацию, чтобы рассмотреть её и открыть историю сцены."
           : isJaneEyre ? "От красной комнаты до Ферндина. Новые сцены появляются по мере чтения; нажмите на изображение, чтобы рассмотреть его крупно."
           : isOrwell ? "От тайного дневника до кафе после заключения. Карта сцен открывается по мере чтения, без забегания в будущие главы."
+          : isAlgernon ? "От первого отчёта до поздних вопросов. Следующая сцена открывается вместе с вашей закладкой."
           : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
       </div>
-      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin || isJaneEyre || isOrwell ? "глав в образах" : "иллюстраций"}</small></span>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin || isJaneEyre || isOrwell ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
     </header>
     <div className="school-visual-gallery-grid">
-      {covers.filter(cover => !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
+      {covers.filter(cover => isAlgernon ? cover.index <= chapter + 1 : !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
         key={cover.index}
         type="button"
         className={"school-visual-card" + (cover.status === "Вы уже здесь" ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
@@ -241,7 +245,7 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
   const edition = readingEdition(workId)
   const onegin = workId === "eugene-onegin"
   const isOrwell = workId === "nineteen-eighty-four"
-  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell
+  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon"
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
     <div className="school-intro">
       <p className="school-eyebrow">Читать. Замечать. Понимать.</p>
@@ -252,11 +256,11 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
       <div className="school-start-copy">
         <p className="school-eyebrow">Войти в роман</p>
         <h3>Читать можно в своём темпе</h3>
-        <p>Укажите последнюю прочитанную главу — и мы подберём героев, сцены и разборы без спойлеров.</p>
+        <p>Укажите {workId === "flowers-for-algernon" ? "последний прочитанный отчёт" : "последнюю прочитанную главу"} — и мы подберём героев, сцены и разборы без спойлеров.</p>
       </div>
       <button className="school-start-primary" onClick={onBegin}>
         <BookOpen size={20} aria-hidden="true" />
-        <span><b>Выбрать главу</b><small>Настроить страницу под своё чтение</small></span>
+        <span><b>{workId === "flowers-for-algernon" ? "Выбрать отчёт" : "Выбрать главу"}</b><small>Настроить страницу под своё чтение</small></span>
         <ArrowUpRight size={19} aria-hidden="true" />
       </button>
       <details className="school-extra-entrances"><summary>Все возможности страницы</summary><div>

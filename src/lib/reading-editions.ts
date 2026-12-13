@@ -1,5 +1,6 @@
 import { crimeChapters, crimeChapterLabel } from "./crime-chapters"
 import { orwellChapterLabel, orwellChapterNumber } from "./orwell-chapters"
+import { flowersForAlgernonChapterLabel } from "./flowers-for-algernon-chapters"
 
 /** Public structure and editorial presentation only. Chapter-gated content stays server-only. */
 export const readingEditions = {
@@ -62,6 +63,24 @@ export const readingEditions = {
     ],
     chapterCovers: [],
   },
+  "flowers-for-algernon": {
+    title: ["Цветы для", "Элджернона"], meta: "Роман · 1966 · 17 отчётов", quizMode: "mixed",
+    lead: "Вместе с Чарли пройти путь, на котором меняется взгляд на мир — и особенно важно, как мир смотрит на него.",
+    caption: "Пекарня. Класс. Лаборатория.",
+    introTitle: ["Читать голос Чарли —", "вслушиваться в человека."],
+    intro: "Семнадцать отчётов складываются в личную историю. Замечайте, как меняется письмо, что происходит с отношениями Чарли и где исследовательский успех расходится с его собственным опытом.",
+    tools: "Рассмотреть роман ближе", toolsHint: "Герои, места, путь и вопросы",
+    scope: "Роман Дэниела Киза в форме семнадцати отчётов. Нумерация следует распространённому изданию 1966 года.",
+    source: { label: "Об авторе и романе · Daniel Keyes", url: "https://www.danielkeyesauthor.com/" },
+    groups: [{ label: "Отчёты Чарли", start: 1, end: 17 }],
+    chapterCovers: [
+      { index: 1, label: "Отчёт 1 · Первые записи", src: "reports/report-01.png", alt: "Чарли пишет первый отчёт при лампе", description: "Чарли начинает вести отчёты и рассказывает о своей работе в пекарне и желании учиться. Его собственная манера письма задаёт голос всей истории." },
+      { index: 3, label: "Отчёт 3 · Элджернон", src: "reports/report-03.png", alt: "Чарли и Элджернон у лабиринта", description: "Чарли готовится к участию в исследовании. Элджернон становится для него не только соперником в испытаниях, но и живым спутником." },
+      { index: 7, label: "Отчёт 7 · Пекарня", src: "reports/report-07.png", alt: "Чарли в дверях вечерней пекарни", description: "Перемены влияют на отношения с коллегами и на то, как Чарли понимает прежние ситуации. Новые знания приносят не только ясность." },
+      { index: 12, label: "Отчёт 12 · Вопросы к исследованию", src: "reports/report-12.png", alt: "Чарли задаёт вопрос исследователям", description: "Чарли внимательнее рассматривает устройство эксперимента и собственное участие в нём. Научная цель и личное согласие оказываются разными вопросами." },
+      { index: 17, label: "Отчёт 17 · Память", src: "reports/report-17.png", alt: "Белая мышь в тихом парке", description: "Заключительный отчёт возвращает к тому, что Чарли просит сохранить в памяти. Иллюстрация не подменяет его слова и оставляет место читательскому отклику." },
+    ],
+  },
   "master-and-margarita": {
     title: ["Мастер", "и Маргарита"], meta: "Роман · 2 части и эпилог", quizMode: "facts",
     lead: "У каждого чуда есть вопрос. Пройти между двумя городами, услышать разные голоса и составить своё прочтение.",
@@ -108,8 +127,8 @@ export function readingEdition(id: string) {
   return readingEditions[id]
 }
 export function readingUnitLabel(id: string, index: number) {
-  return id === "crime-and-punishment" ? crimeChapterLabel(index) : id === "nineteen-eighty-four" ? orwellChapterLabel(index) : id === "master-and-margarita" && index === 33 ? "Эпилог" : "Глава " + index
+  return id === "crime-and-punishment" ? crimeChapterLabel(index) : id === "nineteen-eighty-four" ? orwellChapterLabel(index) : id === "flowers-for-algernon" ? flowersForAlgernonChapterLabel(index) : id === "master-and-margarita" && index === 33 ? "Эпилог" : "Глава " + index
 }
 export function readingUnitNumber(id: string, index: number) {
-  return id === "crime-and-punishment" ? crimeChapters[index - 1]?.chapter ?? index : id === "nineteen-eighty-four" ? orwellChapterNumber(index) : id === "master-and-margarita" && index === 33 ? "Эпилог" : index
+  return id === "crime-and-punishment" ? crimeChapters[index - 1]?.chapter ?? index : id === "nineteen-eighty-four" ? orwellChapterNumber(index) : id === "flowers-for-algernon" ? index : id === "master-and-margarita" && index === 33 ? "Эпилог" : index
 }

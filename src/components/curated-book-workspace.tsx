@@ -286,7 +286,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           {isSchool ? <>
             <SchoolOverview workId={work.id} chapter={chapter} onBegin={() => selectReadChapter(chapter)} onWorld={() => choose("world")} onDiscuss={() => choose("discuss")} onRecords={() => choose("records")} onStudy={openStudy} />
             <details className="school-progress-disclosure" open={pathOpen} onToggle={event => setPathOpen(event.currentTarget.open)}>
-              <summary><span>Мой путь по роману</span><small>{chapter ? `Отмечено до главы ${chapter} из ${max}` : "Отметьте главу, до которой дочитали"}</small></summary>
+              <summary><span>Мой путь по роману</span><small>{chapter ? `Отмечено до ${isAlgernon ? "отчёта" : "главы"} ${chapter} из ${max}` : `Отметьте ${isAlgernon ? "отчёт" : "главу"}, до которой дочитали`}</small></summary>
               <SchoolReadingPath ready={storeReady && ready && !saving} workId={work.id} chapter={chapter} max={max} guides={chapters} onChoose={selectReadChapter} onExplore={() => choose("world")} />
             </details>
             {!ready || accessStatus === "loading" ? <div className="school-empty" role="status">Открываем материалы до вашей главы…</div> : !depth ? <WorldAccessGate title="Мастерская чтения" /> : education ? <details id="school-study-disclosure" className="school-tools-disclosure" open={studyOpen} onToggle={event => setStudyOpen(event.currentTarget.open)}><summary><span>Исследовать роман глубже</span><small>Сцены, слова, эпоха и разные прочтения</small></summary><SchoolStudy key={chapter} workId={work.id} education={education} timeline={payload?.unlocked.timeline ?? []} onSave={text => addNote(work.id, bookmark, text)} /></details> : null}
