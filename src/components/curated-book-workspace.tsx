@@ -284,7 +284,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         {error && <div className="master-error" role="alert"><p>{error}</p><button className="master-text-button" onClick={() => void refresh()}>Повторить загрузку материалов</button></div>}
         <section id="master-panel-about" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-about" hidden={section !== "about"}>
           {isSchool ? <>
-            <SchoolOverview workId={work.id} onBegin={() => selectReadChapter(chapter)} onWorld={() => choose("world")} onDiscuss={() => choose("discuss")} onRecords={() => choose("records")} onStudy={openStudy} />
+            <SchoolOverview workId={work.id} chapter={chapter} onBegin={() => selectReadChapter(chapter)} onWorld={() => choose("world")} onDiscuss={() => choose("discuss")} onRecords={() => choose("records")} onStudy={openStudy} />
             <details className="school-progress-disclosure" open={pathOpen} onToggle={event => setPathOpen(event.currentTarget.open)}>
               <summary><span>Мой путь по роману</span><small>{chapter ? `Отмечено до главы ${chapter} из ${max}` : "Отметьте главу, до которой дочитали"}</small></summary>
               <SchoolReadingPath ready={storeReady && ready && !saving} workId={work.id} chapter={chapter} max={max} guides={chapters} onChoose={selectReadChapter} onExplore={() => choose("world")} />
