@@ -44,16 +44,18 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
     <div className="school-section-heading"><div><p className="school-eyebrow">В вашем темпе</p><h2 id="school-path-title">Путь по книге</h2></div><span className="school-path-count" role="group" aria-label={master ? `Прочитано глав: ${Math.min(chapter, 32)} из 32${chapter > 32 ? "; эпилог прочитан" : "; эпилог ещё впереди"}` : `Прочитано глав: ${chapter} из ${max}`}>{master ? Math.min(chapter, 32) : chapter}<span> / {master ? "32 + эпилог" : max}</span></span></div>
     <p className="school-path-instruction">Отметьте последнюю прочитанную главу. Будущие события останутся за страницей.</p>
     {groups.map(group => <div className="school-path-group" key={group.label}><h3>{group.label}</h3><ol>{Array.from({ length: group.end - group.start + 1 }, (_, i) => i + group.start).map(index => <li key={index}><button type="button" disabled={!ready} className={`${index <= chapter ? "is-read" : "is-locked"}${index === chapter ? " is-current" : ""}`} aria-current={index === chapter ? "step" : undefined} aria-label={`${readingUnitLabel(workId, index)}${index === chapter ? ", ваша закладка" : index < chapter ? ", прочитана" : ", выбрать как прочитанную"}`} onClick={() => onChoose(index)}>{readingUnitNumber(workId, index)}<span aria-hidden="true">{index < chapter ? <Check size={11} /> : index > chapter ? <LockKeyhole size={10} /> : <Feather size={12} />}</span></button></li>)}</ol></div>)}
-    {workId === "eugene-onegin" && <div className="school-chapter-covers" aria-label="Иллюстрированные обложки глав">
-      <p className="school-eyebrow">Обложки глав</p>
-      <p className="school-chapter-covers-hint">Иллюстрации открываются по мере чтения. Нажмите на главу, чтобы отметить её прочитанной.</p>
+    {chapterCovers.length > 0 && <div className="school-chapter-covers" aria-label={workId === "eugene-onegin" ? "Иллюстрированные обложки глав" : "Иллюстрированные обложки частей"}>
+      <p className="school-eyebrow">{workId === "eugene-onegin" ? "Обложки глав" : "Обложки частей"}</p>
+      <p className="school-chapter-covers-hint">{workId === "eugene-onegin" ? "Иллюстрации открываются по мере чтения. Нажмите на главу, чтобы отметить её прочитанной." : "Обложки открываются вместе с соответствующей частью. Будущие события останутся скрыты."}</p>
       <div className="school-chapter-covers-grid">{chapterCovers.map(cover => {
         const unlocked = cover.index <= chapter || cover.index === chapter + 1
-        const label = readingUnitLabel(workId, cover.index)
-        return <button key={cover.index} type="button" disabled={!ready} className={`school-chapter-cover${cover.index <= chapter ? " is-read" : " is-next"}${cover.index === chapter ? " is-current" : ""}`} aria-label={`${label}: ${cover.index <= chapter ? "прочитана" : cover.index === chapter + 1 ? "следующая глава" : "ещё впереди"}`} onClick={() => onChoose(cover.index)}>
+        const label = "label" in cover ? cover.label : readingUnitLabel(workId, cover.index)
+        const status = cover.index <= chapter ? "Прочитано" : cover.index === chapter + 1 ? "Следующая" : "Впереди"
+        const state = cover.index <= chapter ? "прочитана" : cover.index === chapter + 1 ? "следующая" : "ещё впереди"
+        return <button key={cover.index} type="button" disabled={!ready} className={`school-chapter-cover${cover.index <= chapter ? " is-read" : " is-next"}${cover.index === chapter ? " is-current" : ""}`} aria-label={`${status} ${label}: ${state}`} onClick={() => onChoose(cover.index)}>
           {unlocked ? <img src={mediaUrl(`/places/${workId}/${cover.src}`)} alt="" loading="lazy" decoding="async" /> : <span className="school-chapter-cover-locked" aria-hidden="true"><LockKeyhole size={18} /></span>}
           <span className="school-chapter-cover-shade" aria-hidden="true" />
-          <span className="school-chapter-cover-label"><small>{cover.index <= chapter ? "Прочитано" : cover.index === chapter + 1 ? "Следующая" : "Впереди"}</small><strong>{label}</strong></span>
+          <span className="school-chapter-cover-label"><small>{status}</small> <strong>{label}</strong></span>
         </button>
       })}</div>
     </div>}

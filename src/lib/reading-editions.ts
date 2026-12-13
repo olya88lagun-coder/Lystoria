@@ -33,6 +33,11 @@ export const readingEditions = {
     scope: "две части романа Булгакова и эпилог. Нумерация глав сквозная.",
     source: { label: "Текст и оглавление · Михаил Булгаков", url: "https://m-bulgakov.ru/sochineniya/master-i-margarita-okonchatelnaya-redakciya" },
     groups: [{ label: "Часть первая", start: 1, end: 18 }, { label: "Часть вторая", start: 19, end: 32 }, { label: "После финала", start: 33, end: 33 }],
+    chapterCovers: [
+      { index: 1, label: "Часть первая", src: "chapters/part-01.webp", alt: "Разговор на Патриарших прудах" },
+      { index: 19, label: "Часть вторая", src: "chapters/part-02.webp", alt: "Ночная терраса над Москвой" },
+      { index: 33, label: "Эпилог", src: "chapters/epilogue.webp", alt: "Лунная дорога" },
+    ],
   },
   "crime-and-punishment": {
     title: ["Преступление", "и наказание"], meta: "Роман · 6 частей и эпилог", quizMode: "mixed",
@@ -47,6 +52,15 @@ export const readingEditions = {
       const chapters = crimeChapters.filter(chapter => chapter.part === part)
       return { label: part === "Эпилог" ? part : "Часть " + part, start: chapters[0].index, end: chapters.at(-1)!.index }
     }),
+    chapterCovers: [
+      { index: 1, label: "Часть I", src: "chapters/part-01.webp", alt: "Лестница над петербургским двором" },
+      { index: 8, label: "Часть II", src: "chapters/part-02.webp", alt: "Лихорадка в комнате Раскольникова" },
+      { index: 15, label: "Часть III", src: "chapters/part-03.webp", alt: "Встреча семьи в Петербурге" },
+      { index: 21, label: "Часть IV", src: "chapters/part-04.webp", alt: "Соня и нравственный выбор" },
+      { index: 27, label: "Часть V", src: "chapters/part-05.webp", alt: "Сострадание в трактире" },
+      { index: 32, label: "Часть VI", src: "chapters/part-06.webp", alt: "Рассветная набережная" },
+      { index: 40, label: "Эпилог", src: "chapters/epilogue.webp", alt: "Рассвет в сибирской камере" },
+    ],
   },
 } as const
 export function isReadingEdition(id: string): id is keyof typeof readingEditions { return Object.hasOwn(readingEditions, id) }
