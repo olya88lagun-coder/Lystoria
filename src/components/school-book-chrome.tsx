@@ -156,8 +156,8 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
                         onClick={() => setSelectedCover({ ...cover, label, groupLabel: group.label, groupEnd: group.end })}>
                         <img src={mediaUrl("/places/" + workId + "/" + cover.src)} alt={cover.alt} loading="lazy" decoding="async" />
                         <span className="school-chapter-cover-shade" aria-hidden="true" />
-                        <span className="school-chapter-cover-label"><small>{status}</small><strong>{label}</strong></span>
-                        <span className="school-chapter-cover-open" aria-hidden="true">Рассмотреть</span>
+                        <span className="school-chapter-cover-label"><small>{status}</small>{" "}<strong>{label}</strong></span>
+                        <span className="school-chapter-cover-open" aria-hidden="true">{" "}Рассмотреть</span>
                       </button>
                     : <div key={cover.index} className="school-chapter-cover is-locked" aria-label={label + ". Обложка откроется по мере чтения"}>
                         <span className="school-chapter-cover-locked" aria-hidden="true"><LockKeyhole size={18} /></span>
