@@ -542,3 +542,26 @@
 .school-scene-reading summary { cursor: pointer; min-height: 42px; color: #4d4350; font-size: .82rem; }
 .school-scene-reading p { margin: .5rem 0 .35rem; color: #5d525e; font-size: .84rem; line-height: 1.8; }
 @media(max-width:640px) { .school-book .school-dictionary { grid-template-columns: 1fr; } .school-map-intro { padding: 1rem; } }
+
+.school-debate-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; margin: 1.25rem 0 1.5rem; }
+.school-debate-choices button { display: flex; align-items: flex-start; gap: .8rem; min-height: 74px; padding: .9rem 1rem; border: 1px solid #c5b694; border-radius: 7px; background: #fbf6ec; color: #34332e; text-align: left; font-size: .84rem; line-height: 1.55; transition: border-color .16s,background .16s,transform .16s; }
+.school-debate-choices button:hover { transform: translateY(-1px); border-color: #9b7650; }
+.school-debate-choices button[aria-pressed="true"] { border-color: #8b6038; background: #eadfc8; box-shadow: inset 3px 0 #8b6038; }
+.school-debate-choices button > span:first-child { flex: 0 0 auto; color: #8b6038; font-size: .66rem; font-variant-numeric: tabular-nums; }
+.school-debate-card { padding: 1.25rem 0; border-top: 1px solid #c5b694; }
+.school-book .school-debate-card h3 { margin-top: .45rem; font-size: clamp(1.35rem,2.4vw,1.8rem); }
+.school-debate-instruction { max-width: 64ch; margin-top: .55rem; color: #625b50; font-size: .83rem; line-height: 1.7; }
+.school-debate-positions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; margin-top: 1.1rem; }
+.school-debate-positions details { align-self: start; border: 1px solid #c5b69499; border-radius: 7px; background: #fbf6ec; }
+.school-debate-positions summary { display: grid; gap: .35rem; min-height: 78px; align-content: center; padding: .85rem 1rem; cursor: pointer; list-style: none; }
+.school-debate-positions summary::-webkit-details-marker { display: none; }
+.school-debate-positions summary::after { content: "Открыть объяснение ↓"; color: #80613c; font-size: .68rem; }
+.school-debate-positions details[open] summary::after { content: "Свернуть ↑"; }
+.school-debate-positions summary span { color: #80613c; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; }
+.school-debate-positions summary strong { color: #34332e; font: 600 1.1rem/1.3 var(--font-display),Georgia,serif; }
+.school-debate-positions details > p { margin: 0 1rem 1rem; color: #4f4c45; font-size: .84rem; line-height: 1.8; }
+.school-debate-positions details > a { margin: 0 1rem .5rem; }
+.school-debate-prompt { margin-top: 1rem; padding: 1rem 1.15rem; border-left: 2px solid #8f7c9f; background: #8f7c9f0c; }
+.school-debate-prompt > p:not(.school-eyebrow) { max-width: 68ch; margin-top: .35rem; color: #4f4c52; font: italic 500 1.05rem/1.65 var(--font-display),Georgia,serif; }
+.school-debate-prompt > a { margin-top: .35rem; }
+@media(max-width:640px) { .school-debate-choices,.school-debate-positions { grid-template-columns: 1fr; } .school-debate-choices button { min-height: 60px; } }
