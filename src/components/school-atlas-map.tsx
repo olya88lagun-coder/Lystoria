@@ -16,7 +16,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const janeEyre = workId === "jane-eyre"
   const master = workId === "master-and-margarita"
   const pilateUnlocked = master && places.some(place => place.layer === "pilate")
-  const illustratedMap = onegin || crime || master
+  const illustratedMap = onegin || crime || master || janeEyre
   const janeMap = janeEyre
   const mapCopy = janeEyre
     ? { eyebrow: "Путеводитель по роману", title: "Путь Джейн: от Ловуда до Ферндина", text: "Нарисованная литературная карта связывает дома, школу и северные пустоши романа. Отмеченные места и их истории открываются по мере чтения." }
@@ -32,7 +32,9 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const layers = [...new Set(places.map(place => place.layer))]
   const visible = places.filter(place => layer === "all" || place.layer === layer)
   const numbered = places.map((place, index) => ({ ...place, number: index + 1 }))
-  const mapPositions: Record<string, { x: number; y: number }> = onegin
+  const mapPositions: Record<string, { x: number; y: number }> = janeEyre
+    ? { "p-red-room": { x: 14, y: 22 }, "p-lowood": { x: 56, y: 24 }, "p-library": { x: 44, y: 47 }, "p-garden": { x: 57, y: 52 }, "p-moor-house": { x: 78, y: 73 }, "p-ferndean": { x: 20, y: 77 } }
+    : onegin
     ? { "petersburg-youth": { x: 17, y: 27 }, "petersburg-hall": { x: 19, y: 39 }, "larin-drawing-room": { x: 22, y: 72 }, "writing-desk": { x: 30, y: 77 }, "garden-path": { x: 41, y: 79 }, "winter-clearing": { x: 56, y: 67 }, "onegin-study": { x: 32, y: 68 } }
     : crime
       ? { garret: { x: 17, y: 67 }, staircase: { x: 74, y: 44 }, sennaya: { x: 57, y: 60 }, bridge: { x: 86, y: 76 }, "sonya-room": { x: 40, y: 42 } }
@@ -50,29 +52,8 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
       <div className={master && !pilateUnlocked ? "school-map-board school-map-board--moscow-preview" : "school-map-board"}>{illustratedMap && <img className={`school-map-art${master && !pilateUnlocked ? " school-map-art--moscow-preview" : ""}`} src={mediaUrl(onegin ? "/places/eugene-onegin/map-illustration.png" : `/places/${workId}/map-atlas.png`)} alt="" aria-hidden="true" /> }{master && !pilateUnlocked && <span className="school-map-progress-hint">Новые места откроются дальше</span>}
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
           <defs><pattern id={`${id}-lines`} width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a79e86" strokeWidth=".5" opacity=".2" /></pattern></defs>
-          <rect width="600" height="420" fill="#eee4d0" /><rect width="600" height="420" fill={`url(#${id}-lines)`} />
-          {janeEyre ? <>
-            <rect x="10" y="10" width="580" height="400" rx="4" fill="#eee4cf" stroke="#9a815b" strokeWidth="2" />
-            <path d="M18 20H582V400H18Z" fill="none" stroke="#bca983" strokeWidth="1" />
-            <path d="M25 90Q85 60 145 95T260 77M350 83Q430 55 565 83M25 330Q110 300 175 330T310 315M340 360Q450 320 575 345" fill="none" stroke="#82908a" strokeWidth="1" opacity=".45" />
-            <path d="M55 140Q130 120 200 170T300 195Q380 205 420 145T545 140M70 210Q145 260 230 238T370 255Q470 280 535 230" fill="none" stroke="#b69f73" strokeWidth="2" strokeDasharray="2 7" opacity=".75" />
-            <path d="M65 145Q135 185 205 192T330 220Q415 230 492 165T535 145" fill="none" stroke="#a85c42" strokeWidth="5" strokeLinecap="round" opacity=".78" />
-            <path d="M65 145Q135 185 205 192T330 220Q415 230 492 165T535 145" fill="none" stroke="#f5e8cc" strokeWidth="1.2" strokeDasharray="2 9" />
-            <g fill="#72816e" opacity=".85"><path d="M42 72l10-28 10 28zM63 75l8-22 8 22zM112 111l8-24 9 24zM148 77l10-31 11 31zM185 118l8-23 9 23zM264 104l9-28 10 28zM303 84l8-24 10 24zM384 105l9-28 10 28zM447 101l8-25 10 25zM520 96l8-25 10 25zM75 298l9-27 10 27zM140 311l8-25 10 25zM230 292l8-25 10 25zM387 311l9-29 10 29zM468 304l8-23 10 23zM535 300l9-27 10 27z"/></g>
-            <g fill="none" stroke="#765d3d" strokeWidth="2">
-              <path d="M43 151v-28l21-15 22 15v28zm-5 0h53M48 135h9m12 0h9"/>
-              <path d="M183 199v-34l31-21 31 21v34zm-8 0h78M194 177h10m25 0h10"/>
-              <path d="M307 224v-31l26-19 26 19v31zm-8 0h68M316 205h12m22 0h12"/>
-              <path d="M476 169v-34l29-20 29 20v34zm-7 0h72M486 148h10m22 0h10"/>
-              <path d="M489 151q-8-15 0-30m8 30q-8-15 0-30m8 30q-8-15 0-30" opacity=".45"/>
-            </g>
-            <g fill="#493b2b" fontFamily="Georgia,serif" fontSize="12" letterSpacing="1">
-              <text x="30" y="185">ГЕЙТСХЕД</text><text x="168" y="239">ЛОВУД</text>
-              <text x="288" y="263">ТОРНФИЛД</text><text x="465" y="205">МУР-ХАУС</text>
-              <text x="485" y="194">ФЕРНДИН</text>
-            </g>
-            <text x="38" y="386" fill="#6e5e48" fontFamily="Arial,sans-serif" fontSize="9" letterSpacing="2">СЕВЕРНАЯ АНГЛИЯ · ЛИТЕРАТУРНЫЙ МАРШРУТ</text>
-          </> : onegin ? <>
+          {!janeEyre && <><rect width="600" height="420" fill="#eee4d0" /><rect width="600" height="420" fill={`url(#${id}-lines)`} /></>}
+          {janeEyre ? null : onegin ? <>
             <path d="M-25 290Q110 190 193 265T410 300T630 170" fill="none" stroke="#76949c" strokeWidth="38" opacity=".22" />
             <path d="M-25 290Q110 190 193 265T410 300T630 170" fill="none" stroke="#597680" strokeWidth="1" opacity=".45" />
             <path d="M330 0Q280 110 357 180M270 420Q290 350 250 290" fill="none" stroke="#a99770" strokeWidth="2" strokeDasharray="3 6" />
