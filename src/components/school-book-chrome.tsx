@@ -241,7 +241,7 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
   const edition = readingEdition(workId)
   const onegin = workId === "eugene-onegin"
   const isOrwell = workId === "nineteen-eighty-four"
-  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre"
+  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
     <div className="school-intro">
       <p className="school-eyebrow">Читать. Замечать. Понимать.</p>
