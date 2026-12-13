@@ -181,7 +181,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
       <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin || isJaneEyre ? "глав в образах" : "иллюстраций"}</small></span>
     </header>
     <div className="school-visual-gallery-grid">
-      {covers.filter(cover => !isJaneEyre || cover.index <= chapter + 1).map((cover, index) => <button
+      {covers.filter(cover => !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
         key={cover.index}
         type="button"
         className={"school-visual-card" + (cover.status === "Вы уже здесь" ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
