@@ -1,8 +1,10 @@
 "use client"
 
+import { useEffect, useRef, useState } from "react"
+
 import Link from "next/link"
 import { isReadingEdition, readingEdition, readingUnitLabel, readingUnitNumber } from "@/lib/reading-editions"
-import { ArrowDown, ArrowUpRight, BookOpen, Check, Feather, LockKeyhole, Map, MessageCircle, ShieldCheck } from "lucide-react"
+import { ArrowDown, ArrowUpRight, BookOpen, Check, ChevronDown, Feather, LockKeyhole, Map, MessageCircle, ShieldCheck, X } from "lucide-react"
 import type { Author } from "@/lib/authors"
 import type { ChapterGuide, Work } from "@/lib/types"
 import { mediaUrl } from "@/lib/media-url"
@@ -32,37 +34,179 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   </header>
 }
 
+type ReadingCoverPreview = {
+  index: number
+  src: string
+  alt: string
+  label?: string
+  description: string
+  groupLabel: string
+  groupEnd: number
+}
+
 export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onExplore, ready = true }: {
   ready?: boolean; workId: string; chapter: number; max: number; guides: ChapterGuide[]; onChoose: (index: number) => void; onExplore: () => void
 }) {
-  const master = workId === "master-and-margarita"
+  const isMaster = workId === "master-and-margarita"
+  const isOnegin = workId === "eugene-onegin"
   const edition = readingEdition(workId)
   const groups = edition.groups.filter(group => group.start <= max).map(group => ({ ...group, end: Math.min(group.end, max) }))
   const chapterCovers = "chapterCovers" in edition ? edition.chapterCovers : []
   const current = guides.find(g => g.index === chapter)
+  const totalRead = isMaster ? Math.min(chapter, 32) : chapter
+  const totalCount = isMaster ? 32 : max
+  const progressPercent = totalCount ? Math.min(100, Math.round(totalRead / totalCount * 100)) : 0
+  const progressLabel = isMaster
+    ? "Прочитано глав: " + totalRead + " из 32" + (chapter > 32 ? "; эпилог прочитан" : "; эпилог ещё впереди")
+    : "Прочитано глав: " + chapter + " из " + max
+  const [selectedCover, setSelectedCover] = useState<ReadingCoverPreview | null>(null)
+  const coverDialog = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = coverDialog.current
+    if (!dialog) return
+    if (selectedCover && !dialog.open) dialog.showModal()
+    else if (!selectedCover && dialog.open) dialog.close()
+  }, [selectedCover])
+
+  const closeCover = () => {
+    setSelectedCover(null)
+    if (coverDialog.current?.open) coverDialog.current.close()
+  }
+  const selectedLabel = selectedCover
+    ? selectedCover.label || readingUnitLabel(workId, selectedCover.index)
+    : ""
+  const selectedReadThrough = selectedCover
+    ? isOnegin ? selectedCover.index : selectedCover.groupEnd
+    : 0
+  const selectedDescriptionUnlocked = selectedCover
+    ? isOnegin ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
+    : false
+  const selectedMarkLabel = selectedCover?.label === "Эпилог"
+    ? "Отметить эпилог прочитанным"
+    : isOnegin ? "Отметить главу прочитанной" : "Отметить часть прочитанной"
+
   return <section id="school-reading-path" className="school-reading-path" aria-labelledby="school-path-title">
-    <div className="school-section-heading"><div><p className="school-eyebrow">В вашем темпе</p><h2 id="school-path-title">Путь по книге</h2></div><span className="school-path-count" role="group" aria-label={master ? `Прочитано глав: ${Math.min(chapter, 32)} из 32${chapter > 32 ? "; эпилог прочитан" : "; эпилог ещё впереди"}` : `Прочитано глав: ${chapter} из ${max}`}>{master ? Math.min(chapter, 32) : chapter}<span> / {master ? "32 + эпилог" : max}</span></span></div>
-    <p className="school-path-instruction">Отметьте последнюю прочитанную главу. Будущие события останутся за страницей.</p>
-    {groups.map(group => <div className="school-path-group" key={group.label}><h3>{group.label}</h3><ol>{Array.from({ length: group.end - group.start + 1 }, (_, i) => i + group.start).map(index => <li key={index}><button type="button" disabled={!ready} className={`${index <= chapter ? "is-read" : "is-locked"}${index === chapter ? " is-current" : ""}`} aria-current={index === chapter ? "step" : undefined} aria-label={`${readingUnitLabel(workId, index)}${index === chapter ? ", ваша закладка" : index < chapter ? ", прочитана" : ", выбрать как прочитанную"}`} onClick={() => onChoose(index)}>{readingUnitNumber(workId, index)}<span aria-hidden="true">{index < chapter ? <Check size={11} /> : index > chapter ? <LockKeyhole size={10} /> : <Feather size={12} />}</span></button></li>)}</ol></div>)}
-    {chapterCovers.length > 0 && <div className="school-chapter-covers" aria-label={workId === "eugene-onegin" ? "Иллюстрированные обложки глав" : "Иллюстрированные обложки частей"}>
-      <p className="school-eyebrow">{workId === "eugene-onegin" ? "Обложки глав" : "Обложки частей"}</p>
-      <p className="school-chapter-covers-hint">{workId === "eugene-onegin" ? "Иллюстрации открываются по мере чтения. Нажмите на главу, чтобы отметить её прочитанной." : "Обложки открываются вместе с соответствующей частью. Будущие события останутся скрыты."}</p>
-      <div className="school-chapter-covers-grid">{chapterCovers.map(cover => {
-        const unlocked = cover.index <= chapter || cover.index === chapter + 1
-        const label = "label" in cover ? cover.label : readingUnitLabel(workId, cover.index)
-        const status = cover.index <= chapter ? "Прочитано" : cover.index === chapter + 1 ? "Следующая" : "Впереди"
-        const state = cover.index <= chapter ? "прочитана" : cover.index === chapter + 1 ? "следующая" : "ещё впереди"
-        return <button key={cover.index} type="button" disabled={!ready} className={`school-chapter-cover${cover.index <= chapter ? " is-read" : " is-next"}${cover.index === chapter ? " is-current" : ""}`} aria-label={`${status} ${label}: ${state}`} onClick={() => onChoose(cover.index)}>
-          {unlocked ? <img src={mediaUrl(`/places/${workId}/${cover.src}`)} alt="" loading="lazy" decoding="async" /> : <span className="school-chapter-cover-locked" aria-hidden="true"><LockKeyhole size={18} /></span>}
-          <span className="school-chapter-cover-shade" aria-hidden="true" />
-          <span className="school-chapter-cover-label"><small>{status}</small> <strong>{label}</strong></span>
-        </button>
-      })}</div>
-    </div>}
-    <div className="school-current-chapter"><span className="school-current-mark"><BookOpen size={22} aria-hidden="true" /></span><div><p className="school-eyebrow">{chapter ? "Ваша закладка" : "Первая страница"}</p><h3>{current?.label ?? (chapter ? `Глава ${chapter}` : "У каждой истории есть начало")}</h3><p>{current?.hint || "Читайте в своём издании. Здесь можно вернуться к деталям, героям и своим вопросам."}</p></div><button className="school-inline-link" disabled={!ready} onClick={chapter ? onExplore : () => onChoose(1)}>{chapter ? "К материалам" : "Указать главу"}<ArrowUpRight size={17} aria-hidden="true" /></button></div>
+    <div className="school-path-heading">
+      <div className="school-path-heading-copy">
+        <p className="school-eyebrow">Ваш читательский маршрут</p>
+        <h2 id="school-path-title">Путь по книге</h2>
+        <p className="school-path-instruction"><LockKeyhole size={14} aria-hidden="true" /> Отметьте последнюю прочитанную главу — будущие материалы останутся скрыты.</p>
+      </div>
+      <div className="school-path-progress">
+        <div className="school-path-progress-label">
+          <strong aria-label={progressLabel}>{totalRead}<span> / {totalCount}</span></strong>
+          <small>{chapter > 32 && isMaster ? "и эпилог" : "глав прочитано"}</small>
+        </div>
+        <div className="school-path-progress-track" role="progressbar" aria-label="Прогресс чтения" aria-valuemin={0} aria-valuemax={totalCount} aria-valuenow={totalRead}>
+          <span style={{ width: progressPercent + "%" }} />
+        </div>
+      </div>
+    </div>
+
+    <div className="school-path-groups" aria-label="Части книги и главы">
+      {groups.map((group, groupIndex) => {
+        const groupTotal = group.end - group.start + 1
+        const groupRead = Math.max(0, Math.min(chapter, group.end) - group.start + 1)
+        const firstNumber = readingUnitNumber(workId, group.start)
+        const lastNumber = readingUnitNumber(workId, group.end)
+        const range = group.start === group.end
+          ? readingUnitLabel(workId, group.start)
+          : "Главы " + firstNumber + "–" + lastNumber
+        const groupCovers = chapterCovers.filter(cover => cover.index >= group.start && cover.index <= group.end)
+
+        return <details className="school-path-group" key={group.label} open={(chapter >= group.start && chapter <= group.end) || (!chapter && groupIndex === 0)}>
+          <summary className="school-path-group-summary">
+            <span className="school-path-part-index">{String(groupIndex + 1).padStart(2, "0")}</span>
+            <span className="school-path-part-title"><strong>{group.label}</strong><small>{range}</small></span>
+            <span className="school-path-part-status">{groupRead === groupTotal ? "Прочитано" : groupRead > 0 ? groupRead + " из " + groupTotal : "Впереди"}</span>
+            <ChevronDown size={17} aria-hidden="true" />
+          </summary>
+          <div className="school-path-group-content">
+            <ol aria-label={"Главы: " + group.label}>
+              {Array.from({ length: groupTotal }, (_, i) => i + group.start).map(index => (
+                <li key={index}>
+                  <button type="button" disabled={!ready} className={(index <= chapter ? "is-read" : "is-locked") + (index === chapter ? " is-current" : "")}
+                    aria-current={index === chapter ? "step" : undefined}
+                    aria-label={readingUnitLabel(workId, index) + (index === chapter ? ", ваша закладка" : index < chapter ? ", прочитана" : ", выбрать как прочитанную")}
+                    onClick={() => onChoose(index)}>
+                    {readingUnitNumber(workId, index)}
+                    <span aria-hidden="true">{index < chapter ? <Check size={11} /> : index > chapter ? <LockKeyhole size={10} /> : <Feather size={12} />}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            {groupCovers.length > 0 && <div className="school-path-covers" aria-label={isOnegin ? "Обложки глав" : "Обложки частей"}>
+              <div className="school-path-covers-heading">
+                <span>{isOnegin ? "Иллюстрации глав" : "Иллюстрация части"}</span>
+                <small>Нажмите, чтобы рассмотреть</small>
+              </div>
+              <div className="school-chapter-covers-grid">
+                {groupCovers.map(cover => {
+                  const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
+                  const groupComplete = isOnegin ? cover.index <= chapter : group.end <= chapter
+                  const unlocked = groupComplete || cover.index <= chapter + 1
+                  const status = groupComplete ? "Прочитано" : cover.index <= chapter ? "Читаем" : cover.index === chapter + 1 ? "Следующая" : "Впереди"
+                  const coverClass = "school-chapter-cover" + (groupComplete ? " is-read" : cover.index === chapter + 1 ? " is-next" : "")
+
+                  return unlocked
+                    ? <button key={cover.index} type="button" className={coverClass}
+                        aria-label={"Рассмотреть " + label + (groupComplete ? "" : ". Описание откроется после чтения")}
+                        onClick={() => setSelectedCover({ ...cover, label, groupLabel: group.label, groupEnd: group.end })}>
+                        <img src={mediaUrl("/places/" + workId + "/" + cover.src)} alt={cover.alt} loading="lazy" decoding="async" />
+                        <span className="school-chapter-cover-shade" aria-hidden="true" />
+                        <span className="school-chapter-cover-label"><small>{status}</small><strong>{label}</strong></span>
+                        <span className="school-chapter-cover-open" aria-hidden="true">Рассмотреть</span>
+                      </button>
+                    : <div key={cover.index} className="school-chapter-cover is-locked" aria-label={label + ". Обложка откроется по мере чтения"}>
+                        <span className="school-chapter-cover-locked" aria-hidden="true"><LockKeyhole size={18} /></span>
+                        <span className="school-chapter-cover-shade" aria-hidden="true" />
+                        <span className="school-chapter-cover-label"><small>Впереди</small><strong>{label}</strong></span>
+                      </div>
+                })}
+              </div>
+            </div>}
+          </div>
+        </details>
+      })}
+    </div>
+
+    <div className="school-current-chapter">
+      <span className="school-current-mark"><BookOpen size={19} aria-hidden="true" /></span>
+      <div>
+        <p className="school-eyebrow">{chapter ? "Ваша закладка" : "Первая страница"}</p>
+        <h3>{current?.label ?? (chapter ? "Глава " + chapter : "У каждой истории есть начало")}</h3>
+        <p>{current?.hint || "Читайте в своём издании. Здесь можно вернуться к деталям, героям и своим вопросам."}</p>
+      </div>
+      <button className="school-inline-link" disabled={!ready} onClick={chapter ? onExplore : () => onChoose(1)}>
+        {chapter ? "К материалам" : "Указать главу"}<ArrowUpRight size={16} aria-hidden="true" />
+      </button>
+    </div>
+
+    <dialog ref={coverDialog} className="school-cover-dialog" aria-labelledby="school-cover-dialog-title"
+      onClose={() => setSelectedCover(null)}
+      onClick={event => { if (event.target === event.currentTarget) closeCover() }}>
+      {selectedCover && <div className="school-cover-dialog-inner">
+        <div className="school-cover-dialog-art">
+          <img src={mediaUrl("/places/" + workId + "/" + selectedCover.src)} alt={selectedCover.alt} />
+        </div>
+        <div className="school-cover-dialog-copy">
+          <button type="button" className="school-cover-dialog-close" aria-label="Закрыть просмотр обложки" onClick={closeCover}><X size={19} aria-hidden="true" /></button>
+          <p className="school-eyebrow">{selectedCover.groupLabel}</p>
+          <h3 id="school-cover-dialog-title">{selectedLabel}</h3>
+          {selectedDescriptionUnlocked
+            ? <p className="school-cover-description">{selectedCover.description}</p>
+            : <p className="school-cover-description is-sealed"><LockKeyhole size={16} aria-hidden="true" /> Описание событий откроется после чтения этой {isOnegin ? "главы" : "части"}.</p>}
+          {selectedReadThrough > chapter && <button type="button" className="school-cover-mark-read" disabled={!ready}
+            onClick={() => { onChoose(selectedReadThrough); closeCover() }}>
+            {selectedMarkLabel}<ArrowUpRight size={16} aria-hidden="true" />
+          </button>}
+        </div>
+      </div>}
+    </dialog>
   </section>
 }
-
 export function SchoolOverview({ workId, onBegin, onWorld, onDiscuss, onRecords, onStudy }: {
   workId: string; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void
 }) {
