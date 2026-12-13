@@ -152,7 +152,7 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
 
                   return unlocked
                     ? <button key={cover.index} type="button" className={coverClass}
-                        aria-label={"Рассмотреть " + label + (groupComplete ? "" : ". Описание откроется после чтения")}
+                        aria-label={status + " " + label + " Рассмотреть" + (groupComplete ? "" : ". Описание откроется после чтения")}
                         onClick={() => setSelectedCover({ ...cover, label, groupLabel: group.label, groupEnd: group.end })}>
                         <img src={mediaUrl("/places/" + workId + "/" + cover.src)} alt={cover.alt} loading="lazy" decoding="async" />
                         <span className="school-chapter-cover-shade" aria-hidden="true" />
