@@ -35,7 +35,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
         : algernon
           ? { eyebrow: "Путеводитель по роману", title: "Нью-Йорк Чарли: от пекарни до лаборатории", text: "Художественная схема связывает места его повседневной жизни. Выберите точку, чтобы увидеть уже открытые места, события и героев." }
           : null
-  const layers = [...new Set(places.map(place => place.layer))
+  const layers = [...new Set(places.map(place => place.layer))]
   const visible = places.filter(place => layer === "all" || place.layer === layer)
   const numbered = places.map((place, index) => ({ ...place, number: index + 1 }))
   const mapPositions: Record<string, { x: number; y: number }> = janeEyre
