@@ -51,7 +51,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
         <span className="school-map-imprint" aria-hidden="true">{onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · КОМНАТЫ И ПОРОГИ" : "МОСКВА · ЕРШАЛАИМ"}</span>
       </div>
     </div>
-    <p className="school-map-caption">Номера на схеме соответствуют списку. Выберите место на схеме или в списке — ниже откроются связанные события и герои.</p>
+    <p className="school-map-caption">Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои.</p>
     <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, place.unlockedAt.index) : place.unlockedAt.label}</small></span></button></li>)}</ol>
   </div>
 }
