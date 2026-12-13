@@ -434,6 +434,54 @@
 .school-book .work-ai-history:focus-visible { outline: 2px solid #f3d89b; outline-offset: 3px; }
 .school-book .work-ai-history { overscroll-behavior-y: contain; }
 
+/* Eugene Onegin: guide first-time readers through the depth without flattening it. */
+.school-progress-disclosure, .school-tools-disclosure { margin-top: 1rem; border-top: 1px solid #c5b694; }
+.school-progress-disclosure > summary, .school-tools-disclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 58px; padding-block: .8rem; color: #4d4233; cursor: pointer; list-style: none; }
+.school-progress-disclosure > summary::-webkit-details-marker, .school-tools-disclosure > summary::-webkit-details-marker { display: none; }
+.school-progress-disclosure > summary::after, .school-tools-disclosure > summary::after { content: "+"; flex: 0 0 30px; width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid #b59b72; border-radius: 50%; color: #855533; font-size: 1rem; transition: transform .18s ease, background .18s ease; }
+.school-progress-disclosure[open] > summary::after, .school-tools-disclosure[open] > summary::after { content: "−"; background: #e5d6bc; }
+.school-progress-disclosure > summary span, .school-tools-disclosure > summary span { font: 600 1.05rem/1.25 var(--font-display),Georgia,serif; }
+.school-progress-disclosure > summary small, .school-tools-disclosure > summary small { flex: 1; color: #6c6252; font-size: .72rem; text-align: right; }
+.school-progress-disclosure .school-reading-path { margin-top: 0; }
+.school-tools-disclosure > .school-study { padding-block: 1.5rem; }
+.school-book[data-edition="eugene-onegin"] .school-overview { grid-template-columns: minmax(0,.72fr) minmax(0,1.28fr); gap: 2rem; }
+.school-book[data-edition="eugene-onegin"] .school-first-steps { padding: 1.75rem; border: 1px solid #c5b694; background: linear-gradient(135deg,#eee3cf,#f8f1e5 55%,#e8ddc9); }
+.school-first-steps > .school-eyebrow { color: #755033; }
+.school-first-steps-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; margin-top: 1rem; }
+.school-first-steps-grid article { display: flex; flex-direction: column; min-height: 220px; padding: 1.15rem; background: #fbf6ec; border: 1px solid #c5b694; border-top: 3px solid #a8754b; }
+.school-first-steps-grid article { transition: transform .18s ease, box-shadow .18s ease; }
+.school-first-steps-grid article:hover { transform: translateY(-3px); box-shadow: 0 8px 20px #45351c12; }
+.school-first-steps-grid article > span { color: #9b6840; font: 600 .7rem/1 var(--font-sans),sans-serif; letter-spacing: .12em; }
+.school-first-steps-grid h3 { margin-block: .8rem .5rem; font-size: 1.2rem !important; }
+.school-first-steps-grid p { flex: 1; color: #5f574c; font-size: .78rem; line-height: 1.75; }
+.school-first-steps-grid button, .school-extra-entrances button { display: inline-flex; align-items: center; gap: .4rem; align-self: start; min-height: 44px; margin-top: .8rem; color: #854a31; font-size: .76rem !important; font-weight: 700; text-align: left; }
+.school-first-steps-grid button:hover, .school-extra-entrances button:hover { text-decoration: underline; text-underline-offset: .2em; }
+.school-extra-entrances { margin-top: 1rem; border-top: 1px solid #c5b694; }
+.school-extra-entrances summary { min-height: 48px; padding-block: .9rem; color: #604a32; cursor: pointer; font-size: .8rem; font-weight: 700; }
+.school-extra-entrances > div { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding-bottom: .5rem; }
+.school-study-tools { display: flex; flex-wrap: wrap; gap: .3rem .8rem; padding: .55rem .8rem; margin-top: .75rem; background: #e9dfcc; border-left: 2px solid #ae8353; }
+.school-study-tools button { min-height: 42px; padding: .45rem .65rem; color: #605849; font-size: .72rem !important; }
+.school-study-tools button[aria-pressed="true"] { color: #713b27; background: #f8f0e0; font-weight: 700; }
+.school-scene-guidance, .school-interpretation-guidance { max-width: 78ch; margin-bottom: 1rem; color: #5f574c; font-size: .8rem; line-height: 1.8; }
+.school-interpretation-guidance { padding: .85rem 1rem; border-left: 2px solid #8f7c9f; background: #8f7c9f12; }
+.school-gallery-resume { margin-bottom: .85rem; padding: .7rem .9rem; background: #e6dcc6; border-left: 2px solid #8c6341; color: #594a37; font-size: .75rem; line-height: 1.7; }
+.school-scene-current { display: grid; gap: .2rem; min-width: 0; }
+.school-scene-current b { color: #493b2b; font-size: .78rem; }
+.school-scene-current small { color: #655b4d; font-size: .68rem; line-height: 1.5; }
+.school-scene { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(280px,.85fr); align-items: stretch; overflow: hidden; animation: school-scene-arrive .28s ease-out both; }
+.school-scene-stage { display: flex; align-items: center; min-width: 0; min-height: 100%; }
+.school-scene-art { width: 100%; }
+.school-scene-copy { align-self: start; padding: clamp(1rem,2.3vw,1.75rem); }
+.school-scene-copy > .school-eyebrow:first-child { color: #8a6341; font-weight: 700; }
+.school-gallery-progress { display: grid; gap: .45rem; margin-top: 1rem; color: #655b4d; font-size: .7rem; }
+.school-gallery-progress > div { height: 4px; overflow: hidden; background: #c5b69466; }
+.school-gallery-progress i { display: block; height: 100%; background: #9c6541; transition: width .3s ease; }
+.school-scene-strip button[aria-current="step"] { outline: 2px solid #755033; outline-offset: 2px; }
+@keyframes school-scene-arrive { from { opacity: .65; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media(max-width:900px) { .school-scene { grid-template-columns: 1fr; } .school-scene-copy { padding: 1.25rem; } }
+@media(max-width:1023px) and (min-width:768px) { .school-book[data-edition="eugene-onegin"] .school-overview { grid-template-columns: 1fr; } }
+@media(max-width:767px) { .school-book[data-edition="eugene-onegin"] .school-first-steps { padding: 1.1rem; } .school-first-steps-grid { grid-template-columns: 1fr; } .school-first-steps-grid article { min-height: 0; } .school-first-steps-grid p { flex: initial; } .school-progress-disclosure > summary, .school-tools-disclosure > summary { display: grid; grid-template-columns: minmax(0,1fr) 30px; gap: .3rem .75rem; padding-right: .2rem; } .school-progress-disclosure > summary small, .school-tools-disclosure > summary small { text-align: left; } .school-progress-disclosure > summary::after, .school-tools-disclosure > summary::after { grid-column: 2; grid-row: 1 / span 2; } .school-scene-current { flex-basis: 100%; order: -1; padding-bottom: .5rem; } .school-scene-controls { align-items: center; } .school-scene-stage { min-height: 0; } }
+
 /* Keep focused fields visible when landscape or a short viewport leaves little room. */
 @media (max-height: 500px) and (max-width: 1023px) {
   .school-book .master-progress, .school-book .school-lab-toolbar { position: static; }
