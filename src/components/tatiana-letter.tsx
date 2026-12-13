@@ -54,7 +54,7 @@ export function TatianaLetter({ artifact }: { artifact: LetterArtifact }) {
             Т
           </span>
           <strong>Открыть письмо</strong>
-          <small>Нажмите — лист развернётся</small>
+          <small>Строки проявятся одна за другой</small>
         </button>
       ) : (
         <article className="tatiana-letter-sheet is-open" aria-live="polite">

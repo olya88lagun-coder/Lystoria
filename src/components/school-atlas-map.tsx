@@ -19,9 +19,10 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     const group = visible.filter(place => place.layer === axis).sort((a, b) => (a.unlockedAt.kind === "chapter" ? a.unlockedAt.index : 0) - (b.unlockedAt.kind === "chapter" ? b.unlockedAt.index : 0))
     return group.slice(1).map((place, index) => ({ a: group[index], b: place }))
   })
-  return <div className="school-atlas-map">
+  return <div className="school-atlas-map" data-work-id={workId}>
+    {onegin && <header className="school-map-intro"><span>Путеводитель по роману</span><h3>Где разворачивается роман</h3><p>Это схема мест и переходов между ними, а не точная географическая карта. Выберите точку — увидите, что уже произошло здесь и кто с этим связан.</p></header>}
     <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>
-    <div className="school-map-scroll" role="region" tabIndex={0} aria-label="Схема мест; на узком экране прокручивается по горизонтали">
+    <div className="school-map-scroll" role="region" tabIndex={0} aria-label={onegin ? "Схема пути по роману. Выберите отмеченное место или воспользуйтесь списком ниже." : "Схема мест произведения. Выберите отмеченное место или воспользуйтесь списком ниже."}>
       <div className="school-map-board">
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
           <defs><pattern id={`${id}-lines`} width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a79e86" strokeWidth=".5" opacity=".2" /></pattern></defs>
@@ -50,7 +51,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
         <span className="school-map-imprint" aria-hidden="true">{onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · КОМНАТЫ И ПОРОГИ" : "МОСКВА · ЕРШАЛАИМ"}</span>
       </div>
     </div>
-    <p className="school-map-caption">Литературная схема: расстояния условны. Пунктир связывает открытые места одной линии по главам, а не изображает маршрут героя. На телефоне карту можно прокрутить; все места доступны списком ниже.</p>
+    <p className="school-map-caption">Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои.</p>
     <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, place.unlockedAt.index) : place.unlockedAt.label}</small></span></button></li>)}</ol>
   </div>
 }

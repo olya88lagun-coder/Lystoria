@@ -319,7 +319,7 @@
 @keyframes school-reveal { from { opacity: .35; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 .school-stanza-lab > header > p:last-child { max-width: 64ch; margin-top: .75rem; line-height: 1.8; font-size: .9rem; }
 .school-lab-toolbar { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: 1.5rem; }
-.school-lab-toolbar button, .school-art-details button, .school-copy-quote { min-height: 44px; padding: .5rem .8rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border: 1px solid #c5b694; border-radius: 3px; font-size: .78rem; }
+.school-lab-toolbar button, .school-art-details button { min-height: 44px; padding: .5rem .8rem; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; border: 1px solid #c5b694; border-radius: 3px; font-size: .78rem; }
 .school-lab-toolbar button[aria-pressed="true"], .school-art-details button[aria-pressed="true"] { background: #172335; color: #f8f1e6; border-color: #172335; }
 .school-lab-toolbar .school-lab-export { margin-left: auto; }
 .school-stanza-layout { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(230px,1fr); gap: 1.5rem; align-items: start; }
@@ -514,3 +514,53 @@
 @media (max-width: 767px) { .school-hero[data-reading-edition="crime-and-punishment"] h1 { font-size: clamp(2.1rem,8vw,3.5rem); max-width: 100%; } }
 
 .school-book .classic-studio-activities { grid-template-columns: minmax(0,1fr); }
+
+
+/* Clearer entry points for the Onegin study tools. */
+.school-tool-explainer,.school-quiz-guidance { max-width: 68ch; margin: 0 0 1rem; color: #625b50; font-size: .86rem; line-height: 1.75; }
+.school-book .school-dictionary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; margin-top: 1rem; }
+.school-book .school-dictionary > div { display: block; padding: 1rem 1.1rem; border: 1px solid #c5b69499; border-radius: 8px; background: #fbf6ec; }
+.school-book .school-dictionary dt { font-size: 1.2rem; }
+.school-book .school-dictionary dd p { margin-top: .35rem; }
+.school-book .school-dictionary dd small { font-size: .72rem; }
+.school-book .school-dictionary details { border-top: 1px solid #c5b69466; margin-top: .5rem; padding-top: .35rem; }
+.school-book .school-dictionary details p { margin-top: .35rem; }
+.school-map-intro { margin: 0 0 1.1rem; padding: 1.25rem 1.5rem; border-left: 3px solid #a67b4e; background: linear-gradient(120deg,#eee4d0,#f7f1e5 68%,#ebe2cf); }
+.school-map-intro > span { color: #80613c; font-size: .62rem; letter-spacing: .15em; text-transform: uppercase; }
+.school-book .school-map-intro h3 { margin: .4rem 0; font: 600 clamp(1.3rem,2.4vw,1.8rem)/1.2 var(--font-display),Georgia,serif; color: #263c34; }
+.school-map-intro p { max-width: 68ch; color: #59584f; font-size: .82rem; line-height: 1.7; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-scroll { border: 0; border-radius: 12px; box-shadow: 0 10px 28px #263c3412; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board { background: #f0e8d9; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-key button { border-radius: 6px; background: #fbf7ee; transition: background .16s,border-color .16s,transform .16s; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-key button:hover { transform: translateY(-1px); border-color: #9b7650; }
+.school-book .tatiana-letter-lines li { font-family: "Segoe Print","Bradley Hand",cursive; font-weight: 500; letter-spacing: .015em; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg > rect:first-of-type { fill: #f0e8d9; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg > rect:nth-of-type(2),.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg > path:not(.school-map-connection),.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg > g { display: none; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-connection { stroke: #9b7650; stroke-width: 2; stroke-dasharray: 3 6; opacity: .6; }
+.school-scene-reading { margin-top: 1rem; padding: .75rem 1rem; border-left: 2px solid #8f7c9f; background: #8f7c9f0c; }
+.school-scene-reading summary { cursor: pointer; min-height: 42px; color: #4d4350; font-size: .82rem; }
+.school-scene-reading p { margin: .5rem 0 .35rem; color: #5d525e; font-size: .84rem; line-height: 1.8; }
+@media(max-width:640px) { .school-book .school-dictionary { grid-template-columns: 1fr; } .school-map-intro { padding: 1rem; } }
+
+.school-debate-choices { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; margin: 1.25rem 0 1.5rem; }
+.school-debate-choices button { display: flex; align-items: flex-start; gap: .8rem; min-height: 74px; padding: .9rem 1rem; border: 1px solid #c5b694; border-radius: 7px; background: #fbf6ec; color: #34332e; text-align: left; font-size: .84rem; line-height: 1.55; transition: border-color .16s,background .16s,transform .16s; }
+.school-debate-choices button:hover { transform: translateY(-1px); border-color: #9b7650; }
+.school-debate-choices button[aria-pressed="true"] { border-color: #8b6038; background: #eadfc8; box-shadow: inset 3px 0 #8b6038; }
+.school-debate-choices button > span:first-child { flex: 0 0 auto; color: #8b6038; font-size: .66rem; font-variant-numeric: tabular-nums; }
+.school-debate-card { padding: 1.25rem 0; border-top: 1px solid #c5b694; }
+.school-book .school-debate-card h3 { margin-top: .45rem; font-size: clamp(1.35rem,2.4vw,1.8rem); }
+.school-debate-instruction { max-width: 64ch; margin-top: .55rem; color: #625b50; font-size: .83rem; line-height: 1.7; }
+.school-debate-positions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; margin-top: 1.1rem; }
+.school-debate-positions details { align-self: start; border: 1px solid #c5b69499; border-radius: 7px; background: #fbf6ec; }
+.school-debate-positions summary { display: grid; gap: .35rem; min-height: 78px; align-content: center; padding: .85rem 1rem; cursor: pointer; list-style: none; }
+.school-debate-positions summary::-webkit-details-marker { display: none; }
+.school-debate-positions summary::after { content: "Открыть объяснение ↓"; color: #80613c; font-size: .68rem; }
+.school-debate-positions details[open] summary::after { content: "Свернуть ↑"; }
+.school-debate-positions summary span { color: #80613c; font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; }
+.school-debate-positions summary strong { color: #34332e; font: 600 1.1rem/1.3 var(--font-display),Georgia,serif; }
+.school-debate-positions details > p { margin: 0 1rem 1rem; color: #4f4c45; font-size: .84rem; line-height: 1.8; }
+.school-debate-positions details > a { margin: 0 1rem .5rem; }
+.school-debate-prompt { margin-top: 1rem; padding: 1rem 1.15rem; border-left: 2px solid #8f7c9f; background: #8f7c9f0c; }
+.school-debate-prompt > p:not(.school-eyebrow) { max-width: 68ch; margin-top: .35rem; color: #4f4c52; font: italic 500 1.05rem/1.65 var(--font-display),Georgia,serif; }
+.school-debate-prompt > a { margin-top: .35rem; }
+@media(max-width:640px) { .school-debate-choices,.school-debate-positions { grid-template-columns: 1fr; } .school-debate-choices button { min-height: 60px; } }
