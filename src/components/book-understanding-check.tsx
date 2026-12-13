@@ -34,7 +34,7 @@ export function BookUnderstandingCheck({ questions, onSave, onOpenNotes, onRevie
   return <div className="film-quiz">
     <p className="film-eyebrow">{boundaryLabel} · без таймера</p>
     <h2 ref={heading} tabIndex={-1}>{finished ? "Что осталось после чтения" : "Проверить понимание"}</h2>
-    <p>Четыре вопроса о прочитанном и два о вашем восприятии. Личные трактовки не оцениваются. Результат сохраняется только по вашей кнопке.</p>
+    <p>Вопросы о прочитанном: {observations.length}; о вашем восприятии: {questions.length - observations.length}. Личные трактовки не оцениваются. Результат сохраняется только по вашей кнопке.</p>
     {!finished ? <>
       <p className="film-quiz-progress">Вопрос {index + 1} из {questions.length} · {question.kind === "reflection" ? "Ваше прочтение — без оценки" : "Проверяем наблюдение"}</p>
       <form onSubmit={event => {

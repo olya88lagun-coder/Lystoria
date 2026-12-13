@@ -8,7 +8,7 @@ import { CharacterPortraitImage } from "./character-portrait"
 import { CastRelationGraph } from "./cast-relation-graph"
 import { buildCastGraph, type CastGraphEdge } from "@/lib/cast-graph"
 import { mediaUrl } from "@/lib/media-url"
-import { BRAND_MASCOT_SRC } from "@/lib/brand"
+import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import type { Bookmark, Work } from "@/lib/types"
 import { useWorkWorld } from "@/lib/work-world-context"
 
@@ -262,7 +262,7 @@ export function WorkCast({
         )}
         <div className="cast-fox-action">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={mediaUrl(BRAND_MASCOT_SRC)!} alt="" />
+          <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)!} alt="" />
           <button onClick={() => onDiscuss?.(selected?.id)} className="copper-button">
             Обсудить с лисом <MessageCircle size={20} aria-hidden="true" />
           </button>

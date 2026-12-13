@@ -10,9 +10,10 @@ it("gives Crime and Punishment four sections, its existing cover and its own ill
   for (const tab of ["cast", "atlas", "confusion", "diary", "bookmark"]) {
     const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={getWork("crime-and-punishment")!} initialTab={tab} /></AccessProvider></StoreProvider>)
     expect(html.match(/role="tab"/g)).toHaveLength(4)
-    expect(html).toContain("crime-and-punishment/header.webp")
-    expect(html).toContain("brand/covers/crime-and-punishment.webp")
-    expect(html).toContain("Услышать человека за его идеей")
+    expect(html).toContain("crime-and-punishment/header-768.webp 768w")
+    expect(html).toContain("crime-and-punishment/header-1536.webp 1536w")
+    expect(getWork("crime-and-punishment")?.coverSrc).toBe("/brand/covers/crime-and-punishment.webp")
+    expect(html).toContain("Человек больше своей идеи.")
     expect(html).not.toMatch(/Лазар|купюру|виновности|Б-612|Ершалаим/)
     if (tab === "diary") expect(html).toContain('id="master-tab-records" role="tab" aria-selected="true"')
   }

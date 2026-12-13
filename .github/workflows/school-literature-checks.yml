@@ -5,6 +5,8 @@ on:
       - 'src/**'
       - 'content/media/places/eugene-onegin/**'
       - 'content/media/places/master-and-margarita/**'
+      - 'content/media/places/crime-and-punishment/**'
+      - 'content/media/brand/listoria-fox-small.webp'
       - 'public/og/**'
       - 'docs/art/*school-literature*'
       - 'scripts/build-og-registry.mjs'
@@ -27,3 +29,4 @@ jobs:
       - run: npm run assets:og-registry
       - run: npx tsc --noEmit
       - run: npm test -- --maxWorkers=2
+      - run: npx next build

@@ -30,7 +30,7 @@ export function MasterAtlas({
   const selected = open.find(pin => pin.id === selectedId) ?? open[0]
   const rails = buildAtlasRails(world, bookmark).filter(rail => rail.events.length)
   const context = selected ? getPlaceContext(world, selected.id, bookmark) : null
-  const school = ["eugene-onegin", "master-and-margarita"].includes(world.workId)
+  const school = ["eugene-onegin", "master-and-margarita", "crime-and-punishment"].includes(world.workId)
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {

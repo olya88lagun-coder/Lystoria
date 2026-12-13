@@ -17,6 +17,7 @@ export const GLOSSARY_THEME_LABELS: Record<GlossaryThemeId, string> = {
 }
 
 export type GlossaryEntry = EducationGate & {
+  source?: StudySource
   id: string
   term: string
   meaning: string

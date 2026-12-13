@@ -1,5 +1,6 @@
 "use client"
 
+import { readingUnitLabel } from "@/lib/reading-editions"
 import { useId, useState } from "react"
 import type { AtlasPlacePin } from "@/lib/atlas"
 
@@ -10,6 +11,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const [layer, setLayer] = useState("all")
   const id = useId().replace(/:/g, "")
   const onegin = workId === "eugene-onegin"
+  const crime = workId === "crime-and-punishment"
   const layers = [...new Set(places.map(place => place.layer))]
   const visible = places.filter(place => layer === "all" || place.layer === layer)
   const numbered = places.map((place, index) => ({ ...place, number: index + 1 }))
@@ -30,6 +32,10 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
             <path d="M330 0Q280 110 357 180M270 420Q290 350 250 290" fill="none" stroke="#a99770" strokeWidth="2" strokeDasharray="3 6" />
             {[65,100,140,195,235,280].map((x, i) => <g key={x} opacity=".25" transform={`translate(${x} ${40 + i % 3 * 20})`}><path d="M0 29L10 0L20 29ZM3 20L10 5L17 20Z" fill="#64745d" /><path d="M10 28V39" stroke="#64745d" /></g>)}
             <path d="M445 90V58H464V46H480V58H500V90M439 90H507M450 66H458M470 66H478M489 66H496M455 77H490" fill="none" stroke="#8f7954" opacity=".3" />
+          </> : crime ? <>
+            <path d="M-10 325Q130 380 290 210T620 65" fill="none" stroke="#76949c" strokeWidth="32" opacity=".25" />
+            <path d="M30 0L460 420M150 0L580 420M0 100L430 420M10 140L540 20M55 270L600 150" fill="none" stroke="#8f7954" strokeWidth="2" opacity=".28" />
+            {[60,160,260,360,460].map((x,i) => <path key={x} d={`M${x} ${70+i%2*70}h45v35h-45z`} fill="none" stroke="#8f7954" opacity=".25" />)}
           </> : <>
             <path d="M-20 310Q80 360 170 280T340 320Q390 330 420 360" fill="none" stroke="#76949c" strokeWidth="32" opacity=".22" />
             <path d="M-20 310Q80 360 170 280T340 320Q390 330 420 360" fill="none" stroke="#597680" strokeWidth="1" opacity=".45" />
@@ -41,10 +47,10 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
           {connections.map(({ a, b }) => <path className="school-map-connection" key={`${a.id}-${b.id}`} d={`M${a.x*6} ${a.y*4.2} Q${(a.x+b.x)*3+12} ${(a.y+b.y)*2.1-20} ${b.x*6} ${b.y*4.2}`} fill="none" stroke="#987340" strokeWidth="1.5" strokeDasharray="3 5" />)}
         </svg>
         {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${place.x}%`, top: `${place.y}%` }} aria-label={`На карте: ${place.number}. ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
-        <span className="school-map-imprint" aria-hidden="true">{onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : "МОСКВА · ЕРШАЛАИМ"}</span>
+        <span className="school-map-imprint" aria-hidden="true">{onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · КОМНАТЫ И ПОРОГИ" : "МОСКВА · ЕРШАЛАИМ"}</span>
       </div>
     </div>
     <p className="school-map-caption">Литературная схема: расстояния условны. Пунктир связывает открытые места одной линии по главам, а не изображает маршрут героя. На телефоне карту можно прокрутить; все места доступны списком ниже.</p>
-    <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? `глава ${place.unlockedAt.index}` : place.unlockedAt.label}</small></span></button></li>)}</ol>
+    <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, place.unlockedAt.index) : place.unlockedAt.label}</small></span></button></li>)}</ol>
   </div>
 }
