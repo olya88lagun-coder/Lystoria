@@ -25,7 +25,7 @@ export function SchoolStanzaLab({ lesson }: { lesson: StanzaLesson }) {
   }
 
   return <div className="school-stanza-lab">
-    <header><p className="school-eyebrow">Одна строфа · три способа увидеть</p><h3>{lesson.title}</h3><p>Выберите слой и строку. Рифма связывает окончания, размер задаёт ожидание, синтаксис ведёт мысль.</p></header>
+    <header><p className="school-eyebrow">Зачем это на сайте</p><h3>{lesson.title}</h3><p>Онегинская строфа — повторяющаяся форма, в которой Пушкин строит рассказ. Разберите одну строфу: найдите рифмы, почувствуйте ритм и проследите, как меняется мысль. Так поэтическая форма становится частью сюжета.</p></header>
     <div className="school-lab-toolbar" role="group" aria-label="Слой разбора строфы">
       {([{ id: "rhyme", label: "Рифмы" }, { id: "meter", label: "Ритм и размер" }, { id: "thought", label: "Ход мысли" }] as const).map(item => <button key={item.id} aria-pressed={view === item.id} onClick={() => setView(item.id)}>{item.label}</button>)}
       <button className="school-lab-export" onClick={download}><Download size={16} aria-hidden="true" />Скачать схему SVG</button>
