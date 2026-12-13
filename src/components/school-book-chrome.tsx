@@ -207,41 +207,118 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
     </dialog>
   </section>
 }
-export function SchoolOverview({ workId, onBegin, onWorld, onDiscuss, onRecords, onStudy }: {
-  workId: string; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void
+function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: number }) {
+  const edition = readingEdition(workId)
+  const isOnegin = workId === "eugene-onegin"
+  const chapterCovers = "chapterCovers" in edition ? edition.chapterCovers : []
+  const [selectedCover, setSelectedCover] = useState<ReadingCoverPreview | null>(null)
+  const coverDialog = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = coverDialog.current
+    if (!dialog) return
+    if (selectedCover && !dialog.open) dialog.showModal()
+    else if (!selectedCover && dialog.open) dialog.close()
+  }, [selectedCover])
+
+  const closeCover = () => {
+    setSelectedCover(null)
+    if (coverDialog.current?.open) coverDialog.current.close()
+  }
+  const selectedDescriptionUnlocked = selectedCover
+    ? isOnegin ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
+    : false
+
+  const covers = chapterCovers.map(cover => {
+    const group = edition.groups.find(item => cover.index >= item.start && cover.index <= item.end) ?? edition.groups[0]
+    const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
+    const read = isOnegin ? cover.index <= chapter : Boolean(group && group.end <= chapter)
+    const next = isOnegin ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
+    return {
+      ...cover,
+      label,
+      groupLabel: group?.label ?? "Иллюстрированный мир",
+      groupEnd: group?.end ?? cover.index,
+      status: read ? "Вы уже здесь" : next ? "Следующий шаг" : "Дальше по роману",
+    }
+  })
+
+  if (!covers.length) return null
+
+  return <section className="school-visual-gallery" aria-labelledby="school-visual-gallery-title">
+    <header className="school-visual-gallery-heading">
+      <div>
+        <p className="school-eyebrow">История в образах</p>
+        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : "Посмотрите на мир книги"}</h3>
+        <p>{isOnegin
+          ? "От петербургского света до последней встречи. Нажмите на иллюстрацию, чтобы рассмотреть её и открыть историю сцены."
+          : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
+      </div>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin ? "глав в образах" : "иллюстраций"}</small></span>
+    </header>
+    <div className="school-visual-gallery-grid">
+      {covers.map((cover, index) => <button
+        key={cover.index}
+        type="button"
+        className={"school-visual-card" + (cover.status === "Вы уже здесь" ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
+        aria-label={cover.status + ": " + cover.label + ". Рассмотреть иллюстрацию"}
+        onClick={() => setSelectedCover(cover)}
+      >
+        <img src={mediaUrl("/places/" + workId + "/" + cover.src)} alt="" loading={index < 4 ? "eager" : "lazy"} decoding="async" />
+        <span className="school-visual-card-shade" aria-hidden="true" />
+        <span className="school-visual-card-copy">
+          <small>{cover.status}</small>
+          <strong>{cover.label}</strong>
+          <em>Рассмотреть <ArrowUpRight size={14} aria-hidden="true" /></em>
+        </span>
+      </button>)}
+    </div>
+    <dialog ref={coverDialog} className="school-cover-dialog" aria-labelledby="school-visual-dialog-title"
+      onClose={() => setSelectedCover(null)}
+      onClick={event => { if (event.target === event.currentTarget) closeCover() }}>
+      {selectedCover && <div className="school-cover-dialog-inner">
+        <div className="school-cover-dialog-art">
+          <img src={mediaUrl("/places/" + workId + "/" + selectedCover.src)} alt={selectedCover.alt} />
+        </div>
+        <div className="school-cover-dialog-copy">
+          <button type="button" className="school-cover-dialog-close" aria-label="Закрыть просмотр иллюстрации" onClick={closeCover}><X size={19} aria-hidden="true" /></button>
+          <p className="school-eyebrow">{selectedCover.groupLabel}</p>
+          <h3 id="school-visual-dialog-title">{selectedCover.label || readingUnitLabel(workId, selectedCover.index)}</h3>
+          {selectedDescriptionUnlocked
+            ? <p className="school-cover-description">{selectedCover.description}</p>
+            : <p className="school-cover-description is-sealed"><LockKeyhole size={16} aria-hidden="true" /> Иллюстрация открыта для просмотра. Подробности этой сцены появятся, когда вы дочитаете до неё.</p>}
+        </div>
+      </div>}
+    </dialog>
+  </section>
+}
+
+export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy }: {
+  workId: string; chapter: number; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void
 }) {
   const edition = readingEdition(workId)
   const onegin = workId === "eugene-onegin"
   const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita"
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
-    <div className="school-intro"><p className="school-eyebrow">Читать. Замечать. Понимать.</p><h2 id="school-overview-title">{edition.introTitle[0]}<br /><em>{edition.introTitle[1]}</em></h2><p>{edition.intro}</p></div>
+    <div className="school-intro">
+      <p className="school-eyebrow">Читать. Замечать. Понимать.</p>
+      <h2 id="school-overview-title">{edition.introTitle[0]}<br /><em>{edition.introTitle[1]}</em></h2>
+      <p>{edition.intro}</p>
+    </div>
     {guided ? <div className="school-first-steps">
-      <div className="school-start-main">
-        <div className="school-start-copy">
-          <p className="school-eyebrow">Первый шаг</p>
-          <h3>Где вы остановились?</h3>
-          <p>Укажите последнюю прочитанную главу — материалы откроются без спойлеров.</p>
-        </div>
-        <button className="school-start-primary" onClick={onBegin}>
-          <BookOpen size={19} aria-hidden="true" />
-          <span><b>Выбрать главу</b><small>Настроить материалы под чтение</small></span>
-          <ArrowUpRight size={18} aria-hidden="true" />
-        </button>
+      <div className="school-start-copy">
+        <p className="school-eyebrow">Войти в роман</p>
+        <h3>Читать можно в своём темпе</h3>
+        <p>Укажите последнюю прочитанную главу — и мы подберём героев, сцены и разборы без спойлеров.</p>
       </div>
-      <div className="school-start-links" role="group" aria-label="Быстрый переход к материалам">
-        <button className="school-start-link" onClick={onWorld}>
-          <Map size={19} aria-hidden="true" />
-          <span><b>Герои и места</b><small>Кто есть кто и где всё происходит</small></span>
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </button>
-        <button className="school-start-link" onClick={onStudy}>
-          <Feather size={19} aria-hidden="true" />
-          <span><b>Сцены и детали</b><small>Иллюстрации, язык и контекст</small></span>
-          <ArrowUpRight size={16} aria-hidden="true" />
-        </button>
-      </div>
-      <details className="school-extra-entrances"><summary>Другие материалы</summary><div>
-        <button onClick={onStudy}>{onegin ? "Словарь, строфа, эпоха и параллели" : "Словарь, события, эпоха и прочтения"}</button>
+      <button className="school-start-primary" onClick={onBegin}>
+        <BookOpen size={20} aria-hidden="true" />
+        <span><b>Выбрать главу</b><small>Настроить страницу под своё чтение</small></span>
+        <ArrowUpRight size={19} aria-hidden="true" />
+      </button>
+      <details className="school-extra-entrances"><summary>Все возможности страницы</summary><div>
+        <button onClick={onWorld}>Герои, отношения и места</button>
+        <button onClick={onStudy}>{onegin ? "Словарь, строфа, эпоха и разборы" : "События, эпоха и прочтения"}</button>
         <button onClick={onDiscuss}>Обсудить роман и проверить себя</button>
         <button onClick={onRecords}>Сохранить свою мысль</button>
       </div></details>
@@ -251,5 +328,6 @@ export function SchoolOverview({ workId, onBegin, onWorld, onDiscuss, onRecords,
       <button onClick={onDiscuss}><span className="school-entrance-icon"><MessageCircle size={22} aria-hidden="true" /></span><span><b>Задать свой вопрос</b><small>Разбор сцены и разговор с лисом</small></span><ArrowUpRight size={20} aria-hidden="true" /></button>
       <button onClick={onRecords}><span className="school-entrance-icon"><Feather size={22} aria-hidden="true" /></span><span><b>Собрать свою мысль</b><small>Мастерская сочинения и личные записи</small></span><ArrowUpRight size={20} aria-hidden="true" /></button>
     </div>}
+    {guided && <SchoolVisualGallery workId={workId} chapter={chapter} />}
   </section>
 }
