@@ -8,11 +8,14 @@ import type { Bookmark, World } from "@/lib/types"
 import { CharacterPortraitImage } from "./character-portrait"
 import { ZoomableImage } from "./zoomable-image"
 import { SchoolAtlasMap } from "./school-atlas-map"
+import { orwellChapterLabel } from "@/lib/orwell-chapters"
 
 const chapterLabel = (bookmark: Bookmark, workId: string) =>
   workId === "master-and-margarita" && bookmark.kind === "chapter" && bookmark.index === 33
     ? "Эпилог"
-    : bookmark.kind === "chapter" && !bookmark.label ? `Глава ${bookmark.index}` : bookmark.label
+    : workId === "nineteen-eighty-four" && bookmark.kind === "chapter"
+      ? orwellChapterLabel(bookmark.index)
+      : bookmark.kind === "chapter" && !bookmark.label ? `Глава ${bookmark.index}` : bookmark.label
 
 export function MasterAtlas({
   world, bookmark, onCharacter, onDiscuss, initialPlaceId,
@@ -31,7 +34,8 @@ export function MasterAtlas({
   const rails = buildAtlasRails(world, bookmark).filter(rail => rail.events.length)
   const context = selected ? getPlaceContext(world, selected.id, bookmark) : null
   const janeEyre = world.workId === "jane-eyre"
-  const school = janeEyre || ["eugene-onegin", "master-and-margarita", "crime-and-punishment"].includes(world.workId)
+  const orwell = world.workId === "nineteen-eighty-four"
+  const school = janeEyre || orwell || ["eugene-onegin", "master-and-margarita", "crime-and-punishment"].includes(world.workId)
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {
@@ -65,8 +69,8 @@ export function MasterAtlas({
   return <section className="master-atlas" aria-label="Места и события книги">
     <header className="master-atlas-heading">
       <p className="story-eyebrow">География истории</p>
-      <h2>Места, где всё происходит</h2>
-      <p>Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано.</p>
+      <h2>{orwell ? "Лондон: места под надзором" : "Места, где всё происходит"}</h2>
+      <p>{orwell ? "Художественная карта романа и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : "Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано."}</p>
     </header>
     {school && <SchoolAtlasMap workId={world.workId} places={open} selectedId={selected?.id} labels={world.layerLabels ?? {}} onSelect={selectPlace} />}
     {!selected ? <div className="master-atlas-empty">

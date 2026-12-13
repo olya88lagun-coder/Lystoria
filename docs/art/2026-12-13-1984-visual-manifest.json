@@ -1,0 +1,89 @@
+{
+  "workId": "nineteen-eighty-four",
+  "title": "1984",
+  "style": "Painterly oil and gouache, slate/soot green with restrained amber; literary map as diagram, not geographic claim.",
+  "sourceFolder": "outputs/1984-visual-draft",
+  "processing": "Scene art resized to 1200px width and encoded as WebP quality 86; map kept as supplied WebP.",
+  "assets": [
+    {
+      "file": "appendix-newspeak.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/appendix-newspeak.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 248314,
+      "sha256": "ed86865e7f8186045cfb2191f32a7207748ffb0f25cc807550659fd25b71fbdb"
+    },
+    {
+      "file": "chapter-01-winston-diary.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-01-winston-diary.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 121174,
+      "sha256": "85d5cbb75a58bd066d04d3602c67879f94319744973dc0130429945bce0ddeef"
+    },
+    {
+      "file": "chapter-09-julia-note.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-09-julia-note.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 123868,
+      "sha256": "265b36408e5270a8a3c9f0392ccc4c56cbf2c4065cd735b24ea82aae6a8f5dc5"
+    },
+    {
+      "file": "chapter-10-golden-country.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-10-golden-country.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 275430,
+      "sha256": "f1c5e2e78632660951524ef6924c53ef5dc4d5d404b56d593714bb5e57db583a"
+    },
+    {
+      "file": "chapter-12-room-above-shop.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-12-room-above-shop.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 175822,
+      "sha256": "73c10103338b193bd3b7aa7e7b8c2a5ae9b4c0caa0fe91cf60c577b92322802f"
+    },
+    {
+      "file": "chapter-18-hidden-telescreen.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-18-hidden-telescreen.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 126070,
+      "sha256": "70e64021364e31df9e6da610190d003b9e72f1fd96a8a40a617c05b068d96387"
+    },
+    {
+      "file": "chapter-19-ministry-cell.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-19-ministry-cell.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 135068,
+      "sha256": "0cad503fe744ef22632bb33c3aac3e6994704280ac12428774274a0a21ec9ac0"
+    },
+    {
+      "file": "chapter-23-room-101.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-23-room-101.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 122600,
+      "sha256": "f062e33b8c5bd51416195aab31909ac28b231a37b19af44bf8cf048e62a089cd"
+    },
+    {
+      "file": "chapter-24-cafe.webp",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-24-cafe.webp",
+      "width": 1200,
+      "height": 900,
+      "bytes": 114494,
+      "sha256": "58559d40cd0ac16932ceb8a7de48fc80492e1164a192977f607d0d1a8ee03cfc"
+    },
+    {
+      "file": "map-atlas.webp",
+      "path": "content/media/places/nineteen-eighty-four/map-atlas.webp",
+      "width": 1448,
+      "height": 1086,
+      "bytes": 511804,
+      "sha256": "e249d39fbb0566a2fce54ffcbcf06cc9bd0bed7fe9e90daa505609aa18d66735"
+    }
+  ]
+}

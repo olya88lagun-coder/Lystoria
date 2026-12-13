@@ -38,6 +38,15 @@ export type WorldAtmosphere = {
 /** Segment guide for books (chapters). */
 export type ChapterGuide = { index: number; label: string; hint: string }
 
+/** Chapter artwork kept server-side until its reading boundary is reached. */
+export type ChapterIllustration = {
+  index: number
+  src: string
+  alt: string
+  description: string
+  unlockedAt: Bookmark
+}
+
 /** Segment guide for series — scales to multi-season titles. */
 export type EpisodeGuide = {
   season: number
@@ -55,6 +64,8 @@ export type World = {
   /** Fog placeholder for locked atlas places. */
   placeFogSrc?: string
   chapterGuides?: ChapterGuide[]
+  /** Spoiler-gated scene art; redact before sending a world to the client. */
+  chapterIllustrations?: ChapterIllustration[]
   /** Ordered episode grid for series closed worlds. */
   episodeGuides?: EpisodeGuide[]
   /** Display labels for atlas/timeline axes (layer id → title). */
