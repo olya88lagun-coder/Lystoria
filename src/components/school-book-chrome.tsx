@@ -66,18 +66,19 @@ export function SchoolOverview({ workId, onBegin, onWorld, onDiscuss, onRecords,
 }) {
   const edition = readingEdition(workId)
   const onegin = workId === "eugene-onegin"
+  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita"
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
     <div className="school-intro"><p className="school-eyebrow">Читать. Замечать. Понимать.</p><h2 id="school-overview-title">{edition.introTitle[0]}<br /><em>{edition.introTitle[1]}</em></h2><p>{edition.intro}</p></div>
-    {onegin ? <div className="school-first-steps">
+    {guided ? <div className="school-first-steps">
       <p className="school-eyebrow">Три простых шага — или начните с того, что интересно вам</p>
       <div className="school-first-steps-grid">
         <article><span>01</span><h3>Укажите место чтения</h3><p>Если читаете в книге, отметьте последнюю прочитанную главу. Это помогает не раскрыть будущие события.</p><button onClick={onBegin}>Выбрать главу <ArrowUpRight size={16} aria-hidden="true" /></button></article>
-        <article><span>02</span><h3>Познакомьтесь с героями</h3><p>Посмотрите, кто с кем связан и как меняются отношения.</p><button onClick={onWorld}>Открыть героев <ArrowUpRight size={16} aria-hidden="true" /></button></article>
-        <article><span>03</span><h3>Разберите одну сцену</h3><p>Сначала посмотрите на иллюстрацию, затем прочитайте разбор именно этой сцены.</p><button onClick={onStudy}>Выбрать сцену <ArrowUpRight size={16} aria-hidden="true" /></button></article>
+        <article><span>02</span><h3>Откройте мир книги</h3><p>Познакомьтесь с героями, их связями, местами и событиями — только до вашей закладки.</p><button onClick={onWorld}>Герои и места <ArrowUpRight size={16} aria-hidden="true" /></button></article>
+        <article><span>03</span><h3>Исследуйте ключевую сцену</h3><p>Откройте иллюстрацию, разбор, детали текста и несколько возможных прочтений.</p><button onClick={onStudy}>К сценам <ArrowUpRight size={16} aria-hidden="true" /></button></article>
       </div>
       <details className="school-extra-entrances"><summary>Хочу копнуть глубже</summary><div>
-        <button onClick={onStudy}>Словарь, строфа, эпоха и параллели</button>
-        <button onClick={onDiscuss}>Задать вопрос о романе</button>
+        <button onClick={onStudy}>{onegin ? "Словарь, строфа, эпоха и параллели" : "Словарь, события, эпоха и прочтения"}</button>
+        <button onClick={onDiscuss}>Обсудить роман и проверить себя</button>
         <button onClick={onRecords}>Сохранить свою мысль</button>
       </div></details>
     </div> : <div className="school-entrances">
