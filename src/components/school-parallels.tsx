@@ -23,12 +23,12 @@ function ParallelSide({ side, highlight, workId }: { side: StudyParallelSide; hi
   const observation = side.observation
   async function copy() {
     try {
-      await navigator.clipboard.writeText(`«${quote?.text}»\n${source.label}\n${quote?.locator}\n${source.url}\n\nНаблюдение: ${observation}`)
+      await navigator.clipboard.writeText(`«${quote?.text}»\n${quote?.locator}\n${source.label}: ${source.url}\n\nНаблюдение: ${observation}`)
       setCopied(true); setFailed(false)
     } catch { setFailed(true) }
   }
   return <section><p className="school-eyebrow">{readingUnitLabel(workId, side.chapter)}</p><h4>{side.label}</h4>
-    {quote && <><blockquote className="school-parallel-quote">{highlight && quote.focus && quote.text.includes(quote.focus) ? <>{quote.text.split(quote.focus)[0]}<mark>{quote.focus}</mark>{quote.text.slice(quote.text.indexOf(quote.focus) + quote.focus.length)}</> : quote.text}</blockquote><p className="school-quote-locator">{quote.locator}</p><button className="school-copy-quote" onClick={copy}>{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? "Скопировано с источником" : "Скопировать с источником"}</button>{failed && <p role="status">Браузер не разрешил копирование. Выделите отрывок вручную.</p>}</>}
+    {quote && <><blockquote className="school-parallel-quote">{highlight && quote.focus && quote.text.includes(quote.focus) ? <>{quote.text.split(quote.focus)[0]}<mark>{quote.focus}</mark>{quote.text.slice(quote.text.indexOf(quote.focus) + quote.focus.length)}</> : quote.text}</blockquote><p className="school-quote-locator">{quote.locator}</p><button className="school-copy-quote" aria-label="Скопировать цитату, место в тексте и ссылку на источник" onClick={copy}>{copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}{copied ? "Цитата и ссылка скопированы" : "Скопировать цитату и ссылку"}</button><small className="school-copy-hint">В буфер попадут цитата, место в романе и ссылка на полный текст.</small>{failed && <p role="status">Браузер не разрешил копирование. Выделите отрывок вручную.</p>}</>}
     <p className="school-eyebrow">Наблюдение</p><p>{side.observation}</p><a href={side.source.url} target="_blank" rel="noreferrer">К полному тексту<ExternalLink size={13} aria-hidden="true" /></a>
   </section>
 }
