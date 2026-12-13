@@ -21,7 +21,9 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
 }) {
   const onegin = workId === "eugene-onegin"
   const master = workId === "master-and-margarita"
-  const [tab, setTab] = useState<StudyTab>(onegin ? "scenes" : "words")
+  const crime = workId === "crime-and-punishment"
+  const guided = onegin || master || crime
+  const [tab, setTab] = useState<StudyTab>(guided ? "scenes" : "words")
   const [readingTool, setReadingTool] = useState<ReadingTool>("words")
   const [query, setQuery] = useState("")
   const [wordLimit, setWordLimit] = useState(12)
@@ -29,7 +31,7 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
   const lab = education.study
   const tabs: { id: StudyTab; label: string }[] = onegin
     ? [{ id: "scenes", label: "Ключевые сцены" }, { id: "text", label: "Текст и эпоха" }, { id: "voices", label: "Разные прочтения" }]
-    : [{ id: "words", label: "Словарь" }, { id: "form", label: master ? "Время романа" : "Ход романа" }, { id: "context", label: "Эпоха" }, { id: "parallels", label: "Параллели" }, { id: "scenes", label: "Сцены" }, { id: "voices", label: "Трактовки" }]
+    : [{ id: "words", label: "Словарь" }, { id: "form", label: master ? "Время романа" : crime ? "Порядок событий" : "Ход романа" }, { id: "context", label: guided ? "Эпоха и быт" : "Эпоха" }, { id: "parallels", label: "Параллели" }, { id: "scenes", label: guided ? "Ключевые сцены" : "Сцены" }, { id: "voices", label: guided ? "Разные прочтения" : "Трактовки" }]
   const activeTab = tab === "text" ? readingTool : tab
   const normalize = (text: string) => text.toLocaleLowerCase("ru").replace(/ё/g, "е")
   const words = education.glossary.filter(word => normalize([word.term, word.meaning, word.context].join(" ")).includes(normalize(query)))
@@ -38,8 +40,8 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
   const [activeDebateId, setActiveDebateId] = useState("")
   const activeDebate = debates.find(debate => debate.id === activeDebateId) ?? debates[0]
   return <section className="school-study" id="school-study" aria-labelledby="school-study-title">
-    <div className="school-section-heading"><div><p className="school-eyebrow">Ближе к тексту</p><h2 id="school-study-title">{onegin ? "Исследовать роман" : "Мастерская чтения"}</h2></div><BookOpen size={26} aria-hidden="true" /></div>
-    <p className="school-study-lead">{onegin ? "Выберите, что интересно сейчас. Короткий разбор ведёт к более глубоким деталям." : "Детали, которые помогают увидеть больше. Все материалы — до вашей закладки."}</p>
+    <div className="school-section-heading"><div><p className="school-eyebrow">Ближе к тексту</p><h2 id="school-study-title">{guided ? "Исследовать роман" : "Мастерская чтения"}</h2></div><BookOpen size={26} aria-hidden="true" /></div>
+    <p className="school-study-lead">{onegin ? "Выберите сцену, слово, эпоху или прочтение. Короткий разбор ведёт к более глубоким деталям." : guided ? "Начните со сцены или выберите другой инструмент. Каждый раздел помогает посмотреть на роман с новой стороны." : "Детали, которые помогают увидеть больше. Все материалы — до вашей закладки."}</p>
     <div className="school-study-tabs" role="group" aria-label={onegin ? "Что вы хотите исследовать?" : "Инструменты чтения"}>{tabs.map(item => <button key={item.id} aria-pressed={tab === item.id} onClick={() => { setTab(item.id) }}>{item.label}</button>)}</div>
     {onegin && tab === "text" && <div className="school-study-tools" role="group" aria-label="Инструменты для чтения">{[{ id: "words", label: "Слова эпохи" }, { id: "form", label: "Строфа: рифма и ритм" }, { id: "context", label: "Как жили тогда" }, { id: "parallels", label: "Письмо и параллели" }].map(item => <button key={item.id} aria-pressed={readingTool === item.id} onClick={() => setReadingTool(item.id as ReadingTool)}>{item.label}</button>)}</div>}
     <div className="school-study-content" key={activeTab}>
@@ -53,7 +55,7 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
           <ol className="school-time-line">{timeline.filter(event => !master || (event.axis ?? "moscow") === layer).map(event => <li key={event.id}><span>{event.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, event.unlockedAt.index) : event.unlockedAt.label}</span><p>{event.label}</p></li>)}</ol>
           {!timeline.some(event => !master || (event.axis ?? "moscow") === layer) && <StudyEmpty text="На вашей закладке в этой линии ещё нет открытых событий." />}
         </div>)}
-      {activeTab === "context" && <><p className="school-tool-explainer">Здесь коротко о том, как были устроены повседневная жизнь, привычки, одежда и места героев. Этот фон помогает понять, что для них было обычным — и почему их выбор имел значение.</p><div className="school-context">{[...education.creationStory, ...education.eraGuide].map(item => <article key={item.id}><p className="school-eyebrow">{item.unlockedAt?.label ?? "После чтения"}</p><h3>{item.title}</h3><p>{item.body}</p>{item.source && <a className="school-lab-source" href={item.source.url} target="_blank" rel="noreferrer">{item.source.label}<ExternalLink size={13} aria-hidden="true" /></a>}</article>)}{!education.creationStory.length && !education.eraGuide.length && <StudyEmpty text="Контекст откроется по мере чтения." />}</div></>}
+      {activeTab === "context" && <><p className="school-tool-explainer">{master ? "Москва 1930-х и древний Ершалаим — два разных уклада жизни внутри одного романа. Сопоставляйте быт, власть и привычки, сохраняя различие эпох." : crime ? "Петербург XIX века — не фон сам по себе: тесное жильё, улицы и повседневные правила влияют на то, как герои видят свои возможности." : "Здесь коротко о том, как были устроены повседневная жизнь, привычки, одежда и места героев. Этот фон помогает понять, что для них было обычным — и почему их выбор имел значение."}</p><div className="school-context">{[...education.creationStory, ...education.eraGuide].map(item => <article key={item.id}><p className="school-eyebrow">{item.unlockedAt?.label ?? "После чтения"}</p><h3>{item.title}</h3><p>{item.body}</p>{item.source && <a className="school-lab-source" href={item.source.url} target="_blank" rel="noreferrer">{item.source.label}<ExternalLink size={13} aria-hidden="true" /></a>}</article>)}{!education.creationStory.length && !education.eraGuide.length && <StudyEmpty text="Контекст откроется по мере чтения." />}</div></>}
       {activeTab === "parallels" && <><SchoolParallels workId={workId} parallels={lab?.parallels ?? []} />{education.letterArtifact && <TatianaLetter artifact={education.letterArtifact} />}</>}
       {activeTab === "scenes" && <><p className="school-scene-guidance">Выберите сцену по названию. Иллюстрация и разбор относятся друг к другу: на широком экране они стоят рядом, на телефоне разбор сразу под изображением.</p><SchoolSceneGallery workId={workId} key={scenes.map(scene => scene.id).join("|")} scenes={scenes} />{education.motiveScenes?.length ? <WorkMotiveCards scenes={education.motiveScenes} onSaveThought={onSave} /> : null}</>}
       {activeTab === "voices" && <div className="school-interpretations">
