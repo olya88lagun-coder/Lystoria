@@ -34,6 +34,9 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
   const normalize = (text: string) => text.toLocaleLowerCase("ru").replace(/ё/g, "е")
   const words = education.glossary.filter(word => normalize([word.term, word.meaning, word.context].join(" ")).includes(normalize(query)))
   const scenes = lab?.scenes ?? []
+  const debates = lab?.debates ?? []
+  const [activeDebateId, setActiveDebateId] = useState("")
+  const activeDebate = debates.find(debate => debate.id === activeDebateId) ?? debates[0]
   return <section className="school-study" id="school-study" aria-labelledby="school-study-title">
     <div className="school-section-heading"><div><p className="school-eyebrow">Ближе к тексту</p><h2 id="school-study-title">{onegin ? "Исследовать роман" : "Мастерская чтения"}</h2></div><BookOpen size={26} aria-hidden="true" /></div>
     <p className="school-study-lead">{onegin ? "Выберите, что интересно сейчас. Короткий разбор ведёт к более глубоким деталям." : "Детали, которые помогают увидеть больше. Все материалы — до вашей закладки."}</p>
@@ -53,7 +56,24 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
       {activeTab === "context" && <><p className="school-tool-explainer">Здесь коротко о том, как были устроены повседневная жизнь, привычки, одежда и места героев. Этот фон помогает понять, что для них было обычным — и почему их выбор имел значение.</p><div className="school-context">{[...education.creationStory, ...education.eraGuide].map(item => <article key={item.id}><p className="school-eyebrow">{item.unlockedAt?.label ?? "После чтения"}</p><h3>{item.title}</h3><p>{item.body}</p>{item.source && <a className="school-lab-source" href={item.source.url} target="_blank" rel="noreferrer">{item.source.label}<ExternalLink size={13} aria-hidden="true" /></a>}</article>)}{!education.creationStory.length && !education.eraGuide.length && <StudyEmpty text="Контекст откроется по мере чтения." />}</div></>}
       {activeTab === "parallels" && <><SchoolParallels workId={workId} parallels={lab?.parallels ?? []} />{education.letterArtifact && <TatianaLetter artifact={education.letterArtifact} />}</>}
       {activeTab === "scenes" && <><p className="school-scene-guidance">Выберите сцену по названию. Иллюстрация и разбор относятся друг к другу: на широком экране они стоят рядом, на телефоне разбор сразу под изображением.</p><SchoolSceneGallery workId={workId} key={scenes.map(scene => scene.id).join("|")} scenes={scenes} />{education.motiveScenes?.length ? <WorkMotiveCards scenes={education.motiveScenes} onSaveThought={onSave} /> : null}</>}
-      {activeTab === "voices" && <><p className="school-interpretation-guidance">Здесь сравниваются возможные прочтения, а не проверяется знание фактов. Фактические вопросы находятся отдельно — в разделе «Обсудить».</p>{lab?.debates.map(debate => <article className="school-debate" key={debate.id}><p className="school-eyebrow">{debate.positions.some(item => item.attribution) ? "Исследовательские прочтения · краткий пересказ" : "Редакционные гипотезы · не цитаты критиков"}</p><h3>{debate.question}</h3><div>{debate.positions.map(item => <section key={item.label}><h4>{item.label}</h4><p>{item.argument}</p>{item.attribution && <a href={item.attribution.url} target="_blank" rel="noreferrer">{item.attribution.label}<ExternalLink size={13} aria-hidden="true" /></a>}</section>)}</div><p className="school-reader-question">{debate.prompt}</p><a href={debate.source.url} target="_blank" rel="noreferrer">Проверить по тексту <ExternalLink size={13} aria-hidden="true" /></a></article>)}{!lab?.debates.length ? <StudyEmpty text="Разные прочтения появятся после соответствующих глав." /> : <SchoolReadingPosition workId={workId} debates={lab?.debates ?? []} onSave={onSave} />}</>}
+      {activeTab === "voices" && <div className="school-interpretations">
+        <p className="school-interpretation-guidance">Здесь нет одного ответа для проверки. Выберите вопрос, сравните две точки зрения и решите, какая лучше подтверждается текстом. Начните с любого вопроса — все прочтения доступны отдельно.</p>
+        {debates.length ? <>
+          <div className="school-debate-choices" role="group" aria-label="Выбрать вопрос для размышления">{debates.map((debate, index) => <button key={debate.id} type="button" aria-pressed={(activeDebate?.id ?? "") === debate.id} onClick={() => setActiveDebateId(debate.id)}><span>{String(index + 1).padStart(2, "0")}</span><span>{debate.question}</span></button>)}</div>
+          {activeDebate && <article className="school-debate-card">
+            <p className="school-eyebrow">Вопрос {debates.findIndex(debate => debate.id === activeDebate.id) + 1} из {debates.length} · {activeDebate.positions.some(item => item.attribution) ? "Исследовательские прочтения, краткий пересказ" : "Редакционные гипотезы, не цитаты критиков"}</p>
+            <h3>{activeDebate.question}</h3>
+            <p className="school-debate-instruction">Откройте каждую точку зрения по отдельности. Затем решите, какая убедительнее для вас.</p>
+            <div className="school-debate-positions">{activeDebate.positions.map((item, index) => <details key={item.label}>
+              <summary><span>Позиция {index + 1}</span><strong>{item.label}</strong></summary>
+              <p>{item.argument}</p>
+              {item.attribution && <a href={item.attribution.url} target="_blank" rel="noreferrer">{item.attribution.label}<ExternalLink size={13} aria-hidden="true" /></a>}
+            </details>)}</div>
+            <aside className="school-debate-prompt"><p className="school-eyebrow">Вопрос к себе</p><p>{activeDebate.prompt}</p><a href={activeDebate.source.url} target="_blank" rel="noreferrer">Найти подтверждение в романе<ExternalLink size={13} aria-hidden="true" /></a></aside>
+          </article>}
+          <SchoolReadingPosition workId={workId} debates={debates} onSave={onSave} />
+        </> : <StudyEmpty text="Разные прочтения появятся после соответствующих глав." />}
+      </div>}
     </div>
     <SchoolSources workId={workId} />
   </section>
