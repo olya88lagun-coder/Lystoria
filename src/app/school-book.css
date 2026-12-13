@@ -780,7 +780,11 @@ button.school-chapter-cover { cursor: pointer; }
 
 /* Jane Eyre: a drawn atlas remains visible before the first place unlocks. */
 .school-atlas-map[data-jane-map="drawn"] .school-map-board { aspect-ratio: 4 / 3; background: #eee4cf; border: 1px solid #9a815b; box-shadow: 0 14px 40px #30271918; }
-.school-atlas-map[data-jane-map="drawn"] .school-map-board > svg { z-index: 0; }
+.school-atlas-map[data-jane-map="drawn"] .school-map-board > svg { z-index: 1; pointer-events: none; }
+.school-atlas-map[data-jane-map="drawn"] .school-map-art { z-index: 0; object-fit: cover; filter: saturate(.92) contrast(.98); }
+.school-atlas-map[data-jane-map="drawn"] .school-map-pin::after { content: attr(data-label); position: absolute; left: 50%; bottom: calc(100% - 2px); width: max-content; max-width: 15rem; padding: .4rem .6rem; color: #2b261e; background: #fff9eb; border: 1px solid #a8844c; box-shadow: 0 3px 10px #34210d22; font: 600 .72rem/1.35 sans-serif; opacity: 0; pointer-events: none; transform: translate(-50%,4px); transition: opacity .15s ease,transform .15s ease; }
+.school-atlas-map[data-jane-map="drawn"] .school-map-pin:is(:hover,:focus-visible,[aria-pressed=\"true\"])::after { opacity: 1; transform: translate(-50%,0); }
+@media (prefers-reduced-motion: reduce) { .school-atlas-map[data-jane-map=\"drawn\"] .school-map-pin::after { transition: none; } }
 .school-atlas-map[data-jane-map="drawn"] .school-map-intro { max-width: 58ch; margin: 0 0 1.2rem; }
 .school-atlas-map[data-jane-map="drawn"] .school-map-intro > span { color: #805c38; }
 .school-atlas-map[data-jane-map="drawn"] .school-map-intro h3 { font: 500 clamp(1.6rem,3vw,2.3rem)/1.15 var(--font-display),Georgia,serif; color: #293c30; }
