@@ -21,7 +21,7 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   const janeEyre = work.id === "jane-eyre"
   const orwell = work.id === "nineteen-eighty-four"
   const algernon = work.id === "flowers-for-algernon"
-  const heroImage = algernon ? mediaUrl(`/places/${work.id}/literary-map.png`) : janeEyre || orwell ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
+  const heroImage = janeEyre || orwell || algernon ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
   return <header className="school-hero" data-reading-edition={work.id}>
     <img className="school-hero-art" src={heroImage} srcSet={janeEyre || orwell || algernon ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
