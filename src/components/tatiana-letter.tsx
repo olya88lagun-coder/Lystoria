@@ -53,8 +53,8 @@ export function TatianaLetter({ artifact }: { artifact: LetterArtifact }) {
           <span className="tatiana-letter-wax" aria-hidden="true">
             Т
           </span>
-          <strong>Открыть письмо</strong>
-          <small>Нажмите — лист развернётся</small>
+          <strong>Развернуть письмо</strong>
+          <small>Строки проявятся одна за другой</small>
         </button>
       ) : (
         <article className="tatiana-letter-sheet is-open" aria-live="polite">
