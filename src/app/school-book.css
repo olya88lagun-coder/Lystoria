@@ -514,3 +514,25 @@
 @media (max-width: 767px) { .school-hero[data-reading-edition="crime-and-punishment"] h1 { font-size: clamp(2.1rem,8vw,3.5rem); max-width: 100%; } }
 
 .school-book .classic-studio-activities { grid-template-columns: minmax(0,1fr); }
+
+
+/* Clearer entry points for the Onegin study tools. */
+.school-tool-explainer,.school-quiz-guidance { max-width: 68ch; margin: 0 0 1rem; color: #625b50; font-size: .86rem; line-height: 1.75; }
+.school-book .school-dictionary { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; margin-top: 1rem; }
+.school-book .school-dictionary > div { display: block; padding: 1rem 1.1rem; border: 1px solid #c5b69499; border-radius: 8px; background: #fbf6ec; }
+.school-book .school-dictionary dt { font-size: 1.2rem; }
+.school-book .school-dictionary dd p { margin-top: .35rem; }
+.school-book .school-dictionary dd small { font-size: .72rem; }
+.school-book .school-dictionary details { border-top: 1px solid #c5b69466; margin-top: .5rem; padding-top: .35rem; }
+.school-book .school-dictionary details p { margin-top: .35rem; }
+.school-map-intro { margin: 0 0 1.1rem; padding: 1.25rem 1.5rem; border-left: 3px solid #a67b4e; background: linear-gradient(120deg,#eee4d0,#f7f1e5 68%,#ebe2cf); }
+.school-map-intro > span { color: #80613c; font-size: .62rem; letter-spacing: .15em; text-transform: uppercase; }
+.school-book .school-map-intro h3 { margin: .4rem 0; font: 600 clamp(1.3rem,2.4vw,1.8rem)/1.2 var(--font-display),Georgia,serif; color: #263c34; }
+.school-map-intro p { max-width: 68ch; color: #59584f; font-size: .82rem; line-height: 1.7; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-scroll { border: 0; border-radius: 12px; box-shadow: 0 10px 28px #263c3412; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board { background: #f0e8d9; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-key button { border-radius: 6px; background: #fbf7ee; transition: background .16s,border-color .16s,transform .16s; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-key button:hover { transform: translateY(-1px); border-color: #9b7650; }
+.school-copy-hint { display: block; margin-top: .25rem; color: #6d6559; font-size: .72rem; line-height: 1.6; }
+.school-book .tatiana-letter-lines li { font-family: "Segoe Print","Bradley Hand",cursive; font-weight: 500; letter-spacing: .015em; }
+@media(max-width:640px) { .school-book .school-dictionary { grid-template-columns: 1fr; } .school-map-intro { padding: 1rem; } }
