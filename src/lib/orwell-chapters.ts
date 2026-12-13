@@ -6,3 +6,7 @@ orwellChapters.push({ part: "Приложение", chapter: 1, label: "Прил
 export function orwellChapterLabel(index: number): string {
   return orwellChapters.find(c => c.index === index)?.label ?? (index === 0 ? "Начало" : `Глава ${index}`)
 }
+export function orwellChapterNumber(index: number): number | string {
+  const chapter = orwellChapters.find(c => c.index === index)
+  return chapter?.part === "Приложение" ? "О новоязе" : chapter?.chapter ?? index
+}

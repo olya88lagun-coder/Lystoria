@@ -1,4 +1,5 @@
 import { crimeChapters, crimeChapterLabel } from "./crime-chapters"
+import { orwellChapterLabel, orwellChapterNumber } from "./orwell-chapters"
 
 /** Public structure and editorial presentation only. Chapter-gated content stays server-only. */
 export const readingEditions = {
@@ -43,6 +44,23 @@ export const readingEditions = {
       { index: 26, src: "scenes/chapter-26.png", alt: "Свадьба Джейн и Рочестера прервана в церкви", description: "Во время обряда в церкви появляется сообщение, что Рочестер уже женат. Иллюстрация останавливает сцену на мгновении, когда церемония прерывается." },
       { index: 37, src: "scenes/chapter-37.png", alt: "Джейн и Рочестер в Ферндине", description: "Джейн возвращается к Рочестеру в Ферндин и берёт его за руку. Их встреча становится началом новой жизни, которую Джейн выбирает сама." },
     ],
+  },
+  "nineteen-eighty-four": {
+    title: ["1984", ""], meta: "Роман-антиутопия · 1949 · 3 части и приложение", quizMode: "mixed",
+    lead: "Что остаётся правдой, когда меняют прошлое? Пройдите путь Уинстона — от тайной записи до жизни под всевидящим взглядом.",
+    caption: "Лондон. Память. Надзор.",
+    introTitle: ["Когда меняют прошлое —", "что остаётся правдой?"],
+    intro: "Различайте событие, официальный рассказ и память героя. Карта, сцены и разборы открываются по мере чтения: главы романа, три части и отдельное приложение о новоязе.",
+    tools: "Исследовать устройство романа", toolsHint: "Герои, места, память и язык",
+    scope: "24 главы романа Оруэлла и приложение «О новоязе». Материалы привязаны к последовательной нумерации книги.",
+    source: { label: "Текст и оглавление · Project Gutenberg", url: "https://www.gutenberg.org/ebooks/4513" },
+    groups: [
+      { label: "Часть I", start: 1, end: 8 },
+      { label: "Часть II", start: 9, end: 18 },
+      { label: "Часть III", start: 19, end: 24 },
+      { label: "Приложение", start: 25, end: 25 },
+    ],
+    chapterCovers: [],
   },
   "master-and-margarita": {
     title: ["Мастер", "и Маргарита"], meta: "Роман · 2 части и эпилог", quizMode: "facts",
@@ -90,8 +108,8 @@ export function readingEdition(id: string) {
   return readingEditions[id]
 }
 export function readingUnitLabel(id: string, index: number) {
-  return id === "crime-and-punishment" ? crimeChapterLabel(index) : id === "master-and-margarita" && index === 33 ? "Эпилог" : "Глава " + index
+  return id === "crime-and-punishment" ? crimeChapterLabel(index) : id === "nineteen-eighty-four" ? orwellChapterLabel(index) : id === "master-and-margarita" && index === 33 ? "Эпилог" : "Глава " + index
 }
 export function readingUnitNumber(id: string, index: number) {
-  return id === "crime-and-punishment" ? crimeChapters[index - 1]?.chapter ?? index : id === "master-and-margarita" && index === 33 ? "Эпилог" : index
+  return id === "crime-and-punishment" ? crimeChapters[index - 1]?.chapter ?? index : id === "nineteen-eighty-four" ? orwellChapterNumber(index) : id === "master-and-margarita" && index === 33 ? "Эпилог" : index
 }

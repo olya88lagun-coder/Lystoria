@@ -63,6 +63,9 @@ export function redactWorldForBookmark(
     placeFogSrc: world.placeFogSrc,
     layerLabels: world.layerLabels,
     chapterGuides: redactChapterGuides(world.chapterGuides, bookmark),
+    ...(world.chapterIllustrations
+      ? { chapterIllustrations: world.chapterIllustrations.filter((illustration) => isUnlocked(illustration.unlockedAt, bookmark)) }
+      : {}),
     episodeGuides: redactEpisodeGuides(world.episodeGuides, bookmark),
     characters,
     relations: world.relations.filter(
