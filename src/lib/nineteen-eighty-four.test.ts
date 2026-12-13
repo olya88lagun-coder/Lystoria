@@ -29,6 +29,12 @@ it("preserves flat indices across three parts and keeps the appendix separate", 
 it("does not send future names, pictures, interpretations or quiz on early reading and rewind", () => {
   expect(payload(0).depth).toBe(true)
   expect(payload(0).unlocked.characters).toHaveLength(0)
+  expect(payload(0).world?.chapterIllustrations).toHaveLength(1)
+  expect(payload(0).world?.chapterIllustrations?.[0]).toMatchObject({
+    index: 1,
+    alt: "Тусклая комната с окном и небольшим столом",
+    description: "Первая иллюстрация читательского маршрута. Подробности сцены откроются после отметки главы.",
+  })
   expect(JSON.stringify(payload(1))).not.toMatch(/Джули|Чаррингтон|Сайм|julia.webp|charrington.webp|miniluv.webp|скрытый телэкран|комнат[ауы] 101/i)
   expect(JSON.stringify(payload(9))).not.toMatch(/Джули|julia.webp/)
   expect(payload(10).unlocked.characters.map(c => c.name)).toContain("Джулия")
