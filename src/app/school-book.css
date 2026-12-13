@@ -581,3 +581,23 @@
 .school-debate-prompt > p:not(.school-eyebrow) { max-width: 68ch; margin-top: .35rem; color: #4f4c52; font: italic 500 1.05rem/1.65 var(--font-display),Georgia,serif; }
 .school-debate-prompt > a { margin-top: .35rem; }
 @media(max-width:640px) { .school-debate-choices,.school-debate-positions { grid-template-columns: 1fr; } .school-debate-choices button { min-height: 60px; } }
+/* Shared illustrated atlas standard for the three classic novels. */
+.school-atlas-map[data-literary-map="illustrated"] .school-map-scroll { border: 0; border-radius: 12px; box-shadow: 0 10px 28px #263c3412; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-board { aspect-ratio: 4 / 3; background: #f6edda; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-board > svg { display: none; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-imprint { z-index: 1; left: 50%; bottom: 1.2rem; transform: translateX(-50%); padding: .35rem .65rem; color: #51432c; background: #f8f0dfdc; border: 1px solid #a8844c88; white-space: nowrap; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-pin { z-index: 2; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-pin > span { border: 2px solid #fff8e9; color: #fff8e9; background: #815326; box-shadow: 0 2px 8px #34210d66, 0 0 0 2px #81532666; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-pin:hover > span,
+.school-atlas-map[data-literary-map="illustrated"] .school-map-pin:focus-visible > span { background: #a24f30; transform: scale(1.12); }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-pin[aria-pressed="true"] > span { color: #fff8e9; background: #253e39; border-color: #fff8e9; box-shadow: 0 0 0 6px #253e3940, 0 2px 8px #34210d66; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-pin::after { content: attr(data-label); position: absolute; left: 50%; bottom: calc(100% - 2px); width: max-content; max-width: 15rem; padding: .4rem .6rem; color: #2b261e; background: #fff9eb; border: 1px solid #a8844c; box-shadow: 0 3px 10px #34210d22; font: 600 .72rem/1.35 sans-serif; opacity: 0; pointer-events: none; transform: translate(-50%,4px); transition: opacity .15s ease,transform .15s ease; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-pin:is(:hover,:focus-visible,[aria-pressed="true"])::after { opacity: 1; transform: translate(-50%,0); }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-key button { border-radius: 6px; background: #fbf7ee; transition: background .16s,border-color .16s,transform .16s; }
+.school-atlas-map[data-literary-map="illustrated"] .school-map-key button:hover { transform: translateY(-1px); border-color: #9b7650; }
+@media (prefers-reduced-motion: reduce) {
+  .school-atlas-map[data-literary-map="illustrated"] .school-map-pin::after,
+  .school-atlas-map[data-literary-map="illustrated"] .school-map-pin > span,
+  .school-atlas-map[data-literary-map="illustrated"] .school-map-key button { transition: none; }
+}
+
