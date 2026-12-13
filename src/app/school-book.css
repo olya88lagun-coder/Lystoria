@@ -389,6 +389,23 @@
 .school-scene-art > img { max-height: none; }
 .school-lab-toolbar { position: sticky; top: 174px; z-index: 4; padding-block: .65rem; background: #f5eedff5; border-bottom: 1px solid #c5b69466; }
 .school-atlas-map { margin-bottom: 1.5rem; }
+/* Eugene Onegin atlas: illustrated literary map with accessible, named pins. */
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board { aspect-ratio: 4 / 3; background: #f6edda; }
+.school-map-art { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg { display: none; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-imprint { z-index: 1; left: 50%; bottom: 1.2rem; transform: translateX(-50%); padding: .35rem .65rem; color: #51432c; background: #f8f0dfdc; border: 1px solid #a8844c88; white-space: nowrap; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin { z-index: 2; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin > span { border: 2px solid #fff8e9; color: #fff8e9; background: #815326; box-shadow: 0 2px 8px #34210d66, 0 0 0 2px #81532666; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin:hover > span,
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin:focus-visible > span { background: #a24f30; transform: scale(1.12); }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin[aria-pressed="true"] > span { color: #fff8e9; background: #253e39; border-color: #fff8e9; box-shadow: 0 0 0 6px #253e3940, 0 2px 8px #34210d66; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin::after { content: attr(data-label); position: absolute; left: 50%; bottom: calc(100% - 2px); width: max-content; max-width: 15rem; padding: .4rem .6rem; color: #2b261e; background: #fff9eb; border: 1px solid #a8844c; box-shadow: 0 3px 10px #34210d22; font: 600 .72rem/1.35 sans-serif; opacity: 0; pointer-events: none; transform: translate(-50%,4px); transition: opacity .15s ease,transform .15s ease; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin:is(:hover,:focus-visible,[aria-pressed="true"])::after { opacity: 1; transform: translate(-50%,0); }
+@media (prefers-reduced-motion: reduce) {
+  .school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin::after,
+  .school-atlas-map[data-work-id="eugene-onegin"] .school-map-pin > span { transition: none; }
+}
+
 .school-map-toolbar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .school-map-toolbar button { min-height: 44px; padding: .5rem .9rem; border: 1px solid #bca67b; font-size: .8rem; }
 .school-map-toolbar button[aria-pressed="true"] { color: #fbf3e5; background: #172335; border-color: #172335; }

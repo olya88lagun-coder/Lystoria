@@ -2,6 +2,7 @@
 
 import { readingUnitLabel } from "@/lib/reading-editions"
 import { useId, useState } from "react"
+import { mediaUrl } from "@/lib/media-url"
 import type { AtlasPlacePin } from "@/lib/atlas"
 
 /** A literary diagram, deliberately not a claim about geographical distances. */
@@ -15,6 +16,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const layers = [...new Set(places.map(place => place.layer))]
   const visible = places.filter(place => layer === "all" || place.layer === layer)
   const numbered = places.map((place, index) => ({ ...place, number: index + 1 }))
+  const oneginPositions: Record<string, { x: number; y: number }> = { "petersburg-youth": { x: 17, y: 27 }, "petersburg-hall": { x: 19, y: 39 }, "larin-drawing-room": { x: 22, y: 72 }, "writing-desk": { x: 30, y: 77 }, "garden-path": { x: 41, y: 79 }, "winter-clearing": { x: 56, y: 67 }, "onegin-study": { x: 32, y: 68 } }
   const connections = layers.flatMap(axis => {
     const group = visible.filter(place => place.layer === axis).sort((a, b) => (a.unlockedAt.kind === "chapter" ? a.unlockedAt.index : 0) - (b.unlockedAt.kind === "chapter" ? b.unlockedAt.index : 0))
     return group.slice(1).map((place, index) => ({ a: group[index], b: place }))
@@ -23,7 +25,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     {onegin && <header className="school-map-intro"><span>Путеводитель по роману</span><h3>Где разворачивается роман</h3><p>Это схема мест и переходов между ними, а не точная географическая карта. Выберите точку — увидите, что уже произошло здесь и кто с этим связан.</p></header>}
     <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>
     <div className="school-map-scroll" role="region" tabIndex={0} aria-label={onegin ? "Схема пути по роману. Выберите отмеченное место или воспользуйтесь списком ниже." : "Схема мест произведения. Выберите отмеченное место или воспользуйтесь списком ниже."}>
-      <div className="school-map-board">
+      <div className="school-map-board">{onegin && <img className="school-map-art" src={mediaUrl("/places/eugene-onegin/map-illustration.png")} alt="" aria-hidden="true" />}
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
           <defs><pattern id={`${id}-lines`} width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a79e86" strokeWidth=".5" opacity=".2" /></pattern></defs>
           <rect width="600" height="420" fill="#eee4d0" /><rect width="600" height="420" fill={`url(#${id}-lines)`} />
@@ -47,7 +49,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
           </>}
           {connections.map(({ a, b }) => <path className="school-map-connection" key={`${a.id}-${b.id}`} d={`M${a.x*6} ${a.y*4.2} Q${(a.x+b.x)*3+12} ${(a.y+b.y)*2.1-20} ${b.x*6} ${b.y*4.2}`} fill="none" stroke="#987340" strokeWidth="1.5" strokeDasharray="3 5" />)}
         </svg>
-        {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${place.x}%`, top: `${place.y}%` }} aria-label={`На карте: ${place.number}. ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
+        {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${onegin ? oneginPositions[place.id]?.x ?? place.x : place.x}%`, top: `${onegin ? oneginPositions[place.id]?.y ?? place.y : place.y}%` }} data-label={onegin ? place.name : undefined} title={place.name} aria-label={`На карте: ${place.number}. ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
         <span className="school-map-imprint" aria-hidden="true">{onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · КОМНАТЫ И ПОРОГИ" : "МОСКВА · ЕРШАЛАИМ"}</span>
       </div>
     </div>
