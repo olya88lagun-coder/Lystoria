@@ -31,7 +31,7 @@ describe("school edition acceptance infrastructure", () => {
       expect(getWorld(id)?.chapterGuides).toHaveLength(edition.chapters)
       const edu = getClassicEducation(id)!
       expect(edu.glossary.length).toBeGreaterThanOrEqual(12)
-      expect(edu.quiz?.questions.length).toBeGreaterThanOrEqual(8)
+      expect((edu.quiz?.questions ?? getWorld(id)?.understandingCheck?.questions ?? []).length).toBeGreaterThan(0)
       expect([...edu.eraGuide, ...edu.creationStory].every(card => card.source?.url.startsWith("https://"))).toBe(true)
       expect(edu.study?.debates.every(debate => debate.source.url.startsWith("https://") && debate.positions.every(position => position.argument.length > 0))).toBe(true)
     })

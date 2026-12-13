@@ -6,6 +6,7 @@ import { readingEdition, readingUnitLabel, readingUnitNumber } from "./reading-e
 import { SchoolReadingPath } from "@/components/school-book-chrome"
 import { SchoolAtlasMap } from "@/components/school-atlas-map"
 import { SchoolParallels } from "@/components/school-parallels"
+import { WorkActivitiesQuiz } from "@/components/work-activities-quiz"
 import { SchoolSources } from "@/components/school-study"
 
 const ch = (index: number) => ({ kind: "chapter" as const, index, label: readingUnitLabel("crime-and-punishment", index) })
@@ -34,11 +35,11 @@ describe("reusable reading edition", () => {
       for (const parallel of open.study!.parallels) for (const side of [parallel.a, parallel.b]) {
         if (side.chapter > index) expect(Object.keys(side).sort()).toEqual(["chapter", "locked"])
       }
-      if (index < 41) expect(open.quiz).toBeNull()
+      if (index < 41) { expect(open.quiz).toBeNull(); expect(crime(index).world?.understandingCheck).toBeUndefined() }
     }
     expect(JSON.stringify(crime(1).education)).not.toMatch(/Лазарь|право имею|постепенного обновления|Часть V, глава IV/)
     expect(crime(40).education?.compositionStudio.prompts.map(item => item.id)).not.toContain("ending")
-    expect(crime(41).education?.quiz?.questions).toHaveLength(8)
+    expect(crime(41).world?.understandingCheck?.questions).toHaveLength(6)
   })
   it("keeps Moscow and Yershalaim off the Petersburg map", () => {
     const html = renderToStaticMarkup(<SchoolAtlasMap workId="crime-and-punishment" places={[]} labels={{}} onSelect={() => {}} />)
@@ -53,6 +54,14 @@ describe("reusable reading edition", () => {
     for (const parallel of getClassicEducation("crime-and-punishment")!.study!.parallels) for (const side of [parallel.a, parallel.b]) {
       if (!side.locked && side.quote) expect(side.quote.text).toContain(side.quote.focus)
     }
+  })
+  it("keeps one mixed check instead of duplicating a fact quiz", () => {
+    const full = crime(41)
+    expect(full.education?.quiz).toBeNull()
+    expect(full.world?.understandingCheck?.questions.filter(question => question.kind === "reflection")).toHaveLength(2)
+    const html = renderToStaticMarkup(<WorkActivitiesQuiz education={full.education!} showQuiz={false} />)
+    expect(html).toContain("Задания к роману")
+    expect(html).not.toContain("aria-label=\"Викторина\"")
   })
   it("uses the right source for each edition", () => {
     const html = renderToStaticMarkup(<SchoolSources workId="crime-and-punishment" />)

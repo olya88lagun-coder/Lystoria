@@ -3,7 +3,7 @@ import { crimeChapters, crimeChapterLabel } from "./crime-chapters"
 /** Public structure and editorial presentation only. Chapter-gated content stays server-only. */
 export const readingEditions = {
   "eugene-onegin": {
-    title: ["Евгений", "Онегин"], meta: "Роман в стихах · 8 глав",
+    title: ["Евгений", "Онегин"], meta: "Роман в стихах · 8 глав", quizMode: "facts",
     lead: "За знакомыми строками — живые люди. Услышать голос, понять поступок, найти собственную мысль.",
     caption: "Петербург. Деревня. Дорога.",
     introTitle: ["Знакомая книга.", "Ваш собственный взгляд."],
@@ -14,7 +14,7 @@ export const readingEditions = {
     groups: [{ label: "Восемь глав — один путь", start: 1, end: 8 }],
   },
   "master-and-margarita": {
-    title: ["Мастер", "и Маргарита"], meta: "Роман · 2 части и эпилог",
+    title: ["Мастер", "и Маргарита"], meta: "Роман · 2 части и эпилог", quizMode: "facts",
     lead: "У каждого чуда есть вопрос. Пройти между двумя городами, услышать разные голоса и составить своё прочтение.",
     caption: "Москва. Ершалаим. Между мирами.",
     introTitle: ["За странным сюжетом —", "человеческий выбор."],
@@ -25,7 +25,7 @@ export const readingEditions = {
     groups: [{ label: "Часть первая", start: 1, end: 18 }, { label: "Часть вторая", start: 19, end: 32 }, { label: "После финала", start: 33, end: 33 }],
   },
   "crime-and-punishment": {
-    title: ["Преступление", "и наказание"], meta: "Роман · 6 частей и эпилог",
+    title: ["Преступление", "и наказание"], meta: "Роман · 6 частей и эпилог", quizMode: "mixed",
     lead: "Человек больше своей идеи. Пройти по жаркому Петербургу, услышать спор голосов и проверить собственную мысль.",
     caption: "Петербург. Комнаты. Пороги.",
     introTitle: ["За громкой идеей —", "живой человек."],

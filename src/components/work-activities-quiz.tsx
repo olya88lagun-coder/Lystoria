@@ -12,8 +12,10 @@ const ACTIVITY_KIND_LABEL: Record<ClassicActivity["kind"], string> = {
 
 export function WorkActivitiesQuiz({
   education,
+  showQuiz = true,
 }: {
   education: ClassicEducation
+  showQuiz?: boolean
 }) {
   const activities = education.activities
   const [activityIndex, setActivityIndex] = useState(0)
@@ -74,7 +76,7 @@ export function WorkActivitiesQuiz({
   }
 
   return (
-    <div className="classic-studio">
+    <div className={showQuiz ? "classic-studio" : "classic-studio classic-studio-activities"}>
       <section className="classic-studio-panel" aria-label="Задания к роману">
         <header className="classic-studio-header">
           <p className="classic-studio-eyebrow">Практика</p>
@@ -137,7 +139,7 @@ export function WorkActivitiesQuiz({
         )}
       </section>
 
-      <section className="classic-studio-panel classic-quiz-panel" aria-label="Викторина">
+      {showQuiz && <section className="classic-studio-panel classic-quiz-panel" aria-label="Викторина">
         {quiz ? (
           <>
             <header className="classic-studio-header">
@@ -243,13 +245,13 @@ export function WorkActivitiesQuiz({
               <p className="classic-studio-eyebrow">Викторина</p>
               <h2>Пока закрыта</h2>
               <p>
-                Итоговая викторина откроется, когда отметите роман как завершённый
-                или дойдёте закладкой до последней главы.
+                Итоговая викторина откроется у последней закладки романа,
+                включая эпилог, если он есть в книге.
               </p>
             </header>
           </>
         )}
-      </section>
+      </section>}
     </div>
   )
 }
