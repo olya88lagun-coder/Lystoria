@@ -12,6 +12,16 @@ export const readingEditions = {
     scope: "восемь глав романа Пушкина. Отрывки путешествия и незавершённая десятая глава не входят в путь из восьми глав.",
     source: { label: "Текст и оглавление · Русская виртуальная библиотека", url: "https://rvb.ru/pushkin/01text/04onegin/01onegin/0836.htm" },
     groups: [{ label: "Восемь глав — один путь", start: 1, end: 8 }],
+    chapterCovers: [
+      { index: 1, src: "petersburg-youth.webp", alt: "Петербургская юность Онегина" },
+      { index: 2, src: "larin-drawing-room.webp", alt: "Дом Лариных" },
+      { index: 3, src: "writing-desk.webp", alt: "Письмо Татьяны" },
+      { index: 4, src: "garden-path.webp", alt: "Сад у дома Лариных" },
+      { index: 5, src: "dream-01-night.webp", alt: "Сон Татьяны" },
+      { index: 6, src: "winter-clearing.webp", alt: "Зимняя дорога" },
+      { index: 7, src: "dream-06-morning.webp", alt: "Утро после сна Татьяны" },
+      { index: 8, src: "petersburg-hall.webp", alt: "Петербургский бал" },
+    ],
   },
   "master-and-margarita": {
     title: ["Мастер", "и Маргарита"], meta: "Роман · 2 части и эпилог", quizMode: "facts",
