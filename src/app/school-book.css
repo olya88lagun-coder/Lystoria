@@ -535,4 +535,10 @@
 .school-atlas-map[data-work-id="eugene-onegin"] .school-map-key button:hover { transform: translateY(-1px); border-color: #9b7650; }
 .school-copy-hint { display: block; margin-top: .25rem; color: #6d6559; font-size: .72rem; line-height: 1.6; }
 .school-book .tatiana-letter-lines li { font-family: "Segoe Print","Bradley Hand",cursive; font-weight: 500; letter-spacing: .015em; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg > rect:first-of-type { fill: #f0e8d9; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg > rect:nth-of-type(2),.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg > path:not(.school-map-connection),.school-atlas-map[data-work-id="eugene-onegin"] .school-map-board > svg > g { display: none; }
+.school-atlas-map[data-work-id="eugene-onegin"] .school-map-connection { stroke: #9b7650; stroke-width: 2; stroke-dasharray: 3 6; opacity: .6; }
+.school-scene-reading { margin-top: 1rem; padding: .75rem 1rem; border-left: 2px solid #8f7c9f; background: #8f7c9f0c; }
+.school-scene-reading summary { cursor: pointer; min-height: 42px; color: #4d4350; font-size: .82rem; }
+.school-scene-reading p { margin: .5rem 0 .35rem; color: #5d525e; font-size: .84rem; line-height: 1.8; }
 @media(max-width:640px) { .school-book .school-dictionary { grid-template-columns: 1fr; } .school-map-intro { padding: 1rem; } }
