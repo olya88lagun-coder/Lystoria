@@ -15,3 +15,7 @@
 [Онегин: исходный замер](https://pagespeed.web.dev/analysis/https-lystoria-ru-work-eugene-onegin/ofamnt3l0qkypcz07nyun4?form_factor=mobile). [Мастер: исходный замер](https://pagespeed.web.dev/analysis/https-lystoria-ru-work-master-and-margarita/9yoyye2t17o5nl3b8bbvko?form_factor=mobile).
 
 Редакторские исправления: Феокрит привязан к I/VII; карточная метафора «фараон» — к VIII/XXXVII; удалены необязательные статьи без убедительной привязки; словарные статьи получили ссылки на соответствующие главы. Психологические портреты помечены как возможные прочтения. [РВБ, I](https://rvb.ru/pushkin/01text/04onegin/01onegin/0836-01.htm), [РВБ, VIII](https://rvb.ru/pushkin/01text/04onegin/01onegin/0836-08.htm). Полная академическая экспертиза не заявляется. [Итог локальной приёмки и ограничения](2026-12-13-reading-editions-acceptance.md).
+
+## После согласованного выпуска
+
+13 декабря PR №64 опубликован: [проверка runtime, сохранности данных и новые мобильные замеры](2026-12-13-reading-editions-release.md). В лабораторном PageSpeed LCP снизился с 5,0 до 2,2 с у Онегина и с 5,1 до 1,7 с у Булгакова; у Достоевского — 1,7 с. Прежние записи выше описывают этап до публикации.
