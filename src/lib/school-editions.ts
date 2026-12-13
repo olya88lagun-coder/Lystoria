@@ -10,6 +10,7 @@ function modules(onegin: boolean): SchoolModule[] {
   }))
 }
 export const schoolEditions = {
+  "crime-and-punishment": { chapters: 41, authorId: "fyodor-dostoevsky", hero: { path: "/places/crime-and-punishment/header.webp", gate: 0 }, og: "/og/crime-and-punishment.jpg", modules: modules(false).map(module => module.id === "chronotope" ? { ...module, enabled: true, reason: "Сквозная линия событий по частям и главам; без трёх хронотопов Булгакова." } : module) },
   "eugene-onegin": { chapters: 8, authorId: "alexander-pushkin", hero: { path: "/places/eugene-onegin/header.webp", gate: 0 }, og: "/og/eugene-onegin.jpg", modules: modules(true) },
   "master-and-margarita": { chapters: 33, authorId: "mikhail-bulgakov", hero: { path: "/places/master-and-margarita/header.webp", gate: 0 }, og: "/og/master-and-margarita.jpg", modules: modules(false) },
 } as const

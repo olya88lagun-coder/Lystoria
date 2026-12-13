@@ -1,11 +1,12 @@
 "use client"
 
+import { readingUnitLabel } from "@/lib/reading-editions"
 import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, ExternalLink, LockKeyhole, Pause, Play } from "lucide-react"
 import type { StudyScene } from "@/lib/literary-study"
 import { mediaUrl } from "@/lib/media-url"
 
-export function SchoolSceneGallery({ scenes }: { scenes: StudyScene[] }) {
+export function SchoolSceneGallery({ scenes, workId = "" }: { scenes: StudyScene[]; workId?: string }) {
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [detail, setDetail] = useState<number | null>(null)
@@ -68,7 +69,7 @@ export function SchoolSceneGallery({ scenes }: { scenes: StudyScene[] }) {
           {scene.details?.map((item, i) => <button className="school-art-point" key={item.label} style={{ left: `${item.x}%`, top: `${item.y}%` }} aria-label={`Деталь ${i + 1}: ${item.label}`} aria-pressed={detail === i} onClick={() => { setPlaying(false); setDetail(detail === i ? null : i) }}>{i + 1}</button>)}
         </div></div>}
         <div className="school-scene-copy">
-          <p className="school-eyebrow">{scene.chapter === 33 ? "Эпилог" : `Глава ${scene.chapter}`} · {scene.sequence ? "цикл «Сон Татьяны»" : "событие"}</p><h3>{scene.title}</h3><p>{scene.observation}</p>
+          <p className="school-eyebrow">{readingUnitLabel(workId, scene.chapter)} · {scene.sequence ? "цикл «Сон Татьяны»" : "событие"}</p><h3>{scene.title}</h3><p>{scene.observation}</p>
           {!!scene.details?.length && <div className="school-art-details"><p className="school-eyebrow">Рассмотреть деталь</p><div>{scene.details.map((item, i) => <button key={item.label} aria-pressed={detail === i} onClick={() => { setPlaying(false); setDetail(detail === i ? null : i) }}>{i + 1}. {item.label}</button>)}</div>{detail !== null && scene.details[detail] && <p role="status">{scene.details[detail].note}</p>}</div>}
           {scene.interpretation ? <aside><p className="school-eyebrow">Возможное прочтение</p><p>{scene.interpretation}</p></aside> : <p className="school-sealed"><LockKeyhole size={15} aria-hidden="true" />Позднее толкование пока закрыто.</p>}
           <a href={scene.source.url} target="_blank" rel="noreferrer">Источник: {scene.source.label}<ExternalLink size={13} aria-hidden="true" /></a>

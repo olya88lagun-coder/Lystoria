@@ -1,7 +1,7 @@
 import {afterEach,expect,test,vi} from "vitest"
 import {runAi} from "./gateway"
 afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals()})
-test.each(["master-and-margarita","eugene-onegin"])("%s distinguishes evidence from an earlier assistant claim",async(workId)=>{
+test.each(["master-and-margarita","eugene-onegin","crime-and-punishment"])("%s distinguishes evidence from an earlier assistant claim",async(workId)=>{
   vi.stubEnv("YANDEX_API_KEY","test-key")
   vi.stubEnv("YANDEX_FOLDER_ID","test-folder")
   const provider=vi.fn().mockResolvedValue({ok:true,json:async()=>({choices:[{message:{content:"Ответ по сцене."}}]})})

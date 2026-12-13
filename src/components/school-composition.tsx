@@ -1,5 +1,6 @@
 "use client"
 
+import { readingEdition } from "@/lib/reading-editions"
 import { useEffect, useState } from "react"
 import { Download, Feather } from "lucide-react"
 import type { ClassicEducation } from "@/lib/classic-education"
@@ -48,7 +49,7 @@ export function SchoolComposition({ workId, education, onSave }: { workId: strin
     catch { setStorageError("Браузер не сохранил черновик. Скачайте план, чтобы не потерять текст.") }
   }
   function text() {
-    return [selected?.schoolQuestion, "", ...fields.flatMap(field => [field.label, draft[field.id] || "—", ""]), "Опора: своё издание, номера глав и страницы указаны читателем.", workId === "eugene-onegin" ? "Текст: https://rvb.ru/pushkin/01text/04onegin/01onegin/0836.htm" : "Текст: https://m-bulgakov.ru/sochineniya/master-i-margarita-okonchatelnaya-redakciya"].join("\n")
+    return [selected?.schoolQuestion, "", ...fields.flatMap(field => [field.label, draft[field.id] || "—", ""]), "Опора: своё издание, номера глав и страницы указаны читателем.", `Текст: ${readingEdition(workId).source.url}`].join("\n")
   }
   function download() {
     const url = URL.createObjectURL(new Blob([text()], { type: "text/plain;charset=utf-8" }))

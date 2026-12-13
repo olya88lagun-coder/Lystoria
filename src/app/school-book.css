@@ -1,4 +1,4 @@
-/* Literature editions: scoped to the two school books. */
+/* Literature editions: scoped to configured reading editions. */
 .school-book {
   --school-ink: #101626;
   --school-deep: #0b111e;
@@ -442,3 +442,7 @@
 /* Placeholder hints remain readable on both paper and dark writing panels. */
 .school-book .master-sheet :is(input, textarea)::placeholder { color: #665c4e; opacity: 1; }
 .school-book .master-sheet .echo-panel :is(input, textarea)::placeholder { color: #c9bda7; opacity: 1; }
+
+/* Longer Russian title stays inside the mobile text column. */
+.school-hero[data-reading-edition="crime-and-punishment"] h1 { font-size: clamp(3rem,5.8vw,5.4rem); }
+@media (max-width: 767px) { .school-hero[data-reading-edition="crime-and-punishment"] h1 { font-size: clamp(2.1rem,8vw,3.5rem); max-width: 100%; } }

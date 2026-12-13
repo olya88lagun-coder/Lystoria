@@ -12,7 +12,7 @@ import {
   NotebookPen,
 } from "lucide-react"
 import { AuthControls } from "@/components/auth-controls"
-import { BRAND_MASCOT_SRC } from "@/lib/brand"
+import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
 
@@ -89,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             }
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={mediaUrl(BRAND_MASCOT_SRC)!} alt="" />
+            <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)!} alt="" />
             <span>Мой вкус</span>
           </Link>
         </div>

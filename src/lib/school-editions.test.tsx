@@ -33,7 +33,7 @@ describe("school edition acceptance infrastructure", () => {
       expect(edu.glossary.length).toBeGreaterThanOrEqual(12)
       expect(edu.quiz?.questions.length).toBeGreaterThanOrEqual(8)
       expect([...edu.eraGuide, ...edu.creationStory].every(card => card.source?.url.startsWith("https://"))).toBe(true)
-      expect(edu.study?.debates.some(debate => debate.positions.some(position => position.attribution))).toBe(true)
+      expect(edu.study?.debates.every(debate => debate.source.url.startsWith("https://") && debate.positions.every(position => position.argument.length > 0))).toBe(true)
     })
     it(`${id}: never serializes future excerpts, scene files or interpretations at any chapter`, () => {
       const raw = getClassicEducation(id)!
