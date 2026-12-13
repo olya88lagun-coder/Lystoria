@@ -55,6 +55,21 @@ export function redactWorldForBookmark(
     characters.filter((c) => c.name).map((c) => c.id)
   )
   const openPlaces = new Set(world.places.filter(p => isUnlocked(p.unlockedAt, bookmark)).map(p => p.id))
+  const previewAtStart = world.workId === "nineteen-eighty-four" && bookmark.kind === "chapter" && bookmark.index === 0
+  const openingPreviewCopy: Record<number, { alt: string; description: string }> = {
+    1: {
+      alt: "Тусклая комната с окном и небольшим столом",
+      description: "Первая иллюстрация читательского маршрута. Подробности сцены откроются после отметки главы.",
+    },
+    10: {
+      alt: "Двое встречаются в зелёной долине среди деревьев",
+      description: "Иллюстрация одной из следующих сцен. Её подробности откроются после отметки соответствующей главы.",
+    },
+    25: {
+      alt: "Словарь и корректурные листы на письменном столе",
+      description: "Иллюстрация приложения. Её подробности откроются после отметки приложения.",
+    },
+  }
 
   return {
     workId: world.workId,
@@ -68,23 +83,12 @@ export function redactWorldForBookmark(
           chapterIllustrations: world.chapterIllustrations
             .filter((illustration) =>
               isUnlocked(illustration.unlockedAt, bookmark) ||
-              (world.workId === "nineteen-eighty-four" &&
-                bookmark.kind === "chapter" &&
-                bookmark.index === 0 &&
-                illustration.index === 1)
+              (previewAtStart && Boolean(openingPreviewCopy[illustration.index]))
             )
-            .map((illustration) =>
-              world.workId === "nineteen-eighty-four" &&
-              bookmark.kind === "chapter" &&
-              bookmark.index === 0 &&
-              illustration.index === 1
-                ? {
-                    ...illustration,
-                    alt: "Тусклая комната с окном и небольшим столом",
-                    description: "Первая иллюстрация читательского маршрута. Подробности сцены откроются после отметки главы.",
-                  }
-                : illustration
-            ),
+            .map((illustration) => {
+              const safePreview = previewAtStart ? openingPreviewCopy[illustration.index] : undefined
+              return safePreview ? { ...illustration, ...safePreview } : illustration
+            }),
         }
       : {}),
     episodeGuides: redactEpisodeGuides(world.episodeGuides, bookmark),

@@ -3,7 +3,7 @@
   "title": "1984",
   "style": "Painterly oil and gouache, slate/soot green with restrained amber; literary map as diagram, not geographic claim.",
   "sourceFolder": "outputs/1984-visual-draft",
-  "processing": "Scene art resized to 1200px width and encoded as WebP quality 86; map kept as supplied WebP.",
+  "processing": "Scene art resized to 1200px width and encoded as WebP quality 86; map kept as supplied WebP. Two missing card illustrations regenerated as PNG previews; detailed scene text remains spoiler-gated.",
   "assets": [
     {
       "file": "appendix-newspeak.webp",
@@ -84,6 +84,26 @@
       "height": 1086,
       "bytes": 511804,
       "sha256": "e249d39fbb0566a2fce54ffcbcf06cc9bd0bed7fe9e90daa505609aa18d66735"
+    }
+  ],
+  "replacementCards": [
+    {
+      "index": 10,
+      "label": "Часть II · глава 2",
+      "file": "chapter-10-golden-country.png",
+      "path": "content/media/places/nineteen-eighty-four/scenes/chapter-10-golden-country.png",
+      "width": 1448,
+      "height": 1086,
+      "gitBlobSha": "d16f1b0d2887db77867f9872dcddfbabde913349"
+    },
+    {
+      "index": 25,
+      "label": "Приложение · О новоязе",
+      "file": "appendix-newspeak.png",
+      "path": "content/media/places/nineteen-eighty-four/scenes/appendix-newspeak.png",
+      "width": 1448,
+      "height": 1086,
+      "gitBlobSha": "1ff44c5407eeae47d76dcc9ba3a6ff1776dd129d"
     }
   ]
 }
