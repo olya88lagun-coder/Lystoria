@@ -20,7 +20,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     return group.slice(1).map((place, index) => ({ a: group[index], b: place }))
   })
   return <div className="school-atlas-map" data-work-id={workId}>
-    {onegin && <header className="school-map-intro"><span>Путеводитель по роману</span><h3>Из Петербурга — в усадьбу и обратно</h3><p>Это схема мест и переходов между ними, а не точная географическая карта. Выберите точку — увидите, что уже произошло здесь и кто с этим связан.</p></header>}
+    {onegin && <header className="school-map-intro"><span>Путеводитель по роману</span><h3>Где разворачивается роман</h3><p>Это схема мест и переходов между ними, а не точная географическая карта. Выберите точку — увидите, что уже произошло здесь и кто с этим связан.</p></header>}
     <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>
     <div className="school-map-scroll" role="region" tabIndex={0} aria-label={onegin ? "Схема пути по роману. Выберите отмеченное место или воспользуйтесь списком ниже." : "Схема мест произведения. Выберите отмеченное место или воспользуйтесь списком ниже."}>
       <div className="school-map-board">
