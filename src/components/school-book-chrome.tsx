@@ -50,10 +50,12 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
       <div className="school-chapter-covers-grid">{chapterCovers.map(cover => {
         const unlocked = cover.index <= chapter || cover.index === chapter + 1
         const label = "label" in cover ? cover.label : readingUnitLabel(workId, cover.index)
-        return <button key={cover.index} type="button" disabled={!ready} className={`school-chapter-cover${cover.index <= chapter ? " is-read" : " is-next"}${cover.index === chapter ? " is-current" : ""}`} aria-label={`${label}: ${cover.index <= chapter ? "прочитана" : cover.index === chapter + 1 ? "следующая глава" : "ещё впереди"}`} onClick={() => onChoose(cover.index)}>
+        const status = cover.index <= chapter ? "Прочитано" : cover.index === chapter + 1 ? "Следующая" : "Впереди"
+        const state = cover.index <= chapter ? "прочитана" : cover.index === chapter + 1 ? "следующая" : "ещё впереди"
+        return <button key={cover.index} type="button" disabled={!ready} className={`school-chapter-cover${cover.index <= chapter ? " is-read" : " is-next"}${cover.index === chapter ? " is-current" : ""}`} aria-label={`${status} ${label}: ${state}`} onClick={() => onChoose(cover.index)}>
           {unlocked ? <img src={mediaUrl(`/places/${workId}/${cover.src}`)} alt="" loading="lazy" decoding="async" /> : <span className="school-chapter-cover-locked" aria-hidden="true"><LockKeyhole size={18} /></span>}
           <span className="school-chapter-cover-shade" aria-hidden="true" />
-          <span className="school-chapter-cover-label"><small>{cover.index <= chapter ? "Прочитано" : cover.index === chapter + 1 ? "Следующая" : "Впереди"}</small><strong>{label}</strong></span>
+          <span className="school-chapter-cover-label"><small>{status}</small><strong>{label}</strong></span>
         </button>
       })}</div>
     </div>}
