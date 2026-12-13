@@ -256,7 +256,7 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
       <div className="school-start-copy">
         <p className="school-eyebrow">Войти в роман</p>
         <h3>Читать можно в своём темпе</h3>
-        <p>Укажите последний прочитанный {workId === "flowers-for-algernon" ? "отчёт" : "главу"} — и мы подберём героев, сцены и разборы без спойлеров.</p>
+        <p>Укажите {workId === "flowers-for-algernon" ? "последний прочитанный отчёт" : "последнюю прочитанную главу"} — и мы подберём героев, сцены и разборы без спойлеров.</p>
       </div>
       <button className="school-start-primary" onClick={onBegin}>
         <BookOpen size={20} aria-hidden="true" />
