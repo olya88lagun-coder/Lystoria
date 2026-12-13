@@ -135,6 +135,11 @@
 .master-discussion-subject button { flex-shrink: 0; }
 @media (max-width: 600px) { .master-discussion-subject { align-items: start; flex-direction: column; gap: 1rem; } }
 .master-atlas-heading > p:last-child { color: #65563c; font-size: .9rem; line-height: 1.85; margin-top: 1rem; }
+.jane-eyre-map-heading { max-width: 55ch; margin-bottom: 1rem; }
+.jane-eyre-map-heading h3 { font: 500 1.8rem/1.25 var(--font-display), Georgia, serif; color: #263a2c; }
+.jane-eyre-map-heading p { margin-top: .45rem; color: #65563c; font-size: .82rem; line-height: 1.75; }
+.jane-eyre-chapter-art { margin-top: .9rem; overflow: hidden; border-radius: 10px; background: #e9dfca; }
+.jane-eyre-chapter-art img { display: block; width: 100%; max-width: 720px; max-height: 300px; object-fit: cover; border-radius: inherit; }
 .master-book .master-place-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
 .master-book .master-place-grid > button { min-width: 0; overflow: hidden; border: 1px solid #aa906655; border-radius: 10px; text-align: left; background: #fff5df55; transition: border-color .18s ease-out, background .18s ease-out; }
 .master-book .master-place-grid > button:hover { border-color: #8d5e2b; background: #ead3a6; }

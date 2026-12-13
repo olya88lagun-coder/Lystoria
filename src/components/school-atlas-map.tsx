@@ -13,6 +13,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const id = useId().replace(/:/g, "")
   const onegin = workId === "eugene-onegin"
   const crime = workId === "crime-and-punishment"
+  const janeEyre = workId === "jane-eyre"
   const master = workId === "master-and-margarita"
   const pilateUnlocked = master && places.some(place => place.layer === "pilate")
   const illustratedMap = onegin || crime || master
@@ -47,7 +48,13 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
           <defs><pattern id={`${id}-lines`} width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a79e86" strokeWidth=".5" opacity=".2" /></pattern></defs>
           <rect width="600" height="420" fill="#eee4d0" /><rect width="600" height="420" fill={`url(#${id}-lines)`} />
-          {onegin ? <>
+          {janeEyre ? <>
+            <path d="M-20 305Q85 220 150 285T280 238T420 275T620 175" fill="none" stroke="#777866" strokeWidth="48" opacity=".13" />
+            <path d="M-20 305Q85 220 150 285T280 238T420 275T620 175" fill="none" stroke="#6d8580" strokeWidth="2" strokeDasharray="7 8" opacity=".65" />
+            <path d="M80 10Q165 80 205 155T180 310M500 10Q420 115 478 200T520 410M0 90Q135 130 230 105T405 90T620 110" fill="none" stroke="#a49678" strokeWidth="1.2" strokeDasharray="3 7" opacity=".7" />
+            {[30,115,220,325,435,545].map((x,i) => <g key={x} opacity=".3" transform={`translate(${x} ${45+i%3*20})`}><path d="M0 31L11 0L22 31LZ M4 20L11 5L18 20Z" fill="#56644f"/><path d="M11 29V39" stroke="#56644f"/></g>)}
+            <path d="M330 125V90h18V76h19v14h19v35m-64 0h70m-50-35v12m32-12v12M52 265v-29h19v-14h18v14h18v29m-62 0h70" fill="none" stroke="#8f7954" strokeWidth="2" opacity=".35" />
+          </> : onegin ? <>
             <path d="M-25 290Q110 190 193 265T410 300T630 170" fill="none" stroke="#76949c" strokeWidth="38" opacity=".22" />
             <path d="M-25 290Q110 190 193 265T410 300T630 170" fill="none" stroke="#597680" strokeWidth="1" opacity=".45" />
             <path d="M330 0Q280 110 357 180M270 420Q290 350 250 290" fill="none" stroke="#a99770" strokeWidth="2" strokeDasharray="3 6" />
