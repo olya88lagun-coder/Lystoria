@@ -600,4 +600,6 @@
   .school-atlas-map[data-literary-map="illustrated"] .school-map-pin > span,
   .school-atlas-map[data-literary-map="illustrated"] .school-map-key button { transition: none; }
 }
+.school-map-art--moscow-preview { clip-path: inset(0 50% 0 0); }
+.school-map-progress-hint { position: absolute; z-index: 1; left: 75%; top: 50%; width: max-content; max-width: 30%; padding: .6rem .8rem; color: #625744; background: #f8f0dfdc; border: 1px dashed #a8844c88; font-size: .72rem; line-height: 1.45; text-align: center; transform: translate(-50%,-50%); }
 
