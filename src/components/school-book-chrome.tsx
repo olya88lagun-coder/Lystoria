@@ -216,13 +216,31 @@ export function SchoolOverview({ workId, onBegin, onWorld, onDiscuss, onRecords,
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
     <div className="school-intro"><p className="school-eyebrow">Читать. Замечать. Понимать.</p><h2 id="school-overview-title">{edition.introTitle[0]}<br /><em>{edition.introTitle[1]}</em></h2><p>{edition.intro}</p></div>
     {guided ? <div className="school-first-steps">
-      <p className="school-eyebrow">Три простых шага — или начните с того, что интересно вам</p>
-      <div className="school-first-steps-grid">
-        <article><span>01</span><h3>Укажите место чтения</h3><p>Если читаете в книге, отметьте последнюю прочитанную главу. Это помогает не раскрыть будущие события.</p><button onClick={onBegin}>Выбрать главу <ArrowUpRight size={16} aria-hidden="true" /></button></article>
-        <article><span>02</span><h3>Откройте мир книги</h3><p>Познакомьтесь с героями, их связями, местами и событиями — только до вашей закладки.</p><button onClick={onWorld}>Герои и места <ArrowUpRight size={16} aria-hidden="true" /></button></article>
-        <article><span>03</span><h3>Исследуйте ключевую сцену</h3><p>Откройте иллюстрацию, разбор, детали текста и несколько возможных прочтений.</p><button onClick={onStudy}>К сценам <ArrowUpRight size={16} aria-hidden="true" /></button></article>
+      <div className="school-start-main">
+        <div className="school-start-copy">
+          <p className="school-eyebrow">Первый шаг</p>
+          <h3>Где вы остановились?</h3>
+          <p>Укажите последнюю прочитанную главу — материалы откроются без спойлеров.</p>
+        </div>
+        <button className="school-start-primary" onClick={onBegin}>
+          <BookOpen size={19} aria-hidden="true" />
+          <span><b>Выбрать главу</b><small>Настроить материалы под чтение</small></span>
+          <ArrowUpRight size={18} aria-hidden="true" />
+        </button>
       </div>
-      <details className="school-extra-entrances"><summary>Хочу копнуть глубже</summary><div>
+      <div className="school-start-links" role="group" aria-label="Быстрый переход к материалам">
+        <button className="school-start-link" onClick={onWorld}>
+          <Map size={19} aria-hidden="true" />
+          <span><b>Герои и места</b><small>Кто есть кто и где всё происходит</small></span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </button>
+        <button className="school-start-link" onClick={onStudy}>
+          <Feather size={19} aria-hidden="true" />
+          <span><b>Сцены и детали</b><small>Иллюстрации, язык и контекст</small></span>
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </button>
+      </div>
+      <details className="school-extra-entrances"><summary>Другие материалы</summary><div>
         <button onClick={onStudy}>{onegin ? "Словарь, строфа, эпоха и параллели" : "Словарь, события, эпоха и прочтения"}</button>
         <button onClick={onDiscuss}>Обсудить роман и проверить себя</button>
         <button onClick={onRecords}>Сохранить свою мысль</button>
