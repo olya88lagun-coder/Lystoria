@@ -17,8 +17,10 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   work: Work; author: Author; chapter: number; ready: boolean; onBegin: () => void; onExplore: () => void
 }) {
   const edition = readingEdition(work.id)
+  const janeEyre = work.id === "jane-eyre"
+  const heroImage = janeEyre ? mediaUrl("/places/jane-eyre/header.webp") : mediaUrl(`/places/${work.id}/header-1536.webp`)
   return <header className="school-hero" data-reading-edition={work.id}>
-    <img className="school-hero-art" src={mediaUrl(`/places/${work.id}/header-1536.webp`)} srcSet={`${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
+    <img className="school-hero-art" src={heroImage} srcSet={janeEyre ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
     <nav className="school-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Библиотека</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
     <div className="school-hero-content">
@@ -130,6 +132,7 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
 function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: number }) {
   const edition = readingEdition(workId)
   const isOnegin = workId === "eugene-onegin"
+  const isJaneEyre = workId === "jane-eyre"
   const chapterCovers = "chapterCovers" in edition ? edition.chapterCovers : []
   const [selectedCover, setSelectedCover] = useState<ReadingCoverPreview | null>(null)
   const coverDialog = useRef<HTMLDialogElement>(null)
@@ -146,14 +149,14 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
     if (coverDialog.current?.open) coverDialog.current.close()
   }
   const selectedDescriptionUnlocked = selectedCover
-    ? isOnegin ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
+    ? isOnegin || isJaneEyre ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
     : false
 
   const covers = chapterCovers.map(cover => {
     const group = edition.groups.find(item => cover.index >= item.start && cover.index <= item.end) ?? edition.groups[0]
     const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
-    const read = isOnegin ? cover.index <= chapter : Boolean(group && group.end <= chapter)
-    const next = isOnegin ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
+    const read = isOnegin || isJaneEyre ? cover.index <= chapter : Boolean(group && group.end <= chapter)
+    const next = isOnegin || isJaneEyre ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
     return {
       ...cover,
       label,
@@ -169,15 +172,16 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
     <header className="school-visual-gallery-heading">
       <div>
         <p className="school-eyebrow">История в образах</p>
-        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : "Посмотрите на мир книги"}</h3>
+        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : "Посмотрите на мир книги"}</h3>
         <p>{isOnegin
           ? "От петербургского света до последней встречи. Нажмите на иллюстрацию, чтобы рассмотреть её и открыть историю сцены."
+          : isJaneEyre ? "От красной комнаты до Ферндина. Новые сцены появляются по мере чтения; нажмите на изображение, чтобы рассмотреть его крупно."
           : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
       </div>
-      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin ? "глав в образах" : "иллюстраций"}</small></span>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin || isJaneEyre ? "глав в образах" : "иллюстраций"}</small></span>
     </header>
     <div className="school-visual-gallery-grid">
-      {covers.map((cover, index) => <button
+      {covers.filter(cover => !isJaneEyre || cover.index <= chapter + 1).map((cover, index) => <button
         key={cover.index}
         type="button"
         className={"school-visual-card" + (cover.status === "Вы уже здесь" ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
@@ -218,7 +222,7 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
 }) {
   const edition = readingEdition(workId)
   const onegin = workId === "eugene-onegin"
-  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita"
+  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre"
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
     <div className="school-intro">
       <p className="school-eyebrow">Читать. Замечать. Понимать.</p>

@@ -14,14 +14,6 @@ const chapterLabel = (bookmark: Bookmark, workId: string) =>
     ? "Эпилог"
     : bookmark.kind === "chapter" && !bookmark.label ? `Глава ${bookmark.index}` : bookmark.label
 
-const janeEyreChapterArt: Record<string, { src: string; alt: string }> = {
-  e09: { src: "/places/jane-eyre/lowood.webp", alt: "Иллюстрация Ловуда" },
-  e15: { src: "/places/jane-eyre/header.webp", alt: "Торнфилд — дом, где разворачивается ночная тревога" },
-  e23: { src: "/places/jane-eyre/garden.webp", alt: "Сад Торнфилда" },
-  e26: { src: "/portraits/jane-eyre/bertha.webp", alt: "Берта Мейсон" },
-  e37: { src: "/places/jane-eyre/ferndean.webp", alt: "Ферндин" },
-}
-
 export function MasterAtlas({
   world, bookmark, onCharacter, onDiscuss, initialPlaceId,
 }: {
@@ -76,7 +68,6 @@ export function MasterAtlas({
       <h2>Места, где всё происходит</h2>
       <p>Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано.</p>
     </header>
-    {janeEyre && <div className="jane-eyre-map-heading"><h3>Карта пути Джейн</h3><p>Литературная схема мест из романа. Расположение и расстояния условны; выберите метку, чтобы открыть иллюстрацию места.</p></div>}
     {school && <SchoolAtlasMap workId={world.workId} places={open} selectedId={selected?.id} labels={world.layerLabels ?? {}} onSelect={selectPlace} />}
     {!selected ? <div className="master-atlas-empty">
       <MapPin size={30} aria-hidden="true" />
@@ -130,10 +121,6 @@ export function MasterAtlas({
             <ol>{rail.events.map(event => <li key={event.id}>
               <small>{chapterLabel(event.unlockedAt, world.workId)}</small>
               <p>{event.label}</p>
-              {janeEyre && janeEyreChapterArt[event.id] && <figure className="jane-eyre-chapter-art">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={mediaUrl(janeEyreChapterArt[event.id].src)} alt={janeEyreChapterArt[event.id].alt} loading="lazy" decoding="async" width={960} height={540} />
-              </figure>}
               {!!event.placeIds?.length && <div className="master-event-places">
                 {open.filter(place => event.placeIds?.includes(place.id)).map(place =>
                   <button key={place.id} type="button" aria-label={`Перейти к месту: ${place.name}`} onClick={() => selectPlace(place.id)}>
