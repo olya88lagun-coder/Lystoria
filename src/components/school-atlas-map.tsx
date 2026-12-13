@@ -16,8 +16,9 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const janeEyre = workId === "jane-eyre"
   const master = workId === "master-and-margarita"
   const orwell = workId === "nineteen-eighty-four"
+  const algernon = workId === "flowers-for-algernon"
   const pilateUnlocked = master && places.some(place => place.layer === "pilate")
-  const illustratedMap = onegin || crime || master || janeEyre || orwell
+  const illustratedMap = onegin || crime || master || janeEyre || orwell || algernon
   const janeMap = janeEyre
   const mapCopy = janeEyre
     ? { eyebrow: "Путеводитель по роману", title: "Путь Джейн: от Ловуда до Ферндина", text: "Нарисованная литературная карта связывает дома, школу и северные пустоши романа. Отмеченные места и их истории открываются по мере чтения." }
@@ -31,14 +32,18 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
         ? pilateUnlocked
           ? { eyebrow: "Путеводитель по роману", title: "Два времени: Москва и Ершалаим", text: "На схеме рядом живут московские главы, история Пилата и переходы между ними. Выберите метку — откроются уже прочитанные события." }
           : { eyebrow: "Путеводитель по роману", title: "Москва в романе", text: "Начните с московских глав. Выберите метку — увидите события и героев уже прочитанной части." }
-        : null
-  const layers = [...new Set(places.map(place => place.layer))]
+        : algernon
+          ? { eyebrow: "Путеводитель по роману", title: "Нью-Йорк Чарли: от пекарни до лаборатории", text: "Художественная схема связывает места его повседневной жизни. Выберите точку, чтобы увидеть уже открытые места, события и героев." }
+          : null
+  const layers = [...new Set(places.map(place => place.layer))
   const visible = places.filter(place => layer === "all" || place.layer === layer)
   const numbered = places.map((place, index) => ({ ...place, number: index + 1 }))
   const mapPositions: Record<string, { x: number; y: number }> = janeEyre
     ? { "p-red-room": { x: 14, y: 22 }, "p-lowood": { x: 56, y: 24 }, "p-library": { x: 44, y: 47 }, "p-garden": { x: 57, y: 52 }, "p-moor-house": { x: 78, y: 73 }, "p-ferndean": { x: 20, y: 77 } }
     : orwell
       ? { p01: { x: 17, y: 30 }, p02: { x: 74, y: 25 }, p03: { x: 48, y: 57 }, p04: { x: 43, y: 64 }, p05: { x: 79, y: 77 }, p06: { x: 20, y: 80 } }
+    : algernon
+      ? { "p-bakery": { x: 20, y: 79 }, "p-classroom": { x: 37, y: 53 }, "p-laboratory": { x: 75, y: 33 }, "p-room": { x: 21, y: 25 }, "p-park": { x: 75, y: 78 } }
     : onegin
     ? { "petersburg-youth": { x: 17, y: 27 }, "petersburg-hall": { x: 19, y: 39 }, "larin-drawing-room": { x: 22, y: 72 }, "writing-desk": { x: 30, y: 77 }, "garden-path": { x: 41, y: 79 }, "winter-clearing": { x: 56, y: 67 }, "onegin-study": { x: 32, y: 68 } }
     : crime
@@ -54,7 +59,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     {mapCopy && <header className="school-map-intro"><span>{mapCopy.eyebrow}</span><h3>{mapCopy.title}</h3><p>{mapCopy.text}</p></header>}
     {places.length > 0 && <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>}
     <div className="school-map-scroll" role="region" tabIndex={0} aria-label={onegin ? "Схема пути по роману. Выберите отмеченное место или воспользуйтесь списком ниже." : "Схема мест произведения. Выберите отмеченное место или воспользуйтесь списком ниже."}>
-      <div className={master && !pilateUnlocked ? "school-map-board school-map-board--moscow-preview" : "school-map-board"}>{illustratedMap && <img className={`school-map-art${master && !pilateUnlocked ? " school-map-art--moscow-preview" : ""}`} src={mediaUrl(onegin ? "/places/eugene-onegin/map-illustration.png" : orwell ? "/places/nineteen-eighty-four/map-atlas.webp" : `/places/${workId}/map-atlas.png`)} alt="" aria-hidden="true" /> }{master && !pilateUnlocked && <span className="school-map-progress-hint">Новые места откроются дальше</span>}
+      <div className={master && !pilateUnlocked ? "school-map-board school-map-board--moscow-preview" : "school-map-board"}>{illustratedMap && <img className={`school-map-art${master && !pilateUnlocked ? " school-map-art--moscow-preview" : ""}`} src={mediaUrl(onegin ? "/places/eugene-onegin/map-illustration.png" : orwell ? "/places/nineteen-eighty-four/map-atlas.webp" : algernon ? "/places/flowers-for-algernon/literary-map.png" : `/places/${workId}/map-atlas.png`)} alt="" aria-hidden="true" /> }{master && !pilateUnlocked && <span className="school-map-progress-hint">Новые места откроются дальше</span>}
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
           <defs><pattern id={`${id}-lines`} width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a79e86" strokeWidth=".5" opacity=".2" /></pattern></defs>
           {!janeEyre && <><rect width="600" height="420" fill="#eee4d0" /><rect width="600" height="420" fill={`url(#${id}-lines)`} /></>}
@@ -78,11 +83,11 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
           </>}
           {connections.map(({ a, b }) => <path className="school-map-connection" key={`${a.id}-${b.id}`} d={`M${a.x*6} ${a.y*4.2} Q${(a.x+b.x)*3+12} ${(a.y+b.y)*2.1-20} ${b.x*6} ${b.y*4.2}`} fill="none" stroke="#987340" strokeWidth="1.5" strokeDasharray="3 5" />)}
         </svg>
-        {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${illustratedMap ? mapPositions[place.id]?.x ?? place.x : place.x}%`, top: `${illustratedMap ? mapPositions[place.id]?.y ?? place.y : place.y}%` }} data-label={illustratedMap ? place.name : undefined} title={place.name} aria-label={`На карте: ${place.number}. ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
-        <span className="school-map-imprint" aria-hidden="true">{janeEyre ? "ДЖЕЙН ЭЙР · ПУТЬ НА СЕВЕР" : onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · УЛИЦЫ И КОМНАТЫ" : master ? pilateUnlocked ? "МОСКВА · МЕЖДУ МИРАМИ · ЕРШАЛАИМ" : "МОСКВА · ПЕРВАЯ ЛИНИЯ" : orwell ? "ЛОНДОН · ЛИТЕРАТУРНАЯ СХЕМА" : "ЛИТЕРАТУРНАЯ СХЕМА"}</span>
+        {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${illustratedMap ? mapPositions[place.id]?.x ?? place.x : place.x}%`, top: `${illustratedMap ? mapPositions[place.id]?.y ?? place.y : place.y}%` }} data-label={illustratedMap && !algernon ? place.name : undefined} title={place.name} aria-label={`На карте: ${place.number}. ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
+        <span className="school-map-imprint" aria-hidden="true">{janeEyre ? "ДЖЕЙН ЭЙР · ПУТЬ НА СЕВЕР" : onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · УЛИЦЫ И КОМНАТЫ" : master ? pilateUnlocked ? "МОСКВА · МЕЖДУ МИРАМИ · ЕРШАЛАИМ" : "МОСКВА · ПЕРВАЯ ЛИНИЯ" : orwell ? "ЛОНДОН · ЛИТЕРАТУРНАЯ СХЕМА" : algernon ? "НЬЮ-ЙОРК · ПУТЬ ЧАРЛИ" : "ЛИТЕРАТУРНАЯ СХЕМА"}</span>
       </div>
     </div>
-    <p className="school-map-caption">{janeEyre || orwell ? "Художественная схема романа, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
+    <p className="school-map-caption">{janeEyre || orwell || algernon ? "Художественная схема романа, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
     <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, place.unlockedAt.index) : place.unlockedAt.label}</small></span></button></li>)}</ol>
   </div>
 }
