@@ -82,8 +82,9 @@
       "path": "content/media/places/nineteen-eighty-four/map-atlas.webp",
       "width": 1448,
       "height": 1086,
-      "bytes": 511804,
-      "sha256": "e249d39fbb0566a2fce54ffcbcf06cc9bd0bed7fe9e90daa505609aa18d66735"
+      "bytes": 186230,
+      "sha256": "9c04f714acb84305d2bef30b366e19e1b90c32bebb8c4f4bca5adfb0950fef0f",
+      "origin": "Replaced corrupt non-image blob during exemplar parity; painterly literary scheme with Russian place labels"
     }
   ],
   "replacementCards": [

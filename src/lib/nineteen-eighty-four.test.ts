@@ -86,15 +86,38 @@ it("grounds suggested discussions in the material available at that chapter", ()
   }
 })
 
-it("ships the approved fourteen images including the corrected desk alcove", () => {
+it("ships the approved images including five parity portraits and the corrected desk alcove", () => {
   const manifest = JSON.parse(readFileSync("docs/art/2026-12-07-1984-art-manifest.json", "utf8"))
-  expect(manifest.assets).toHaveLength(14)
+  expect(manifest.assets).toHaveLength(19)
   expect(manifest.assets.find((a: { id: string }) => a.id === "victory-flat").source).toBe("1984-09-victory-flat-approved.png")
   for (const a of manifest.assets) {
     expect(createHash("sha256").update(readFileSync(a.output)).digest("hex")).toBe(a.sha256)
   }
   const world = getWorld(id)!
   const paths = new Set([world.atmosphere!.imageSrc, ...world.characters.map(c => c.portrait?.imageSrc), ...world.places.map(p => p.imageSrc)].filter(Boolean))
-  expect(paths.size).toBe(14)
+  expect(paths.size).toBe(19)
   expect([...paths].every(p => manifest.assets.some((a: { output: string }) => a.output === `content/media${p}`))).toBe(true)
+})
+
+it("illustrates the full cast and opens mixed education practice at the finale", () => {
+  const world = getWorld(id)!
+  for (const character of world.characters) {
+    expect(character.portrait?.imageSrc, character.id).toMatch(/\/portraits\/nineteen-eighty-four\/.+\.webp$/)
+  }
+  const finale = payload(25)
+  expect(finale.education?.quiz?.questions).toHaveLength(8)
+  expect(finale.education?.activities.length).toBeGreaterThan(0)
+  expect(finale.education?.glossary.length).toBeGreaterThan(0)
+  expect(payload(1).education?.quiz).toBeNull()
+})
+
+it("ships a decodable illustrated literary map for the school atlas", () => {
+  const mapPath = "content/media/places/nineteen-eighty-four/map-atlas.webp"
+  const bytes = readFileSync(mapPath)
+  expect(bytes.subarray(0, 4).toString("ascii")).toBe("RIFF")
+  expect(bytes.subarray(8, 12).toString("ascii")).toBe("WEBP")
+  const visual = JSON.parse(readFileSync("docs/art/2026-12-13-1984-visual-manifest.json", "utf8"))
+  const entry = visual.assets.find((a: { file: string }) => a.file === "map-atlas.webp")
+  expect(createHash("sha256").update(bytes).digest("hex")).toBe(entry.sha256)
+  expect(bytes.byteLength).toBe(entry.bytes)
 })

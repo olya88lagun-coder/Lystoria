@@ -1,5 +1,6 @@
 import { crimeEducation, crimeStudy } from "./crime-education"
 import { janeEducation, janeStudy } from "./jane-education"
+import { orwellEducation, orwellStudy } from "./orwell-education"
 import { reviewSchoolEducation } from "./school-education-review"
 import { masterEducation, schoolStudies } from "./school-literature"
 import "server-only"
@@ -55,6 +56,7 @@ const educationByWorkId: Record<string, () => ClassicEducation> = {
   "master-and-margarita": () => masterEducation,
   "crime-and-punishment": () => crimeEducation,
   "jane-eyre": () => janeEducation,
+  "nineteen-eighty-four": () => orwellEducation,
 }
 
 export function getWorld(workId: string): World | undefined {
@@ -77,7 +79,9 @@ export function getClassicEducation(
             ? crimeStudy
             : workId === "jane-eyre"
               ? janeStudy
-              : schoolStudies[workId],
+              : workId === "nineteen-eighty-four"
+                ? orwellStudy
+                : schoolStudies[workId],
       })
     : undefined
 }
