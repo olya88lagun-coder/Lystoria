@@ -31,9 +31,10 @@ it("renders curated book pages with a full-bleed hero background for current and
       </StoreProvider>,
     )
     expect(html).toContain('class="work-page master-book')
-    if (work.id === "jane-eyre") expect(html).toContain('class="school-hero"')
+    if (work.id === "jane-eyre" || work.id === "little-prince") expect(html).toContain('class="school-hero"')
     expect(html).not.toContain("crime-book")
     expect(html).toContain(mediaUrl(workHeroSrc(work))!)
+    if (work.id === "little-prince") expect(html).toContain(mediaUrl("/atmospheres/little-prince.jpg")!)
   }
 })
 
@@ -56,7 +57,9 @@ it("uses contain for cover-only curated heroes and cover for wide headers", () =
   )
   expect(jane).toContain('class="school-hero"')
   expect(jane).toContain(mediaUrl("/places/jane-eyre/header.webp")!)
-  expect(prince).toContain("master-hero--contain")
+  expect(prince).toContain('class="school-hero"')
+  expect(prince).toContain(mediaUrl("/atmospheres/little-prince.jpg")!)
+  expect(prince).not.toContain("master-hero--contain")
 })
 
 it("fits legacy world-hero cover fallbacks without cropping", () => {
