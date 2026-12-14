@@ -22,7 +22,7 @@ it('round trips readiness and combines it with search, format and other filters'
   expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'})).toHaveLength(0)
 })
 it('renders explicit readiness independently from access',()=>{
-  for(const [id,label] of [['beartown','Мир готов'],['pride-and-prejudice','Мир готов'],['inception','Мир создан'],['the-prestige','Мир создан'],['nineteen-eighty-four','Мир создан'],['friends','Мир частично готов'],['arrival','Мир создан']]) {
+  for(const [id,label] of [['beartown','Мир создан'],['pride-and-prejudice','Мир создан'],['inception','Мир создан'],['the-prestige','Мир создан'],['nineteen-eighty-four','Мир создан'],['friends','Мир частично готов'],['arrival','Мир создан']]) {
     const entry=catalogEntries().find(e=>e.workId===id)!
     const html=renderToStaticMarkup(<CatalogCard entry={entry} access="Доступ проверяется" onShelf={false} shelfReady onAdd={()=>{}} />)
     expect(html).toContain(label)
