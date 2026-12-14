@@ -149,7 +149,8 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   const isLittlePrince = workId === "little-prince"
   const isBeartown = workId === "beartown"
   const isAusten = workId === "pride-and-prejudice"
-  const chapterCovers = isOrwell
+  const usesServerArt = isOrwell || workId === "harry-potter-book"
+  const chapterCovers = usesServerArt
     ? payload?.world?.chapterIllustrations ?? []
     : "chapterCovers" in edition ? edition.chapterCovers : []
   const [selectedCover, setSelectedCover] = useState<ReadingCoverPreview | null>(null)
@@ -163,26 +164,26 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   }, [selectedCover])
 
   useEffect(() => {
-    if (!isOrwell || !selectedCover) return
+    if (!usesServerArt || !selectedCover) return
     const stillUnlocked = payload?.world?.chapterIllustrations?.some(cover => cover.index === selectedCover.index)
     if (stillUnlocked) return
     setSelectedCover(null)
     if (coverDialog.current?.open) coverDialog.current.close()
-  }, [isOrwell, selectedCover, payload?.world?.chapterIllustrations])
+  }, [usesServerArt, selectedCover, payload?.world?.chapterIllustrations])
 
   const closeCover = () => {
     setSelectedCover(null)
     if (coverDialog.current?.open) coverDialog.current.close()
   }
   const selectedDescriptionUnlocked = selectedCover
-    ? isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince || isBeartown || isAusten ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
+    ? isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
     : false
 
   const covers = chapterCovers.map(cover => {
     const group = edition.groups.find(item => cover.index >= item.start && cover.index <= item.end) ?? edition.groups[0]
     const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
-    const read = isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index <= chapter : Boolean(group && group.end <= chapter)
-    const next = isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
+    const read = isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index <= chapter : Boolean(group && group.end <= chapter)
+    const next = isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
     return {
       ...cover,
       label,

@@ -56,7 +56,13 @@ export function redactWorldForBookmark(
   )
   const openPlaces = new Set(world.places.filter(p => isUnlocked(p.unlockedAt, bookmark)).map(p => p.id))
   const previewAtStart = world.workId === "nineteen-eighty-four" && bookmark.kind === "chapter" && bookmark.index === 0
-  const openingPreviewCopy: Record<number, { alt: string; description: string }> = {
+  const isHarryBookOpening = world.workId === "harry-potter-book" && bookmark.kind === "chapter" && bookmark.index === 0
+  const openingPreviewCopy: Record<number, { alt: string; description: string }> = isHarryBookOpening ? {
+    1: {
+      alt: "Тихая улица с одинаковыми домами",
+      description: "Первая иллюстрация. Подробности откроются после первой главы.",
+    },
+  } : previewAtStart ? {
     1: {
       alt: "Тусклая комната с окном и небольшим столом",
       description: "Первая иллюстрация читательского маршрута. Подробности сцены откроются после отметки главы.",
@@ -69,7 +75,7 @@ export function redactWorldForBookmark(
       alt: "Словарь и корректурные листы на письменном столе",
       description: "Иллюстрация приложения. Её подробности откроются после отметки приложения.",
     },
-  }
+  } : {}
 
   return {
     workId: world.workId,
@@ -83,10 +89,10 @@ export function redactWorldForBookmark(
           chapterIllustrations: world.chapterIllustrations
             .filter((illustration) =>
               isUnlocked(illustration.unlockedAt, bookmark) ||
-              (previewAtStart && Boolean(openingPreviewCopy[illustration.index]))
+              Boolean(openingPreviewCopy[illustration.index])
             )
             .map((illustration) => {
-              const safePreview = previewAtStart ? openingPreviewCopy[illustration.index] : undefined
+              const safePreview = openingPreviewCopy[illustration.index]
               return safePreview ? { ...illustration, ...safePreview } : illustration
             }),
         }

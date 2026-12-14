@@ -4,6 +4,22 @@ import { flowersForAlgernonChapterLabel } from "./flowers-for-algernon-chapters"
 
 /** Public structure and editorial presentation only. Chapter-gated content stays server-only. */
 export const readingEditions = {
+  "harry-potter-book": {
+    title: ["Гарри Поттер", "и философский камень"], meta: "Дж. К. Роулинг · 1997 · 17 глав", quizMode: "facts",
+    lead: "Первый год в Хогвартсе. Разбирайтесь в школьных тайнах в темпе своего чтения.",
+    caption: "Дорога к Хогвартсу.",
+    introTitle: ["Увидеть странное", "в привычном."],
+    intro: "На Тисовой улице принято делать вид, что ничего необычного не происходит. Присмотритесь к первым страницам: кто замечает странности, кто отводит взгляд и что читатель успевает понять раньше Гарри?",
+    tools: "Исследовать первый год", toolsHint: "Герои, места, улики и записи",
+    scope: "17 глав первой книги по структуре британского издания 1997 года. Русские названия в путеводителе описывают эпизоды своими словами.",
+    source: { label: "О книгах на официальном сайте Harry Potter", url: "https://www.harrypotter.com/discover/books" },
+    chapterCovers: [],
+    groups: [
+      { label: "Письма и дорога", start: 1, end: 6 },
+      { label: "Начало учебного года", start: 7, end: 12 },
+      { label: "Школьная тайна", start: 13, end: 17 },
+    ],
+  },
   "pride-and-prejudice": {
     title: ["Гордость и", "предубеждение"], meta: "Джейн Остин · 1813 · 61 глава", quizMode: "facts",
     lead: "Войти в мир, где взгляд на человека может изменить всю историю.",

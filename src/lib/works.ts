@@ -31,9 +31,10 @@ export const works: Work[] = [
   },
   {
     id: "harry-potter-book", kind: "book", title: "Гарри Поттер и философский камень", coverSrc: "/brand/covers/harry-potter-book.webp",
+    headerSrc: "/places/harry-potter-book/header.webp",
     author: "Дж. К. Роулинг", year: 1997, country: "Великобритания", genre: "Фэнтези",
     coverTone: "from-[#302435] via-[#73513d] to-[#d0ac65]",
-    synopsis: "Первая книга: Гарри узнаёт о волшебном мире и начинает искать в нём друзей и своё место. Материалы по роману отделены от фильма.", hasWorld: false,
+    synopsis: "Первая книга: Гарри узнаёт о волшебном мире и начинает искать в нём друзей и своё место. Материалы по роману отделены от фильма.", hasWorld: true,
   },
   {
     id: "the-prestige", kind: "film", title: "Престиж", coverSrc: "/brand/covers/the-prestige.webp", headerSrc: "/places/the-prestige/header.webp",
