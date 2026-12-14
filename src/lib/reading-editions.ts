@@ -4,6 +4,25 @@ import { flowersForAlgernonChapterLabel } from "./flowers-for-algernon-chapters"
 
 /** Public structure and editorial presentation only. Chapter-gated content stays server-only. */
 export const readingEditions = {
+  "little-prince": {
+    title: ["Маленький", "принц"], meta: "Философская сказка · 27 глав", quizMode: "facts",
+    lead: "Пройти от пустыни до колодца и услышать, о чём говорят встречи, рисунки и забота.",
+    caption: "Пустыня. Б-612. Колодец.",
+    introTitle: ["Мир становится ближе,", "когда смотришь сердцем."],
+    intro: "Путь Маленького принца складывается из встреч: с розой, обитателями астероидов, лисом и лётчиком. Здесь можно идти по главам, рассматривать места и замечать, как меняется смысл знакомых слов.",
+    tools: "Рассмотреть сказку ближе", toolsHint: "Герои, планеты, встречи и вопросы",
+    scope: "27 глав сказки Антуана де Сент-Экзюпери. Иллюстрации и разборы открываются по мере чтения.",
+    source: { label: "О книге · Fondation Antoine de Saint Exupéry", url: "https://www.antoinedesaintexupery.com/en/little-prince/" },
+    groups: [{ label: "Путь Маленького принца", start: 1, end: 27 }],
+    chapterCovers: [
+      { index: 1, src: "/api/media/places/little-prince/desert.jpg", alt: "Лётчик и Маленький принц встречаются в пустыне", description: "Самолёт лётчика терпит аварию в Сахаре. Утром он встречает мальчика, чья просьба нарисовать овцу открывает сказку." },
+      { index: 6, src: "/api/media/places/little-prince/b612.jpg", alt: "Астероид Б-612 и маленькая роза", description: "Маленький принц рассказывает о своём крошечном астероиде, ежедневных заботах и розе, которую оставил дома." },
+      { index: 10, src: "/api/media/places/little-prince/king-asteroid.jpg", alt: "Король на своём астероиде", description: "На первом астероиде путешественник встречает короля. Их разговор знакомит читателя с чередой необычных взрослых." },
+      { index: 8, src: "/api/media/places/little-prince/rose-garden.jpg", alt: "Розовый сад", description: "Встреча с множеством роз заставляет принца по-новому осмыслить свою розу и особенную связь с ней." },
+      { index: 21, src: "/api/media/places/little-prince/wheat-field.jpg", alt: "Золотое пшеничное поле", description: "Разговор с лисом становится важной встречей на пути принца. Пшеничное поле связывает новый опыт с памятью о тех, кого приручили." },
+      { index: 25, src: "/api/media/places/little-prince/well.jpg", alt: "Колодец в пустыне", description: "Вместе с лётчиком принц находит колодец. Путь через пустыню подходит к своему завершению." },
+    ],
+  },
   "eugene-onegin": {
     title: ["Евгений", "Онегин"], meta: "Роман в стихах · 8 глав", quizMode: "facts",
     lead: "Что стоит за холодностью Онегина, письмом Татьяны и выбором героев? Разберёмся шаг за шагом.",
