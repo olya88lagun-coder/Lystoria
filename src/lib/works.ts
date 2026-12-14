@@ -85,9 +85,10 @@ export const works: Work[] = [
   },
   {
     id: "pride-and-prejudice", kind: "book", title: "Гордость и предубеждение", coverSrc: "/brand/covers/pride-and-prejudice.webp",
+    headerSrc: "/places/pride-and-prejudice/header.png",
     author: "Джейн Остин", year: 1813, country: "Великобритания", genre: "Роман о любви",
     coverTone: "from-[#213e36] via-[#56705b] to-[#c6ac75]",
-    synopsis: "Пять сестёр Беннет, первые впечатления и выбор между чувствами и ожиданиями общества.", hasWorld: false,
+    synopsis: "Пять сестёр Беннет, первые впечатления и выбор между чувствами и ожиданиями общества.", hasWorld: true,
   },
   {
     id: "flowers-for-algernon", kind: "book", title: "Цветы для Элджернона", coverSrc: "/brand/covers/flowers-for-algernon.webp",
