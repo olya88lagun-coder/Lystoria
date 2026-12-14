@@ -243,6 +243,57 @@
       "height": 900,
       "bytes": 277166,
       "sha256": "096ec176f8c67e924e3cdbc36b0921fdf72b20ab128f4f3fc7f19016c348ae20"
+    },
+    {
+      "number": 16,
+      "id": "reed",
+      "label": "Миссис Рид",
+      "kind": "portrait",
+      "spoiler": "after-chapter",
+      "source": "/opt/cursor/artifacts/assets/reed-raw.jpg",
+      "sourceSha256": "",
+      "sourceWidth": 0,
+      "sourceHeight": 0,
+      "output": "content/media/portraits/jane-eyre/reed.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 36964,
+      "sha256": "9ee8c4349d2c11f0f249ca2baca089494bb1176735a1d3e27b732dbac0059466",
+      "origin": "Generated in Cursor cloud agent for exemplar parity; style-matched to Jane cast"
+    },
+    {
+      "number": 17,
+      "id": "brocklehurst",
+      "label": "Мистер Броклхерст",
+      "kind": "portrait",
+      "spoiler": "after-chapter",
+      "source": "/opt/cursor/artifacts/assets/brocklehurst-raw.jpg",
+      "sourceSha256": "",
+      "sourceWidth": 0,
+      "sourceHeight": 0,
+      "output": "content/media/portraits/jane-eyre/brocklehurst.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 38380,
+      "sha256": "0ca5a5a6d6e3a684d2ee60ad19dd19a14d72a5dac0198440a6921ddbf517a52b",
+      "origin": "Generated in Cursor cloud agent for exemplar parity; style-matched to Jane cast"
+    },
+    {
+      "number": 18,
+      "id": "diana",
+      "label": "Диана Риверс",
+      "kind": "portrait",
+      "spoiler": "after-chapter",
+      "source": "/opt/cursor/artifacts/assets/diana-raw.jpg",
+      "sourceSha256": "",
+      "sourceWidth": 0,
+      "sourceHeight": 0,
+      "output": "content/media/portraits/jane-eyre/diana.webp",
+      "width": 768,
+      "height": 1024,
+      "bytes": 74552,
+      "sha256": "72d9936bad917bc1bccae7dafd36abe3abf3638f5a670d263d53bb55925b9bf6",
+      "origin": "Generated in Cursor cloud agent for exemplar parity; style-matched to Jane cast"
     }
   ]
 }

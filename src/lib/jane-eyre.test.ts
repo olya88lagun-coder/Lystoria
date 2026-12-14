@@ -73,9 +73,9 @@ it("grounds companion prompts in unlocked material", () => {
   }
 })
 
-it("ships the approved fifteen images and preserves cover outside the world set", () => {
+it("ships the approved images including three parity portraits and preserves cover outside the world set", () => {
   const manifest = JSON.parse(readFileSync("docs/art/2026-12-07-jane-eyre-art-manifest.json", "utf8"))
-  expect(manifest.assets).toHaveLength(15)
+  expect(manifest.assets).toHaveLength(18)
   for (const a of manifest.assets) {
     expect(createHash("sha256").update(readFileSync(a.output)).digest("hex")).toBe(a.sha256)
   }
@@ -83,7 +83,19 @@ it("ships the approved fifteen images and preserves cover outside the world set"
   const paths = new Set(
     [world.atmosphere!.imageSrc, ...world.characters.map((c) => c.portrait?.imageSrc), ...world.places.map((p) => p.imageSrc)].filter(Boolean)
   )
-  expect(paths.size).toBe(15)
+  expect(paths.size).toBe(18)
   expect([...paths].every((p) => manifest.assets.some((a: { output: string }) => a.output === `content/media${p}`))).toBe(true)
   expect(getWork(id)?.coverSrc).toBe("/brand/covers/jane-eyre.webp")
+})
+
+it("illustrates the full cast and opens mixed education practice at the finale", () => {
+  const finale = payload(38)
+  expect(finale.unlocked.characters).toHaveLength(11)
+  for (const character of finale.unlocked.characters) {
+    expect(character.portrait?.imageSrc, character.id).toMatch(/\/portraits\/jane-eyre\/.+\.webp$/)
+  }
+  expect(finale.education?.quiz?.questions).toHaveLength(8)
+  expect(finale.education?.activities.length).toBeGreaterThan(0)
+  expect(finale.education?.glossary.length).toBeGreaterThan(0)
+  expect(payload(1).education?.quiz).toBeNull()
 })
