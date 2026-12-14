@@ -10,8 +10,34 @@ OWNER="${GHCR_OWNER:-olya88lagun-coder}"
 STATE_FILE="${APP_DIR}/.deployed-sha"
 LOCK_FILE="${APP_DIR}/.auto-deploy.lock"
 LOG_TAG="lystoria-auto-deploy"
+# Abort early when the root filesystem is almost full (percent used).
+MIN_FREE_PERCENT="${MIN_FREE_PERCENT:-8}"
 
 log() { echo "[$LOG_TAG] $*"; }
+
+disk_used_percent() {
+  df -P "$APP_DIR" | awk 'NR==2 { gsub(/%/,"",$5); print $5 }'
+}
+
+free_disk_or_die() {
+  local used
+  used="$(disk_used_percent)"
+  if [[ -n "$used" ]] && (( used >= 100 - MIN_FREE_PERCENT )); then
+    log "disk almost full (${used}% used under $APP_DIR); prune before deploy"
+    # Drop failed release clones and unused docker data. Running image stays.
+    rm -rf "$APP_DIR"/releases/*/
+    docker container prune -f >/dev/null 2>&1 || true
+    docker image prune -af >/dev/null 2>&1 || true
+    docker builder prune -af >/dev/null 2>&1 || true
+    used="$(disk_used_percent)"
+    if [[ -n "$used" ]] && (( used >= 100 - MIN_FREE_PERCENT )); then
+      log "still low on disk (${used}% used); refuse deploy to avoid no-space loops"
+      df -h "$APP_DIR" || true
+      docker system df || true
+      exit 1
+    fi
+  fi
+}
 
 exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
@@ -41,17 +67,30 @@ if [[ "$CURRENT_TAG" == "$SHORT_SHA" ]] && [[ -f "$STATE_FILE" ]] && [[ "$(cat "
 fi
 
 log "deploying $SHORT_SHA ($FULL_SHA)"
+free_disk_or_die
 
 WEB_GHCR="ghcr.io/${OWNER}/lystoria-web:sha-${FULL_SHA}"
 LOCAL_TAG="lystoria-web:${SHORT_SHA}"
 RELEASE_DIR="${APP_DIR}/releases/${SHORT_SHA}"
 COMPOSE_FILE="${APP_DIR}/docker-compose.yml"
+PULL_LOG="$(mktemp)"
 
-if docker pull "$WEB_GHCR"; then
+if docker pull "$WEB_GHCR" >"$PULL_LOG" 2>&1; then
+  cat "$PULL_LOG"
+  rm -f "$PULL_LOG"
   docker tag "$WEB_GHCR" "$LOCAL_TAG"
   log "pulled $WEB_GHCR -> $LOCAL_TAG"
 else
+  cat "$PULL_LOG"
+  if grep -qiE 'no space left on device|ENOSPC' "$PULL_LOG"; then
+    rm -f "$PULL_LOG"
+    log "GHCR pull failed due to disk space; refusing local build (needs more space)"
+    free_disk_or_die
+    exit 1
+  fi
+  rm -f "$PULL_LOG"
   log "GHCR miss; building locally from $BRANCH@$SHORT_SHA"
+  free_disk_or_die
   rm -rf "$RELEASE_DIR"
   mkdir -p "$RELEASE_DIR"
   git clone --depth 1 --branch "$BRANCH" "$REPO_URL" "$RELEASE_DIR/src"
@@ -117,5 +156,5 @@ echo "$FULL_SHA" >"$STATE_FILE"
 log "deployed $SHORT_SHA successfully"
 
 # Keep a few local release dirs / dangling images tidy
-ls -1dt "$APP_DIR"/releases/*/ 2>/dev/null | tail -n +6 | xargs -r rm -rf
-docker image prune -f >/dev/null 2>&1 || true
+ls -1dt "$APP_DIR"/releases/*/ 2>/dev/null | tail -n +3 | xargs -r rm -rf
+docker image prune -af >/dev/null 2>&1 || true

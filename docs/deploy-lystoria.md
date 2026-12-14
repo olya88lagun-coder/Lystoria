@@ -47,6 +47,26 @@ systemctl enable --now lystoria-auto-deploy.timer
 /opt/lystoria/bin/auto-deploy.sh
 ```
 
+## Диск заполнен (`no space left on device`)
+
+Симптом: `docker pull` / `git clone` падают, live SHA не двигается, таймер каждые 3 минуты повторяет ошибку.
+
+```bash
+systemctl stop lystoria-auto-deploy.timer
+df -h /
+docker system df
+rm -rf /opt/lystoria/releases/*
+docker container prune -f
+docker image prune -af
+docker builder prune -af
+journalctl --vacuum-size=80M
+df -h /
+systemctl start lystoria-auto-deploy.timer
+/opt/lystoria/bin/auto-deploy.sh
+```
+
+Скрипт перед выкатом сам чистит неиспользуемые образы; при ENOSPC больше не уходит в локальную сборку (она только усугубляет нехватку места). После правки в `main` обновите `/opt/lystoria/bin/auto-deploy.sh` с репозитория.
+
 ## Проверка
 
 ```bash
