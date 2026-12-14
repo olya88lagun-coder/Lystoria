@@ -1,3 +1,4 @@
+import { algernonEducation, algernonStudy } from "./algernon-education"
 import { crimeEducation, crimeStudy } from "./crime-education"
 import { janeEducation, janeStudy } from "./jane-education"
 import { orwellEducation, orwellStudy } from "./orwell-education"
@@ -57,6 +58,7 @@ const educationByWorkId: Record<string, () => ClassicEducation> = {
   "crime-and-punishment": () => crimeEducation,
   "jane-eyre": () => janeEducation,
   "nineteen-eighty-four": () => orwellEducation,
+  "flowers-for-algernon": () => algernonEducation,
 }
 
 export function getWorld(workId: string): World | undefined {
@@ -81,7 +83,9 @@ export function getClassicEducation(
               ? janeStudy
               : workId === "nineteen-eighty-four"
                 ? orwellStudy
-                : schoolStudies[workId],
+                : workId === "flowers-for-algernon"
+                  ? algernonStudy
+                  : schoolStudies[workId],
       })
     : undefined
 }

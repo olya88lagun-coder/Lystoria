@@ -94,3 +94,21 @@ it("ships the approved sixteen images and preserves cover outside the world set"
   expect(getWork(id)?.coverSrc).toBe("/brand/covers/flowers-for-algernon.webp")
   expect(getWork(id)?.headerSrc).toBe("/places/flowers-for-algernon/header.webp")
 })
+
+it("illustrates the full cast, aligns place pins to the literary map, and opens mixed education at the finale", () => {
+  const world = getWorld(id)!
+  for (const character of world.characters) {
+    expect(character.portrait?.imageSrc, character.id).toMatch(/\/portraits\/flowers-for-algernon\/.+\.webp$/)
+  }
+  const byId = Object.fromEntries(world.places.map((place) => [place.id, place.map]))
+  expect(byId["p-room"]).toEqual({ x: 22, y: 20 })
+  expect(byId["p-bakery"]).toEqual({ x: 48, y: 18 })
+  expect(byId["p-classroom"]).toEqual({ x: 78, y: 22 })
+  expect(byId["p-laboratory"]).toEqual({ x: 78, y: 72 })
+  expect(byId["p-park"]).toEqual({ x: 52, y: 78 })
+  const finale = payload(17)
+  expect(finale.education?.quiz?.questions).toHaveLength(8)
+  expect(finale.education?.activities.length).toBeGreaterThan(0)
+  expect(finale.education?.glossary.length).toBeGreaterThan(0)
+  expect(payload(1).education?.quiz).toBeNull()
+})
