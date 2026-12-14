@@ -40,6 +40,7 @@ describe("reusable reading edition", () => {
     expect(JSON.stringify(crime(1).education)).not.toMatch(/Лазарь|право имею|постепенного обновления|Часть V, глава IV/)
     expect(crime(40).education?.compositionStudio.prompts.map(item => item.id)).not.toContain("ending")
     expect(crime(41).world?.understandingCheck?.questions).toHaveLength(6)
+    expect(crime(41).education?.quiz?.questions).toHaveLength(8)
   })
   it("keeps Moscow and Yershalaim off the Petersburg map", () => {
     const html = renderToStaticMarkup(<SchoolAtlasMap workId="crime-and-punishment" places={[]} labels={{}} onSelect={() => {}} />)
@@ -55,13 +56,16 @@ describe("reusable reading edition", () => {
       if (!side.locked && side.quote) expect(side.quote.text).toContain(side.quote.focus)
     }
   })
-  it("keeps one mixed check instead of duplicating a fact quiz", () => {
+  it("keeps mixed understanding check and adds a finished fact quiz for practice parity", () => {
     const full = crime(41)
-    expect(full.education?.quiz).toBeNull()
+    expect(full.education?.quiz?.questions).toHaveLength(8)
     expect(full.world?.understandingCheck?.questions.filter(question => question.kind === "reflection")).toHaveLength(2)
-    const html = renderToStaticMarkup(<WorkActivitiesQuiz education={full.education!} showQuiz={false} />)
-    expect(html).toContain("Задания к роману")
-    expect(html).not.toContain("aria-label=\"Викторина\"")
+    const withQuiz = renderToStaticMarkup(<WorkActivitiesQuiz education={full.education!} showQuiz />)
+    expect(withQuiz).toContain("Задания к роману")
+    expect(withQuiz).toContain("aria-label=\"Викторина\"")
+    const activitiesOnly = renderToStaticMarkup(<WorkActivitiesQuiz education={full.education!} showQuiz={false} />)
+    expect(activitiesOnly).toContain("Задания к роману")
+    expect(activitiesOnly).not.toContain("aria-label=\"Викторина\"")
   })
   it("uses the right source for each edition", () => {
     const html = renderToStaticMarkup(<SchoolSources workId="crime-and-punishment" />)
