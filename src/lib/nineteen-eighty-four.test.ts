@@ -110,3 +110,14 @@ it("illustrates the full cast and opens mixed education practice at the finale",
   expect(finale.education?.glossary.length).toBeGreaterThan(0)
   expect(payload(1).education?.quiz).toBeNull()
 })
+
+it("ships a decodable illustrated literary map for the school atlas", () => {
+  const mapPath = "content/media/places/nineteen-eighty-four/map-atlas.webp"
+  const bytes = readFileSync(mapPath)
+  expect(bytes.subarray(0, 4).toString("ascii")).toBe("RIFF")
+  expect(bytes.subarray(8, 12).toString("ascii")).toBe("WEBP")
+  const visual = JSON.parse(readFileSync("docs/art/2026-12-13-1984-visual-manifest.json", "utf8"))
+  const entry = visual.assets.find((a: { file: string }) => a.file === "map-atlas.webp")
+  expect(createHash("sha256").update(bytes).digest("hex")).toBe(entry.sha256)
+  expect(bytes.byteLength).toBe(entry.bytes)
+})
