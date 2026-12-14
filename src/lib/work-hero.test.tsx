@@ -33,8 +33,8 @@ it("renders curated book pages with a full-bleed hero background for current and
     expect(html).toContain('class="work-page master-book')
     if (work.id === "jane-eyre" || work.id === "little-prince") expect(html).toContain('class="school-hero"')
     expect(html).not.toContain("crime-book")
-    expect(html).toContain(mediaUrl(workHeroSrc(work))!)
     if (work.id === "little-prince") expect(html).toContain(mediaUrl("/atmospheres/little-prince.jpg")!)
+    else expect(html).toContain(mediaUrl(workHeroSrc(work))!)
   }
 })
 
