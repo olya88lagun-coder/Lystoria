@@ -31,7 +31,10 @@ it("sends only the street preview before reading and gates the rest on the serve
 })
 
 it("ships the book illustrations at their referenced media paths", () => {
+  expect(harryPotterBookWorld.characters).toHaveLength(29)
+  expect(harryPotterBookWorld.characters.every(character => Boolean(character.portrait?.imageSrc))).toBe(true)
   const paths = [
+    "/places/harry-potter-book/map.webp",
     harryPotterBookWorld.atmosphere?.imageSrc,
     ...harryPotterBookWorld.places.map(place => place.imageSrc),
     ...harryPotterBookWorld.characters.map(character => character.portrait?.imageSrc),

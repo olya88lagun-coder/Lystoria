@@ -1,0 +1,127 @@
+{
+  "work": "harry-potter-book",
+  "date": "2026-12-14",
+  "artDirection": "Original book-only portrait illustrations in a restrained gouache palette; separate from the film gallery. Hand-painted style literary route map.",
+  "files": [
+    {
+      "path": "content/media/portraits/harry-potter-book/arthur.webp",
+      "bytes": 64294,
+      "sha256": "ec69bd042dafc50227a7fb7ead242248e88d30317bdc57a7576f42ff63e291b8"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/dean.webp",
+      "bytes": 37206,
+      "sha256": "61fab283c54c93c70dfcf8a3f10d678dbefeb88e1005cb80fef5e682b30d4382"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/draco.webp",
+      "bytes": 40532,
+      "sha256": "5b6b3a54d52d0aa76d888c7cad2a341f6b0597580acaac86325005ee12881908"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/dudley.webp",
+      "bytes": 47218,
+      "sha256": "499d40bea76fb0482afb29f71fabd4a78c3cc543b07b28321d4f972da633a8ab"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/filch.webp",
+      "bytes": 78854,
+      "sha256": "378bc356b68bcf19278f0fc840fba919c94524f0d16ac9b59ca4c29727007d1e"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/firenze.webp",
+      "bytes": 78402,
+      "sha256": "8b41591f5b41b9efa91b2132b622cd2513301455618cf4c1460062bc61ea85fa"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/flamel.webp",
+      "bytes": 63922,
+      "sha256": "f42ec0399a2f7cddf2553a949cb1ba3c2f440ed15a7d9a242b3b8ff9a9d798e5"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/fred.webp",
+      "bytes": 60592,
+      "sha256": "6b8d2d328cf9626adfbf2921595977e58afe447600486a1b7bd2f77cdb580c07"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/george.webp",
+      "bytes": 72868,
+      "sha256": "b07e2d7eaaa37627c6637ffd51e54e9f5d5237a5d1b6be0a12df29b1405008ec"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/ginny.webp",
+      "bytes": 71340,
+      "sha256": "70fee3e15dd03af5981ca7c04797383462cc2ce705af0fc67f2c9cec39388d08"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/james.webp",
+      "bytes": 55316,
+      "sha256": "087a634d40f71320c7e8c5b4a6fd94c1f6304f2c8161ad8feaaedde46c9fc887"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/lily.webp",
+      "bytes": 56112,
+      "sha256": "2539501def17074a3696f4ef837e1ba6fdd4a2a69bebd72385f8457fec7a7677"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/molly.webp",
+      "bytes": 68914,
+      "sha256": "cbf8d4252086fa05c7faa9597c77d720d5f53d299c09bde4088c005e171ed069"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/nearly-headless-nick.webp",
+      "bytes": 67636,
+      "sha256": "621f83b27262ee29b7fcc87cf8bcafbd06a9ed4ad428785f58555ecb551e86d0"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/neville.webp",
+      "bytes": 67812,
+      "sha256": "bc9b42e0164a555628631f77f30a543fd326871a61b6d7fe29eda210c76e9f88"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/ollivander.webp",
+      "bytes": 58378,
+      "sha256": "9eb3ab2d33bfc2986655bb6fdb9ff341698ce40ac33cf9d0faacc82ed9ae0ee0"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/percy.webp",
+      "bytes": 52292,
+      "sha256": "ac9bd0a7a1f494a602edc0e05dd71c45dd8f7ddef54dbb6b22e797bfd57f3b23"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/petunia.webp",
+      "bytes": 44100,
+      "sha256": "62646c2deedcc5a484f92ebb5d0522a36cbbfb0488452311cc07e9056d93b16e"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/quirrell.webp",
+      "bytes": 53894,
+      "sha256": "a51136cb6fd9a9eb893b5089fee91c90130414f7c4a1a3570d073c7bc8e1d8ae"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/seamus.webp",
+      "bytes": 44220,
+      "sha256": "2ee0315f80525211286a6d3e590d27d696bec772f269f528e0f93a55d22cfb0b"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/snape.webp",
+      "bytes": 44074,
+      "sha256": "d2a929ce9e64c9b0c56fe7f1ff59e3d1614be8408eb8dfd2497fd98cde22688d"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/vernon.webp",
+      "bytes": 56078,
+      "sha256": "78c851179f79db66d69a101a3f78a7264b8208f148f74032ec662f83728c7146"
+    },
+    {
+      "path": "content/media/portraits/harry-potter-book/wood.webp",
+      "bytes": 68468,
+      "sha256": "6fe1fbd5b949d90f5ae51c9989f7b8851e331237c513350c231c25d51e45a722"
+    },
+    {
+      "path": "content/media/places/harry-potter-book/map.webp",
+      "bytes": 740154,
+      "sha256": "e0367bc485b0a1e812197fc715adce2063d40706d63cd5611bb81b9ee5a4f408"
+    }
+  ]
+}
