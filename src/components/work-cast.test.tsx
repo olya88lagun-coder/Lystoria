@@ -45,8 +45,11 @@ it("opens Margarita only at chapter nineteen with the revised portrait", () => {
 it("shows Beartown characters in the shared book world gallery", () => {
   const html = render(1, "beartown")
   expect(html).toContain("cast-world-gallery")
-  expect(html).toContain("cast-character-panel")
+  expect(html).toContain("Герои и связи")
   expect(html).toContain("maya.jpg")
+  expect(html).toContain("peter.jpg")
+  expect(html).toContain("Майя Андерссон")
+  expect(html).toContain("Петер Андерссон")
 })
 
 it("shows Little Prince portraits as large contextual cards without future people", () => {
