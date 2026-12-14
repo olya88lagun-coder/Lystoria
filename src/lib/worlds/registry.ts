@@ -7,6 +7,7 @@ import { isUnlocked } from "@/lib/bookmark"
 import { getWork } from "@/lib/works"
 import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
 import { beartownWorld } from "@/lib/worlds/beartown"
+import { harryPotterBookEducation, harryPotterBookWorld } from "@/lib/worlds/harry-potter-book"
 import { prideAndPrejudiceWorld } from "@/lib/worlds/pride-and-prejudice"
 import { chernobylWorld } from "@/lib/worlds/chernobyl"
 import { friendsWorld } from "@/lib/worlds/friends"
@@ -29,6 +30,7 @@ import type { ClassicEducation } from "@/lib/classic-education"
 
 const worldsByWorkId: Record<string, World> = {
   "harry-potter-film": harryPotterFilmWorld,
+  "harry-potter-book": harryPotterBookWorld,
   "master-and-margarita": masterAndMargaritaWorld,
   chernobyl: chernobylWorld,
   beartown: beartownWorld,
@@ -47,6 +49,7 @@ const worldsByWorkId: Record<string, World> = {
 }
 
 const educationByWorkId: Record<string, () => ClassicEducation> = {
+  "harry-potter-book": () => harryPotterBookEducation,
   "eugene-onegin": getEugeneOneginEducation,
   "master-and-margarita": () => masterEducation,
   "crime-and-punishment": () => crimeEducation,

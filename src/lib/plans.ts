@@ -51,6 +51,7 @@ export function getPlan(id: string): PlanOffer | undefined {
 export function freePersonalBetaWorldIds(): string[] {
   return [
     "harry-potter-film",
+    "harry-potter-book",
     "master-and-margarita",
     "beartown",
     "pride-and-prejudice",
