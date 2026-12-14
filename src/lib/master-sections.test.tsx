@@ -39,10 +39,13 @@ it("renders the exemplar with four sections, persistent progress and private fil
   expect(html).not.toContain(">Закладка</button>")
 })
 
-it("keeps other workspaces on their existing navigation", () => {
+it("gives Beartown the shared book navigation, hero and spoiler-safe map", () => {
   const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={getWork("beartown")!} /></AccessProvider></StoreProvider>)
-  expect(html).toContain(">Закладка</button>")
-  expect(html).not.toContain('class="master-tabs"')
+  expect(html.match(/role="tab"/g)).toHaveLength(4)
+  expect(html).toContain('class="school-hero"')
+  expect(html).toContain("Карта Медвежьего угла")
+  expect(html).toContain("Путь по книге")
+  expect(html).not.toContain(">Закладка</button>")
 })
 
 it("gives Little Prince the shared layout with its own introduction, author and private records", () => {
