@@ -22,13 +22,14 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   const orwell = work.id === "nineteen-eighty-four"
   const algernon = work.id === "flowers-for-algernon"
   const littlePrince = work.id === "little-prince"
-  const heroImage = littlePrince ? mediaUrl("/atmospheres/little-prince.jpg") : janeEyre || orwell || algernon ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
+  const beartown = work.id === "beartown"
+  const heroImage = beartown ? mediaUrl("/places/beartown/header.png") : littlePrince ? mediaUrl("/atmospheres/little-prince.jpg") : janeEyre || orwell || algernon ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
   return <header className="school-hero" data-reading-edition={work.id}>
-    <img className="school-hero-art" src={heroImage} srcSet={littlePrince || janeEyre || orwell || algernon ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
+    <img className="school-hero-art" src={heroImage} srcSet={beartown || littlePrince || janeEyre || orwell || algernon ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
     <nav className="school-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Библиотека</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
     <div className="school-hero-content">
-      <p className="school-kicker"><span /> {littlePrince ? "Философская сказка. Своими глазами" : "Классика. Своими глазами"}</p>
+      <p className="school-kicker"><span /> {littlePrince ? "Философская сказка. Своими глазами" : beartown ? "Северный роман. Своими глазами" : "Классика. Своими глазами"}</p>
       <Link className="school-author" href={`/catalog/books/authors/${author.id}`}>{author.name}<span>{author.years}</span></Link>
       <h1>{edition.title[0]}{edition.title[1] && <>{" "}<br /><em>{edition.title[1]}</em></>}</h1>
       <p className="school-hero-meta">{edition.meta}</p>
@@ -145,6 +146,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   const isOrwell = workId === "nineteen-eighty-four"
   const isAlgernon = workId === "flowers-for-algernon"
   const isLittlePrince = workId === "little-prince"
+  const isBeartown = workId === "beartown"
   const chapterCovers = isOrwell
     ? payload?.world?.chapterIllustrations ?? []
     : "chapterCovers" in edition ? edition.chapterCovers : []
@@ -171,14 +173,14 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
     if (coverDialog.current?.open) coverDialog.current.close()
   }
   const selectedDescriptionUnlocked = selectedCover
-    ? isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
+    ? isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince || isBeartown ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
     : false
 
   const covers = chapterCovers.map(cover => {
     const group = edition.groups.find(item => cover.index >= item.start && cover.index <= item.end) ?? edition.groups[0]
     const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
-    const read = isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince ? cover.index <= chapter : Boolean(group && group.end <= chapter)
-    const next = isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
+    const read = isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince || isBeartown ? cover.index <= chapter : Boolean(group && group.end <= chapter)
+    const next = isOnegin || isJaneEyre || isOrwell || isAlgernon || isLittlePrince || isBeartown ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
     return {
       ...cover,
       label,
@@ -194,23 +196,32 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
     <header className="school-visual-gallery-heading">
       <div>
         <p className="school-eyebrow">История в образах</p>
-        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "От пустыни к колодцу" : "Посмотрите на мир книги"}</h3>
+        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "От пустыни к колодцу" : isBeartown ? "Город вокруг арены" : "Посмотрите на мир книги"}</h3>
         <p>{isOnegin
           ? "От петербургского света до последней встречи. Нажмите на иллюстрацию, чтобы рассмотреть её и открыть историю сцены."
           : isJaneEyre ? "От красной комнаты до Ферндина. Новые сцены появляются по мере чтения; нажмите на изображение, чтобы рассмотреть его крупно."
           : isOrwell ? "От тайного дневника до кафе после заключения. Карта сцен открывается по мере чтения, без забегания в будущие главы."
           : isAlgernon ? "От первого отчёта до поздних вопросов. Следующая сцена открывается вместе с вашей закладкой."
           : isLittlePrince ? "Пустыня, астероиды и встречи, меняющие взгляд на дом. Открывайте сцены по мере чтения."
+          : isBeartown ? "От зимнего города к пустой арене. Открывайте иллюстрации по мере чтения; тяжёлые события романа здесь показаны через место, тишину и последствия."
           : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
       </div>
-      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin || isJaneEyre || isOrwell ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin || isJaneEyre || isOrwell || isBeartown ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
     </header>
     {isLittlePrince && <figure className="little-prince-map">
       <img src={mediaUrl("/places/little-prince/map.png")} alt="Карта маршрута от астероида Б-612 через планеты к Земле; отмечены пустыня, сад роз, пшеничное поле и колодец." loading="lazy" decoding="async" />
       <figcaption><strong>Маршрут Маленького принца</strong><span>От Б-612 через планеты и встречи — к Земле.</span></figcaption>
     </figure>}
+    {isBeartown && <figure className="beartown-map">
+      <img src={mediaUrl("/places/beartown/town-map.png")} alt="Художественная карта вымышленного зимнего городка: арена, главная улица, дом Андерссонов, бар, кабинет клуба и дорога к лесу." loading="lazy" decoding="async" />
+      <figcaption>
+        <strong>Карта Медвежьего угла</strong>
+        <span>Город раскрывается через места, где встречаются хоккей, семья и повседневная жизнь.</span>
+        <ul><li>Ледовая арена</li><li>Главная улица</li><li>Дом Андерссонов</li><li>Кабинет клуба</li><li>Бар «Медведь»</li><li>Дорога к лесу</li></ul>
+      </figcaption>
+    </figure>}
     <div className="school-visual-gallery-grid">
-      {covers.filter(cover => isAlgernon || isLittlePrince ? cover.index <= chapter + 1 : !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
+      {covers.filter(cover => isAlgernon || isLittlePrince || isBeartown ? cover.index <= chapter + 1 : !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
         key={cover.index}
         type="button"
         className={"school-visual-card" + (cover.status === "Вы уже здесь" ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
@@ -253,7 +264,8 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
   const onegin = workId === "eugene-onegin"
   const isOrwell = workId === "nineteen-eighty-four"
   const littlePrince = workId === "little-prince"
-  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon" || littlePrince
+  const beartown = workId === "beartown"
+  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon" || littlePrince || beartown
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
     <div className="school-intro">
       <p className="school-eyebrow">Читать. Замечать. Понимать.</p>
@@ -262,7 +274,7 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
     </div>
     {guided ? <div className="school-first-steps">
       <div className="school-start-copy">
-        <p className="school-eyebrow">{littlePrince ? "Войти в сказку" : "Войти в роман"}</p>
+        <p className="school-eyebrow">{littlePrince ? "Войти в сказку" : beartown ? "Войти в Медвежий угол" : "Войти в роман"}</p>
         <h3>{littlePrince ? "Путешествовать по главам" : "Читать можно в своём темпе"}</h3>
         <p>Укажите {workId === "flowers-for-algernon" ? "последний прочитанный отчёт" : "последнюю прочитанную главу"} — и мы подберём героев, сцены и разборы без спойлеров.</p>
       </div>

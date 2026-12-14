@@ -66,3 +66,13 @@ it("fits legacy world-hero cover fallbacks without cropping", () => {
   const css = readFileSync(join(process.cwd(), "src/app/listoria.css"), "utf8")
   expect(css).toMatch(/\.world-hero--contain\s*\{[\s\S]*?contain/)
 })
+
+it("renders the Beartown school-style hero, custom art, map and scene gallery", () => {
+  const html = renderToStaticMarkup(
+    <StoreProvider><AccessProvider><WorkWorkspace work={getWork("beartown")!} /></AccessProvider></StoreProvider>,
+  )
+  expect(html).toContain('class="school-hero"')
+  expect(html).toContain(mediaUrl("/places/beartown/header.png")!)
+  expect(html).toContain("Карта Медвежьего угла")
+  expect(html).toContain("/api/media/places/beartown/chapters/chapter-01.png")
+})
