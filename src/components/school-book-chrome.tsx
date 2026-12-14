@@ -247,7 +247,8 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
   const edition = readingEdition(workId)
   const onegin = workId === "eugene-onegin"
   const isOrwell = workId === "nineteen-eighty-four"
-  const littlePrince = workId === "little-prince"\n  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon" || littlePrince
+  const littlePrince = workId === "little-prince"
+  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon" || littlePrince
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
     <div className="school-intro">
       <p className="school-eyebrow">Читать. Замечать. Понимать.</p>
@@ -257,7 +258,7 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
     {guided ? <div className="school-first-steps">
       <div className="school-start-copy">
         <p className="school-eyebrow">{littlePrince ? "Войти в сказку" : "Войти в роман"}</p>
-        <h3>Читать можно в своём темпе</h3>
+        <h3>{littlePrince ? "Путешествовать по главам" : "Читать можно в своём темпе"}</h3>
         <p>Укажите {workId === "flowers-for-algernon" ? "последний прочитанный отчёт" : "последнюю прочитанную главу"} — и мы подберём героев, сцены и разборы без спойлеров.</p>
       </div>
       <button className="school-start-primary" onClick={onBegin}>
