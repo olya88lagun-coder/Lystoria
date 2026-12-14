@@ -30,15 +30,15 @@ jobs:
           set -euo pipefail
           short="${EXPECTED:0:7}"
           echo "Expecting release marker $short on https://lystoria.ru/api/health"
-          # Health JSON may not include sha yet; poll HP cover + health readiness.
           for attempt in $(seq 1 40); do
             code=$(curl -sS -o /tmp/lystoria-health.json -w '%{http_code}' --max-time 20 \
               https://lystoria.ru/api/health || echo 000)
+            live_sha=$(python3 -c 'import json; print(json.load(open("/tmp/lystoria-health.json")).get("sha", ""))' 2>/dev/null || true)
             cover=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 \
               https://lystoria.ru/api/media/brand/covers/harry-potter-film.webp || echo 000)
-            echo "attempt=$attempt health=$code cover=$cover"
-            if [ "$code" = "200" ] && [ "$cover" = "200" ]; then
-              cat /tmp/lystoria-health.json || true
+            echo "attempt=$attempt health=$code live_sha=$live_sha cover=$cover expected=$EXPECTED"
+            if [ "$code" = "200" ] && [ "$cover" = "200" ] && [ "$live_sha" = "$EXPECTED" ]; then
+              cat /tmp/lystoria-health.json
               exit 0
             fi
             sleep 30
