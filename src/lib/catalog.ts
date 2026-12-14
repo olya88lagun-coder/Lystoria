@@ -78,9 +78,7 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
 const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film", "interstellar", "crime-and-punishment", "the-prestige", "nineteen-eighty-four", "arrival", "jane-eyre", "shutter-island", "flowers-for-algernon", "stalker", "eugene-onegin", "beartown", "pride-and-prejudice"])
 export function catalogReadinessLabel(entry: CatalogEntry): string {
   if (entry.status === "soon") return "Планируем"
-  if (entry.worldReadiness === "ready") {
-    return entry.workId === "beartown" || entry.workId === "pride-and-prejudice" ? "Мир готов" : "Мир создан"
-  }
+  if (entry.worldReadiness === "ready") return "Мир создан"
   if (entry.level === "world") return "Мир частично готов"
   return entry.level === "guide" ? "Пока путеводитель" : "Мир пока не создан"
 }
