@@ -203,7 +203,7 @@ export const flowersForAlgernonWorld: World = {
       unlockedAt: ch(1),
       imageSrc: image("bakery"),
       layer: "city",
-      map: { x: 22, y: 40 },
+      map: { x: 48, y: 18 },
     },
     {
       id: "p-classroom",
@@ -212,7 +212,7 @@ export const flowersForAlgernonWorld: World = {
       unlockedAt: ch(1),
       imageSrc: image("classroom"),
       layer: "private",
-      map: { x: 48, y: 28 },
+      map: { x: 78, y: 22 },
     },
     {
       id: "p-laboratory",
@@ -221,7 +221,7 @@ export const flowersForAlgernonWorld: World = {
       unlockedAt: ch(2),
       imageSrc: image("laboratory"),
       layer: "city",
-      map: { x: 70, y: 36 },
+      map: { x: 78, y: 72 },
     },
     {
       id: "p-room",
@@ -230,7 +230,7 @@ export const flowersForAlgernonWorld: World = {
       unlockedAt: ch(1),
       imageSrc: image("room"),
       layer: "private",
-      map: { x: 36, y: 62 },
+      map: { x: 22, y: 20 },
     },
     {
       id: "p-park",
@@ -239,7 +239,7 @@ export const flowersForAlgernonWorld: World = {
       unlockedAt: ch(17),
       imageSrc: image("park"),
       layer: "later",
-      map: { x: 78, y: 68 },
+      map: { x: 52, y: 78 },
     },
   ],
   timeline: hints.map((label, i) => {

@@ -48,7 +48,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     : orwell
       ? { p01: { x: 17, y: 30 }, p02: { x: 74, y: 25 }, p03: { x: 48, y: 57 }, p04: { x: 43, y: 64 }, p05: { x: 79, y: 77 }, p06: { x: 20, y: 80 } }
     : algernon
-      ? { "p-bakery": { x: 20, y: 79 }, "p-classroom": { x: 37, y: 53 }, "p-laboratory": { x: 75, y: 33 }, "p-room": { x: 21, y: 25 }, "p-park": { x: 75, y: 78 } }
+      ? { "p-room": { x: 22, y: 20 }, "p-bakery": { x: 48, y: 18 }, "p-classroom": { x: 78, y: 22 }, "p-laboratory": { x: 78, y: 72 }, "p-park": { x: 52, y: 78 } }
     : onegin
     ? { "petersburg-youth": { x: 17, y: 27 }, "petersburg-hall": { x: 19, y: 39 }, "larin-drawing-room": { x: 22, y: 72 }, "writing-desk": { x: 30, y: 77 }, "garden-path": { x: 41, y: 79 }, "winter-clearing": { x: 56, y: 67 }, "onegin-study": { x: 32, y: 68 } }
     : crime
