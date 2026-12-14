@@ -106,6 +106,19 @@ describe("school edition acceptance infrastructure", () => {
 })
 
 describe("school atlas safety", () => {
+  it("keeps the Pride map visible before reading while place illustrations unlock with chapters", () => {
+    const world = getWorld("pride-and-prejudice")!
+    const preview = renderToStaticMarkup(<SchoolAtlasMap workId={world.workId} places={[]} labels={world.layerLabels ?? {}} onSelect={() => {}} />)
+    expect(preview).toContain("/places/pride-and-prejudice/map.png")
+    expect(preview).not.toContain("school-map-pin")
+    expect(existsSync("content/media/places/pride-and-prejudice/map.png")).toBe(true)
+    expect(world.places).toHaveLength(6)
+    for (const place of world.places) {
+      expect(place.imageSrc).toBeTruthy()
+      expect(existsSync(path.join("content/media", place.imageSrc!.slice(1)))).toBe(true)
+    }
+  })
+
   it("renders the chapter-zero diagram without story labels and has separated 44px marker targets", () => {
     const empty = renderToStaticMarkup(<SchoolAtlasMap workId="eugene-onegin" places={[]} labels={{}} onSelect={() => {}} />)
     expect(empty).toContain("Литературная схема")

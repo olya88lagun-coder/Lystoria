@@ -17,10 +17,13 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const master = workId === "master-and-margarita"
   const orwell = workId === "nineteen-eighty-four"
   const algernon = workId === "flowers-for-algernon"
+  const pride = workId === "pride-and-prejudice"
   const pilateUnlocked = master && places.some(place => place.layer === "pilate")
-  const illustratedMap = onegin || crime || master || janeEyre || orwell || algernon
+  const illustratedMap = onegin || crime || master || janeEyre || orwell || algernon || pride
   const janeMap = janeEyre
-  const mapCopy = janeEyre
+  const mapCopy = pride
+    ? { eyebrow: "Путеводитель по роману", title: "От Лонгборна к Пемберли", text: "Художественная карта связывает усадьбы и места встреч. Выберите уже открытое место, чтобы увидеть его события и героев без спойлеров." }
+    : janeEyre
     ? { eyebrow: "Путеводитель по роману", title: "Путь Джейн: от Ловуда до Ферндина", text: "Нарисованная литературная карта связывает дома, школу и северные пустоши романа. Отмеченные места и их истории открываются по мере чтения." }
     : orwell
       ? { eyebrow: "Путеводитель по роману", title: "Лондон под надзором", text: "Художественная схема показывает пространство романа, а не точный план города. Выберите уже открытое место — и проследите, как оно связано с памятью, личной жизнью и властью." }
@@ -38,7 +41,9 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const layers = [...new Set(places.map(place => place.layer))]
   const visible = places.filter(place => layer === "all" || place.layer === layer)
   const numbered = places.map((place, index) => ({ ...place, number: index + 1 }))
-  const mapPositions: Record<string, { x: number; y: number }> = janeEyre
+  const mapPositions: Record<string, { x: number; y: number }> = pride
+    ? { longbourn: { x: 14, y: 18 }, meryton: { x: 16, y: 48 }, netherfield: { x: 52, y: 19 }, hunsford: { x: 61, y: 40 }, rosings: { x: 86, y: 19 }, pemberley: { x: 69, y: 62 } }
+    : janeEyre
     ? { "p-red-room": { x: 14, y: 22 }, "p-lowood": { x: 56, y: 24 }, "p-library": { x: 44, y: 47 }, "p-garden": { x: 57, y: 52 }, "p-moor-house": { x: 78, y: 73 }, "p-ferndean": { x: 20, y: 77 } }
     : orwell
       ? { p01: { x: 17, y: 30 }, p02: { x: 74, y: 25 }, p03: { x: 48, y: 57 }, p04: { x: 43, y: 64 }, p05: { x: 79, y: 77 }, p06: { x: 20, y: 80 } }
@@ -59,7 +64,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     {mapCopy && <header className="school-map-intro"><span>{mapCopy.eyebrow}</span><h3>{mapCopy.title}</h3><p>{mapCopy.text}</p></header>}
     {places.length > 0 && <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>}
     <div className="school-map-scroll" role="region" tabIndex={0} aria-label={onegin ? "Схема пути по роману. Выберите отмеченное место или воспользуйтесь списком ниже." : "Схема мест произведения. Выберите отмеченное место или воспользуйтесь списком ниже."}>
-      <div className={master && !pilateUnlocked ? "school-map-board school-map-board--moscow-preview" : "school-map-board"}>{illustratedMap && <img className={`school-map-art${master && !pilateUnlocked ? " school-map-art--moscow-preview" : ""}`} src={mediaUrl(onegin ? "/places/eugene-onegin/map-illustration.png" : orwell ? "/places/nineteen-eighty-four/map-atlas.webp" : algernon ? "/places/flowers-for-algernon/literary-map.png" : `/places/${workId}/map-atlas.png`)} alt="" aria-hidden="true" /> }{master && !pilateUnlocked && <span className="school-map-progress-hint">Новые места откроются дальше</span>}
+      <div className={master && !pilateUnlocked ? "school-map-board school-map-board--moscow-preview" : "school-map-board"}>{illustratedMap && <img className={`school-map-art${master && !pilateUnlocked ? " school-map-art--moscow-preview" : ""}`} src={mediaUrl(onegin ? "/places/eugene-onegin/map-illustration.png" : orwell ? "/places/nineteen-eighty-four/map-atlas.webp" : algernon ? "/places/flowers-for-algernon/literary-map.png" : pride ? "/places/pride-and-prejudice/map.png" : `/places/${workId}/map-atlas.png`)} alt="" aria-hidden="true" /> }{master && !pilateUnlocked && <span className="school-map-progress-hint">Новые места откроются дальше</span>}
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
           <defs><pattern id={`${id}-lines`} width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a79e86" strokeWidth=".5" opacity=".2" /></pattern></defs>
           {!janeEyre && <><rect width="600" height="420" fill="#eee4d0" /><rect width="600" height="420" fill={`url(#${id}-lines)`} /></>}

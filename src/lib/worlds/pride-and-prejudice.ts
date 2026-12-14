@@ -2,6 +2,7 @@ import type { Bookmark, World } from "@/lib/types"
 
 const ch = (index: number): Bookmark => ({ kind: "chapter", index, label: `Глава ${index}` })
 const portrait = (id: string) => `/portraits/pride-and-prejudice/${id}.png`
+const placeImage = (id: string) => `/places/pride-and-prejudice/${id}.webp`
 
 /** Сквозная нумерация 61 главы; поздние сведения открываются только после закладки. */
 export const prideAndPrejudiceWorld: World = {
@@ -44,12 +45,12 @@ export const prideAndPrejudiceWorld: World = {
     { from: "elizabeth", to: "darcy", relation: "взаимные суждения меняются", unlockedAt: ch(43) },
   ],
   places: [
-    { id: "longbourn", name: "Лонгборн", note: "Дом Беннетов: здесь частные решения становятся семейным делом.", layer: "hertfordshire", map: { x: 19, y: 25 }, unlockedAt: ch(1) },
-    { id: "meryton", name: "Меритон", note: "Соседские новости, знакомства и танцы.", layer: "hertfordshire", map: { x: 16, y: 52 }, unlockedAt: ch(3) },
-    { id: "netherfield", name: "Незерфилд", note: "Новый дом Бингли и место светских встреч.", layer: "hertfordshire", map: { x: 51, y: 24 }, unlockedAt: ch(3) },
-    { id: "hunsford", name: "Хансфорд", note: "Скромный дом в тени Розингса; разговоры требуют пересмотра.", layer: "kent", map: { x: 60, y: 47 }, unlockedAt: ch(27) },
-    { id: "rosings", name: "Розингс", note: "Усадьба леди Кэтрин, где статус постоянно напоминает о себе.", layer: "kent", map: { x: 85, y: 23 }, unlockedAt: ch(29) },
-    { id: "pemberley", name: "Пемберли", note: "Поместье Дарси в Дербишире: архитектура и люди меняют взгляд гостьи.", layer: "derbyshire", map: { x: 72, y: 72 }, unlockedAt: ch(43) },
+    { id: "longbourn", name: "Лонгборн", note: "Дом Беннетов: здесь частные решения становятся семейным делом.", layer: "hertfordshire", map: { x: 19, y: 25 }, imageSrc: placeImage("longbourn"), unlockedAt: ch(1) },
+    { id: "meryton", name: "Меритон", note: "Соседские новости, знакомства и танцы.", layer: "hertfordshire", map: { x: 16, y: 52 }, imageSrc: placeImage("meryton"), unlockedAt: ch(3) },
+    { id: "netherfield", name: "Незерфилд", note: "Новый дом Бингли и место светских встреч.", layer: "hertfordshire", map: { x: 51, y: 24 }, imageSrc: placeImage("netherfield"), unlockedAt: ch(3) },
+    { id: "hunsford", name: "Хансфорд", note: "Скромный дом в тени Розингса; разговоры требуют пересмотра.", layer: "kent", map: { x: 60, y: 47 }, imageSrc: placeImage("hunsford"), unlockedAt: ch(27) },
+    { id: "rosings", name: "Розингс", note: "Усадьба леди Кэтрин, где статус постоянно напоминает о себе.", layer: "kent", map: { x: 85, y: 23 }, imageSrc: placeImage("rosings"), unlockedAt: ch(29) },
+    { id: "pemberley", name: "Пемберли", note: "Поместье Дарси в Дербишире: архитектура и люди меняют взгляд гостьи.", layer: "derbyshire", map: { x: 72, y: 72 }, imageSrc: placeImage("pemberley"), unlockedAt: ch(43) },
   ],
   timeline: [
     { id: "new-neighbour", label: "Новость о Незерфилде", axis: "hertfordshire", placeIds: ["longbourn"], characterIds: ["mrs-bennet", "mr-bennet"], unlockedAt: ch(1) },
