@@ -42,10 +42,11 @@ it("opens Margarita only at chapter nineteen with the revised portrait", () => {
     expect(existsSync(`content/media/portraits/master-and-margarita/${id}-v2.jpg`)).toBe(true)
   }
 })
-it("retains the existing presentation in other worlds", () => {
+it("shows Beartown characters in the shared book world gallery", () => {
   const html = render(1, "beartown")
-  expect(html).not.toContain("cast-world-gallery")
+  expect(html).toContain("cast-world-gallery")
   expect(html).toContain("cast-character-panel")
+  expect(html).toContain("maya.jpg")
 })
 
 it("shows Little Prince portraits as large contextual cards without future people", () => {
