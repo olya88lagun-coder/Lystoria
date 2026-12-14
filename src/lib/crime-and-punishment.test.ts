@@ -58,6 +58,21 @@ it("keeps the quiz factual checks separate from ungraded readings", () => {
   }
 })
 
+it("illustrates the full cast and opens tavern and office places by the finale", () => {
+  const finale = payload(41)
+  expect(finale.unlocked.characters).toHaveLength(15)
+  for (const character of finale.unlocked.characters) {
+    expect(character.portrait?.imageSrc, character.id).toMatch(/\/portraits\/crime-and-punishment\/.+\.webp$/)
+  }
+  expect(finale.unlocked.places.map(place => place.id)).toEqual(
+    expect.arrayContaining(["garret", "staircase", "tavern", "sennaya", "bridge", "sonya-room", "office"])
+  )
+  expect(payload(1).unlocked.places.map(place => place.id)).not.toContain("tavern")
+  expect(payload(2).unlocked.places.map(place => place.id)).toContain("tavern")
+  expect(payload(38).unlocked.places.map(place => place.id)).not.toContain("office")
+  expect(payload(39).unlocked.places.map(place => place.id)).toContain("office")
+})
+
 it("keeps all suggested discussions grounded in available prepared material", () => {
   for (let index = 1; index <= 41; index++) {
     const unlocked = getUnlockedWorld(id, ch(index))

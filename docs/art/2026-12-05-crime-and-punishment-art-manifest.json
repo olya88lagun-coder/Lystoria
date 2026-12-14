@@ -190,5 +190,89 @@
     "sha256": "8088fc91e75bc369c4f57c12a8a496b2c45492e64b728ab1e26f0c4b2ec76316",
     "bytes": 196532,
     "origin": "User supplied AI-generated illustration; reviewed in chat"
+  },
+  {
+    "id": "pulcheria",
+    "source": "/opt/cursor/artifacts/assets/pulcheria-raw.jpg",
+    "original": "/opt/cursor/artifacts/assets/pulcheria-raw.jpg",
+    "output": "content/media/portraits/crime-and-punishment/pulcheria.webp",
+    "width": 768,
+    "height": 1024,
+    "originalSha256": "",
+    "sha256": "e9327dbe3fe5d0f5e4ebd26ecefa12f29db47ab64d0ba950224f5e76cef2432d",
+    "bytes": 55532,
+    "origin": "Generated in Cursor cloud agent for exemplar parity; reviewed against existing cast style"
+  },
+  {
+    "id": "lizaveta",
+    "source": "/opt/cursor/artifacts/assets/lizaveta-raw.jpg",
+    "original": "/opt/cursor/artifacts/assets/lizaveta-raw.jpg",
+    "output": "content/media/portraits/crime-and-punishment/lizaveta.webp",
+    "width": 768,
+    "height": 1024,
+    "originalSha256": "",
+    "sha256": "016162944cf010ea9694d1948567d1f1899aa1d09d8e92854d0c42152fac72c7",
+    "bytes": 62128,
+    "origin": "Generated in Cursor cloud agent for exemplar parity; reviewed against existing cast style"
+  },
+  {
+    "id": "nastasya",
+    "source": "/opt/cursor/artifacts/assets/nastasya-raw.jpg",
+    "original": "/opt/cursor/artifacts/assets/nastasya-raw.jpg",
+    "output": "content/media/portraits/crime-and-punishment/nastasya.webp",
+    "width": 768,
+    "height": 1024,
+    "originalSha256": "",
+    "sha256": "757731b92509375be5b162a7428500e33ecc4b9ea3deec9bd6678a4a221acb72",
+    "bytes": 52104,
+    "origin": "Generated in Cursor cloud agent for exemplar parity; reviewed against existing cast style"
+  },
+  {
+    "id": "nikolai",
+    "source": "/opt/cursor/artifacts/assets/nikolai-raw.jpg",
+    "original": "/opt/cursor/artifacts/assets/nikolai-raw.jpg",
+    "output": "content/media/portraits/crime-and-punishment/nikolai.webp",
+    "width": 768,
+    "height": 1024,
+    "originalSha256": "",
+    "sha256": "ba1c39934c60814ece2683a88fc000d59e4f9cdaa79807395d9ff1f77238731b",
+    "bytes": 64260,
+    "origin": "Generated in Cursor cloud agent for exemplar parity; reviewed against existing cast style"
+  },
+  {
+    "id": "lebezyatnikov",
+    "source": "/opt/cursor/artifacts/assets/lebezyatnikov-raw.jpg",
+    "original": "/opt/cursor/artifacts/assets/lebezyatnikov-raw.jpg",
+    "output": "content/media/portraits/crime-and-punishment/lebezyatnikov.webp",
+    "width": 768,
+    "height": 1024,
+    "originalSha256": "",
+    "sha256": "94212c94c94a41620eb204b76613e31dd6405d223cfa76a997587485292f934e",
+    "bytes": 53326,
+    "origin": "Generated in Cursor cloud agent for exemplar parity; reviewed against existing cast style"
+  },
+  {
+    "id": "tavern",
+    "source": "/opt/cursor/artifacts/assets/tavern-raw.jpg",
+    "original": "/opt/cursor/artifacts/assets/tavern-raw.jpg",
+    "output": "content/media/places/crime-and-punishment/tavern.webp",
+    "width": 1280,
+    "height": 960,
+    "originalSha256": "",
+    "sha256": "baf680d63332162dab6fa6514da6ff60a885b821b816e7d4dcce46b9d6eee49c",
+    "bytes": 107132,
+    "origin": "Generated in Cursor cloud agent for exemplar parity; reviewed against existing cast style"
+  },
+  {
+    "id": "office",
+    "source": "/opt/cursor/artifacts/assets/office-raw.jpg",
+    "original": "/opt/cursor/artifacts/assets/office-raw.jpg",
+    "output": "content/media/places/crime-and-punishment/office.webp",
+    "width": 1280,
+    "height": 960,
+    "originalSha256": "",
+    "sha256": "631105cc68cd2f757fa9423c3c4ea0195c85cf558c08db2d29eba7b91754d02b",
+    "bytes": 72612,
+    "origin": "Generated in Cursor cloud agent for exemplar parity; reviewed against existing cast style"
   }
 ]
