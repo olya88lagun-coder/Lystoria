@@ -24,14 +24,14 @@ export const prideAndPrejudiceWorld: World = {
     return { index, label: `Глава ${index}`, hint: hints[index] ?? (index <= 23 ? "Том I: следите за тем, что герои видят сами и что слышат от других." : index <= 42 ? "Том II: сравнивайте прежние суждения с новыми сведениями." : "Том III: замечайте, как меняются поступки и разговоры.") }
   }),
   characters: [
-    { id: "elizabeth", name: "Элизабет Беннет", role: "одна из пяти сестёр", unlockedAt: ch(1), portrait: { description: "Наблюдательная молодая женщина с тёмными глазами.", imageSrc: portrait("elizabeth"), accent: "ochre", motif: "quill" } },
-    { id: "jane", name: "Джейн Беннет", role: "старшая сестра Элизабет", unlockedAt: ch(1), portrait: { description: "Мягкий взгляд и спокойная манера держаться.", imageSrc: portrait("jane"), accent: "mist", motif: "wing" } },
-    { id: "darcy", name: "Фицуильям Дарси", role: "гость мистера Бингли", unlockedAt: ch(3), portrait: { description: "Сдержанный молодой джентльмен.", imageSrc: portrait("darcy"), accent: "ink", motif: "hat" } },
-    { id: "bingley", name: "Чарльз Бингли", role: "новый жилец Незерфилда", unlockedAt: ch(3), portrait: { description: "Открытый молодой джентльмен.", imageSrc: portrait("bingley"), accent: "gold", motif: "hat" } },
+    { id: "elizabeth", name: "Элизабет Беннет", role: "одна из пяти сестёр", unlockedAt: ch(1), portrait: { description: "Наблюдательная молодая женщина с выразительным взглядом.", imageSrc: portrait("elizabeth"), accent: "ochre", motif: "quill" } },
+    { id: "jane", name: "Джейн Беннет", role: "старшая сестра Элизабет", unlockedAt: ch(1), portrait: { description: "Красота и спокойная, добрая манера держаться.", imageSrc: portrait("jane"), accent: "mist", motif: "wing" } },
+    { id: "darcy", name: "Фицуильям Дарси", role: "гость мистера Бингли", unlockedAt: ch(3), portrait: { description: "Статный молодой джентльмен с красивым лицом и сдержанными манерами.", imageSrc: portrait("darcy"), accent: "ink", motif: "hat" } },
+    { id: "bingley", name: "Чарльз Бингли", role: "новый жилец Незерфилда", unlockedAt: ch(3), portrait: { description: "Приятное лицо и непринуждённые манеры.", imageSrc: portrait("bingley"), accent: "gold", motif: "hat" } },
     { id: "mrs-bennet", name: "Миссис Беннет", role: "мать пяти дочерей", unlockedAt: ch(1), portrait: { description: "Живая, тревожная хозяйка дома.", imageSrc: portrait("mrs-bennet"), accent: "ember", motif: "quill" } },
     { id: "mr-bennet", name: "Мистер Беннет", role: "отец семейства", unlockedAt: ch(1), portrait: { description: "Ироничный наблюдатель в семейной гостиной.", imageSrc: portrait("mr-bennet"), accent: "ink", motif: "spectacles" } },
-    { id: "charlotte", name: "Шарлотта Лукас", role: "подруга Элизабет", unlockedAt: ch(5), portrait: { description: "Здравомыслящая молодая женщина.", imageSrc: portrait("charlotte"), accent: "ochre", motif: "quill" } },
-    { id: "wickham", name: "Джордж Уикхем", role: "офицер ополчения", unlockedAt: ch(15), portrait: { description: "Обходительный офицер в форме эпохи Регентства.", imageSrc: portrait("wickham"), accent: "mist", motif: "mask" } },
+    { id: "charlotte", name: "Шарлотта Лукас", role: "подруга Элизабет", unlockedAt: ch(5), portrait: { description: "Рассудительная подруга Элизабет, около двадцати семи лет; скромный внешний образ.", imageSrc: portrait("charlotte"), accent: "ochre", motif: "quill" } },
+    { id: "wickham", name: "Джордж Уикхем", role: "офицер ополчения", unlockedAt: ch(15), portrait: { description: "Красивый, обходительный молодой человек в гражданской одежде при первом появлении.", imageSrc: portrait("wickham"), accent: "mist", motif: "mask" } },
   ],
   relations: [
     { from: "elizabeth", to: "jane", relation: "сёстры и доверенные собеседницы", unlockedAt: ch(1) },
