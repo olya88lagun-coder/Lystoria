@@ -200,7 +200,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
     <header className="school-visual-gallery-heading">
       <div>
         <p className="school-eyebrow">История в образах</p>
-        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "От пустыни к колодцу" : isBeartown ? "Город вокруг арены" : isAusten ? "От первого взгляда к разговору" : isHarryBook ? "Карта, герои и ключевые сцены" : "Посмотрите на мир книги"}</h3>
+        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "От пустыни к колодцу" : isBeartown ? "Город вокруг арены" : isAusten ? "От первого взгляда к разговору" : isHarryBook ? "Герои и сцены романа" : "Посмотрите на мир книги"}</h3>
         <p>{isOnegin
           ? "От петербургского света до последней встречи. Нажмите на иллюстрацию, чтобы рассмотреть её и открыть историю сцены."
           : isJaneEyre ? "От красной комнаты до Ферндина. Новые сцены появляются по мере чтения; нажмите на изображение, чтобы рассмотреть его крупно."
@@ -214,10 +214,6 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
       </div>
       <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin || isJaneEyre || isOrwell || isBeartown || isAusten ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
     </header>
-    {isHarryBook && <figure className="beartown-map harry-book-map">
-      <img src={mediaUrl("/places/harry-potter-book/map.webp")} alt="Иллюстрированная карта пути от Тисовой улицы через Лондон и горы к замку у озера и Запретному лесу." loading="lazy" decoding="async" />
-      <figcaption><strong>Маршрут из обычного мира в Хогвартс</strong><span>Путь Гарри: дом на Тисовой улице, Косой переулок, вокзал Кингс-Кросс и школа у горного озера.</span><ul><li>Тисовая улица</li><li>Косой переулок</li><li>Кингс-Кросс</li><li>Хогвартс</li><li>Запретный лес</li></ul></figcaption>
-    </figure>}
     {isLittlePrince && <figure className="little-prince-map">
       <img src={mediaUrl("/places/little-prince/map.png")} alt="Карта маршрута от астероида Б-612 через планеты к Земле; отмечены пустыня, сад роз, пшеничное поле и колодец." loading="lazy" decoding="async" />
       <figcaption><strong>Маршрут Маленького принца</strong><span>От Б-612 через планеты и встречи — к Земле.</span></figcaption>

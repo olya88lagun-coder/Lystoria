@@ -3,9 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { MasterAtlas } from "./master-atlas"
 import { buildWorldPayload } from "@/lib/world-payload"
 const id = "master-and-margarita"
-function render(index: number) {
+function render(index: number, workId = id) {
   const bookmark = { kind: "chapter" as const, index, label: `Глава ${index}` }
-  const world = buildWorldPayload(id, bookmark, { [id]: { access: "owned", source: "test" } }).world!
+  const world = buildWorldPayload(workId, bookmark, { [workId]: { access: "owned", source: "test" } }).world!
   return renderToStaticMarkup(<MasterAtlas world={world} bookmark={bookmark} />)
 }
 it("shows only open place names, known participants and early events", () => {
@@ -31,4 +31,12 @@ it("shows chapter-labelled events and buttons to known places later in the book"
   expect(html).toContain("Глава 23")
   expect(html).toContain("Великий бал у сатаны")
   expect(html).not.toContain("Пилат пытается поправить")
+})
+
+it("shows the Harry Potter route map even before the first chapter is read", () => {
+  const html = render(0, "harry-potter-book")
+  expect(html).toContain("/places/harry-potter-book/map.webp")
+  expect(html).toContain("Маршрут из обычного мира в Хогвартс")
+  expect(html).toContain("История ещё впереди")
+  expect(html).not.toContain("Тисовая улица" aria-label=\"Выбрать место")
 })

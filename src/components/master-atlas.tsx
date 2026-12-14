@@ -76,6 +76,10 @@ export function MasterAtlas({
       <h2>{orwell ? "Лондон: места под надзором" : algernon ? "Нью-Йорк Чарли: места повседневной жизни" : "Места, где всё происходит"}</h2>
       <p>{orwell ? "Художественная карта романа и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : "Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано."}</p>
     </header>
+    {world.workId === "harry-potter-book" && <figure className="beartown-map harry-book-map">
+      <img src={mediaUrl("/places/harry-potter-book/map.webp")} alt="Иллюстрированная карта пути от Тисовой улицы через Лондон и горы к замку у озера и Запретному лесу." loading="lazy" decoding="async" />
+      <figcaption><strong>Маршрут из обычного мира в Хогвартс</strong><span>Путь Гарри: дом на Тисовой улице, Косой переулок, вокзал Кингс-Кросс и школа у горного озера.</span><ul><li>Тисовая улица</li><li>Косой переулок</li><li>Кингс-Кросс</li><li>Хогвартс</li><li>Запретный лес</li></ul></figcaption>
+    </figure>}
     {school && <SchoolAtlasMap workId={world.workId} places={open} selectedId={selected?.id} labels={world.layerLabels ?? {}} onSelect={selectPlace} />}
     {!selected ? <div className="master-atlas-empty">
       <MapPin size={30} aria-hidden="true" />
