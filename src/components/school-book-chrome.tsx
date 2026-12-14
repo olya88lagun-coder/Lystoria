@@ -144,6 +144,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   const isJaneEyre = workId === "jane-eyre"
   const isOrwell = workId === "nineteen-eighty-four"
   const isAlgernon = workId === "flowers-for-algernon"
+  const isLittlePrince = workId === "little-prince"
   const chapterCovers = isOrwell
     ? payload?.world?.chapterIllustrations ?? []
     : "chapterCovers" in edition ? edition.chapterCovers : []
