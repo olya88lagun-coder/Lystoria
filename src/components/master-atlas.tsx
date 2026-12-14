@@ -39,7 +39,7 @@ export function MasterAtlas({
   const janeEyre = world.workId === "jane-eyre"
   const orwell = world.workId === "nineteen-eighty-four"
   const algernon = world.workId === "flowers-for-algernon"
-  const school = janeEyre || orwell || algernon || ["eugene-onegin", "master-and-margarita", "crime-and-punishment"].includes(world.workId)
+  const school = janeEyre || orwell || algernon || ["eugene-onegin", "master-and-margarita", "crime-and-punishment", "pride-and-prejudice"].includes(world.workId)
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {
