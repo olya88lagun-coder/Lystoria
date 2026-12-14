@@ -1,4 +1,6 @@
+import "server-only"
 import { littlePrinceTopics } from "./little-prince-topics"
+import { littlePrinceQuiz } from "./little-prince-quiz"
 import type { Bookmark, World } from "@/lib/types"
 
 const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
@@ -26,6 +28,7 @@ export const littlePrinceWorld: World = {
   },
   silhouetteSrc: LITTLE_PRINCE_SILHOUETTE_SRC,
   placeFogSrc: "/atmospheres/little-prince.jpg",
+  understandingCheck: { unlockedAt: ch(27), questions: littlePrinceQuiz },
   layerLabels: {
     memory: "Воспоминания",
     sahara: "Сахара",
@@ -371,7 +374,7 @@ export const littlePrinceWorld: World = {
       note: "Пески, где ломается мотор и начинается разговор.",
       unlockedAt: ch(2),
       layer: "sahara",
-      map: { x: 28, y: 72 },
+      map: { x: 22, y: 72 },
       imageSrc: placeImage("desert"),
     },
     {
@@ -380,7 +383,7 @@ export const littlePrinceWorld: World = {
       note: "Маленький дом принца: три вулкана, ростки баобабов и цветок, о котором нужно заботиться.",
       unlockedAt: ch(9),
       layer: "asteroids",
-      map: { x: 72, y: 22 },
+      map: { x: 12, y: 22 },
       imageSrc: placeImage("b612"),
     },
     {
@@ -389,7 +392,7 @@ export const littlePrinceWorld: World = {
       note: "Трон на крошечном шаре — власть без подданных.",
       unlockedAt: ch(10),
       layer: "asteroids",
-      map: { x: 58, y: 18 },
+      map: { x: 32, y: 18 },
       imageSrc: placeImage("king-asteroid"),
     },
     {
@@ -398,7 +401,7 @@ export const littlePrinceWorld: World = {
       note: "Множество похожих цветов заставляет принца задуматься о своей розе.",
       unlockedAt: ch(20),
       layer: "earth",
-      map: { x: 42, y: 48 },
+      map: { x: 48, y: 68 },
       imageSrc: placeImage("rose-garden"),
     },
     {
@@ -407,7 +410,7 @@ export const littlePrinceWorld: World = {
       note: "Место, где лис учит приручению.",
       unlockedAt: ch(21),
       layer: "earth",
-      map: { x: 55, y: 58 },
+      map: { x: 68, y: 72 },
       imageSrc: placeImage("wheat-field"),
     },
     {
@@ -416,7 +419,7 @@ export const littlePrinceWorld: World = {
       note: "Колодец, к которому лётчик и принц выходят к рассвету после ночного пути.",
       unlockedAt: ch(24),
       layer: "sahara",
-      map: { x: 36, y: 64 },
+      map: { x: 86, y: 78 },
       imageSrc: placeImage("well"),
     },
   ],

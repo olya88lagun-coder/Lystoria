@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { companionPrompts } from "@/lib/work-prompts"
-import { getUnlockedWorld, getWork, getWorld } from "@/lib/worlds"
+import { buildWorldPayload } from "@/lib/world-payload"
+import { readingEdition } from "@/lib/reading-editions"
+import { getClassicEducation, getUnlockedWorld, getWork, getWorld } from "@/lib/worlds"
 
 const ch = (index: number) =>
   ({ kind: "chapter" as const, index, label: `Глава ${index}` })
+const payload = (index: number) =>
+  buildWorldPayload("little-prince", ch(index), {
+    "little-prince": { access: "owned", source: "test" },
+  })
 
 describe("Little Prince closed world", () => {
   it("marks Маленький принц as a free book closed world", () => {
@@ -62,5 +68,29 @@ describe("Little Prince closed world", () => {
     expect(world.characters.every((c) => c.portrait?.imageSrc)).toBe(true)
     expect(world.places.every((p) => p.imageSrc)).toBe(true)
     expect(world.places.find((p) => p.id === "b612")?.imageSrc).toBeTruthy()
+  })
+
+  it("opens mixed understanding and school education only at the finale", () => {
+    expect(readingEdition("little-prince").quizMode).toBe("mixed")
+    expect(payload(26).world?.understandingCheck).toBeUndefined()
+    expect(payload(27).world?.understandingCheck?.questions).toHaveLength(6)
+    const questions = payload(27).world!.understandingCheck!.questions
+    expect(questions.filter((q) => q.kind === "observation")).toHaveLength(4)
+    expect(questions.filter((q) => q.kind === "reflection")).toHaveLength(2)
+    for (const q of questions) {
+      expect(payload(27).unlocked.confusionNodes.some((n) => n.id === q.topicId)).toBe(true)
+    }
+    const edu = getClassicEducation("little-prince")!
+    expect(edu.glossary.length).toBeGreaterThanOrEqual(12)
+    expect(edu.quiz?.questions).toHaveLength(8)
+    expect(payload(27).education?.quiz?.questions).toHaveLength(8)
+    expect(payload(1).education?.quiz).toBeNull()
+    const byId = Object.fromEntries(getWorld("little-prince")!.places.map((p) => [p.id, p.map]))
+    expect(byId.desert).toEqual({ x: 22, y: 72 })
+    expect(byId.b612).toEqual({ x: 12, y: 22 })
+    expect(byId["king-asteroid"]).toEqual({ x: 32, y: 18 })
+    expect(byId["rose-garden"]).toEqual({ x: 48, y: 68 })
+    expect(byId["wheat-field"]).toEqual({ x: 68, y: 72 })
+    expect(byId.well).toEqual({ x: 86, y: 78 })
   })
 })
