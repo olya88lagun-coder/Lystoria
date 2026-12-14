@@ -7,6 +7,7 @@ import { isUnlocked } from "@/lib/bookmark"
 import { getWork } from "@/lib/works"
 import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
 import { beartownWorld } from "@/lib/worlds/beartown"
+import { prideAndPrejudiceWorld } from "@/lib/worlds/pride-and-prejudice"
 import { chernobylWorld } from "@/lib/worlds/chernobyl"
 import { friendsWorld } from "@/lib/worlds/friends"
 import { harryWorld as harryPotterFilmWorld } from "@/lib/harry-potter-content"
@@ -31,6 +32,7 @@ const worldsByWorkId: Record<string, World> = {
   "master-and-margarita": masterAndMargaritaWorld,
   chernobyl: chernobylWorld,
   beartown: beartownWorld,
+  "pride-and-prejudice": prideAndPrejudiceWorld,
   friends: friendsWorld,
   "little-prince": littlePrinceWorld,
   "crime-and-punishment": crimeWorld,

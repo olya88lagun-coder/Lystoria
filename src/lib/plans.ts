@@ -53,6 +53,7 @@ export function freePersonalBetaWorldIds(): string[] {
     "harry-potter-film",
     "master-and-margarita",
     "beartown",
+    "pride-and-prejudice",
     "friends",
     "little-prince",
     "crime-and-punishment",
