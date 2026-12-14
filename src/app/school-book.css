@@ -794,3 +794,12 @@ button.school-chapter-cover { cursor: pointer; }
 .school-atlas-map[data-jane-map="drawn"] .school-map-key { margin-top: 1rem; }
 .school-atlas-map[data-jane-map="drawn"] .school-map-pin { z-index: 2; }
 .school-atlas-map[data-jane-map="drawn"] .school-map-pin > span { border: 2px solid #fff8e9; color: #fff8e9; background: #815326; box-shadow: 0 2px 8px #34210d66,0 0 0 2px #81532666; }
+
+/* Flowers for Algernon: preserve the full wide illustrated map. */
+.school-atlas-map[data-work-id="flowers-for-algernon"] .school-map-board {
+  aspect-ratio: 1672 / 941;
+  background: #f2ead6;
+}
+.school-atlas-map[data-work-id="flowers-for-algernon"] .school-map-art {
+  object-fit: contain;
+}
