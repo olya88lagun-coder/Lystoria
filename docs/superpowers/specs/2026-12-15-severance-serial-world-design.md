@@ -1,7 +1,7 @@
 # Листория — «Разделение» (`severance`) как второй сериал на SeriesShell
 
 Дата: 15 декабря 2026 (Asia/Yekaterinburg)  
-Статус: **черновик на утверждение**  
+Статус: **утверждено** (оба сезона, подход B; 15.12.2026)  
 Объём: **сезоны 1 и 2** (согласовано в чате)  
 Каркас: существующий `SeriesShellConfig` + `SeriesWorkspace` (Чернобыль — reference)  
 Чеклист: [docs/qa/2026-12-15-series-shell-checklist.md](../../qa/2026-12-15-series-shell-checklist.md)
