@@ -5,7 +5,7 @@ import { flowersForAlgernonChapterLabel } from "./flowers-for-algernon-chapters"
 /** Public structure and editorial presentation only. Chapter-gated content stays server-only. */
 export const readingEditions = {
   "harry-potter-book": {
-    title: ["Гарри Поттер", "и философский камень"], meta: "Дж. К. Роулинг · 1997 · 17 глав", quizMode: "facts",
+    title: ["Гарри Поттер", "и философский камень"], meta: "Дж. К. Роулинг · 1997 · 17 глав", quizMode: "mixed",
     lead: "Первый год в Хогвартсе. Разбирайтесь в школьных тайнах в темпе своего чтения.",
     caption: "Дорога к Хогвартсу.",
     introTitle: ["Увидеть странное", "в привычном."],

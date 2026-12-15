@@ -13,7 +13,11 @@ import { isUnlocked } from "@/lib/bookmark"
 import { getWork } from "@/lib/works"
 import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
 import { beartownWorld } from "@/lib/worlds/beartown"
-import { harryPotterBookEducation, harryPotterBookWorld } from "@/lib/worlds/harry-potter-book"
+import {
+  harryPotterBookEducation,
+  harryPotterBookStudy,
+  harryPotterBookWorld,
+} from "@/lib/worlds/harry-potter-book"
 import { prideAndPrejudiceWorld } from "@/lib/worlds/pride-and-prejudice"
 import { chernobylWorld } from "@/lib/worlds/chernobyl"
 import { friendsWorld } from "@/lib/worlds/friends"
@@ -97,7 +101,9 @@ export function getClassicEducation(
                       ? prideStudy
                       : workId === "beartown"
                         ? beartownStudy
-                        : schoolStudies[workId],
+                        : workId === "harry-potter-book"
+                          ? harryPotterBookStudy
+                          : schoolStudies[workId],
       })
     : undefined
 }

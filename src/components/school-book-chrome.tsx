@@ -24,9 +24,10 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   const littlePrince = work.id === "little-prince"
   const beartown = work.id === "beartown"
   const austen = work.id === "pride-and-prejudice"
-  const heroImage = austen ? mediaUrl("/places/pride-and-prejudice/header.png") : beartown ? mediaUrl("/places/beartown/header.png") : littlePrince ? mediaUrl("/atmospheres/little-prince.jpg") : janeEyre || orwell || algernon ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
+  const harryBook = work.id === "harry-potter-book"
+  const heroImage = austen ? mediaUrl("/places/pride-and-prejudice/header.png") : beartown ? mediaUrl("/places/beartown/header.png") : littlePrince ? mediaUrl("/atmospheres/little-prince.jpg") : janeEyre || orwell || algernon || harryBook ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
   return <header className="school-hero" data-reading-edition={work.id}>
-    <img className="school-hero-art" src={heroImage} srcSet={austen || beartown || littlePrince || janeEyre || orwell || algernon ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
+    <img className="school-hero-art" src={heroImage} srcSet={austen || beartown || littlePrince || janeEyre || orwell || algernon || harryBook ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
     <nav className="school-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Библиотека</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
     <div className="school-hero-content">

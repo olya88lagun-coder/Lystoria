@@ -1,3 +1,4 @@
+Обновлено: 15 декабря 2026. «Гарри Поттер и философский камень» (книга): минимальный паритет с эталонами — школьный пакет, mixed quiz и пины `SchoolAtlasMap` на `map.webp` в ветке `cursor/harry-potter-book-exemplar-parity-afd7`.
 Обновлено: 15 декабря 2026. «Медвежий угол»: минимальный паритет с эталонами — школьный пакет, mixed quiz и пины `SchoolAtlasMap` на `town-map.png` в ветке `cursor/beartown-exemplar-parity-afd7`.
 Обновлено: 15 декабря 2026. «Гордость и предубеждение»: минимальный паритет с эталонами — школьный пакет, mixed quiz и выровненные пины карты в ветке `cursor/pride-exemplar-parity-afd7`.
 Обновлено: 14 декабря 2026. «Маленький принц»: минимальный паритет с эталонами — школьный пакет, mixed quiz и пины `SchoolAtlasMap` на `map.png` в ветке `cursor/little-prince-exemplar-parity-afd7`.
