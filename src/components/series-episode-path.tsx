@@ -79,7 +79,12 @@ export function SeriesEpisodePath({
 
       {variant === "full" && (
         <p className="film-section-lead series-episode-path-lead">
-          Название и краткое описание серии. Закрытые серии без подсказки — откроются после просмотра.
+          Открытые серии — с кратким описанием. Закрытые остаются только с названием до вашей закладки.
+        </p>
+      )}
+      {variant === "compact" && slots.some((slot) => !slot.hint) && (
+        <p className="series-episode-path-locked-note">
+          Описание закрытых серий откроется после просмотра.
         </p>
       )}
 
@@ -97,11 +102,7 @@ export function SeriesEpisodePath({
               <span className="series-episode-path-title">{slot.label}</span>
               {open ? (
                 <span className="series-episode-path-hint">{slot.hint}</span>
-              ) : (
-                <span className="series-episode-path-hint is-muted">
-                  Откроется после просмотра
-                </span>
-              )}
+              ) : null}
             </>
           )
           return (

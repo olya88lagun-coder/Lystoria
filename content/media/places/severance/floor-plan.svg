@@ -27,9 +27,9 @@
   <rect x="460" y="260" width="480" height="36" rx="4" fill="#2a5550" opacity="0.65"/>
   <rect x="460" y="320" width="200" height="160" rx="8" fill="#214844" stroke="#6a8f86" stroke-width="1.5"/>
   <rect x="700" y="320" width="200" height="160" rx="8" fill="#214844" stroke="#6a8f86" stroke-width="1.5"/>
-  <text x="490" y="410" fill="#a9c3b5" font-family="system-ui,sans-serif" font-size="16">MDR</text>
-  <text x="735" y="410" fill="#a9c3b5" font-family="system-ui,sans-serif" font-size="16">комната</text>
-  <text x="448" y="510" fill="#8aa39a" font-family="system-ui,sans-serif" font-size="14">ковёр · коридоры · правила заботы</text>
+  <text x="490" y="500" fill="#a9c3b5" font-family="system-ui,sans-serif" font-size="15">MDR</text>
+  <text x="735" y="500" fill="#a9c3b5" font-family="system-ui,sans-serif" font-size="15">комната</text>
+  <text x="448" y="530" fill="#8aa39a" font-family="system-ui,sans-serif" font-size="14">ковёр · коридоры · правила заботы</text>
 
   <!-- Company zone (right) -->
   <rect x="920" y="80" width="430" height="520" rx="18" fill="#122826" stroke="#c4a574" stroke-width="2"/>

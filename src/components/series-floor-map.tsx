@@ -25,7 +25,7 @@ export function SeriesFloorMap({
   selectedId = null,
   onSelect,
   title = "Схема мира",
-  lead = "Условный план осей сериала. Открытые места — точками; выберите пин, чтобы перейти к карточке и событиям.",
+  lead = "Условный set-plan осей. Точки — открытые места; выберите пин или строку легенды.",
 }: SeriesFloorMapProps) {
   const [axis, setAxis] = useState("all")
   const pinned = useMemo(

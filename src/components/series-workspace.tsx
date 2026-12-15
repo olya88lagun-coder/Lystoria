@@ -272,12 +272,12 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
         </Link>
       </div>
     ) : !hasProgress ? (
-      <div className="film-boundary">
-        <p className="film-eyebrow">По сериям</p>
-        <h2>Сначала поставьте закладку</h2>
+      <div className="film-boundary series-progress-gate">
+        <p className="film-eyebrow">Граница спойлеров</p>
+        <h2>Сначала — ваш просмотр</h2>
         <p>
-          Мир и разбор открываются до просмотренной серии. Укажите, на какой серии вы остановились —
-          без спойлеров вперёд.
+          Мир, схема этажа и разбор открываются только до просмотренной серии. Укажите сезон и серию —
+          дальше без спойлеров.
         </p>
         <button className="master-primary" onClick={() => editProgress()}>
           Указать мой просмотр
@@ -331,6 +331,23 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 .join(" · ")}
             </p>
             <p className="master-lead">{shell.copy.heroLead}</p>
+            <div className="series-hero-actions">
+              <button
+                type="button"
+                className="master-primary"
+                disabled={saving || !storeReady}
+                onClick={() => editProgress()}
+              >
+                {hasProgress ? "Изменить просмотр" : "Указать просмотр"}
+              </button>
+              <button
+                type="button"
+                className="master-text-button"
+                onClick={() => navigate("about")}
+              >
+                О сериале
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -667,7 +684,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                       </div>
                     )}
                   </div>
-                  <aside className="master-aside">
+                  <aside className="master-aside series-about-aside">
                     {about.credits && (
                       <div className="series-credits">
                         <h3>О сериале</h3>
@@ -684,7 +701,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                             <dt>В ролях</dt>
                             <dd>
                               <ul className="series-credits-cast">
-                                {about.credits.cast.map((person) => (
+                                {about.credits.cast.slice(0, 5).map((person) => (
                                   <li key={`${person.actor}-${person.role}`}>
                                     <span className="series-credits-actor">{person.actor}</span>
                                     <span className="series-credits-role">{person.role}</span>
@@ -696,20 +713,19 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         </dl>
                       </div>
                     )}
-                    <h3>{open ? "Можно глубже по вашей серии" : "Сначала — ваша закладка"}</h3>
-                    <p>{open ? shell.copy.worldAsideOpen : shell.copy.worldAsideClosed}</p>
-                    <button
-                      className="master-primary"
-                      onClick={() => (open ? navigate("world") : editProgress())}
-                    >
-                      {open ? "Мир · серии и герои" : "Указать мой просмотр"}
-                    </button>
-                    <button className="master-text-button" onClick={() => navigate("records")}>
-                      Записать впечатление
-                    </button>
-                    <p className="master-small">
-                      Источники и границы драмы — ниже на странице.
-                    </p>
+                    <div className="series-about-aside-cta">
+                      <h3>{open ? "Дальше по вашей серии" : "Сначала — закладка"}</h3>
+                      <p>{open ? shell.copy.worldAsideOpen : shell.copy.worldAsideClosed}</p>
+                      <button
+                        className="master-primary"
+                        onClick={() => (open ? navigate("world") : editProgress())}
+                      >
+                        {open ? "Мир · серии и герои" : "Указать мой просмотр"}
+                      </button>
+                      <button className="master-text-button" onClick={() => navigate("records")}>
+                        Записать впечатление
+                      </button>
+                    </div>
                   </aside>
                 </div>
                 {(!about.seasons || about.seasons.length === 0) &&

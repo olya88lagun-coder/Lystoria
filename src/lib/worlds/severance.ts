@@ -181,7 +181,7 @@ export const severanceWorld: World = {
       unlockedAt: ep(1, 1),
       layer: "office",
       imageSrc: placeImage("mdr-floor"),
-      map: { x: 32, y: 40 },
+      map: { x: 40, y: 36 },
     },
     {
       id: "corridor",
@@ -190,7 +190,7 @@ export const severanceWorld: World = {
       unlockedAt: ep(1, 1),
       layer: "office",
       imageSrc: placeImage("corridor"),
-      map: { x: 48, y: 28 },
+      map: { x: 52, y: 24 },
     },
     {
       id: "break-room",
@@ -199,7 +199,7 @@ export const severanceWorld: World = {
       unlockedAt: ep(1, 2),
       layer: "office",
       imageSrc: placeImage("break-room"),
-      map: { x: 62, y: 44 },
+      map: { x: 58, y: 36 },
     },
     {
       id: "perceptual-office",
@@ -208,7 +208,7 @@ export const severanceWorld: World = {
       unlockedAt: ep(1, 3),
       layer: "company",
       imageSrc: placeImage("manager-office"),
-      map: { x: 70, y: 22 },
+      map: { x: 72, y: 24 },
     },
     {
       id: "mark-house",
@@ -217,7 +217,7 @@ export const severanceWorld: World = {
       unlockedAt: ep(1, 1),
       layer: "outside",
       imageSrc: placeImage("outside-town"),
-      map: { x: 18, y: 62 },
+      map: { x: 16, y: 72 },
     },
     {
       id: "birthing-cabin",
@@ -226,7 +226,7 @@ export const severanceWorld: World = {
       unlockedAt: ep(1, 8),
       layer: "outside",
       imageSrc: placeImage("cabin"),
-      map: { x: 22, y: 78 },
+      map: { x: 26, y: 84 },
     },
     {
       id: "woe-hollow",
@@ -235,7 +235,7 @@ export const severanceWorld: World = {
       unlockedAt: ep(2, 4),
       layer: "company",
       imageSrc: placeImage("woe-hollow"),
-      map: { x: 80, y: 58 },
+      map: { x: 84, y: 48 },
     },
     {
       id: "export-hall",
@@ -244,7 +244,7 @@ export const severanceWorld: World = {
       unlockedAt: ep(2, 1),
       layer: "company",
       imageSrc: placeImage("export-hall"),
-      map: { x: 78, y: 30 },
+      map: { x: 88, y: 22 },
     },
   ],
   timeline: [
