@@ -75,7 +75,7 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
   friends: { blurb: "Вернуться к любимой компании и понаблюдать за тем, как меняются дружба и отношения.", mood: "Отдохнуть и улыбнуться", coverage: "Материалы по сезонам 1–4" },
 }
 
-const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film", "harry-potter-book", "interstellar", "crime-and-punishment", "the-prestige", "nineteen-eighty-four", "arrival", "jane-eyre", "shutter-island", "flowers-for-algernon", "stalker", "eugene-onegin", "beartown", "pride-and-prejudice"])
+const readyWorldIds = new Set(["master-and-margarita", "little-prince", "inception", "harry-potter-film", "harry-potter-book", "interstellar", "crime-and-punishment", "the-prestige", "nineteen-eighty-four", "arrival", "jane-eyre", "shutter-island", "flowers-for-algernon", "stalker", "eugene-onegin", "beartown", "pride-and-prejudice", "chernobyl"])
 export function catalogReadinessLabel(entry: CatalogEntry): string {
   if (entry.status === "soon") return "Планируем"
   if (entry.worldReadiness === "ready") return "Мир создан"

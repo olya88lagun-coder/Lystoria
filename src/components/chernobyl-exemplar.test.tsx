@@ -33,9 +33,9 @@ describe("Chernobyl serial exemplar shell", () => {
     expect(chernobylAbout.still.imageSrc).not.toMatch(/trial/)
   })
 
-  it("lists understanding check in catalog materials while staying partial until publish", () => {
+  it("lists understanding check in catalog materials and marks the world ready after publish", () => {
     const entry = catalogEntries().find((item) => item.workId === "chernobyl")
-    expect(entry?.worldReadiness).toBe("partial")
+    expect(entry?.worldReadiness).toBe("ready")
     expect(entry?.materials).toEqual(
       expect.arrayContaining(["Идея и создание", "Проверка понимания", "АЭС · Припять · власть"])
     )
