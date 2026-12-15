@@ -1,4 +1,4 @@
-Обновлено: 15 декабря 2026. **«Разделение» / эталон визуала B** — ветка `cursor/severance-exemplar-visual-b-34a1`: кнопки Lumon, hero CTA, ворота, About, схема этажа. [Спека](docs/superpowers/specs/2026-12-15-severance-exemplar-visual-b-design.md).
+Обновлено: 15 декабря 2026. **«Разделение» / эталон визуала B+C** — ветка `cursor/severance-exemplar-visual-b-34a1`: кнопки/hero/ворота/About/карта + Discuss/дневник/Мир + новая схема этажа. [B](docs/superpowers/specs/2026-12-15-severance-exemplar-visual-b-design.md), [C](docs/superpowers/specs/2026-12-15-severance-exemplar-visual-c-design.md).
 Обновлено: 15 декабря 2026. **«Разделение» / редактор просмотра** — в main (#120): вкладки Сезон 1/2, карточки статуса.
 Обновлено: 15 декабря 2026. **«Разделение» / сезон без смешения** — в main (`5a1e68c`, #118): герои/места по сезону пути; статус «Сезон N просмотрен».
 Обновлено: 15 декабря 2026. **«Разделение» / lightbox портретов и мест** — в main (#117).

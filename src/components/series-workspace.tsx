@@ -797,8 +797,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                       <h2>{shell.copy.castHeading}</h2>
                       <p className="film-section-lead">
                         {seasonScoped
-                          ? `Сезон ${pathSeason}: герои и связи этого сезона (открыто до ${formatBookmark(bookmark)}). Переключите сезон выше в пути.`
-                          : `Открыто до ${formatBookmark(bookmark)}. Нажмите на связь, чтобы обсудить участника.`}
+                          ? `Сезон ${pathSeason} · открыто до ${formatBookmark(bookmark)}. Сезон меняется в «Пути по сезону».`
+                          : `Открыто до ${formatBookmark(bookmark)}. Связь ведёт к разговору с участником.`}
                       </p>
                       <div className="film-cast-grid">
                         {openCharacters.map((person) => (
@@ -838,7 +838,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                       <h2>{shell.copy.placesHeading}</h2>
                       {seasonScoped && (
                         <p className="film-section-lead">
-                          Сезон {pathSeason}: места и события этого сезона. Переключите сезон в блоке «Путь по сезону».
+                          Сезон {pathSeason} · места и события до вашей закладки.
                         </p>
                       )}
                       {shell.floorPlanSrc && (
@@ -953,7 +953,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 boundary
               ) : (
                 <>
-                  <div className="master-subnav" aria-label="Как обсудить сериал">
+                  <div className="master-subnav series-discuss-modes" aria-label="Как обсудить сериал">
                     {(
                       [
                         ["companion", "Поговорить"],
@@ -1065,6 +1065,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         placeholder="Что хочется обсудить?"
                         noBookmarkHint="Укажите серию над разделами."
                         showNoWorldBanner={false}
+                        statusAfterTitle
+                        className="series-ai-chat"
                         discussionTarget={
                           subject
                             ? target ?? undefined

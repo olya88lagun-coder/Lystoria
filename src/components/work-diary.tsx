@@ -86,7 +86,7 @@ export function WorkDiary({
         />
         <Button
           type="button"
-          className="rounded-full bg-[#d4a05a] text-[#10241c] hover:bg-[#e0b36f]"
+          className="diary-save-button rounded-full bg-[#d4a05a] text-[#10241c] hover:bg-[#e0b36f]"
           disabled={!text.trim()}
           onClick={save}
         >

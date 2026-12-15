@@ -657,6 +657,168 @@
   border-color: var(--sev-primary);
   color: var(--sev-cream);
 }
+/* C · discuss / diary / world / mobile polish */
+.severance-series .series-discuss-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  padding: 0.35rem;
+  border: 1px solid #a58c5e55;
+  border-radius: 12px;
+  background: rgba(250, 247, 238, 0.72);
+}
+.severance-series .series-discuss-modes button {
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sev-ink);
+  font: 600 0.82rem/1.3 system-ui, sans-serif;
+}
+.severance-series .series-discuss-modes button[aria-pressed="true"] {
+  background: var(--sev-primary);
+  color: var(--sev-cream);
+  border-color: var(--sev-primary);
+}
+.severance-series .series-ai-chat .work-ai-status {
+  padding: 0.55rem 0.85rem;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+.severance-series .series-ai-chat .work-ai-send,
+.severance-series .diary-save-button {
+  background: var(--sev-primary) !important;
+  color: var(--sev-cream) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 16px rgba(8, 28, 28, 0.2);
+}
+.severance-series .series-ai-chat .work-ai-send:hover:not(:disabled),
+.severance-series .diary-save-button:hover:not(:disabled) {
+  background: var(--sev-primary-hover) !important;
+}
+.severance-series .series-ai-chat .work-ai-send:disabled,
+.severance-series .diary-save-button:disabled {
+  opacity: 0.42;
+  box-shadow: none;
+}
+.severance-series .series-ai-chat [class*="bg-[#d4a05a]"],
+.severance-series .series-ai-chat .ml-6.rounded-\[1\.35rem\] {
+  background: #3d6f64 !important;
+  color: var(--sev-cream) !important;
+  box-shadow: none !important;
+}
+.severance-series .film-quiz {
+  max-width: none;
+}
+.severance-series .film-quiz-option:has(input:checked) {
+  background: rgba(210, 228, 222, 0.55);
+  border-color: var(--sev-primary);
+}
+.severance-series .film-quiz-option:focus-within {
+  outline-color: var(--sev-primary);
+}
+.severance-series .film-quiz-option input {
+  accent-color: var(--sev-primary);
+}
+.severance-series .film-quiz-feedback {
+  border-left-color: var(--sev-primary);
+  background: rgba(210, 228, 222, 0.35);
+}
+.severance-series .film-cast-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem 1.25rem;
+}
+.severance-series .film-character-art {
+  filter: saturate(0.82) contrast(1.04) brightness(0.96);
+  border-radius: 10px;
+}
+.severance-series .film-character-card-action,
+.severance-series .prestige-place-card-action {
+  color: #3f5f56;
+  text-underline-offset: 0.28em;
+  font-size: 0.82rem;
+}
+.severance-series .film-card-zoom [class*="Увеличить"],
+.severance-series .film-card-zoom button {
+  background: rgba(16, 40, 38, 0.78);
+  color: var(--sev-cream);
+  border-radius: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+.severance-series .series-episode-path--full .series-episode-path-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.severance-series .series-world-path .master-subnav,
+.severance-series .master-subnav:not(.series-discuss-modes) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  border-radius: 12px;
+  border: 1px solid #a58c5e55;
+  background: rgba(250, 247, 238, 0.65);
+}
+.severance-series .series-world-path .master-subnav button,
+.severance-series .master-body > .master-subnav button {
+  border-radius: 9px;
+}
+.severance-series .echo-panel {
+  margin-top: 0.35rem;
+}
+.severance-series .notes-views {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  border: 1px solid #a58c5e55;
+  background: rgba(250, 247, 238, 0.7);
+}
+.severance-series .notes-views button {
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--sev-ink);
+  font: 600 0.8rem/1.2 system-ui, sans-serif;
+}
+.severance-series .notes-views button[aria-pressed="true"] {
+  background: var(--sev-primary);
+  color: var(--sev-cream);
+  border-color: var(--sev-primary);
+}
+.severance-series .notes-empty {
+  margin-top: 1rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px dashed #7a9a9288;
+  border-radius: 12px;
+  color: #5a6a66;
+  line-height: 1.65;
+}
+@media (max-width: 900px) {
+  .severance-series .series-discuss-modes {
+    grid-template-columns: 1fr;
+  }
+  .severance-series .series-episode-path--full .series-episode-path-list {
+    grid-template-columns: 1fr;
+  }
+  .severance-series .series-hero-actions {
+    width: 100%;
+  }
+  .severance-series .series-hero-actions .master-primary {
+    flex: 1 1 auto;
+  }
+  .severance-series .series-world-path .master-subnav,
+  .severance-series .master-subnav:not(.series-discuss-modes) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+
 .severance-series .chernobyl-about { display: grid; gap: 1.75rem; }
 .severance-series .chernobyl-still {
   position: relative;
