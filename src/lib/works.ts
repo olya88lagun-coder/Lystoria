@@ -73,10 +73,19 @@ export const works: Work[] = [
     synopsis: "Новый преподаватель литературы предлагает ученикам строгой школы услышать собственный голос. Вдохновение сталкивается с ожиданиями взрослых.", hasWorld: false,
   },
   {
-    id: "severance", kind: "series", title: "Разделение", coverSrc: "/brand/covers/severance.webp",
-    author: "Дэн Эриксон", year: 2022, country: "США", genre: "Фантастический триллер",
+    id: "severance",
+    kind: "series",
+    title: "Разделение",
+    coverSrc: "/brand/covers/severance.webp",
+    headerSrc: "/atmospheres/severance.jpg",
+    author: "Дэн Эриксон",
+    year: 2022,
+    country: "США",
+    genre: "Фантастический триллер",
     coverTone: "from-[#173b3b] via-[#507d78] to-[#a9c3b5]",
-    synopsis: "Сотрудники Lumon разделяют воспоминания о работе и личной жизни. Офисный порядок превращается в вопрос о памяти, согласии и личности.", hasWorld: false,
+    synopsis:
+      "Сотрудники Lumon разделяют воспоминания о работе и личной жизни. Закрытый мир Листории ведёт по сезонам 1–2: этаж, снаружи и компания — без спойлеров вперёд.",
+    hasWorld: true,
   },
   {
     id: "dark", kind: "series", title: "Тьма", coverSrc: "/brand/covers/dark.webp",
