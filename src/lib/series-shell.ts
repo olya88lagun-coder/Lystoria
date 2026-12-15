@@ -269,7 +269,6 @@ const severanceShell: SeriesShellConfig = {
     still: severanceAbout.still,
     atmosphere: severanceAbout.atmosphere,
     seasons: severanceAbout.seasons,
-    episodeChips: [...severanceAbout.episodes],
     sources: severanceSources,
   },
   copy: {
