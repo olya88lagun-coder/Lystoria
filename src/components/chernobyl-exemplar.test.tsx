@@ -24,8 +24,13 @@ describe("Chernobyl serial exemplar shell", () => {
   it("keeps About idea, making-of and creation sources without spoilers of the finale", () => {
     expect(chernobylAbout.idea.title).toMatch(/идея/i)
     expect(chernobylAbout.makingOf.body).toMatch(/Мейзин|Ignalina|Игналина|podcast/i)
+    expect(chernobylAbout.makingOf.facts).toHaveLength(3)
+    expect(chernobylAbout.still.imageSrc).toMatch(/reactor-roof/)
+    expect(chernobylAbout.atmosphere).toHaveLength(3)
+    expect(chernobylAbout.episodes).toContain("S01E01")
     expect(chernobylSources.length).toBeGreaterThanOrEqual(3)
     expect(chernobylAbout.lead).not.toMatch(/суд|Хомюк|эксперимент РБМК/i)
+    expect(chernobylAbout.still.imageSrc).not.toMatch(/trial/)
   })
 
   it("lists understanding check in catalog materials while staying partial until publish", () => {

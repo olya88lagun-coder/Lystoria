@@ -383,45 +383,95 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
             tabIndex={-1}
           >
             {section === "about" && (
-              <div className="master-overview">
-                <div>
-                  <p className="film-eyebrow">{chernobylAbout.eyebrow}</p>
-                  <h2>{chernobylAbout.title}</h2>
-                  <p>{chernobylAbout.lead}</p>
-                  <div className="master-themes">
-                    <h3>{chernobylAbout.idea.title}</h3>
-                    <p>{chernobylAbout.idea.body}</p>
-                    <h3>{chernobylAbout.makingOf.title}</h3>
-                    <p>{chernobylAbout.makingOf.body}</p>
-                    <h3>За чем наблюдать</h3>
-                    <dl>
-                      {chernobylAbout.watchFor.map((item) => (
-                        <div key={item.title}>
-                          <dt>{item.title}</dt>
-                          <dd>{item.body}</dd>
-                        </div>
+              <div className="chernobyl-about">
+                <figure className="chernobyl-still">
+                  <img
+                    src={mediaUrl(chernobylAbout.still.imageSrc)}
+                    alt={chernobylAbout.still.alt}
+                    width={1600}
+                    height={686}
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <figcaption>{chernobylAbout.still.caption}</figcaption>
+                </figure>
+                <div className="master-overview">
+                  <div>
+                    <p className="film-eyebrow">{chernobylAbout.eyebrow}</p>
+                    <h2>{chernobylAbout.title}</h2>
+                    <p>{chernobylAbout.lead}</p>
+                    <blockquote className="chernobyl-idea">
+                      <strong>{chernobylAbout.idea.title}</strong>
+                      <p>{chernobylAbout.idea.body}</p>
+                    </blockquote>
+                    <div className="chernobyl-making">
+                      <h3>{chernobylAbout.makingOf.title}</h3>
+                      <div className="chernobyl-facts">
+                        {chernobylAbout.makingOf.facts.map((fact) => (
+                          <article key={fact.title} className="chernobyl-fact">
+                            <h4>{fact.title}</h4>
+                            <p>{fact.body}</p>
+                          </article>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="chernobyl-watch">
+                      <h3>За чем наблюдать</h3>
+                      <ol>
+                        {chernobylAbout.watchFor.map((item, index) => (
+                          <li key={item.title}>
+                            <span className="chernobyl-watch-num">
+                              {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <div>
+                              <strong>{item.title}</strong>
+                              <p>{item.body}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    <ul className="chernobyl-episodes" aria-label="Пять серий мини-сериала">
+                      {chernobylAbout.episodes.map((label) => (
+                        <li key={label}>{label}</li>
                       ))}
-                    </dl>
+                    </ul>
+                  </div>
+                  <aside className="master-aside">
+                    <h3>{open ? "Можно глубже по вашей серии" : "Сначала — ваша закладка"}</h3>
+                    <p>
+                      {open
+                        ? "Герои, места по осям АЭС / Припять / власть, разборы и разговор — до сохранённой серии. Тест — после финала."
+                        : "До первой серии здесь нет спойлеров финала. Отметьте прогресс и откройте мир при наличии доступа."}
+                    </p>
+                    <button className="master-primary" onClick={() => (open ? navigate("world") : editProgress())}>
+                      {open ? "Открыть мир сериала" : "Указать мой просмотр"}
+                    </button>
+                    <button className="master-text-button" onClick={() => navigate("records")}>
+                      Записать впечатление
+                    </button>
+                    <p className="master-small">
+                      Историческая драма: кадр сериала не подменяет документ. Источники создания — ниже на
+                      странице.
+                    </p>
+                  </aside>
+                </div>
+                <div className="chernobyl-atmosphere">
+                  <p className="film-eyebrow">Атмосфера мест</p>
+                  <div className="chernobyl-atmosphere-strip">
+                    {chernobylAbout.atmosphere.map((frame) => (
+                      <img
+                        key={frame.imageSrc}
+                        src={mediaUrl(frame.imageSrc)}
+                        alt={frame.alt}
+                        width={720}
+                        height={540}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ))}
                   </div>
                 </div>
-                <aside className="master-aside">
-                  <h3>{open ? "Можно глубже по вашей серии" : "Сначала — ваша закладка"}</h3>
-                  <p>
-                    {open
-                      ? "Герои, места по осям АЭС / Припять / власть, разборы и разговор — до сохранённой серии. Тест — после финала."
-                      : "До первой серии здесь нет спойлеров финала. Отметьте прогресс и откройте мир при наличии доступа."}
-                  </p>
-                  <button className="master-primary" onClick={() => (open ? navigate("world") : editProgress())}>
-                    {open ? "Открыть мир сериала" : "Указать мой просмотр"}
-                  </button>
-                  <button className="master-text-button" onClick={() => navigate("records")}>
-                    Записать впечатление
-                  </button>
-                  <p className="master-small">
-                    Историческая драма: кадр сериала не подменяет документ. Источники создания — ниже на
-                    странице.
-                  </p>
-                </aside>
               </div>
             )}
 
