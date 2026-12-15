@@ -344,7 +344,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 : quizOpen
                   ? bookmarkSeasonLabel
                   : hasProgress
-                    ? `Смотрю · ${formatBookmark(bookmark)}`
+                    ? seasonScoped && bookmark.kind === "episode"
+                      ? `Смотрю · сезон ${bookmark.season} · ${formatBookmark(bookmark)}`
+                      : `Смотрю · ${formatBookmark(bookmark)}`
                     : "Ещё не смотрел(а)"}
             </strong>
             <p>{shell.copy.boundaryNote}</p>
@@ -361,86 +363,131 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
           </button>
         </div>
         {editing && (
-          <form id={`series-viewing-editor-${work.id}`} className="film-progress-editor" onSubmit={saveProgress}>
-            <label>
-              Мой просмотр
-              <select
-                ref={statusSelect}
-                value={draft}
-                disabled={saving}
-                onChange={(event) => setDraft(event.target.value)}
-              >
-                <option value="new">Ещё не смотрел(а)</option>
-                <option value="watching">Смотрю — серия</option>
-                <option value="finished">{seasonStatusLabel}</option>
-              </select>
-            </label>
-            {(draft === "watching" ||
-              (draft === "finished" &&
-                shell.progressProfile === "longRunning" &&
-                shell.seasons.length > 1)) && (
-              <>
-                {shell.progressProfile === "longRunning" && shell.seasons.length > 1 && (
-                  <label>
-                    Сезон
-                    <select
-                      value={draftSeason}
+          <form
+            id={`series-viewing-editor-${work.id}`}
+            className="film-progress-editor series-progress-editor"
+            onSubmit={saveProgress}
+          >
+            {seasonScoped && (
+              <fieldset className="series-progress-seasons">
+                <legend>Какой сезон</legend>
+                <div className="series-progress-season-tabs" role="group" aria-label="Сезон просмотра">
+                  {shell.seasons.map((item) => (
+                    <button
+                      key={item.season}
+                      type="button"
+                      className="series-progress-season-tab"
+                      aria-pressed={draftSeason === item.season}
                       disabled={saving}
-                      onChange={(event) => {
-                        const nextSeason = Number(event.target.value)
-                        setDraftSeason(nextSeason)
-                        const nextMax =
-                          shell.seasons.find((item) => item.season === nextSeason)?.episodeCount ?? 1
+                      onClick={() => {
+                        setDraftSeason(item.season)
+                        const nextMax = item.episodeCount
                         setDraftEpisode((prev) => Math.min(prev, nextMax))
                       }}
                     >
-                      {shell.seasons.map((item) => (
-                        <option key={item.season} value={item.season}>
-                          {item.title ?? `Сезон ${item.season}`}
-                          {item.year ? ` · ${item.year}` : ""}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {draft === "watching" && (
-                  <label>
-                    Серия
-                    <select
-                      value={draftEpisode}
-                      disabled={saving}
-                      onChange={(event) => setDraftEpisode(Number(event.target.value))}
-                    >
-                      {Array.from({ length: maxEpisode }, (_, index) => index + 1).map((episode) => {
-                        const guide = guides.find(
-                          (item) => item.season === draftSeason && item.episode === episode
-                        )
-                        const fallback = seriesEpisodeBookmark(shell, episode, draftSeason).label
-                        return (
-                          <option key={episode} value={episode}>
-                            {guide?.label ?? fallback}
-                          </option>
-                        )
-                      })}
-                    </select>
-                  </label>
-                )}
-              </>
+                      <span className="series-progress-season-name">
+                        {item.title ?? `Сезон ${item.season}`}
+                      </span>
+                      {item.year ? (
+                        <span className="series-progress-season-year">{item.year}</span>
+                      ) : null}
+                      <span className="series-progress-season-count">
+                        {item.episodeCount}{" "}
+                        {item.episodeCount === 1 ? "серия" : item.episodeCount < 5 ? "серии" : "серий"}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
             )}
-            <button className="master-primary" disabled={saving}>
-              {saving ? "Сохраняем…" : "Сохранить просмотр"}
-            </button>
-            <button
-              type="button"
-              className="master-text-button"
-              disabled={saving}
-              onClick={() => {
-                setEditing(false)
-                progressButton.current?.focus()
-              }}
-            >
-              Отмена
-            </button>
+
+            <fieldset className="series-progress-mode">
+              <legend>Статус</legend>
+              <div className="series-progress-mode-options" role="group" aria-label="Статус просмотра">
+                {(
+                  [
+                    ["new", "Ещё не смотрел(а)", "Закладка закрыта"],
+                    ["watching", "Смотрю — серия", "Открыть мир до серии"],
+                    [
+                      "finished",
+                      seasonScoped ? `Сезон ${draftSeason} просмотрен` : shell.copy.completedStatusLabel,
+                      seasonScoped ? "Финал выбранного сезона" : "Весь сериал",
+                    ],
+                  ] as const
+                ).map(([value, title, hint]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    className="series-progress-mode-card"
+                    aria-pressed={draft === value}
+                    disabled={saving}
+                    onClick={() => {
+                      setDraft(value)
+                      requestAnimationFrame(() => statusSelect.current?.focus())
+                    }}
+                  >
+                    <strong>{title}</strong>
+                    <span>{hint}</span>
+                  </button>
+                ))}
+              </div>
+              {/* Keep a select in the DOM for focus restore / keyboard parity */}
+              <label className="series-progress-mode-select">
+                Мой просмотр
+                <select
+                  ref={statusSelect}
+                  value={draft}
+                  disabled={saving}
+                  onChange={(event) =>
+                    setDraft(event.target.value as "new" | "watching" | "finished")
+                  }
+                >
+                  <option value="new">Ещё не смотрел(а)</option>
+                  <option value="watching">Смотрю — серия</option>
+                  <option value="finished">{seasonStatusLabel}</option>
+                </select>
+              </label>
+            </fieldset>
+
+            {draft === "watching" && (
+              <label className="series-progress-episode">
+                Серия
+                <select
+                  value={draftEpisode}
+                  disabled={saving}
+                  onChange={(event) => setDraftEpisode(Number(event.target.value))}
+                >
+                  {Array.from({ length: maxEpisode }, (_, index) => index + 1).map((episode) => {
+                    const guide = guides.find(
+                      (item) => item.season === draftSeason && item.episode === episode
+                    )
+                    const fallback = seriesEpisodeBookmark(shell, episode, draftSeason).label
+                    return (
+                      <option key={episode} value={episode}>
+                        {guide?.label ?? fallback}
+                      </option>
+                    )
+                  })}
+                </select>
+              </label>
+            )}
+
+            <div className="series-progress-actions">
+              <button className="master-primary" disabled={saving}>
+                {saving ? "Сохраняем…" : "Сохранить просмотр"}
+              </button>
+              <button
+                type="button"
+                className="master-text-button"
+                disabled={saving}
+                onClick={() => {
+                  setEditing(false)
+                  progressButton.current?.focus()
+                }}
+              >
+                Отмена
+              </button>
+            </div>
           </form>
         )}
         {saveError && (

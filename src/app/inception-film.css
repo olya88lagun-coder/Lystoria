@@ -6,15 +6,18 @@
 .inception-film .master-lead { max-width: 55ch; }
 .inception-film .master-meta { color: #e5d5b5; }
 .inception-film .master-progress { max-width: 1200px; margin-inline: auto; padding: .45rem 2.5rem; background: #10281f; border-top: 1px solid #9e825433; border-bottom: 0; }
-.film-viewing-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; min-width: 0; }
+.film-viewing-summary { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem 1.25rem; min-width: 0; }
+.film-viewing-summary > div { min-width: 0; flex: 1 1 16rem; }
+.film-viewing-summary > div p { margin: .35rem 0 0; max-width: 62ch; color: #c9ba9c; font-size: .78rem; line-height: 1.55; }
 .film-viewing-label { color: #d0bd98; font-size: .8rem; }
 .film-viewing-divider { height: 14px; border-left: 1px solid #9e825466; }
-.inception-film .film-viewing-summary strong { display: inline-flex; align-items: center; gap: .4rem; font-size: .85rem; font-weight: 500; }
+.inception-film .film-viewing-summary strong { display: inline-flex; align-items: center; gap: .4rem; font-size: .95rem; font-weight: 600; color: #ffe0ab; }
 .film-viewing-summary strong svg { color: #dfb77a; }
 .film-viewing-edit { min-height: 44px; padding: .4rem 0 .4rem .5rem; display: inline-flex; align-items: center; gap: .4rem; color: #dfb77a; background: none; flex-shrink: 0; font-size: .8rem !important; }
 .film-viewing-edit:hover { color: #ffe0ab; text-decoration: underline; text-underline-offset: .3rem; }
 .film-viewing-edit[aria-expanded="true"] svg { transform: rotate(180deg); }
 .inception-film .master-progress-editor { margin-top: .8rem; padding-bottom: .8rem; }
+.inception-film .film-viewing .master-secondary { flex-shrink: 0; }
 .film-eyebrow { color: #775436; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; margin-bottom: .7rem; }
 .film-section-lead { max-width: 72ch; color: #5a614c; font-size: .9rem; line-height: 1.8; margin-bottom: 1.8rem; }
 .film-readiness { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #a58c5e66; }
@@ -30,6 +33,134 @@
 .film-time-fields { display: flex; gap: .7rem; }
 .film-time-fields input { width: 90px; padding: .7rem; border: 1px solid #ae9453; border-radius: 8px; color: #f1e4c6; background: #10281f; }
 .film-save-error { margin-top: 1rem; color: #ffcfb5; }
+
+.series-progress-editor {
+  display: grid;
+  gap: 1.15rem;
+  margin-top: 1rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border: 1px solid #9e825466;
+  border-radius: 12px;
+  background: rgba(8, 28, 24, 0.55);
+}
+.series-progress-editor fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.series-progress-editor legend {
+  margin: 0 0 0.55rem;
+  padding: 0;
+  color: #dfb77a;
+  font: 600 0.68rem/1.3 system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.series-progress-season-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.series-progress-season-tab {
+  display: grid;
+  gap: 0.15rem;
+  text-align: left;
+  min-height: 72px;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #9e825488;
+  border-radius: 10px;
+  background: #132820;
+  color: #f1e4c6;
+  cursor: pointer;
+}
+.series-progress-season-tab[aria-pressed="true"] {
+  border-color: #e9bc7b;
+  background: #1b3a30;
+  box-shadow: inset 0 0 0 1px #e9bc7b88;
+}
+.series-progress-season-name {
+  font: 600 0.95rem/1.3 var(--font-display), Georgia, serif;
+  color: #ffe0ab;
+}
+.series-progress-season-year,
+.series-progress-season-count {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: #c9ba9c;
+}
+.series-progress-mode-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+.series-progress-mode-card {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  text-align: left;
+  min-height: 88px;
+  padding: 0.8rem 0.85rem;
+  border: 1px solid #9e825488;
+  border-radius: 10px;
+  background: #132820;
+  color: #f1e4c6;
+  cursor: pointer;
+}
+.series-progress-mode-card strong {
+  font: 600 0.88rem/1.35 system-ui, sans-serif;
+  color: #ffe0ab;
+}
+.series-progress-mode-card span {
+  font-size: 0.72rem;
+  line-height: 1.45;
+  color: #c9ba9c;
+}
+.series-progress-mode-card[aria-pressed="true"] {
+  border-color: #e9bc7b;
+  background: #1b3a30;
+  box-shadow: inset 0 0 0 1px #e9bc7b88;
+}
+.series-progress-mode-select {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.series-progress-episode {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #d0bd98;
+}
+.series-progress-episode select {
+  width: min(100%, 420px);
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #ae9453;
+  border-radius: 8px;
+  background: #10281f;
+  color: #f1e4c6;
+  color-scheme: dark;
+}
+.series-progress-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: center;
+  padding-top: 0.15rem;
+}
+@media (max-width: 900px) {
+  .series-progress-season-tabs,
+  .series-progress-mode-options {
+    grid-template-columns: 1fr;
+  }
+}
+
 .film-cast-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 1.5rem; }
 .film-cast-grid > section { border-top: 1px solid #a58c5e66; padding-top: 1.25rem; }
 .film-character-art { width: 100%; height: auto; aspect-ratio: 3/4; object-fit: cover; border-radius: 8px; margin-bottom: 1.2rem; background: #173326; }
