@@ -30,6 +30,7 @@ import type { Bookmark, Work } from "@/lib/types"
 import { IllustratedPlaceCard } from "./illustrated-place-card"
 import { IllustratedCharacterCard } from "./illustrated-character-card"
 import { SeriesEpisodePath } from "./series-episode-path"
+import { SeriesFloorMap } from "./series-floor-map"
 
 type Mode = "companion" | "explain" | "quiz"
 
@@ -65,6 +66,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     shell.seasons[0]?.season ?? 1
   )
   const [pathEpisode, setPathEpisode] = useState<number | null>(null)
+  const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
   const [mode, setMode] = useState<Mode>(
     initialTab === "quiz" ? "quiz" : ["analysis", "confusion"].includes(initialTab ?? "") ? "explain" : "companion"
   )
@@ -736,15 +738,48 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                   ) : (
                     <>
                       <h2>{shell.copy.placesHeading}</h2>
+                      {shell.floorPlanSrc && (
+                        <SeriesFloorMap
+                          boardSrc={shell.floorPlanSrc}
+                          places={openPlaces}
+                          axes={shell.worldAxes}
+                          axisLabels={layerLabels}
+                          selectedId={selectedPlaceId}
+                          onSelect={(id) => {
+                            setSelectedPlaceId(id)
+                            const linked = openTimeline.find((event) =>
+                              event.placeIds?.includes(id)
+                            )
+                            if (linked) setEventId(linked.id)
+                            requestAnimationFrame(() => {
+                              document
+                                .getElementById(`series-place-${work.id}-${id}`)
+                                ?.scrollIntoView({ behavior: "smooth", block: "nearest" })
+                            })
+                          }}
+                        />
+                      )}
                       <div className="prestige-place-grid">
                         {openPlaces.map((place) => (
-                          <IllustratedPlaceCard
+                          <div
                             key={place.id}
-                            name={place.name}
-                            note={place.note}
-                            imageSrc={place.imageSrc}
-                            onDiscuss={() => discuss({ kind: "place", id: place.id })}
-                          />
+                            id={`series-place-${work.id}-${place.id}`}
+                            className={
+                              selectedPlaceId === place.id
+                                ? "series-place-card is-selected"
+                                : "series-place-card"
+                            }
+                          >
+                            <IllustratedPlaceCard
+                              name={place.name}
+                              note={place.note}
+                              imageSrc={place.imageSrc}
+                              onDiscuss={() => {
+                                setSelectedPlaceId(place.id)
+                                discuss({ kind: "place", id: place.id })
+                              }}
+                            />
+                          </div>
                         ))}
                       </div>
                       <h2 className="film-heading">События по осям</h2>
@@ -764,7 +799,11 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                                     <button
                                       className="master-secondary"
                                       aria-pressed={selectedEvent?.id === event.id}
-                                      onClick={() => setEventId(event.id)}
+                                      onClick={() => {
+                                        setEventId(event.id)
+                                        const placeId = event.placeIds?.[0]
+                                        if (placeId) setSelectedPlaceId(placeId)
+                                      }}
                                     >
                                       {event.label}
                                     </button>

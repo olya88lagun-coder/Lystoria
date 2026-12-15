@@ -112,6 +112,8 @@ describe("series shell contract", () => {
     expect(severance.seasons.map((s) => s.year)).toEqual([2022, 2025])
     expect(severance.about.credits?.creator).toMatch(/Эриксон/)
     expect(severance.about.credits?.cast.length).toBeGreaterThanOrEqual(4)
+    expect(severance.floorPlanSrc).toMatch(/floor-plan/)
+    expect(getSeriesShell("chernobyl")?.floorPlanSrc).toBeUndefined()
     expect(severance.copy.placesHeading).toMatch(/этаж/i)
     expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 9, 1))).toBe(true)
     expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 5, 2))).toBe(false)
