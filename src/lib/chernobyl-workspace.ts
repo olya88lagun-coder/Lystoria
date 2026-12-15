@@ -1,54 +1,42 @@
+/** @deprecated Prefer `@/lib/series-shell` — kept as thin Chernobyl-facing aliases. */
 import type { Bookmark } from "@/lib/types"
+import {
+  canOpenSeriesQuiz,
+  getSeriesShell,
+  hasSeriesEpisodeProgress,
+  resolveSeriesSection,
+  seriesCompletedBookmark,
+  seriesEpisodeBookmark,
+  seriesEpisodeFromBookmark,
+  seriesShellSections,
+  type SeriesShellSection,
+} from "@/lib/series-shell"
 
-export const chernobylSeriesSections = [
-  { id: "about", label: "О сериале" },
-  { id: "world", label: "Мир сериала" },
-  { id: "discuss", label: "Обсудить" },
-  { id: "records", label: "Мои записи" },
-] as const
+const shell = () => getSeriesShell("chernobyl")!
 
-export type ChernobylSeriesSection = (typeof chernobylSeriesSections)[number]["id"]
+export const chernobylSeriesSections = seriesShellSections
+export type ChernobylSeriesSection = SeriesShellSection
 
 export function resolveChernobylSeriesSection(tab?: string): ChernobylSeriesSection {
-  if (["world", "cast", "atlas", "artwork", "heroes"].includes(tab ?? "")) return "world"
-  if (["discuss", "companion", "confusion", "analysis", "quiz", "explain"].includes(tab ?? "")) {
-    return "discuss"
-  }
-  if (["records", "diary", "dossier", "notes"].includes(tab ?? "")) return "records"
-  return "about"
+  return resolveSeriesSection(tab)
 }
 
 export function chernobylEpisodeBookmark(episode: number): Bookmark {
-  const safe = Math.min(5, Math.max(1, Math.floor(episode)))
-  return {
-    kind: "episode",
-    season: 1,
-    episode: safe,
-    label: `S01E${String(safe).padStart(2, "0")}`,
-  }
+  return seriesEpisodeBookmark(shell(), episode, 1)
 }
 
-/** UX «мини-сериал просмотрен» — ставит E05; unlock не требует особого label. */
 export function chernobylCompletedBookmark(): Bookmark {
-  return {
-    kind: "episode",
-    season: 1,
-    episode: 5,
-    label: "S01E05. Вічная пам'ять",
-  }
+  return seriesCompletedBookmark(shell())
 }
 
 export function hasChernobylEpisodeProgress(bookmark: Bookmark): boolean {
-  return bookmark.kind === "episode" && bookmark.season === 1 && bookmark.episode >= 1
+  return hasSeriesEpisodeProgress(shell(), bookmark)
 }
 
 export function canOpenChernobylQuiz(bookmark: Bookmark): boolean {
-  return bookmark.kind === "episode" && bookmark.season === 1 && bookmark.episode >= 5
+  return canOpenSeriesQuiz(shell(), bookmark)
 }
 
 export function chernobylEpisodeFromBookmark(bookmark: Bookmark): number {
-  if (bookmark.kind === "episode" && bookmark.season === 1) {
-    return Math.min(5, Math.max(0, bookmark.episode))
-  }
-  return 0
+  return seriesEpisodeFromBookmark(shell(), bookmark)
 }
