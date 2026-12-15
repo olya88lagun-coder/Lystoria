@@ -17,6 +17,13 @@ export type SeriesProgressProfile = "closedMini" | "longRunning"
 
 export type SeriesQuizGate = "endOfSeries" | "endOfSeason" | "off"
 
+export type SeriesSeasonChapter = {
+  season: number
+  title: string
+  lead: string
+  images: readonly { imageSrc: string; alt: string; caption?: string }[]
+}
+
 export type SeriesAboutModule = {
   eyebrow: string
   title: string
@@ -30,6 +37,8 @@ export type SeriesAboutModule = {
   watchFor?: readonly { title: string; body: string }[]
   still?: { imageSrc: string; caption: string; alt: string }
   atmosphere?: readonly { imageSrc: string; alt: string }[]
+  /** Per-season About chapters (long-running series). */
+  seasons?: readonly SeriesSeasonChapter[]
   /** Decorative episode chips under About (optional). */
   episodeChips?: readonly string[]
   sources?: readonly { label: string; url: string }[]
@@ -74,6 +83,8 @@ export type SeriesShellConfig = {
     heroLead: string
     sequencesLead: string
     sourcesDisclaimer: string
+    castHeading: string
+    placesHeading: string
   }
   beatSheets?: readonly SeriesBeatSheet[]
 }
@@ -224,6 +235,8 @@ const chernobylShell: SeriesShellConfig = {
     sequencesLead: "Три упрощённых ориентира: АЭС, Припять и власть. Это не поминутная карта серии.",
     sourcesDisclaimer:
       "Основной источник — мини-сериал HBO/Sky «Chernobyl» (2019). Исторические события 1986 года не подменяются кадром сериала; ниже — материалы о создании и границах драматизации.",
+    castHeading: "Люди у станции, в городе и во власти",
+    placesHeading: "Места по слоям катастрофы",
   },
 }
 
@@ -255,6 +268,7 @@ const severanceShell: SeriesShellConfig = {
     watchFor: severanceAbout.watchFor,
     still: severanceAbout.still,
     atmosphere: severanceAbout.atmosphere,
+    seasons: severanceAbout.seasons,
     episodeChips: [...severanceAbout.episodes],
     sources: severanceSources,
   },
@@ -274,6 +288,8 @@ const severanceShell: SeriesShellConfig = {
     sequencesLead: "Три упрощённых ориентира: этаж, снаружи и компания. Это не поминутная карта серии.",
     sourcesDisclaimer:
       "Основной источник — сериал Apple TV+ «Severance» (с 2022). Ниже — официальные материалы о проекте; фанатские теории не подменяют кадр.",
+    castHeading: "Люди этажа, снаружи и компании",
+    placesHeading: "Места: этаж · снаружи · компания",
   },
 }
 

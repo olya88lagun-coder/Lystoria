@@ -57,6 +57,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     : payload?.world?.episodeGuides ?? []
   const [section, setSection] = useState(() => resolveSeriesSection(initialTab))
   const [worldView, setWorldView] = useState(["atlas", "artwork"].includes(initialTab ?? "") ? "places" : "cast")
+  const [aboutSeason, setAboutSeason] = useState(
+    about.seasons?.[0]?.season ?? shell.seasons[0]?.season ?? 1
+  )
   const [mode, setMode] = useState<Mode>(
     initialTab === "quiz" ? "quiz" : ["analysis", "confusion"].includes(initialTab ?? "") ? "explain" : "companion"
   )
@@ -94,6 +97,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const quizCheck =
     world && selectSeriesUnderstandingCheck(world, bookmark)
   const quizQuestions = quizCheck?.questions ?? world?.understandingCheck?.questions
+  const seasonChapter =
+    about.seasons?.find((chapter) => chapter.season === aboutSeason) ?? about.seasons?.[0]
 
   useEffect(() => {
     setTarget(null)
@@ -515,6 +520,43 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         </ol>
                       </div>
                     )}
+                    {about.seasons && about.seasons.length > 0 && (
+                      <div className="series-season-chapters">
+                        <div className="master-subnav" aria-label="Сезоны сериала">
+                          {about.seasons.map((chapter) => (
+                            <button
+                              key={chapter.season}
+                              type="button"
+                              aria-pressed={aboutSeason === chapter.season}
+                              onClick={() => setAboutSeason(chapter.season)}
+                            >
+                              {chapter.title}
+                            </button>
+                          ))}
+                        </div>
+                        {seasonChapter && (
+                          <article className="series-season-chapter">
+                            <h3>{seasonChapter.title}</h3>
+                            <p>{seasonChapter.lead}</p>
+                            <div className="series-season-gallery">
+                              {seasonChapter.images.map((frame) => (
+                                <figure key={frame.imageSrc}>
+                                  <img
+                                    src={mediaUrl(frame.imageSrc)}
+                                    alt={frame.alt}
+                                    width={1400}
+                                    height={900}
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                  {frame.caption && <figcaption>{frame.caption}</figcaption>}
+                                </figure>
+                              ))}
+                            </div>
+                          </article>
+                        )}
+                      </div>
+                    )}
                     {about.episodeChips && about.episodeChips.length > 0 && (
                       <ul className="chernobyl-episodes" aria-label="Серии">
                         {about.episodeChips.map((label) => (
@@ -537,7 +579,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     </p>
                   </aside>
                 </div>
-                {about.atmosphere && about.atmosphere.length > 0 && (
+                {(!about.seasons || about.seasons.length === 0) &&
+                  about.atmosphere &&
+                  about.atmosphere.length > 0 && (
                   <div className="chernobyl-atmosphere">
                     <p className="film-eyebrow">Атмосфера мест</p>
                     <div className="chernobyl-atmosphere-strip">
@@ -585,7 +629,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                   </div>
                   {worldView === "cast" ? (
                     <>
-                      <h2>Люди у станции, в городе и во власти</h2>
+                      <h2>{shell.copy.castHeading}</h2>
                       <p className="film-section-lead">
                         Открыто до {formatBookmark(bookmark)}. Нажмите на связь, чтобы обсудить участника.
                       </p>
@@ -621,7 +665,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     </>
                   ) : (
                     <>
-                      <h2>Места по слоям катастрофы</h2>
+                      <h2>{shell.copy.placesHeading}</h2>
                       <div className="prestige-place-grid">
                         {openPlaces.map((place) => (
                           <IllustratedPlaceCard
@@ -639,12 +683,12 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         Выберите событие и перейдите к герою или месту.
                       </p>
                       <div className="prestige-sequences">
-                        {(["plant", "pripyat", "power"] as const).map((axis) => (
-                          <section key={axis}>
-                            <h3>{layerLabels[axis] ?? axis}</h3>
+                        {shell.worldAxes.map((axis) => (
+                          <section key={axis.id}>
+                            <h3>{layerLabels[axis.id] ?? axis.label}</h3>
                             <ol>
                               {openTimeline
-                                .filter((event) => event.axis === axis)
+                                .filter((event) => event.axis === axis.id)
                                 .map((event) => (
                                   <li key={event.id}>
                                     <button

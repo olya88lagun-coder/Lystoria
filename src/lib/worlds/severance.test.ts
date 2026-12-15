@@ -72,6 +72,8 @@ describe("severance series world", () => {
       world.placeFogSrc!,
       ...world.characters.map((c) => c.portrait!.imageSrc!),
       ...world.places.map((p) => p.imageSrc!),
+      "/places/severance/season-1.jpg",
+      "/places/severance/season-2.jpg",
     ]
     for (const src of paths) {
       expect(src).toBeTruthy()
