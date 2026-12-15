@@ -205,7 +205,7 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
           Мир и разбор открываются до просмотренной серии. Укажите, на какой серии вы остановились —
           без спойлеров вперёд.
         </p>
-        <button className="master-primary" onClick={editProgress}>
+        <button className="master-primary" onClick={() => editProgress()}>
           Указать мой просмотр
         </button>
       </div>
@@ -271,7 +271,7 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
             aria-expanded={editing}
             aria-controls="chernobyl-viewing-editor"
             disabled={saving || !storeReady}
-            onClick={editProgress}
+            onClick={() => editProgress()}
           >
             Изменить просмотр
           </button>
