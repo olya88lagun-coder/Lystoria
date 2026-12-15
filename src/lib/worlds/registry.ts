@@ -20,6 +20,7 @@ import {
 } from "@/lib/worlds/harry-potter-book"
 import { prideAndPrejudiceWorld } from "@/lib/worlds/pride-and-prejudice"
 import { chernobylWorld } from "@/lib/worlds/chernobyl"
+import { severanceWorld } from "@/lib/worlds/severance"
 import { friendsWorld } from "@/lib/worlds/friends"
 import { harryWorld as harryPotterFilmWorld } from "@/lib/harry-potter-content"
 import { littlePrinceWorld } from "@/lib/worlds/little-prince"
@@ -43,6 +44,7 @@ const worldsByWorkId: Record<string, World> = {
   "harry-potter-book": harryPotterBookWorld,
   "master-and-margarita": masterAndMargaritaWorld,
   chernobyl: chernobylWorld,
+  severance: severanceWorld,
   beartown: beartownWorld,
   "pride-and-prejudice": prideAndPrejudiceWorld,
   friends: friendsWorld,

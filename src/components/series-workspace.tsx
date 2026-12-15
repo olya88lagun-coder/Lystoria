@@ -18,9 +18,11 @@ import {
   getSeriesShell,
   hasSeriesEpisodeProgress,
   resolveSeriesSection,
+  selectSeriesUnderstandingCheck,
   seriesCompletedBookmark,
   seriesEpisodeBookmark,
   seriesEpisodeFromBookmark,
+  seriesSeasonCompletedBookmark,
   seriesShellSections,
   type SeriesShellSection,
 } from "@/lib/series-shell"
@@ -63,8 +65,13 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const [eventId, setEventId] = useState(world?.timeline[0]?.id ?? "")
   const [editing, setEditing] = useState(initialTab === "bookmark")
   const episodeNow = seriesEpisodeFromBookmark(shell, bookmark)
+  const seasonNow =
+    bookmark.kind === "episode" && bookmark.season > 0
+      ? bookmark.season
+      : shell.seasons[0]?.season ?? 1
   const viewingStatus = quizOpen ? "finished" : episodeNow > 0 ? "watching" : "new"
   const [draft, setDraft] = useState(viewingStatus)
+  const [draftSeason, setDraftSeason] = useState(seasonNow)
   const [draftEpisode, setDraftEpisode] = useState(Math.max(1, episodeNow || 1))
   const editorHydrated = useRef(false)
   const [saving, setSaving] = useState(false)
@@ -80,7 +87,13 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const layerLabels =
     world?.layerLabels ??
     Object.fromEntries(shell.worldAxes.map((axis) => [axis.id, axis.label]))
-  const maxEpisode = shell.seasons[0]?.episodeCount ?? 1
+  const draftSeasonSpec =
+    shell.seasons.find((item) => item.season === draftSeason) ?? shell.seasons[0]!
+  const maxEpisode = draftSeasonSpec.episodeCount
+  const totalEpisodes = shell.seasons.reduce((sum, item) => sum + item.episodeCount, 0)
+  const quizCheck =
+    world && selectSeriesUnderstandingCheck(world, bookmark)
+  const quizQuestions = quizCheck?.questions ?? world?.understandingCheck?.questions
 
   useEffect(() => {
     setTarget(null)
@@ -97,9 +110,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     editorHydrated.current = true
     if (initialTab === "bookmark") {
       setDraft(viewingStatus)
+      setDraftSeason(seasonNow)
       setDraftEpisode(Math.max(1, episodeNow || 1))
     }
-  }, [storeReady, initialTab, viewingStatus, episodeNow])
+  }, [storeReady, initialTab, viewingStatus, episodeNow, seasonNow])
 
   function navigate(next: SeriesShellSection, view = worldView, nextMode: Mode = mode) {
     setSection(next)
@@ -137,6 +151,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     setDraft(
       preferredDraft ?? (quizOpen ? "finished" : episodeNow > 0 ? "watching" : "new")
     )
+    setDraftSeason(seasonNow)
     setDraftEpisode(Math.max(1, episodeNow || 1))
     setSaveError("")
     setEditing(true)
@@ -170,18 +185,32 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     event.preventDefault()
     const bookmarkToSave: Bookmark =
       draft === "finished"
-        ? seriesCompletedBookmark(shell)
+        ? shell.progressProfile === "longRunning"
+          ? seriesSeasonCompletedBookmark(shell, draftSeason)
+          : seriesCompletedBookmark(shell)
         : draft === "new"
           ? { kind: "episode", season: 1, episode: 0, label: "Ещё не смотрел(а)" }
-          : seriesEpisodeBookmark(shell, draftEpisode)
+          : seriesEpisodeBookmark(shell, draftEpisode, draftSeason)
+    const finishedWholeSeries =
+      draft === "finished" &&
+      (shell.progressProfile === "closedMini" ||
+        draftSeason === shell.seasons[shell.seasons.length - 1]?.season)
     await persistBookmark(
       bookmarkToSave,
-      draft === "finished" ? "finished" : draft === "new" ? "want" : "in_progress"
+      finishedWholeSeries ? "finished" : draft === "new" ? "want" : "in_progress"
     )
   }
 
   async function markMiniSeriesFinished() {
-    await persistBookmark(seriesCompletedBookmark(shell), "finished")
+    const next =
+      shell.progressProfile === "longRunning"
+        ? seriesSeasonCompletedBookmark(shell, seasonNow)
+        : seriesCompletedBookmark(shell)
+    const wholeSeriesDone =
+      shell.progressProfile === "closedMini" ||
+      (next.kind === "episode" &&
+        next.season === shell.seasons[shell.seasons.length - 1]?.season)
+    await persistBookmark(next, wholeSeriesDone ? "finished" : "in_progress")
   }
 
   const boundary =
@@ -202,7 +231,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
           {hasProgress ? "Серия уже отмечена." : "Прогресс можно указать над разделами."} Доступ к
           этому миру можно проверить в личной библиотеке.
         </p>
-        <Link className="master-primary" href="/catalog/series?q=Чернобыль">
+        <Link className="master-primary" href={`/catalog/series?q=${encodeURIComponent(work.title)}`}>
           Проверить доступ в каталоге
         </Link>
       </div>
@@ -255,7 +284,13 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             </p>
             <h1>{work.title}</h1>
             <p className="master-meta">
-              {[work.year, `${maxEpisode} ${maxEpisode === 1 ? "серия" : "серий"}`, work.genre]
+              {[
+                work.year,
+                shell.progressProfile === "longRunning"
+                  ? `${shell.seasons.length} сезона · ${totalEpisodes} серий`
+                  : `${totalEpisodes} ${totalEpisodes === 1 ? "серия" : "серий"}`,
+                work.genre,
+              ]
                 .filter(Boolean)
                 .join(" · ")}
             </p>
@@ -305,20 +340,44 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
               </select>
             </label>
             {draft === "watching" && (
-              <label>
-                Серия
-                <select
-                  value={draftEpisode}
-                  disabled={saving}
-                  onChange={(event) => setDraftEpisode(Number(event.target.value))}
-                >
-                  {Array.from({ length: maxEpisode }, (_, index) => index + 1).map((episode) => (
-                    <option key={episode} value={episode}>
-                      {seriesEpisodeBookmark(shell, episode).label}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <>
+                {shell.progressProfile === "longRunning" && shell.seasons.length > 1 && (
+                  <label>
+                    Сезон
+                    <select
+                      value={draftSeason}
+                      disabled={saving}
+                      onChange={(event) => {
+                        const nextSeason = Number(event.target.value)
+                        setDraftSeason(nextSeason)
+                        const nextMax =
+                          shell.seasons.find((item) => item.season === nextSeason)?.episodeCount ?? 1
+                        setDraftEpisode((prev) => Math.min(prev, nextMax))
+                      }}
+                    >
+                      {shell.seasons.map((item) => (
+                        <option key={item.season} value={item.season}>
+                          {item.title ?? `Сезон ${item.season}`}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                <label>
+                  Серия
+                  <select
+                    value={draftEpisode}
+                    disabled={saving}
+                    onChange={(event) => setDraftEpisode(Number(event.target.value))}
+                  >
+                    {Array.from({ length: maxEpisode }, (_, index) => index + 1).map((episode) => (
+                      <option key={episode} value={episode}>
+                        {seriesEpisodeBookmark(shell, episode, draftSeason).label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
             )}
             <button className="master-primary" disabled={saving}>
               {saving ? "Сохраняем…" : "Сохранить просмотр"}
@@ -660,9 +719,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     ))}
                   </div>
                   {mode === "quiz" &&
-                    (quizOpen && world.understandingCheck ? (
+                    (quizOpen && quizQuestions?.length ? (
                       <InceptionUnderstandingCheck
-                        questions={world.understandingCheck.questions}
+                        questions={quizQuestions}
                         topics={world.confusionNodes}
                         recordTitle={`Проверка понимания «${work.title}»`}
                         onSave={(text) => addNote(work.id, bookmark, text)}

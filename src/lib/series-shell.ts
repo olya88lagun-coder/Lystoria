@@ -1,5 +1,7 @@
-import type { Bookmark } from "@/lib/types"
+import { isUnlocked } from "@/lib/bookmark"
+import type { Bookmark, UnderstandingCheck, World } from "@/lib/types"
 import { chernobylAbout, chernobylSources } from "@/lib/chernobyl-content"
+import { severanceAbout, severanceSources } from "@/lib/severance-content"
 
 /** Fixed four-tab serial shell (Prestige-class), shared by every series. */
 export const seriesShellSections = [
@@ -106,14 +108,25 @@ export function seriesEpisodeBookmark(
   }
 }
 
-/** Convenience «сезон/мини-сериал просмотрен» — last episode of final season. */
-export function seriesCompletedBookmark(shell: SeriesShellConfig): Bookmark {
-  const finale = seriesFinalSeason(shell)
-  const base = seriesEpisodeBookmark(shell, finale.episodeCount, finale.season)
-  if (shell.workId === "chernobyl") {
+/** Last episode of a given season (defaults to final season). */
+export function seriesSeasonCompletedBookmark(
+  shell: SeriesShellConfig,
+  season?: number
+): Bookmark {
+  const target =
+    season != null
+      ? shell.seasons.find((item) => item.season === season) ?? seriesFinalSeason(shell)
+      : seriesFinalSeason(shell)
+  const base = seriesEpisodeBookmark(shell, target.episodeCount, target.season)
+  if (shell.workId === "chernobyl" && target.season === 1) {
     return { ...base, label: "S01E05. Вічная пам'ять" }
   }
   return base
+}
+
+/** Convenience «мини-сериал / весь сериал просмотрен» — last episode of final season. */
+export function seriesCompletedBookmark(shell: SeriesShellConfig): Bookmark {
+  return seriesSeasonCompletedBookmark(shell)
 }
 
 export function seriesEpisodeFromBookmark(shell: SeriesShellConfig, bookmark: Bookmark): number {
@@ -145,6 +158,26 @@ export function canOpenSeriesQuiz(shell: SeriesShellConfig, bookmark: Bookmark):
 
 export function seriesAxesPhrase(shell: SeriesShellConfig, separator = " / "): string {
   return shell.worldAxes.map((axis) => axis.label).join(separator)
+}
+
+/**
+ * Pick the quiz set for the bookmark's season (long-running) or the legacy
+ * single check. Earlier seasons do not spill into a later mid-season payload.
+ */
+export function selectSeriesUnderstandingCheck(
+  world: Pick<World, "understandingCheck" | "understandingChecks">,
+  bookmark: Bookmark
+): UnderstandingCheck | undefined {
+  if (world.understandingChecks?.length) {
+    if (bookmark.kind !== "episode") return undefined
+    const seasonal = world.understandingChecks.find((check) => check.season === bookmark.season)
+    if (!seasonal) return undefined
+    return isUnlocked(seasonal.unlockedAt, bookmark) ? seasonal : undefined
+  }
+  if (world.understandingCheck && isUnlocked(world.understandingCheck.unlockedAt, bookmark)) {
+    return world.understandingCheck
+  }
+  return undefined
 }
 
 const chernobylShell: SeriesShellConfig = {
@@ -194,8 +227,59 @@ const chernobylShell: SeriesShellConfig = {
   },
 }
 
+const severanceShell: SeriesShellConfig = {
+  workId: "severance",
+  progressProfile: "longRunning",
+  quizGate: "endOfSeason",
+  seasons: [
+    { season: 1, episodeCount: 9, title: "Сезон 1" },
+    { season: 2, episodeCount: 10, title: "Сезон 2" },
+  ],
+  worldAxes: [
+    { id: "office", label: "Этаж" },
+    { id: "outside", label: "Снаружи" },
+    { id: "company", label: "Компания" },
+  ],
+  skinClass: "severance-series",
+  heroFallbackSrc: "/atmospheres/severance.jpg",
+  about: {
+    eyebrow: severanceAbout.eyebrow,
+    title: severanceAbout.title,
+    lead: severanceAbout.lead,
+    idea: severanceAbout.idea,
+    makingOf: {
+      title: severanceAbout.makingOf.title,
+      body: severanceAbout.makingOf.body,
+      facts: severanceAbout.makingOf.facts,
+    },
+    watchFor: severanceAbout.watchFor,
+    still: severanceAbout.still,
+    atmosphere: severanceAbout.atmosphere,
+    episodeChips: [...severanceAbout.episodes],
+    sources: severanceSources,
+  },
+  copy: {
+    boundaryNote: "Граница — по сезонам и сериям Apple TV+ «Severance», не поминутная защита от спойлеров.",
+    completedStatusLabel: "Сезон просмотрен",
+    markCompletedLabel: "Отметить: сезон просмотрен",
+    quizLockedTitle: "Сначала досмотрите сезон",
+    quizLockedBody:
+      "Вопросы сезона откроются после закладки на его финальную серию или кнопки «сезон просмотрен».",
+    worldAsideOpen:
+      "Герои, места по осям этаж / снаружи / компания, разборы и разговор — до сохранённой серии. Тест — после финала сезона.",
+    worldAsideClosed:
+      "До первой серии здесь нет спойлеров финалов. Отметьте прогресс и откройте мир при наличии доступа.",
+    heroLead:
+      "Смотрите сериал там, где вам удобно. Здесь — закладка по сезонам, этаж Lumon и жизнь снаружи, разборы с границей наблюдения и проверка понимания после финала сезона.",
+    sequencesLead: "Три упрощённых ориентира: этаж, снаружи и компания. Это не поминутная карта серии.",
+    sourcesDisclaimer:
+      "Основной источник — сериал Apple TV+ «Severance» (с 2022). Ниже — официальные материалы о проекте; фанатские теории не подменяют кадр.",
+  },
+}
+
 const shells: Record<string, SeriesShellConfig> = {
   chernobyl: chernobylShell,
+  severance: severanceShell,
 }
 
 export function getSeriesShell(workId: string): SeriesShellConfig | undefined {
