@@ -2,25 +2,25 @@
   "workId": "severance",
   "date": "2026-12-15",
   "status": "cinematic-photoreal",
-  "policy": "Series art uses photoreal cinematic stills (not painted oil). Character portraits may resemble cast. Places/atmosphere: no logos.",
+  "policy": "Series art: photoreal cinematic stills; portraits may resemble cast; season chapters in About.",
   "assets": [
     {
       "number": 1,
       "id": "atmosphere",
       "kind": "atmosphere",
       "output": "content/media/atmospheres/severance.jpg",
-      "bytes": 53719,
-      "sha256": "345be594c98956b734bf29007ca3ba1ea44eab6c0c4cad6c2710e063e462c7fc",
-      "note": "Photoreal cinematic still"
+      "bytes": 82780,
+      "sha256": "e89e26ede4c09f852d733ddd52a3e4a2a861c5c10afba65223daa65cee5379db",
+      "note": "Bright iconic corridor hero"
     },
     {
       "number": 2,
-      "id": "silhouette",
-      "kind": "silhouette",
-      "output": "content/media/portraits/severance/silhouette.jpg",
-      "bytes": 29256,
-      "sha256": "565ce3640a562712d4bf86381ae379f20f3eba085d74bda020f714ac84a11b29",
-      "note": "Photoreal fog silhouette"
+      "id": "cover",
+      "kind": "cover",
+      "output": "content/media/brand/covers/severance.webp",
+      "bytes": 45586,
+      "sha256": "f2869ef0d0468634da2acf9e8cef7d759789ca37054820e67bb6791d210f6c47",
+      "note": "Vertical crop of corridor hero"
     },
     {
       "number": 3,
@@ -29,7 +29,7 @@
       "output": "content/media/portraits/severance/devon.jpg",
       "bytes": 113657,
       "sha256": "cf3f595e88ed06741e2e6ea4460d05f4faa332c216a8d697593804d7e2305ab1",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 4,
@@ -38,7 +38,7 @@
       "output": "content/media/portraits/severance/drummond.jpg",
       "bytes": 61378,
       "sha256": "d9154e1209a12a47b4275e480b63e96265ce1c93a88bb8dfd79dd6afcead2aee",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 5,
@@ -47,7 +47,7 @@
       "output": "content/media/portraits/severance/dylan.jpg",
       "bytes": 77971,
       "sha256": "33f208c20101cbf05a8aa172aa3ddc45d7eeb7b1b02778f404387faacf9a1850",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 6,
@@ -56,7 +56,7 @@
       "output": "content/media/portraits/severance/harmony.jpg",
       "bytes": 43512,
       "sha256": "f1232400c93b0345a79528236639ce674ead03ad3e720dfa755f804d966a4d7e",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 7,
@@ -65,7 +65,7 @@
       "output": "content/media/portraits/severance/helly.jpg",
       "bytes": 60336,
       "sha256": "529fd5a7199c6283be71d2124899796488563f6bbe630b1e294027f0f10209cf",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 8,
@@ -74,7 +74,7 @@
       "output": "content/media/portraits/severance/irving.jpg",
       "bytes": 56216,
       "sha256": "da958bacdc851d9ae48dc483af3d4aa94448a92d1227c63e02c64d1b5b710df4",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 9,
@@ -83,7 +83,7 @@
       "output": "content/media/portraits/severance/mark.jpg",
       "bytes": 70268,
       "sha256": "11c006f6cfc44aa8ec8cae4f710aa682395ef389f67c4c0df0b42f81da4e751d",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 10,
@@ -92,7 +92,7 @@
       "output": "content/media/portraits/severance/milchick.jpg",
       "bytes": 43061,
       "sha256": "aefa2ac127dbb8fc2ff94291860f6d108b1f5aebae76b432602c932d9721dad7",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 11,
@@ -101,19 +101,28 @@
       "output": "content/media/portraits/severance/reghabi.jpg",
       "bytes": 45856,
       "sha256": "d642493d9e0141adc4980f6a3d689dc38ecee57f5d11254654fb95f6b0f844e2",
-      "note": "Photoreal cinematic portrait with actor likeness"
+      "note": "Photoreal cast likeness"
     },
     {
       "number": 12,
-      "id": "break-room",
-      "kind": "place",
-      "output": "content/media/places/severance/break-room.jpg",
-      "bytes": 66548,
-      "sha256": "6c592df6fb4f1a5fbb32ac98048670078626c3219eba140310222ec65ba8d5b1",
-      "note": "Photoreal cinematic still"
+      "id": "silhouette",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/silhouette.jpg",
+      "bytes": 29256,
+      "sha256": "565ce3640a562712d4bf86381ae379f20f3eba085d74bda020f714ac84a11b29",
+      "note": "Fog silhouette"
     },
     {
       "number": 13,
+      "id": "break-room",
+      "kind": "place",
+      "output": "content/media/places/severance/break-room.jpg",
+      "bytes": 107481,
+      "sha256": "ea090518b1cd3db731becd72c8a94e1bfd26b3d0da193044b7df2332c70e4335",
+      "note": "Photoreal cinematic still"
+    },
+    {
+      "number": 14,
       "id": "cabin",
       "kind": "place",
       "output": "content/media/places/severance/cabin.jpg",
@@ -122,25 +131,25 @@
       "note": "Photoreal cinematic still"
     },
     {
-      "number": 14,
+      "number": 15,
       "id": "corridor",
       "kind": "place",
       "output": "content/media/places/severance/corridor.jpg",
-      "bytes": 65885,
-      "sha256": "f9aa8674e489fcf0dd53ede6fd538a33d66c3c6f2be0a9cb3ace0e61eb4d4588",
-      "note": "Photoreal cinematic still"
-    },
-    {
-      "number": 15,
-      "id": "export-hall",
-      "kind": "place",
-      "output": "content/media/places/severance/export-hall.jpg",
-      "bytes": 171769,
-      "sha256": "6308063ebedf0e82c5c23cc04dae5eef6d3f5e93eb68dd496ff985f978d1ac41",
+      "bytes": 74643,
+      "sha256": "525894e51293b6a65ac1fc1ceb9241d59ff77d8e52415d92d9150142a82cf1d0",
       "note": "Photoreal cinematic still"
     },
     {
       "number": 16,
+      "id": "export-hall",
+      "kind": "place",
+      "output": "content/media/places/severance/export-hall.jpg",
+      "bytes": 147933,
+      "sha256": "98e62d70152927f92d920f71af4e995c9d6934b703cb508fa89c9c5a58397cac",
+      "note": "Photoreal cinematic still"
+    },
+    {
+      "number": 17,
       "id": "fog",
       "kind": "place",
       "output": "content/media/places/severance/fog.jpg",
@@ -149,7 +158,7 @@
       "note": "Photoreal cinematic still"
     },
     {
-      "number": 17,
+      "number": 18,
       "id": "manager-office",
       "kind": "place",
       "output": "content/media/places/severance/manager-office.jpg",
@@ -158,16 +167,16 @@
       "note": "Photoreal cinematic still"
     },
     {
-      "number": 18,
+      "number": 19,
       "id": "mdr-floor",
       "kind": "place",
       "output": "content/media/places/severance/mdr-floor.jpg",
-      "bytes": 91548,
-      "sha256": "56ed65ddd98ec598ea6d72c007e82e057ffb444f0ec9caa718d9199d9bd299fe",
+      "bytes": 111005,
+      "sha256": "456b976e3b2752d8b61742f4a78f5f6aa9c09b330719d3a9b81609b65015e1ce",
       "note": "Photoreal cinematic still"
     },
     {
-      "number": 19,
+      "number": 20,
       "id": "outside-town",
       "kind": "place",
       "output": "content/media/places/severance/outside-town.jpg",
@@ -176,7 +185,34 @@
       "note": "Photoreal cinematic still"
     },
     {
-      "number": 20,
+      "number": 21,
+      "id": "poster",
+      "kind": "place",
+      "output": "content/media/places/severance/poster.jpg",
+      "bytes": 56566,
+      "sha256": "eb9df435e406188362bc936de0a34e261f2dfc75dcaa48e9722a4c555df4b122",
+      "note": "Photoreal cinematic still"
+    },
+    {
+      "number": 22,
+      "id": "season-1",
+      "kind": "place",
+      "output": "content/media/places/severance/season-1.jpg",
+      "bytes": 84286,
+      "sha256": "5d37860a7fb33c8b8f7ac6c56c818dad21b6b46db7f82f0ea5cbf32ed4240002",
+      "note": "Photoreal cinematic still"
+    },
+    {
+      "number": 23,
+      "id": "season-2",
+      "kind": "place",
+      "output": "content/media/places/severance/season-2.jpg",
+      "bytes": 333633,
+      "sha256": "43ddc929532b67ee9eeb7a42b98f2bdcb5d4c6787b6c3f31ec9dc15d6b7294f8",
+      "note": "Photoreal cinematic still"
+    },
+    {
+      "number": 24,
       "id": "woe-hollow",
       "kind": "place",
       "output": "content/media/places/severance/woe-hollow.jpg",
