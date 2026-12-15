@@ -71,7 +71,7 @@ export const severanceWorld: World = {
     {
       id: "helly",
       name: "Хелли Р.",
-      role: "Новичок MDR. Сопротивление правилам этажа делает видимой цену «согласия», о котором снаружи, возможно, договорились иначе.",
+      role: "Новичок MDR — «я» этажа. Сопротивление правилам делает видимой цену «согласия»; во втором сезоне контраст с Хеленой снаружи становится острее.",
       unlockedAt: ep(1, 1),
       portrait: {
         description: "Молодая женщина, рыжеватые волосы, резкий взгляд, белая блузка, фон пустого офиса.",
@@ -164,6 +164,54 @@ export const severanceWorld: World = {
         motif: "mask",
       },
     },
+    {
+      id: "huang",
+      name: "Мисс Хуанг",
+      role: "Новый надзор на этаже во втором сезоне. Детская фигура с взрослыми полномочиями делает правила компании ещё более странными.",
+      unlockedAt: ep(2, 1),
+      portrait: {
+        description: "Девочка-подросток, чёрные волосы с чёлкой, строгий взгляд, тёмный пиджак поверх белой рубашки, холодный коридорный свет.",
+        imageSrc: portrait("huang"),
+        accent: "gold",
+        motif: "spectacles",
+      },
+    },
+    {
+      id: "helena",
+      name: "Хелена Иган",
+      role: "Внешний контур той же внешности, что у Хелли. Во втором сезоне видно, как корпоративная наследница и «я» этажа расходятся в целях.",
+      unlockedAt: ep(2, 1),
+      portrait: {
+        description: "Молодая женщина с рыжими волосами и чёлкой, холодная собранность, тёмный пиджак, мраморный холл компании.",
+        imageSrc: portrait("helena"),
+        accent: "ochre",
+        motif: "crown",
+      },
+    },
+    {
+      id: "gemma",
+      name: "Джемма",
+      role: "Личная загадка Марка, которая во втором сезоне снова выходит на первый план: кто жив, кто доступен и какой ценой.",
+      unlockedAt: ep(2, 3),
+      portrait: {
+        description: "Женщина, мягкие черты, волосы собраны назад, спокойная почти клиническая улыбка, светлый кардиган, стерильный офисный фон.",
+        imageSrc: portrait("gemma"),
+        accent: "mist",
+        motif: "wing",
+      },
+    },
+    {
+      id: "lorne",
+      name: "Лорн",
+      role: "Фигура ритуала вне офисного ковра. В Лощине Горя показывает другой регистр власти компании — через миф, кровь и животных.",
+      unlockedAt: ep(2, 4),
+      portrait: {
+        description: "Женщина средних лет, короткие практичные волосы, суровый спокойный взгляд, тёмная рабочая куртка, снег и хижина на фоне.",
+        imageSrc: portrait("lorne"),
+        accent: "blood",
+        motif: "cloak",
+      },
+    },
   ],
   relations: [
     { from: "mark", to: "helly", relation: "Доверие на этаже растёт через общий риск нарушить «удобные» правила.", unlockedAt: ep(1, 2) },
@@ -172,6 +220,11 @@ export const severanceWorld: World = {
     { from: "harmony", to: "mark", relation: "Забота менеджера неотделима от слежки за границами режимов.", unlockedAt: ep(1, 2) },
     { from: "milchick", to: "helly", relation: "Вежливость Милчика — инструмент удержания на этаже.", unlockedAt: ep(1, 3) },
     { from: "mark", to: "reghabi", relation: "Встреча у процедуры обещает ответ и требует цены.", unlockedAt: ep(1, 6) },
+    { from: "milchick", to: "huang", relation: "Новый надзор на этаже проверяет, кто теперь задаёт тон правилам.", unlockedAt: ep(2, 1) },
+    { from: "drummond", to: "mark", relation: "Давление компании спускается без прежней мягкой маски заботы.", unlockedAt: ep(2, 1) },
+    { from: "helena", to: "helly", relation: "Одна внешность — разные ставки: снаружи и на этаже цели расходятся.", unlockedAt: ep(2, 1) },
+    { from: "mark", to: "gemma", relation: "Вопрос о статусе близкого человека снова ломает границу режимов.", unlockedAt: ep(2, 3) },
+    { from: "lorne", to: "milchick", relation: "Ритуал вне офиса показывает, как далеко заходит язык компании.", unlockedAt: ep(2, 4) },
   ],
   places: [
     {
@@ -253,9 +306,9 @@ export const severanceWorld: World = {
     { id: "t-outside", label: "Следы снаружи", axis: "outside", unlockedAt: ep(1, 4), characterIds: ["mark", "devon"], placeIds: ["mark-house"] },
     { id: "t-music", label: "Бунт и музыка", axis: "office", unlockedAt: ep(1, 7), characterIds: ["dylan", "irving", "helly", "mark"], placeIds: ["mdr-floor"] },
     { id: "t-s1-end", label: "Граница режимов под ударом", axis: "company", unlockedAt: ep(1, 9), characterIds: ["mark", "helly", "harmony"], placeIds: ["corridor"] },
-    { id: "t-s2-open", label: "Новый порядок после финала", axis: "company", unlockedAt: ep(2, 1), characterIds: ["mark", "drummond"], placeIds: ["export-hall"] },
-    { id: "t-hollow", label: "Ритуал вне офиса", axis: "company", unlockedAt: ep(2, 4), characterIds: ["irving", "milchick"], placeIds: ["woe-hollow"] },
-    { id: "t-s2-end", label: "Ставки сезона 2 сходятся", axis: "outside", unlockedAt: ep(2, 10), characterIds: ["mark", "helly"], placeIds: ["mdr-floor"] },
+    { id: "t-s2-open", label: "Новый порядок после финала", axis: "company", unlockedAt: ep(2, 1), characterIds: ["mark", "drummond", "huang", "helena"], placeIds: ["export-hall"] },
+    { id: "t-hollow", label: "Ритуал вне офиса", axis: "company", unlockedAt: ep(2, 4), characterIds: ["irving", "milchick", "lorne"], placeIds: ["woe-hollow"] },
+    { id: "t-s2-end", label: "Ставки сезона 2 сходятся", axis: "outside", unlockedAt: ep(2, 10), characterIds: ["mark", "helly", "helena", "gemma"], placeIds: ["mdr-floor"] },
   ],
   confusionNodes: [
     {
