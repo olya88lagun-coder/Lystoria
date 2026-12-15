@@ -1,4 +1,6 @@
-Обновлено: 15 декабря 2026. **«Разделение» / каст S2** — ветка `cursor/severance-s2-cast-34a1`: Хуанг, Хелена, Джемма, Лорн + портреты; в сезоне 2 также продолжающий каст (`seasons: [1,2]`).
+Обновлено: 15 декабря 2026. **Маршрут сборки сериалов** — канон в [docs/qa/2026-12-15-series-shell-checklist.md](docs/qa/2026-12-15-series-shell-checklist.md): профиль, этапы A–I, `seasons`/каст, прогресс, About/путь/карта, art, приёмка, publish. Следующий сериал вести только по нему.
+Обновлено: 15 декабря 2026. **«Разделение» / продолжающий каст S2** — ветка `cursor/severance-s2-continuing-cast-34a1` (PR #123): `seasons: [1,2]` + `isActiveInSeriesSeason`.
+Обновлено: 15 декабря 2026. **«Разделение» / каст S2** — в main (#122): Хуанг, Хелена, Джемма, Лорн + портреты и unlock.
 Обновлено: 15 декабря 2026. **«Разделение» / эталон визуала B+C** — в main (#121): кнопки/hero/ворота/About/карта + Discuss/дневник/Мир + схема этажа. [B](docs/superpowers/specs/2026-12-15-severance-exemplar-visual-b-design.md), [C](docs/superpowers/specs/2026-12-15-severance-exemplar-visual-c-design.md).
 Обновлено: 15 декабря 2026. **«Разделение» / редактор просмотра** — в main (#120): вкладки Сезон 1/2, карточки статуса.
 Обновлено: 15 декабря 2026. **«Разделение» / сезон без смешения** — в main (`5a1e68c`, #118): герои/места по сезону пути; статус «Сезон N просмотрен».
@@ -6,7 +8,7 @@
 Обновлено: 15 декабря 2026. **«Разделение» / глубина A+B+D в main (#115–#116):** About meta, путь серий, SeriesFloorMap. Каталог `partial` до publish. [Спека глубины](docs/superpowers/specs/2026-12-15-severance-series-depth-design.md).
 Обновлено: 15 декабря 2026. **«Разделение» / `severance`: локально готово (S1+S2).** SeriesShell `longRunning` + quiz после финала сезона; каталог `partial` до publish. [План](docs/superpowers/plans/2026-12-15-severance-serial-world.md), [приёмка](docs/qa/2026-12-15-severance-serial-world.md).
 Обновлено: 15 декабря 2026. **«Чернобыль»: «Мир создан».** Установка на сайте подтверждена (`/api/health` = `3a31ce2…`, PR №106–108); метка `readyWorldIds` + [приёмка](docs/qa/2026-12-15-chernobyl-world-ready.md).
-Обновлено: 15 декабря 2026. **Сериальный шаблон:** контракт `SeriesShellConfig` + общий `SeriesWorkspace`; Чернобыль — reference. Следующий сериал = конфиг + мир + art, без новой оболочки. [Спека](docs/superpowers/specs/2026-12-15-series-workspace-template-design.md), [чеклист](docs/qa/2026-12-15-series-shell-checklist.md).
+Обновлено: 15 декабря 2026. **Сериальный шаблон:** контракт `SeriesShellConfig` + общий `SeriesWorkspace`; Чернобыль — reference. Следующий сериал = конфиг + мир + art, без новой оболочки. [Спека](docs/superpowers/specs/2026-12-15-series-workspace-template-design.md), [маршрут/чеклист](docs/qa/2026-12-15-series-shell-checklist.md).
 Обновлено: 15 декабря 2026. **«Чернобыль»: локально собран сериальный эталон (уровень «Престижа»)** — PR №106 + киноразворот About PR №107. 4 раздела, идея + создание, quiz с E05.
 Обновлено: 15 декабря 2026. «Гарри Поттер и философский камень» (книга): минимальный паритет с эталонами — школьный пакет, mixed quiz и пины `SchoolAtlasMap` на `map.webp` в ветке `cursor/harry-potter-book-exemplar-parity-afd7`.
 Обновлено: 15 декабря 2026. «Медвежий угол»: минимальный паритет с эталонами — школьный пакет, mixed quiz и пины `SchoolAtlasMap` на `town-map.png` в ветке `cursor/beartown-exemplar-parity-afd7`.
@@ -26,7 +28,7 @@
 
 ## Где продолжать сейчас
 
-**15 декабря: «Чернобыль» — «Мир создан»; «Разделение» — эталон B+C в main (#121), каст S2 в работе.** Эталон + шаблон на сайте. Метка Чернобыля — PR №109. «Разделение» #115–#121; каталог `partial`. Занято: `cursor/severance-s2-cast-34a1`. [Спека глубины](docs/superpowers/specs/2026-12-15-severance-series-depth-design.md), [чеклист](docs/qa/2026-12-15-series-shell-checklist.md).
+**15 декабря: «Чернобыль» — «Мир создан»; «Разделение» — эталон B+C + каст S2 в main (#121–#122); продолжающий каст и канон-маршрут сериалов — PR #123.** Метка Чернобыля — PR №109. Каталог `severance` — `partial`. Занято: `cursor/severance-s2-continuing-cast-34a1`. Перед любым новым сериалом читать [маршрут SeriesShell](docs/qa/2026-12-15-series-shell-checklist.md).
 
 **14 декабря: «Гарри Поттер и философский камень», книга.** Первую книжную версию опубликовали отдельно от фильма (PR №94, live SHA `fa8ea2e`). Визуальный проход в ветке `codex/harry-potter-map-portraits` доводит страницу до книжного образца: карта пути сразу видна в разделе «Места», 29 героев с отдельными книжными портретами и шесть сцен глав; герои и иллюстрации по-прежнему открываются по мере чтения. [Отчёт проверки](docs/qa/2026-12-14-harry-potter-book-visual-pass.md), [манифест новых изображений](docs/art/2026-12-14-harry-potter-book-visual-manifest.json).
 

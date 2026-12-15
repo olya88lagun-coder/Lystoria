@@ -101,8 +101,8 @@ type SeriesShellConfig = {
 1. Спека утверждена → план TDD: типы, hелперы quiz/progress, тест «Чернобыль ≡ контракт».
 2. Вынести about/content Чернобыля в `SeriesShellConfig`.
 3. Заменить dedicated workspace на shared (без смены пользовательского UX Чернобыля).
-4. Чеклист в `docs/qa/` или roadmap-абзац: «следующий сериал = заполнить SeriesShellConfig + World + art».
-5. Только потом брать следующий сериал в работу (имя — в чате, не в wishlist roadmap).
+4. Канон-маршрут сборки: [docs/qa/2026-12-15-series-shell-checklist.md](../../qa/2026-12-15-series-shell-checklist.md) (профиль, этапы, `seasons`, UI, art, приёмка).
+5. Только потом брать следующий сериал в работу (имя — в чате, не в wishlist roadmap); вести строго по маршруту.
 
 ## Builder calls (зафиксированы здесь)
 
