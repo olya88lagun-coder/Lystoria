@@ -173,6 +173,7 @@ export const works: Work[] = [
     genre: "Историческая драма",
     coverTone: "from-[#1c2a33] via-[#3d4f5c] to-[#9aa5ad]",
     coverSrc: "/covers/chernobyl.jpg",
+    headerSrc: "/atmospheres/chernobyl.jpg",
     synopsis:
       "Пять серий о ночи взрыва и цене правды. Закрытый мир Листории ведёт по сериям: станция, Припять и власть — без спойлеров вперёд.",
     hasWorld: true,
