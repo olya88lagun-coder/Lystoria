@@ -11,6 +11,7 @@ import {
   seriesEpisodeFromBookmark,
   seriesSeasonCompletedBookmark,
   seriesSeasonCompletedLabel,
+  isActiveInSeriesSeason,
   isSeriesSeasonBoundary,
   seriesShellSections,
 } from "@/lib/series-shell"
@@ -130,6 +131,15 @@ describe("series shell contract", () => {
     ).toBe(false)
     expect(
       isSeriesSeasonBoundary(
+        { kind: "episode", season: 2, episode: 1, label: "S02E01" },
+        2
+      )
+    ).toBe(true)
+    const markUnlock = { kind: "episode" as const, season: 1, episode: 1, label: "S01E01" }
+    expect(isActiveInSeriesSeason(markUnlock, 2)).toBe(false)
+    expect(isActiveInSeriesSeason(markUnlock, 2, [1, 2])).toBe(true)
+    expect(
+      isActiveInSeriesSeason(
         { kind: "episode", season: 2, episode: 1, label: "S02E01" },
         2
       )

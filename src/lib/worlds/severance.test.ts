@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { buildWorldPayload } from "@/lib/world-payload"
-import { getSeriesShell, canOpenSeriesQuiz, seriesEpisodeBookmark } from "@/lib/series-shell"
+import {
+  canOpenSeriesQuiz,
+  getSeriesShell,
+  isActiveInSeriesSeason,
+  seriesEpisodeBookmark,
+} from "@/lib/series-shell"
 import { getUnlockedWorld, getWorld, getWork } from "@/lib/worlds"
 import { catalogEntries } from "@/lib/catalog"
 import { existsSync } from "node:fs"
@@ -44,6 +49,25 @@ describe("severance series world", () => {
     expect(canOpenSeriesQuiz(shell, ep(2, 5))).toBe(false)
     expect(canOpenSeriesQuiz(shell, ep(2, 10))).toBe(true)
     expect(canOpenSeriesQuiz(shell, seriesEpisodeBookmark(shell, 8, 1))).toBe(false)
+  })
+
+  it("keeps continuing S1 cast and places on the season-2 path", () => {
+    const world = getWorld("severance")!
+    const mark = world.characters.find((c) => c.id === "mark")!
+    const huang = world.characters.find((c) => c.id === "huang")!
+    expect(mark.seasons).toEqual([1, 2])
+    expect(isActiveInSeriesSeason(mark.unlockedAt, 2, mark.seasons)).toBe(true)
+    expect(isActiveInSeriesSeason(huang.unlockedAt, 1, huang.seasons)).toBe(false)
+    expect(isActiveInSeriesSeason(huang.unlockedAt, 2, huang.seasons)).toBe(true)
+    const mdr = world.places.find((p) => p.id === "mdr-floor")!
+    expect(isActiveInSeriesSeason(mdr.unlockedAt, 2, mdr.seasons)).toBe(true)
+    const season2Cast = world.characters.filter((c) =>
+      isActiveInSeriesSeason(c.unlockedAt, 2, c.seasons)
+    )
+    expect(season2Cast.map((c) => c.id)).toEqual(
+      expect.arrayContaining(["mark", "helly", "milchick", "huang", "helena", "lorne"])
+    )
+    expect(season2Cast.some((c) => c.id === "huang")).toBe(true)
   })
 
   it("redacts seasonal quizzes onto understandingCheck", () => {

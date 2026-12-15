@@ -187,6 +187,20 @@ export function isSeriesSeasonBoundary(unlockedAt: Bookmark, season: number): bo
   return unlockedAt.kind === "episode" && unlockedAt.season === season
 }
 
+/**
+ * Season-scoped cast/place visibility.
+ * If `seasons` is set, the entry appears in those seasons (continuing cast/locations).
+ * Otherwise it appears only in the unlock season (newcomers / new places).
+ */
+export function isActiveInSeriesSeason(
+  unlockedAt: Bookmark,
+  season: number,
+  seasons?: number[]
+): boolean {
+  if (seasons && seasons.length > 0) return seasons.includes(season)
+  return isSeriesSeasonBoundary(unlockedAt, season)
+}
+
 export function canOpenSeriesQuiz(shell: SeriesShellConfig, bookmark: Bookmark): boolean {
   if (shell.quizGate === "off") return false
   if (bookmark.kind !== "episode") return false

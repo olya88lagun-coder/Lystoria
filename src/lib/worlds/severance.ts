@@ -61,6 +61,7 @@ export const severanceWorld: World = {
       name: "Марк Скаут",
       role: "Сотрудник MDR. Через него зритель входит в разрыв между этажом и жизнью снаружи — горе, работа и вопрос, кому принадлежит опыт.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       portrait: {
         description: "Мужчина средних лет, коротко стриженые волосы, усталые глаза, офисный свитер, холодный свет коридора.",
         imageSrc: portrait("mark"),
@@ -73,6 +74,7 @@ export const severanceWorld: World = {
       name: "Хелли Р.",
       role: "Новичок MDR — «я» этажа. Сопротивление правилам делает видимой цену «согласия»; во втором сезоне контраст с Хеленой снаружи становится острее.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       portrait: {
         description: "Молодая женщина, рыжеватые волосы, резкий взгляд, белая блузка, фон пустого офиса.",
         imageSrc: portrait("helly"),
@@ -85,6 +87,7 @@ export const severanceWorld: World = {
       name: "Дилан Дж.",
       role: "Коллега по MDR. Юмор и азарт маскируют зависимость от поощрений компании и страх потерять крошечные радости этажа.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       portrait: {
         description: "Мужчина крепкого сложения, борода, полуулыбка, рубашка с закатанными рукавами.",
         imageSrc: portrait("dylan"),
@@ -97,6 +100,7 @@ export const severanceWorld: World = {
       name: "Ирвинг Б.",
       role: "Старший по тону в MDR. Дисциплина, живопись и преданность ритуалам компании скрывают трещины в официальной версии этажа.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       portrait: {
         description: "Пожилой мужчина, седые волосы, строгий костюм, спокойный взгляд, коридорный свет.",
         imageSrc: portrait("irving"),
@@ -109,6 +113,7 @@ export const severanceWorld: World = {
       name: "Гармония Кобел",
       role: "Менеджер этажа. Воплощает язык заботы и контроля: правила звучат как защита, пока не становится ясно, кого они защищают.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       portrait: {
         description: "Женщина средних лет, строгая причёска, тёмный наряд, холодная улыбка.",
         imageSrc: portrait("harmony"),
@@ -121,6 +126,7 @@ export const severanceWorld: World = {
       name: "Сет Милчик",
       role: "Представитель порядка на этаже. Вежливость, ритуалы и «праздники» компании показывают власть через тон, а не через крик.",
       unlockedAt: ep(1, 2),
+      seasons: [1, 2],
       portrait: {
         description: "Мужчина, короткие волосы, идеальная улыбка, тёмный костюм, яркий коридорный свет.",
         imageSrc: portrait("milchick"),
@@ -133,6 +139,7 @@ export const severanceWorld: World = {
       name: "Девон",
       role: "Связь Марка со «снаружи». Через неё видна обычная жизнь, которая не подчиняется правилам ковра Lumon.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       portrait: {
         description: "Женщина, мягкие черты, домашний свет, тёплый свитер, зимнее окно.",
         imageSrc: portrait("devon"),
@@ -145,6 +152,7 @@ export const severanceWorld: World = {
       name: "Регаби",
       role: "Фигура у границы процедуры. Появляется как возможность иного знания о разделении — с риском и ценой.",
       unlockedAt: ep(1, 6),
+      seasons: [1, 2],
       portrait: {
         description: "Женщина, коротко стриженные волосы, сосредоточенный взгляд, ночной свет лаборатории.",
         imageSrc: portrait("reghabi"),
@@ -232,6 +240,7 @@ export const severanceWorld: World = {
       name: "Этаж MDR",
       note: "Открытый офис с коврами и столами данных. Здесь «рабочее я» существует целиком — и нигде больше.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       layer: "office",
       imageSrc: placeImage("mdr-floor"),
       map: { x: 22, y: 42 },
@@ -241,6 +250,7 @@ export const severanceWorld: World = {
       name: "Коридоры Lumon",
       note: "Лабиринт одинаковых поворотов. Геометрия важнее вывесок: власть читается в длине пути.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       layer: "office",
       imageSrc: placeImage("corridor"),
       map: { x: 28, y: 28 },
@@ -250,6 +260,7 @@ export const severanceWorld: World = {
       name: "Комната отдыха",
       note: "Место «исправления». Забота компании звучит здесь особенно жёстко.",
       unlockedAt: ep(1, 2),
+      seasons: [1, 2],
       layer: "office",
       imageSrc: placeImage("break-room"),
       map: { x: 36, y: 36 },
@@ -259,6 +270,7 @@ export const severanceWorld: World = {
       name: "Кабинет управления этажом",
       note: "Точка, откуда язык правил спускается вниз. Уют обманчив.",
       unlockedAt: ep(1, 3),
+      seasons: [1, 2],
       layer: "company",
       imageSrc: placeImage("manager-office"),
       map: { x: 68, y: 24 },
@@ -268,6 +280,7 @@ export const severanceWorld: World = {
       name: "Дом Марка",
       note: "Тишина снаружи. Горе и привычки видны без офисного словаря.",
       unlockedAt: ep(1, 1),
+      seasons: [1, 2],
       layer: "outside",
       imageSrc: placeImage("outside-town"),
       map: { x: 34, y: 78 },
@@ -277,6 +290,7 @@ export const severanceWorld: World = {
       name: "Домик у озера",
       note: "Семейное «снаружи», куда компания формально не дотягивается — пока.",
       unlockedAt: ep(1, 8),
+      seasons: [1, 2],
       layer: "outside",
       imageSrc: placeImage("cabin"),
       map: { x: 58, y: 82 },

@@ -126,6 +126,11 @@ export type Character = {
   name: string
   role?: string
   unlockedAt: Bookmark
+  /**
+   * Seasons where this person stays in the season-scoped cast.
+   * Defaults to the unlock season only (newcomers). Continuing cast lists every season they appear in.
+   */
+  seasons?: number[]
   portrait?: CharacterPortrait
 }
 
@@ -144,6 +149,11 @@ export type Place = {
   name: string
   note?: string
   unlockedAt: Bookmark
+  /**
+   * Seasons where this place stays on the season-scoped map.
+   * Defaults to the unlock season only. Recurring locations list every season they appear in.
+   */
+  seasons?: number[]
   /** Which story plane the place belongs to. */
   layer?: PlaceLayer
   /** Position on the atlas map board, percent 0–100. */

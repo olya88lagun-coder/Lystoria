@@ -17,6 +17,7 @@ import {
   canOpenSeriesQuiz,
   getSeriesShell,
   hasSeriesEpisodeProgress,
+  isActiveInSeriesSeason,
   isSeriesSeasonBoundary,
   resolveSeriesSection,
   selectSeriesUnderstandingCheck,
@@ -73,18 +74,30 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const seasonScoped =
     shell.progressProfile === "longRunning" && shell.seasons.length > 1
   const openCharacters = seasonScoped
-    ? openCharactersAll.filter((person) => isSeriesSeasonBoundary(person.unlockedAt, pathSeason))
+    ? openCharactersAll.filter((person) =>
+        isActiveInSeriesSeason(person.unlockedAt, pathSeason, person.seasons)
+      )
     : openCharactersAll
   const openPlaces = seasonScoped
-    ? openPlacesAll.filter((place) => isSeriesSeasonBoundary(place.unlockedAt, pathSeason))
+    ? openPlacesAll.filter((place) =>
+        isActiveInSeriesSeason(place.unlockedAt, pathSeason, place.seasons)
+      )
     : openPlacesAll
   const openTimeline = seasonScoped
     ? openTimelineAll.filter((event) => isSeriesSeasonBoundary(event.unlockedAt, pathSeason))
     : openTimelineAll
+  const openCharacterIds = new Set(openCharacters.map((person) => person.id))
   const openRelations = seasonScoped
-    ? (world?.relations ?? []).filter((relation) =>
-        isSeriesSeasonBoundary(relation.unlockedAt, pathSeason)
-      )
+    ? (world?.relations ?? []).filter((relation) => {
+        if (isSeriesSeasonBoundary(relation.unlockedAt, pathSeason)) return true
+        // Carry earlier-season bonds forward when both people remain on this season's cast.
+        return (
+          relation.unlockedAt.kind === "episode" &&
+          relation.unlockedAt.season < pathSeason &&
+          openCharacterIds.has(relation.from) &&
+          openCharacterIds.has(relation.to)
+        )
+      })
     : world?.relations ?? []
   const bookmarkSeasonLabel =
     bookmark.kind === "episode" && bookmark.season > 0
