@@ -1,0 +1,74 @@
+import { describe, expect, it } from "vitest"
+import {
+  canOpenSeriesQuiz,
+  getSeriesShell,
+  hasSeriesEpisodeProgress,
+  resolveSeriesSection,
+  seriesAxesPhrase,
+  seriesCompletedBookmark,
+  seriesEpisodeBookmark,
+  seriesEpisodeFromBookmark,
+  seriesShellSections,
+} from "@/lib/series-shell"
+
+describe("series shell contract", () => {
+  const shell = getSeriesShell("chernobyl")!
+
+  it("registers Chernobyl as closedMini reference with four sections", () => {
+    expect(shell.progressProfile).toBe("closedMini")
+    expect(shell.quizGate).toBe("endOfSeries")
+    expect(shell.seasons).toEqual([{ season: 1, episodeCount: 5, title: "Мини-сериал" }])
+    expect(seriesShellSections.map((s) => s.id)).toEqual([
+      "about",
+      "world",
+      "discuss",
+      "records",
+    ])
+    expect(shell.about.still?.imageSrc).toMatch(/reactor-roof/)
+    expect(shell.about.makingOf?.facts).toHaveLength(3)
+    expect(shell.worldAxes.map((a) => a.id)).toEqual(["plant", "pripyat", "power"])
+  })
+
+  it("maps Prestige-like tab aliases", () => {
+    expect(resolveSeriesSection("cast")).toBe("world")
+    expect(resolveSeriesSection("quiz")).toBe("discuss")
+    expect(resolveSeriesSection("diary")).toBe("records")
+  })
+
+  it("gates quiz at end of series for closedMini Chernobyl", () => {
+    expect(canOpenSeriesQuiz(shell, seriesEpisodeBookmark(shell, 4))).toBe(false)
+    expect(canOpenSeriesQuiz(shell, seriesEpisodeBookmark(shell, 5))).toBe(true)
+    expect(canOpenSeriesQuiz(shell, seriesCompletedBookmark(shell))).toBe(true)
+    expect(
+      canOpenSeriesQuiz(shell, { kind: "episode", season: 1, episode: 5, label: "any" })
+    ).toBe(true)
+  })
+
+  it("supports longRunning endOfSeason gate without a second registered series", () => {
+    const long = {
+      ...shell,
+      workId: "example-long",
+      progressProfile: "longRunning" as const,
+      quizGate: "endOfSeason" as const,
+      seasons: [
+        { season: 1, episodeCount: 10 },
+        { season: 2, episodeCount: 8 },
+      ],
+    }
+    expect(
+      canOpenSeriesQuiz(long, { kind: "episode", season: 1, episode: 10, label: "S01E10" })
+    ).toBe(true)
+    expect(
+      canOpenSeriesQuiz(long, { kind: "episode", season: 1, episode: 9, label: "S01E09" })
+    ).toBe(false)
+    expect(
+      canOpenSeriesQuiz(long, { kind: "episode", season: 2, episode: 8, label: "S02E08" })
+    ).toBe(true)
+  })
+
+  it("builds episode progress helpers for Chernobyl", () => {
+    expect(hasSeriesEpisodeProgress(shell, seriesEpisodeBookmark(shell, 1))).toBe(true)
+    expect(seriesEpisodeFromBookmark(shell, seriesCompletedBookmark(shell))).toBe(5)
+    expect(seriesAxesPhrase(shell)).toBe("АЭС / Припять / Власть")
+  })
+})
