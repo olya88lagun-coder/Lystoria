@@ -4,12 +4,14 @@ import {
   getSeriesShell,
   hasSeriesEpisodeProgress,
   resolveSeriesSection,
+  selectSeriesUnderstandingCheck,
   seriesAxesPhrase,
   seriesCompletedBookmark,
   seriesEpisodeBookmark,
   seriesEpisodeFromBookmark,
   seriesShellSections,
 } from "@/lib/series-shell"
+import type { UnderstandingQuestion, World } from "@/lib/types"
 
 describe("series shell contract", () => {
   const shell = getSeriesShell("chernobyl")!
@@ -70,5 +72,53 @@ describe("series shell contract", () => {
     expect(hasSeriesEpisodeProgress(shell, seriesEpisodeBookmark(shell, 1))).toBe(true)
     expect(seriesEpisodeFromBookmark(shell, seriesCompletedBookmark(shell))).toBe(5)
     expect(seriesAxesPhrase(shell)).toBe("АЭС / Припять / Власть")
+  })
+
+  it("selects per-season understanding checks without spilling S1 quiz into mid-S2", () => {
+    const q = (id: string): UnderstandingQuestion => ({
+      id,
+      title: id,
+      topicId: "t",
+      kind: "reflection",
+      options: [{ id: "a", text: "a", feedback: "f" }],
+    })
+    const world: Pick<World, "understandingCheck" | "understandingChecks"> = {
+      understandingChecks: [
+        {
+          season: 1,
+          unlockedAt: { kind: "episode", season: 1, episode: 9, label: "S01E09" },
+          questions: [q("s1")],
+        },
+        {
+          season: 2,
+          unlockedAt: { kind: "episode", season: 2, episode: 10, label: "S02E10" },
+          questions: [q("s2")],
+        },
+      ],
+    }
+    expect(
+      selectSeriesUnderstandingCheck(world, {
+        kind: "episode",
+        season: 1,
+        episode: 9,
+        label: "S01E09",
+      })?.questions[0]?.id
+    ).toBe("s1")
+    expect(
+      selectSeriesUnderstandingCheck(world, {
+        kind: "episode",
+        season: 2,
+        episode: 5,
+        label: "S02E05",
+      })
+    ).toBeUndefined()
+    expect(
+      selectSeriesUnderstandingCheck(world, {
+        kind: "episode",
+        season: 2,
+        episode: 10,
+        label: "S02E10",
+      })?.questions[0]?.id
+    ).toBe("s2")
   })
 })

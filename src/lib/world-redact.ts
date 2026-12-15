@@ -5,6 +5,7 @@ import {
   redactChapterGuides,
   redactEpisodeGuides,
 } from "@/lib/guide-redact"
+import { selectSeriesUnderstandingCheck } from "@/lib/series-shell"
 import type { Bookmark, Character, Place, TimelineEvent, World } from "@/lib/types"
 
 /** Locked cast node — silhouette only, no spoiler identity. */
@@ -117,7 +118,9 @@ export function redactWorldForBookmark(
     confusionNodes: world.confusionNodes.filter((node) =>
       isUnlocked(node.unlockedAt, bookmark)
     ),
-    ...(world.understandingCheck && isUnlocked(world.understandingCheck.unlockedAt, bookmark)
-      ? { understandingCheck: world.understandingCheck } : {}),
+    ...((): Pick<World, "understandingCheck"> => {
+      const check = selectSeriesUnderstandingCheck(world, bookmark)
+      return check ? { understandingCheck: check } : {}
+    })(),
   }
 }

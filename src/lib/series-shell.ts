@@ -1,4 +1,5 @@
-import type { Bookmark } from "@/lib/types"
+import { isUnlocked } from "@/lib/bookmark"
+import type { Bookmark, UnderstandingCheck, World } from "@/lib/types"
 import { chernobylAbout, chernobylSources } from "@/lib/chernobyl-content"
 
 /** Fixed four-tab serial shell (Prestige-class), shared by every series. */
@@ -145,6 +146,26 @@ export function canOpenSeriesQuiz(shell: SeriesShellConfig, bookmark: Bookmark):
 
 export function seriesAxesPhrase(shell: SeriesShellConfig, separator = " / "): string {
   return shell.worldAxes.map((axis) => axis.label).join(separator)
+}
+
+/**
+ * Pick the quiz set for the bookmark's season (long-running) or the legacy
+ * single check. Earlier seasons do not spill into a later mid-season payload.
+ */
+export function selectSeriesUnderstandingCheck(
+  world: Pick<World, "understandingCheck" | "understandingChecks">,
+  bookmark: Bookmark
+): UnderstandingCheck | undefined {
+  if (world.understandingChecks?.length) {
+    if (bookmark.kind !== "episode") return undefined
+    const seasonal = world.understandingChecks.find((check) => check.season === bookmark.season)
+    if (!seasonal) return undefined
+    return isUnlocked(seasonal.unlockedAt, bookmark) ? seasonal : undefined
+  }
+  if (world.understandingCheck && isUnlocked(world.understandingCheck.unlockedAt, bookmark)) {
+    return world.understandingCheck
+  }
+  return undefined
 }
 
 const chernobylShell: SeriesShellConfig = {

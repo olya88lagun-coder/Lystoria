@@ -76,7 +76,19 @@ export type World = {
   timeline: TimelineEvent[]
   confusionNodes: ConfusionNode[]
   /** Delivered only after the editorial reading boundary; never import book answers into public UI modules. */
-  understandingCheck?: { unlockedAt: Bookmark; questions: UnderstandingQuestion[] }
+  understandingCheck?: UnderstandingCheck
+  /**
+   * Per-season checks for long-running series. Prefer these over `understandingCheck`
+   * when present; redact exposes only the matching unlocked season as `understandingCheck`.
+   */
+  understandingChecks?: UnderstandingCheck[]
+}
+
+/** Single quiz gate — optional `season` for long-running series shells. */
+export type UnderstandingCheck = {
+  season?: number
+  unlockedAt: Bookmark
+  questions: UnderstandingQuestion[]
 }
 
 export type UnderstandingQuestionBase = {
