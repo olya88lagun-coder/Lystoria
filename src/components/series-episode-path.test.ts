@@ -26,4 +26,21 @@ describe("Severance episode path data", () => {
     expect(redacted.find((g) => g.episode === 9 && g.season === 1)?.hint).toBe("")
     expect(redacted.find((g) => g.episode === 9 && g.season === 1)?.label).toMatch(/S01E09/)
   })
+
+  it("places Severance map pins in distinct zones without stacking", () => {
+    const places = getWorld("severance")!.places
+    const points = places
+      .filter((place) => place.map)
+      .map((place) => [place.id, place.map!.x, place.map!.y] as const)
+    expect(points.length).toBeGreaterThanOrEqual(6)
+    for (const [id, x, y] of points) {
+      expect(x, id).toBeGreaterThan(5)
+      expect(x, id).toBeLessThan(95)
+      expect(y, id).toBeGreaterThan(10)
+      expect(y, id).toBeLessThan(92)
+    }
+    const mdr = places.find((p) => p.id === "mdr-floor")!.map!
+    const exportHall = places.find((p) => p.id === "export-hall")!.map!
+    expect(Math.hypot(mdr.x - exportHall.x, mdr.y - exportHall.y)).toBeGreaterThan(20)
+  })
 })

@@ -26,6 +26,9 @@ type Props = {
   placeholder: string
   noBookmarkHint: string
   showNoWorldBanner: boolean
+  /** Put provider/status notice under the title instead of above it. */
+  statusAfterTitle?: boolean
+  className?: string
 }
 
 function bookmarkReady(bookmark: Bookmark): boolean {
@@ -48,6 +51,8 @@ export function WorkAiChat({
   placeholder,
   noBookmarkHint,
   showNoWorldBanner,
+  statusAfterTitle = false,
+  className,
   discussionTarget,
   discussionKey,
 }: Props) {
@@ -157,22 +162,21 @@ export function WorkAiChat({
     )
   }
 
-  return (
-    <EchoPanel className="space-y-4">
+  const statusNotice = (
+    <>
       {showNoWorldBanner && (
-        <p className="rounded-2xl border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
+        <p className="work-ai-status rounded-2xl border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
           У этого произведения нет курируемого мира Листории. Ответы опираются
           на общие знания и вашу закладку — возможны спойлеры вперёд.
         </p>
       )}
-
       {mode === "yandex" ? (
-        <p className="rounded-2xl border border-[#d4a05a]/25 bg-[#d4a05a]/10 px-4 py-3 text-xs leading-5 text-[#f0d7a8]">
+        <p className="work-ai-status rounded-2xl border border-[#d4a05a]/25 bg-[#d4a05a]/10 px-4 py-3 text-xs leading-5 text-[#f0d7a8]">
           Сейчас Yandex AI: текст сообщений и краткая история уходят в Yandex
           Cloud, чтобы получить ответ.
         </p>
       ) : (
-        <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
+        <p className="work-ai-status rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
           {fallbackReason === "guest_prepared"
             ? "Сейчас доступны подготовленные разборы до вашей главы. Выберите вопрос или уточните героя и сцену."
             : fallbackReason === "provider_refused"
@@ -186,6 +190,12 @@ export function WorkAiChat({
             : "Если подключён Yandex AI — сообщения уйдут в Yandex Cloud. Иначе Листория ответит локально по открытому слою мира."}
         </p>
       )}
+    </>
+  )
+
+  return (
+    <EchoPanel className={["space-y-4", className].filter(Boolean).join(" ")}>
+      {!statusAfterTitle ? statusNotice : null}
 
       <EchoSectionTitle
         title={title}
@@ -197,6 +207,8 @@ export function WorkAiChat({
           </span>
         }
       />
+
+      {statusAfterTitle ? statusNotice : null}
 
       <div className="space-y-2">
         <p className="work-ai-prompts-label text-[11px] uppercase tracking-[0.16em] text-[#d7cbb6]/55">
@@ -261,7 +273,7 @@ export function WorkAiChat({
         />
         <div className="flex justify-end">
           <Button
-            className="rounded-full bg-[#d4a05a] px-5 text-[#10241c] hover:bg-[#e0b36f]"
+            className="work-ai-send rounded-full bg-[#d4a05a] px-5 text-[#10241c] hover:bg-[#e0b36f]"
             disabled={pending || !message.trim()}
             onClick={() => send(message)}
           >

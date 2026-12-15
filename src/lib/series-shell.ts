@@ -288,7 +288,7 @@ const severanceShell: SeriesShellConfig = {
   ],
   skinClass: "severance-series",
   heroFallbackSrc: "/atmospheres/severance.jpg",
-  floorPlanSrc: "/places/severance/floor-plan.svg",
+  floorPlanSrc: "/places/severance/floor-plan.jpg",
   about: {
     eyebrow: severanceAbout.eyebrow,
     title: severanceAbout.title,
