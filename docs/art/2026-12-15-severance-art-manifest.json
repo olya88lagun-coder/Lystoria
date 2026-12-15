@@ -1,0 +1,188 @@
+{
+  "workId": "severance",
+  "date": "2026-12-15",
+  "status": "placeholder-pack",
+  "policy": "No actor likeness; placeholders until painted art. Paths match severanceWorld.",
+  "assets": [
+    {
+      "number": 1,
+      "id": "atmosphere",
+      "kind": "atmosphere",
+      "output": "content/media/atmospheres/severance.jpg",
+      "bytes": 8774,
+      "sha256": "97715446a66b89868bf244f4884a4b434ac40d01ce262f7d621c846462a2f5b2",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 2,
+      "id": "silhouette",
+      "kind": "silhouette",
+      "output": "content/media/portraits/severance/silhouette.jpg",
+      "bytes": 4949,
+      "sha256": "4e117392fa6d831a3be4ccbbbce909b48b481df40500f3651b528779e9000b6c",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 3,
+      "id": "devon",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/devon.jpg",
+      "bytes": 4948,
+      "sha256": "53153c1ff93f0a914632d6754c1620c53d3ea3f2fc34410e63de2f94d7d2b305",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 4,
+      "id": "drummond",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/drummond.jpg",
+      "bytes": 4948,
+      "sha256": "b80a3952d0eb74d5950db68d4f49d8edbece72a644f9e05b93506f42ddb33fd1",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 5,
+      "id": "dylan",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/dylan.jpg",
+      "bytes": 4949,
+      "sha256": "194e652191855a25f4fdf4de45ae0ff34f3a870cd5f5ff4f8321c7de9d616ee5",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 6,
+      "id": "harmony",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/harmony.jpg",
+      "bytes": 4949,
+      "sha256": "54e74bf3f7bd408c0a956b15d6ff48baeebabac663e268478aaad4a45639e49d",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 7,
+      "id": "helly",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/helly.jpg",
+      "bytes": 4948,
+      "sha256": "712ed7c20bffdf767e287c62c13fa87a945439a5202d25713db76a199242629d",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 8,
+      "id": "irving",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/irving.jpg",
+      "bytes": 4949,
+      "sha256": "0758650493e12377745753aa259006bc48ab83f98db335157a583bfa9efdd13a",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 9,
+      "id": "mark",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/mark.jpg",
+      "bytes": 4949,
+      "sha256": "978b9f0e0b9a6c285edd81caf021caea9f8814f4a3f4a0bac79c24dde185affc",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 10,
+      "id": "milchick",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/milchick.jpg",
+      "bytes": 4948,
+      "sha256": "0fa9e3695f4e1577fad74f193fbbe72b8ef4fa68c341510c88cb5ec23f1b4f3e",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 11,
+      "id": "reghabi",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/reghabi.jpg",
+      "bytes": 4948,
+      "sha256": "58cd42f204d46a3566217586b3cd0a7bcd17cfe551d8742ea6fe5fb5ceeabd5d",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 12,
+      "id": "break-room",
+      "kind": "place",
+      "output": "content/media/places/severance/break-room.jpg",
+      "bytes": 7747,
+      "sha256": "5e9f546ce780324a8372eb4fd1350cecc6d96c4a765b4f76d4c0b8eecf14ccc7",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 13,
+      "id": "cabin",
+      "kind": "place",
+      "output": "content/media/places/severance/cabin.jpg",
+      "bytes": 7747,
+      "sha256": "f90a060accf4a2f3e3559a47e501530c4fea85aa27946f4471dbc0319a3b9806",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 14,
+      "id": "corridor",
+      "kind": "place",
+      "output": "content/media/places/severance/corridor.jpg",
+      "bytes": 7747,
+      "sha256": "cd31e42a33f2a2a6553781df7a0753723dcddfe0c80fab8b16659a7636e1068e",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 15,
+      "id": "export-hall",
+      "kind": "place",
+      "output": "content/media/places/severance/export-hall.jpg",
+      "bytes": 7747,
+      "sha256": "e3310f5b24da921b2ed99f4cd36dc0b207e69e384a8244bce9ed8600ded84bd6",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 16,
+      "id": "fog",
+      "kind": "place",
+      "output": "content/media/places/severance/fog.jpg",
+      "bytes": 5848,
+      "sha256": "f386238ca5216bee48c3f7df6a3e300911ae2fd60f63cc62bfec918383c25080",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 17,
+      "id": "manager-office",
+      "kind": "place",
+      "output": "content/media/places/severance/manager-office.jpg",
+      "bytes": 7748,
+      "sha256": "eebbdf9911a7613a81c5869f2e62f0832968634521a8a9bc1e943f4f7fd990ac",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 18,
+      "id": "mdr-floor",
+      "kind": "place",
+      "output": "content/media/places/severance/mdr-floor.jpg",
+      "bytes": 7747,
+      "sha256": "52bf48c3ad994c762925925957f22407eb715f5e08cfab6829d5dab8d5259e94",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 19,
+      "id": "outside-town",
+      "kind": "place",
+      "output": "content/media/places/severance/outside-town.jpg",
+      "bytes": 7747,
+      "sha256": "a72c46a7bfddb433445df0a063e6c34183a88dc3c68825561c533953c163e0db",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    },
+    {
+      "number": 20,
+      "id": "woe-hollow",
+      "kind": "place",
+      "output": "content/media/places/severance/woe-hollow.jpg",
+      "bytes": 7747,
+      "sha256": "91ccc69109e90598ac8783fb21ecf5b63ee6e31250e2bdcceb89672564e714db",
+      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+    }
+  ]
+}
