@@ -97,6 +97,21 @@ describe("series shell contract", () => {
     if (s2.kind === "episode") expect(s2.episode).toBe(10)
   })
 
+  it("registers Severance as longRunning endOfSeason shell", () => {
+    const severance = getSeriesShell("severance")!
+    expect(severance.progressProfile).toBe("longRunning")
+    expect(severance.quizGate).toBe("endOfSeason")
+    expect(severance.seasons.map((s) => [s.season, s.episodeCount])).toEqual([
+      [1, 9],
+      [2, 10],
+    ])
+    expect(severance.skinClass).toBe("severance-series")
+    expect(severance.worldAxes.map((a) => a.id)).toEqual(["office", "outside", "company"])
+    expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 9, 1))).toBe(true)
+    expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 5, 2))).toBe(false)
+    expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 10, 2))).toBe(true)
+  })
+
   it("selects per-season understanding checks without spilling S1 quiz into mid-S2", () => {
     const q = (id: string): UnderstandingQuestion => ({
       id,
