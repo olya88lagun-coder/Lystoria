@@ -8,9 +8,9 @@ import path from "node:path"
 describe("SeriesFloorMap data", () => {
   it("ships a floor-plan board for Severance and pins only named unlocked places", () => {
     const shell = getSeriesShell("severance")!
-    expect(shell.floorPlanSrc).toBe("/places/severance/floor-plan.svg")
+    expect(shell.floorPlanSrc).toBe("/places/severance/floor-plan.jpg")
     expect(
-      existsSync(path.join(process.cwd(), "content/media/places/severance/floor-plan.svg"))
+      existsSync(path.join(process.cwd(), "content/media/places/severance/floor-plan.jpg"))
     ).toBe(true)
 
     const early = redactWorldForBookmark(getWorld("severance")!, {

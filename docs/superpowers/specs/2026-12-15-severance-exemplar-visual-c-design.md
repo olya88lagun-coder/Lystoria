@@ -27,7 +27,7 @@
 
 | Актив | Действие |
 |---|---|
-| `floor-plan.svg` | Перерисовать зоны без overlap, чистая иерархия |
+| `floor-plan.jpg` | Художественная изометрическая схема (не wireframe SVG) |
 | Place stills при «дешёвом» AI-шуме | 1–3 ключевых кадра (corridor / mdr / atmosphere) |
 | Portraits | CSS/тон; без fake likeness |
 
