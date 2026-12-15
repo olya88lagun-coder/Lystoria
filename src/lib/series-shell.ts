@@ -166,6 +166,27 @@ export function hasSeriesEpisodeProgress(shell: SeriesShellConfig, bookmark: Boo
   return seriesEpisodeFromBookmark(shell, bookmark) >= 1
 }
 
+/** Status line / option for finishing one season of a long-running series. */
+export function seriesSeasonCompletedLabel(
+  shell: SeriesShellConfig,
+  season: number
+): string {
+  if (shell.progressProfile === "closedMini") {
+    return shell.copy.completedStatusLabel
+  }
+  const spec = shell.seasons.find((item) => item.season === season)
+  const title = spec?.title?.trim()
+  if (title && !/^сезон\s+\d+/i.test(title)) {
+    return `${title}: просмотрен`
+  }
+  return `Сезон ${season} просмотрен`
+}
+
+/** True when an unlock boundary belongs to a season (episode bookmarks only). */
+export function isSeriesSeasonBoundary(unlockedAt: Bookmark, season: number): boolean {
+  return unlockedAt.kind === "episode" && unlockedAt.season === season
+}
+
 export function canOpenSeriesQuiz(shell: SeriesShellConfig, bookmark: Bookmark): boolean {
   if (shell.quizGate === "off") return false
   if (bookmark.kind !== "episode") return false

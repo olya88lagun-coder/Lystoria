@@ -10,6 +10,8 @@ import {
   seriesEpisodeBookmark,
   seriesEpisodeFromBookmark,
   seriesSeasonCompletedBookmark,
+  seriesSeasonCompletedLabel,
+  isSeriesSeasonBoundary,
   seriesShellSections,
 } from "@/lib/series-shell"
 import type { UnderstandingQuestion, World } from "@/lib/types"
@@ -118,6 +120,20 @@ describe("series shell contract", () => {
     expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 9, 1))).toBe(true)
     expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 5, 2))).toBe(false)
     expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 10, 2))).toBe(true)
+    expect(seriesSeasonCompletedLabel(severance, 1)).toBe("Сезон 1 просмотрен")
+    expect(seriesSeasonCompletedLabel(severance, 2)).toBe("Сезон 2 просмотрен")
+    expect(
+      isSeriesSeasonBoundary(
+        { kind: "episode", season: 2, episode: 1, label: "S02E01" },
+        1
+      )
+    ).toBe(false)
+    expect(
+      isSeriesSeasonBoundary(
+        { kind: "episode", season: 2, episode: 1, label: "S02E01" },
+        2
+      )
+    ).toBe(true)
   })
 
   it("selects per-season understanding checks without spilling S1 quiz into mid-S2", () => {
