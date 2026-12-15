@@ -20,10 +20,10 @@ it('round trips readiness and combines it with search, format and other filters'
   expect(catalogQuery(filters)).toContain('ready=1')
   expect(filterCatalog(catalogEntries(),{...filters,kind:'film'}).map(e=>e.workId)).toEqual(['harry-potter-film'])
   expect(parseCatalogFilters({ready:'false'}).readyWorld).toBeUndefined()
-  expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'})).toHaveLength(0)
+  expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'}).map(e=>e.workId)).toEqual(['chernobyl'])
 })
 it('renders explicit readiness independently from access',()=>{
-  for(const [id,label] of [['beartown','Мир создан'],['pride-and-prejudice','Мир создан'],['inception','Мир создан'],['the-prestige','Мир создан'],['nineteen-eighty-four','Мир создан'],['friends','Мир частично готов'],['arrival','Мир создан']]) {
+  for(const [id,label] of [['beartown','Мир создан'],['pride-and-prejudice','Мир создан'],['inception','Мир создан'],['the-prestige','Мир создан'],['nineteen-eighty-four','Мир создан'],['friends','Мир частично готов'],['chernobyl','Мир создан'],['arrival','Мир создан']]) {
     const entry=catalogEntries().find(e=>e.workId===id)!
     const html=renderToStaticMarkup(<CatalogCard entry={entry} access="Доступ проверяется" onShelf={false} shelfReady onAdd={()=>{}} />)
     expect(html).toContain(label)
