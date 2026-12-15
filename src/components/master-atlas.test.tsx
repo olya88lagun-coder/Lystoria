@@ -35,7 +35,8 @@ it("shows chapter-labelled events and buttons to known places later in the book"
 
 it("shows the Harry Potter route map even before the first chapter is read", () => {
   const html = render(0, "harry-potter-book")
+  expect(html).toContain("school-atlas-map")
   expect(html).toContain("/places/harry-potter-book/map.webp")
-  expect(html).toContain("Маршрут из обычного мира в Хогвартс")
+  expect(html).toContain("От Тисовой улицы к Хогвартсу")
   expect(html).toContain("История ещё впереди")
 })
