@@ -110,6 +110,18 @@ export const severanceAbout = {
       alt: "Тихий внешний городской пейзаж у снега",
     },
   ],
+  credits: {
+    years: "2022–2025",
+    creator: "Дэн Эриксон",
+    cast: [
+      { actor: "Адам Скотт", role: "Марк Скаут" },
+      { actor: "Бритт Лауэр", role: "Хелли Р." },
+      { actor: "Джон Туртурро", role: "Ирвинг Б." },
+      { actor: "Зак Черри", role: "Дилан Дж." },
+      { actor: "Патрисия Аркетт", role: "Гармония Кобел" },
+      { actor: "Трамелл Тиллман", role: "Сет Милчик" },
+    ],
+  },
 } as const
 
 export const severanceSources = [

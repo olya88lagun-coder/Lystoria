@@ -29,6 +29,7 @@ import {
 import type { Bookmark, Work } from "@/lib/types"
 import { IllustratedPlaceCard } from "./illustrated-place-card"
 import { IllustratedCharacterCard } from "./illustrated-character-card"
+import { SeriesEpisodePath } from "./series-episode-path"
 
 type Mode = "companion" | "explain" | "quiz"
 
@@ -60,6 +61,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const [aboutSeason, setAboutSeason] = useState(
     about.seasons?.[0]?.season ?? shell.seasons[0]?.season ?? 1
   )
+  const [pathSeason, setPathSeason] = useState(
+    shell.seasons[0]?.season ?? 1
+  )
+  const [pathEpisode, setPathEpisode] = useState<number | null>(null)
   const [mode, setMode] = useState<Mode>(
     initialTab === "quiz" ? "quiz" : ["analysis", "confusion"].includes(initialTab ?? "") ? "explain" : "companion"
   )
@@ -484,6 +489,63 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     <p className="film-eyebrow">{about.eyebrow}</p>
                     <h2>{about.title}</h2>
                     <p>{about.lead}</p>
+                    {about.seasons && about.seasons.length > 0 && (
+                      <div className="series-season-chapters">
+                        <div className="master-subnav" aria-label="Сезоны сериала">
+                          {about.seasons.map((chapter) => {
+                            const year = shell.seasons.find((s) => s.season === chapter.season)?.year
+                            return (
+                              <button
+                                key={chapter.season}
+                                type="button"
+                                aria-pressed={aboutSeason === chapter.season}
+                                onClick={() => {
+                                  setAboutSeason(chapter.season)
+                                  setPathSeason(chapter.season)
+                                }}
+                              >
+                                {chapter.title}
+                                {year ? ` · ${year}` : ""}
+                              </button>
+                            )
+                          })}
+                        </div>
+                        {seasonChapter && (
+                          <article className="series-season-chapter">
+                            <h3>{seasonChapter.title}</h3>
+                            <p>{seasonChapter.lead}</p>
+                            <div className="series-season-gallery">
+                              {seasonChapter.images.map((frame) => (
+                                <figure key={frame.imageSrc}>
+                                  <img
+                                    src={mediaUrl(frame.imageSrc)}
+                                    alt={frame.alt}
+                                    width={1400}
+                                    height={900}
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                  {frame.caption && <figcaption>{frame.caption}</figcaption>}
+                                </figure>
+                              ))}
+                            </div>
+                            <h4 className="series-episode-path-heading">Серии сезона</h4>
+                            <SeriesEpisodePath
+                              seasons={shell.seasons}
+                              guides={guides}
+                              bookmark={bookmark}
+                              selectedSeason={aboutSeason}
+                              onSelectSeason={(season) => {
+                                setAboutSeason(season)
+                                setPathSeason(season)
+                              }}
+                              variant="compact"
+                              hideSeasonNav
+                            />
+                          </article>
+                        )}
+                      </div>
+                    )}
                     {about.idea && (
                       <blockquote className="chernobyl-idea">
                         <strong>{about.idea.title}</strong>
@@ -525,49 +587,43 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         </ol>
                       </div>
                     )}
-                    {about.seasons && about.seasons.length > 0 && (
-                      <div className="series-season-chapters">
-                        <div className="master-subnav" aria-label="Сезоны сериала">
-                          {about.seasons.map((chapter) => (
-                            <button
-                              key={chapter.season}
-                              type="button"
-                              aria-pressed={aboutSeason === chapter.season}
-                              onClick={() => setAboutSeason(chapter.season)}
-                            >
-                              {chapter.title}
-                            </button>
-                          ))}
-                        </div>
-                        {seasonChapter && (
-                          <article className="series-season-chapter">
-                            <h3>{seasonChapter.title}</h3>
-                            <p>{seasonChapter.lead}</p>
-                            <div className="series-season-gallery">
-                              {seasonChapter.images.map((frame) => (
-                                <figure key={frame.imageSrc}>
-                                  <img
-                                    src={mediaUrl(frame.imageSrc)}
-                                    alt={frame.alt}
-                                    width={1400}
-                                    height={900}
-                                    loading="lazy"
-                                    decoding="async"
-                                  />
-                                  {frame.caption && <figcaption>{frame.caption}</figcaption>}
-                                </figure>
-                              ))}
-                            </div>
-                          </article>
-                        )}
-                      </div>
-                    )}
                   </div>
                   <aside className="master-aside">
+                    {about.credits && (
+                      <div className="series-credits">
+                        <h3>О сериале</h3>
+                        <dl>
+                          <div>
+                            <dt>Годы</dt>
+                            <dd>{about.credits.years}</dd>
+                          </div>
+                          <div>
+                            <dt>Создатель</dt>
+                            <dd>{about.credits.creator}</dd>
+                          </div>
+                          <div>
+                            <dt>В ролях</dt>
+                            <dd>
+                              <ul className="series-credits-cast">
+                                {about.credits.cast.map((person) => (
+                                  <li key={`${person.actor}-${person.role}`}>
+                                    <span className="series-credits-actor">{person.actor}</span>
+                                    <span className="series-credits-role">{person.role}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </dd>
+                          </div>
+                        </dl>
+                      </div>
+                    )}
                     <h3>{open ? "Можно глубже по вашей серии" : "Сначала — ваша закладка"}</h3>
                     <p>{open ? shell.copy.worldAsideOpen : shell.copy.worldAsideClosed}</p>
-                    <button className="master-primary" onClick={() => (open ? navigate("world") : editProgress())}>
-                      {open ? "Открыть мир сериала" : "Указать мой просмотр"}
+                    <button
+                      className="master-primary"
+                      onClick={() => (open ? navigate("world") : editProgress())}
+                    >
+                      {open ? "Мир · серии и герои" : "Указать мой просмотр"}
                     </button>
                     <button className="master-text-button" onClick={() => navigate("records")}>
                       Записать впечатление
@@ -605,6 +661,22 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 boundary
               ) : (
                 <>
+                  <section className="series-world-path" aria-label="Путь по сезону">
+                    <h2>Путь по сезону</h2>
+                    <SeriesEpisodePath
+                      seasons={shell.seasons}
+                      guides={guides}
+                      bookmark={bookmark}
+                      selectedSeason={pathSeason}
+                      onSelectSeason={setPathSeason}
+                      selectedEpisode={pathEpisode}
+                      onSelectEpisode={(season, episode) => {
+                        setPathSeason(season)
+                        setPathEpisode(episode)
+                      }}
+                      variant="full"
+                    />
+                  </section>
                   <div className="master-subnav" aria-label="Материалы сериала">
                     <button
                       aria-pressed={worldView === "cast"}

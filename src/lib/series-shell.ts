@@ -24,6 +24,12 @@ export type SeriesSeasonChapter = {
   images: readonly { imageSrc: string; alt: string; caption?: string }[]
 }
 
+export type SeriesCredits = {
+  years: string
+  creator: string
+  cast: readonly { actor: string; role: string }[]
+}
+
 export type SeriesAboutModule = {
   eyebrow: string
   title: string
@@ -39,6 +45,8 @@ export type SeriesAboutModule = {
   atmosphere?: readonly { imageSrc: string; alt: string }[]
   /** Per-season About chapters (long-running series). */
   seasons?: readonly SeriesSeasonChapter[]
+  /** Right-rail facts: years, creator, cast. */
+  credits?: SeriesCredits
   /** Decorative episode chips under About (optional). */
   episodeChips?: readonly string[]
   sources?: readonly { label: string; url: string }[]
@@ -48,6 +56,8 @@ export type SeriesSeasonSpec = {
   season: number
   episodeCount: number
   title?: string
+  /** Calendar year of the season premiere (UI path / tabs). */
+  year?: number
 }
 
 export type SeriesWorldAxis = { id: string; label: string }
@@ -245,8 +255,8 @@ const severanceShell: SeriesShellConfig = {
   progressProfile: "longRunning",
   quizGate: "endOfSeason",
   seasons: [
-    { season: 1, episodeCount: 9, title: "Сезон 1" },
-    { season: 2, episodeCount: 10, title: "Сезон 2" },
+    { season: 1, episodeCount: 9, title: "Сезон 1", year: 2022 },
+    { season: 2, episodeCount: 10, title: "Сезон 2", year: 2025 },
   ],
   worldAxes: [
     { id: "office", label: "Этаж" },
@@ -269,6 +279,7 @@ const severanceShell: SeriesShellConfig = {
     still: severanceAbout.still,
     atmosphere: severanceAbout.atmosphere,
     seasons: severanceAbout.seasons,
+    credits: severanceAbout.credits,
     sources: severanceSources,
   },
   copy: {
