@@ -6,6 +6,7 @@ import {
   resolveChernobylSeriesSection,
 } from "@/lib/chernobyl-workspace"
 import { catalogEntries } from "@/lib/catalog"
+import { buildWorldPayload } from "@/lib/world-payload"
 import { getWorld } from "@/lib/worlds"
 
 describe("Chernobyl serial exemplar shell", () => {
@@ -37,5 +38,20 @@ describe("Chernobyl serial exemplar shell", () => {
     expect(canOpenChernobylQuiz({ kind: "episode", season: 1, episode: 4, label: "S01E04" })).toBe(
       false
     )
+  })
+
+  it("keeps E1 payload without named finale cast or trial events", () => {
+    const early = buildWorldPayload(
+      "chernobyl",
+      { kind: "episode", season: 1, episode: 1, label: "S01E01" },
+      { chernobyl: { access: "owned", source: "personal-beta" } }
+    )
+    const named = early.world?.characters.filter((person) => person.name).map((person) => person.id)
+    expect(named).toEqual(expect.arrayContaining(["dyatlov", "lyudmilla", "vasily"]))
+    expect(named).not.toContain("gorbachev")
+    expect(early.world?.timeline.filter((event) => event.label).map((event) => event.id)).not.toContain(
+      "trial"
+    )
+    expect(early.world?.understandingCheck).toBeUndefined()
   })
 })

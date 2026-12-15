@@ -39,7 +39,11 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
   const quizOpen = storeReady && canOpenChernobylQuiz(bookmark)
   const depth = canAccessDepth(work.id)
   const world = ready && depth && hasProgress ? payload?.world : null
-  const open = Boolean(world && payload?.unlocked.characters.length)
+  /** Redacted locked nodes keep empty names — show only unlocked story content. */
+  const openCharacters = world?.characters.filter((person) => person.name) ?? []
+  const openPlaces = world?.places.filter((place) => place.name) ?? []
+  const openTimeline = world?.timeline.filter((event) => event.label) ?? []
+  const open = Boolean(world && openCharacters.length)
   const guides = payload?.episodeGuides?.length
     ? payload.episodeGuides
     : payload?.world?.episodeGuides ?? []
@@ -66,7 +70,7 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
   const panel = useRef<HTMLElement>(null)
   const topic = world?.confusionNodes.find((node) => node.id === topicId) ?? world?.confusionNodes[0]
   const subject = target && world ? resolveDiscussionTarget(world, bookmark, target) : null
-  const selectedEvent = world?.timeline.find((event) => event.id === eventId) ?? world?.timeline[0]
+  const selectedEvent = openTimeline.find((event) => event.id === eventId) ?? openTimeline[0]
   const layerLabels = world?.layerLabels ?? { plant: "АЭС", pripyat: "Припять", power: "Власть" }
 
   useEffect(() => {
@@ -120,41 +124,55 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
     })
   }
 
-  function editProgress() {
-    setDraft(quizOpen ? "finished" : episodeNow > 0 ? "watching" : "new")
+  function editProgress(preferredDraft?: "new" | "watching" | "finished") {
+    setDraft(
+      preferredDraft ?? (quizOpen ? "finished" : episodeNow > 0 ? "watching" : "new")
+    )
     setDraftEpisode(Math.max(1, episodeNow || 1))
     setSaveError("")
     setEditing(true)
     requestAnimationFrame(() => statusSelect.current?.focus())
   }
 
+  async function persistBookmark(
+    next: Bookmark,
+    status: "finished" | "want" | "in_progress"
+  ) {
+    if (saving || !storeReady) return false
+    setSaving(true)
+    setSaveError("")
+    try {
+      const synced = await syncBookmarkToServer(work.id, next)
+      if (!synced.ok) {
+        setSaveError(synced.error)
+        return false
+      }
+      patchProgress(work.id, { bookmark: synced.bookmark, status })
+      setEditing(false)
+      setNotice("Просмотр сохранён.")
+      progressButton.current?.focus()
+      return true
+    } finally {
+      setSaving(false)
+    }
+  }
+
   async function saveProgress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (saving || !storeReady) return
     const bookmarkToSave: Bookmark =
       draft === "finished"
         ? chernobylCompletedBookmark()
         : draft === "new"
           ? { kind: "episode", season: 1, episode: 0, label: "Ещё не смотрел(а)" }
           : chernobylEpisodeBookmark(draftEpisode)
-    setSaving(true)
-    setSaveError("")
-    try {
-      const synced = await syncBookmarkToServer(work.id, bookmarkToSave)
-      if (!synced.ok) {
-        setSaveError(synced.error)
-        return
-      }
-      patchProgress(work.id, {
-        bookmark: synced.bookmark,
-        status: draft === "finished" ? "finished" : draft === "new" ? "want" : "in_progress",
-      })
-      setEditing(false)
-      setNotice("Просмотр сохранён.")
-      progressButton.current?.focus()
-    } finally {
-      setSaving(false)
-    }
+    await persistBookmark(
+      bookmarkToSave,
+      draft === "finished" ? "finished" : draft === "new" ? "want" : "in_progress"
+    )
+  }
+
+  async function markMiniSeriesFinished() {
+    await persistBookmark(chernobylCompletedBookmark(), "finished")
   }
 
   const boundary =
@@ -439,7 +457,7 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
                         Открыто до {formatBookmark(bookmark)}. Нажмите на связь, чтобы обсудить участника.
                       </p>
                       <div className="film-cast-grid">
-                        {world.characters.map((person) => (
+                        {openCharacters.map((person) => (
                           <IllustratedCharacterCard
                             key={person.id}
                             name={person.name}
@@ -454,8 +472,8 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
                         {world.relations.map((relation, index) => (
                           <li key={index}>
                             <strong>
-                              {world.characters.find((person) => person.id === relation.from)?.name} и{" "}
-                              {world.characters.find((person) => person.id === relation.to)?.name}
+                              {openCharacters.find((person) => person.id === relation.from)?.name} и{" "}
+                              {openCharacters.find((person) => person.id === relation.to)?.name}
                             </strong>
                             <p>{relation.relation}</p>
                             <button
@@ -472,7 +490,7 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
                     <>
                       <h2>Места по слоям катастрофы</h2>
                       <div className="prestige-place-grid">
-                        {world.places.map((place) => (
+                        {openPlaces.map((place) => (
                           <IllustratedPlaceCard
                             key={place.id}
                             name={place.name}
@@ -492,7 +510,7 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
                           <section key={axis}>
                             <h3>{layerLabels[axis] ?? axis}</h3>
                             <ol>
-                              {world.timeline
+                              {openTimeline
                                 .filter((event) => event.axis === axis)
                                 .map((event) => (
                                   <li key={event.id}>
@@ -519,7 +537,7 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
                                 className="master-text-button"
                                 onClick={() => discuss({ kind: "character", id })}
                               >
-                                Обсудить: {world.characters.find((person) => person.id === id)?.name}
+                                Обсудить: {openCharacters.find((person) => person.id === id)?.name}
                               </button>
                             ))}
                           </div>
@@ -530,7 +548,7 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
                                 className="master-text-button"
                                 onClick={() => discuss({ kind: "place", id })}
                               >
-                                Место: {world.places.find((place) => place.id === id)?.name}
+                                Место: {openPlaces.find((place) => place.id === id)?.name}
                               </button>
                             ))}
                           </div>
@@ -592,12 +610,10 @@ export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; ini
                         </p>
                         <button
                           className="master-primary"
-                          onClick={() => {
-                            setDraft("finished")
-                            editProgress()
-                          }}
+                          disabled={saving || !storeReady}
+                          onClick={() => void markMiniSeriesFinished()}
                         >
-                          Отметить просмотр финала
+                          {saving ? "Сохраняем…" : "Отметить просмотр финала"}
                         </button>
                       </div>
                     ))}
