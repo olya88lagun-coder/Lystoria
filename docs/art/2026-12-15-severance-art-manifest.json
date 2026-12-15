@@ -219,6 +219,42 @@
       "bytes": 172219,
       "sha256": "1e61159fe9d98bc2c2fb36f8dfa31a0081506c9ff452587b8ba20cd7df705211",
       "note": "Photoreal cinematic still"
+    },
+    {
+      "number": 25,
+      "id": "huang",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/huang.jpg",
+      "bytes": 50398,
+      "sha256": "9c2caa119d13e87decfc2389d7a27c94821720c98113008f5b3d58a8f06120cc",
+      "note": "S2 photoreal cast likeness"
+    },
+    {
+      "number": 26,
+      "id": "helena",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/helena.jpg",
+      "bytes": 60165,
+      "sha256": "8cb60a9f0eff2e1f294dbec9ef99267a8779dfff18ddd701b2a4125edf37f1b0",
+      "note": "S2 photoreal cast likeness (outie)"
+    },
+    {
+      "number": 27,
+      "id": "gemma",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/gemma.jpg",
+      "bytes": 74920,
+      "sha256": "1ced7132449f2f530191636ea9d04b7c4f4779752ba376d16d2044aff8da1148",
+      "note": "S2 photoreal cast likeness"
+    },
+    {
+      "number": 28,
+      "id": "lorne",
+      "kind": "portrait",
+      "output": "content/media/portraits/severance/lorne.jpg",
+      "bytes": 70872,
+      "sha256": "321f785bf5782ab859c4f48a6b4825dae994382738434ae4816334092cb6c3e6",
+      "note": "S2 photoreal cast likeness"
     }
   ]
 }
