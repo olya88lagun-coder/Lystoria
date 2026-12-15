@@ -665,11 +665,192 @@ button.series-episode-path-button:hover {
   font-size: 0.8rem;
   color: #5a6a66;
 }
+
+.series-floor-map {
+  margin: 0 0 1.75rem;
+  display: grid;
+  gap: 0.85rem;
+}
+.series-floor-map-intro h3 {
+  margin: 0 0 0.4rem;
+  font: 500 clamp(1.35rem, 3vw, 1.85rem) / 1.2 var(--font-display), Georgia, serif;
+  color: #1f3d3a;
+}
+.series-floor-map-intro p {
+  margin: 0;
+  max-width: 58ch;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #334542;
+}
+.series-floor-map-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.series-floor-map-toolbar button {
+  min-height: 40px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #7a9a9288;
+  border-radius: 999px;
+  background: rgba(248, 252, 250, 0.78);
+  color: #1f3d3a;
+  font: 600 0.78rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+.series-floor-map-toolbar button[aria-pressed="true"] {
+  color: #eef7f4;
+  background: #2f5f55;
+  border-color: #2f5f55;
+}
+.series-floor-map-scroll {
+  overflow-x: auto;
+  border: 1px solid #7a9a9288;
+  border-radius: 12px;
+  background: #10201c;
+}
+.series-floor-map-board {
+  position: relative;
+  min-width: 640px;
+  aspect-ratio: 14 / 9;
+  background: #0f2422;
+}
+.series-floor-map-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.series-floor-map-pin {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  color: #eef7f4;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  z-index: 2;
+  animation: series-floor-pin-in 0.45s ease-out both;
+}
+.series-floor-map-pin > span {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid #e7f2ef;
+  background: #2f5f55;
+  box-shadow: 0 2px 10px rgba(8, 28, 28, 0.35);
+  font: 600 0.75rem/1 system-ui, sans-serif;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.series-floor-map-pin:hover > span,
+.series-floor-map-pin:focus-visible > span {
+  transform: scale(1.08);
+  background: #3f7a6e;
+}
+.series-floor-map-pin[aria-pressed="true"] > span {
+  background: #c4a574;
+  border-color: #fff8e9;
+  color: #1a2418;
+  box-shadow: 0 0 0 6px rgba(196, 165, 116, 0.28);
+}
+.series-floor-map-pin::after {
+  content: attr(data-label);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 2px);
+  width: max-content;
+  max-width: 14rem;
+  padding: 0.35rem 0.55rem;
+  color: #eef7f4;
+  background: rgba(16, 40, 38, 0.92);
+  border: 1px solid #7a9a9288;
+  border-radius: 6px;
+  font: 600 0.7rem/1.35 system-ui, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.series-floor-map-pin:is(:hover, :focus-visible, [aria-pressed="true"])::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.series-floor-map-key {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.series-floor-map-key button {
+  width: 100%;
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  min-height: 56px;
+  text-align: left;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid #7a9a9288;
+  border-radius: 10px;
+  background: rgba(248, 252, 250, 0.78);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.series-floor-map-key button > span:first-child {
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #4f7a70;
+  font: 600 0.68rem/1 system-ui, sans-serif;
+  color: #1f3d3a;
+}
+.series-floor-map-key button small {
+  display: block;
+  margin-top: 0.2rem;
+  font: 400 0.68rem/1.4 system-ui, sans-serif;
+  color: #5a6a66;
+}
+.series-floor-map-key button[aria-pressed="true"] {
+  border-color: #2f5f55;
+  background: rgba(210, 228, 222, 0.55);
+}
+.series-place-card.is-selected {
+  outline: 2px solid #2f5f55;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+@keyframes series-floor-pin-in {
+  from { opacity: 0; transform: translate(-50%, -40%); }
+  to { opacity: 1; transform: translate(-50%, -50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .series-floor-map-pin,
+  .series-floor-map-pin > span,
+  .series-floor-map-pin::after {
+    animation: none;
+    transition: none;
+  }
+}
 @media (max-width: 900px) {
   .series-season-gallery {
     grid-template-columns: 1fr;
   }
   .series-episode-path--full .series-episode-path-list {
+    grid-template-columns: 1fr;
+  }
+  .series-floor-map-key {
     grid-template-columns: 1fr;
   }
 }

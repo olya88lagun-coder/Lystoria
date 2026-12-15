@@ -81,6 +81,8 @@ export type SeriesShellConfig = {
   /** CSS hook on <article>, e.g. chernobyl-series */
   skinClass: string
   heroFallbackSrc?: string
+  /** Optional set-plan board for SeriesFloorMap (`/places/{id}/floor-plan…`). */
+  floorPlanSrc?: string
   /** Copy for progress / gates */
   copy: {
     boundaryNote: string
@@ -265,6 +267,7 @@ const severanceShell: SeriesShellConfig = {
   ],
   skinClass: "severance-series",
   heroFallbackSrc: "/atmospheres/severance.jpg",
+  floorPlanSrc: "/places/severance/floor-plan.svg",
   about: {
     eyebrow: severanceAbout.eyebrow,
     title: severanceAbout.title,
