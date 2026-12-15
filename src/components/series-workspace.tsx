@@ -375,11 +375,17 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     disabled={saving}
                     onChange={(event) => setDraftEpisode(Number(event.target.value))}
                   >
-                    {Array.from({ length: maxEpisode }, (_, index) => index + 1).map((episode) => (
-                      <option key={episode} value={episode}>
-                        {seriesEpisodeBookmark(shell, episode, draftSeason).label}
-                      </option>
-                    ))}
+                    {Array.from({ length: maxEpisode }, (_, index) => index + 1).map((episode) => {
+                      const guide = guides.find(
+                        (item) => item.season === draftSeason && item.episode === episode
+                      )
+                      const fallback = seriesEpisodeBookmark(shell, episode, draftSeason).label
+                      return (
+                        <option key={episode} value={episode}>
+                          {guide?.label ?? fallback}
+                        </option>
+                      )
+                    })}
                   </select>
                 </label>
               </>
@@ -398,7 +404,6 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             >
               Отмена
             </button>
-            <p>{shell.copy.boundaryNote}</p>
           </form>
         )}
         {saveError && (
@@ -556,13 +561,6 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           </article>
                         )}
                       </div>
-                    )}
-                    {about.episodeChips && about.episodeChips.length > 0 && (
-                      <ul className="chernobyl-episodes" aria-label="Серии">
-                        {about.episodeChips.map((label) => (
-                          <li key={label}>{label}</li>
-                        ))}
-                      </ul>
                     )}
                   </div>
                   <aside className="master-aside">
