@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { companionPrompts } from "@/lib/work-prompts"
-import { getUnlockedWorld, getWork, getWorld } from "@/lib/worlds"
+import { getClassicEducation, getUnlockedWorld, getWork, getWorld } from "@/lib/worlds"
+import { readingEdition } from "@/lib/reading-editions"
+import { buildWorldPayload } from "@/lib/world-payload"
 
+const id = "beartown"
 const ch = (index: number) =>
   ({ kind: "chapter" as const, index, label: `Глава ${index}` })
+const payload = (index: number) =>
+  buildWorldPayload(id, ch(index), { [id]: { access: "owned", source: "test" } })
 
 describe("Beartown closed world", () => {
   it("marks Медвежий угол as a dense book closed world", () => {
@@ -68,5 +73,29 @@ describe("Beartown closed world", () => {
     expect(world.characters.find((c) => c.id === "ana")?.name).toBe("Ана")
     expect(world.places.every((p) => p.imageSrc)).toBe(true)
     expect(world.places.find((p) => p.id === "rink")?.imageSrc).toBeTruthy()
+  })
+
+  it("opens mixed understanding and school education only at the finale", () => {
+    expect(readingEdition(id).quizMode).toBe("mixed")
+    expect(payload(23).world?.understandingCheck).toBeUndefined()
+    expect(payload(24).world?.understandingCheck?.questions).toHaveLength(6)
+    const questions = payload(24).world!.understandingCheck!.questions
+    expect(questions.filter((q) => q.kind === "observation")).toHaveLength(4)
+    expect(questions.filter((q) => q.kind === "reflection")).toHaveLength(2)
+    for (const q of questions) {
+      expect(payload(24).unlocked.confusionNodes.some((n) => n.id === q.topicId)).toBe(true)
+    }
+    const edu = getClassicEducation(id)!
+    expect(edu.glossary.length).toBeGreaterThanOrEqual(12)
+    expect(edu.quiz?.questions).toHaveLength(8)
+    expect(payload(24).education?.quiz?.questions).toHaveLength(8)
+    expect(payload(1).education?.quiz).toBeNull()
+    const byId = Object.fromEntries(getWorld(id)!.places.map((p) => [p.id, p.map]))
+    expect(byId.rink).toEqual({ x: 38, y: 22 })
+    expect(byId["bear-bar"]).toEqual({ x: 45, y: 48 })
+    expect(byId["club-office"]).toEqual({ x: 74, y: 44 })
+    expect(byId["main-street"]).toEqual({ x: 26, y: 68 })
+    expect(byId["andersson-house"]).toEqual({ x: 66, y: 76 })
+    expect(byId["forest-road"]).toEqual({ x: 82, y: 28 })
   })
 })
