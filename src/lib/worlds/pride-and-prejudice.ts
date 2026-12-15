@@ -1,4 +1,6 @@
+import "server-only"
 import type { Bookmark, World } from "@/lib/types"
+import { prideAndPrejudiceQuiz } from "./pride-and-prejudice-quiz"
 
 const ch = (index: number): Bookmark => ({ kind: "chapter", index, label: `Глава ${index}` })
 const portrait = (id: string) => `/portraits/pride-and-prejudice/${id}.png`
@@ -8,6 +10,7 @@ const placeImage = (id: string) => `/places/pride-and-prejudice/${id}.webp`
 export const prideAndPrejudiceWorld: World = {
   workId: "pride-and-prejudice",
   atmosphere: { imageSrc: "/places/pride-and-prejudice/header.png", tint: "#34483a", glow: "rgba(202, 170, 110, .14)" },
+  understandingCheck: { unlockedAt: ch(61), questions: prideAndPrejudiceQuiz },
   layerLabels: { hertfordshire: "Хартфордшир", kent: "Кент", derbyshire: "Дербишир" },
   chapterGuides: Array.from({ length: 61 }, (_, i) => {
     const index = i + 1
@@ -45,12 +48,12 @@ export const prideAndPrejudiceWorld: World = {
     { from: "elizabeth", to: "darcy", relation: "взаимные суждения меняются", unlockedAt: ch(43) },
   ],
   places: [
-    { id: "longbourn", name: "Лонгборн", note: "Дом Беннетов: здесь частные решения становятся семейным делом.", layer: "hertfordshire", map: { x: 19, y: 25 }, imageSrc: placeImage("longbourn"), unlockedAt: ch(1) },
-    { id: "meryton", name: "Меритон", note: "Соседские новости, знакомства и танцы.", layer: "hertfordshire", map: { x: 16, y: 52 }, imageSrc: placeImage("meryton"), unlockedAt: ch(3) },
-    { id: "netherfield", name: "Незерфилд", note: "Новый дом Бингли и место светских встреч.", layer: "hertfordshire", map: { x: 51, y: 24 }, imageSrc: placeImage("netherfield"), unlockedAt: ch(3) },
-    { id: "hunsford", name: "Хансфорд", note: "Скромный дом в тени Розингса; разговоры требуют пересмотра.", layer: "kent", map: { x: 60, y: 47 }, imageSrc: placeImage("hunsford"), unlockedAt: ch(27) },
-    { id: "rosings", name: "Розингс", note: "Усадьба леди Кэтрин, где статус постоянно напоминает о себе.", layer: "kent", map: { x: 85, y: 23 }, imageSrc: placeImage("rosings"), unlockedAt: ch(29) },
-    { id: "pemberley", name: "Пемберли", note: "Поместье Дарси в Дербишире: архитектура и люди меняют взгляд гостьи.", layer: "derbyshire", map: { x: 72, y: 72 }, imageSrc: placeImage("pemberley"), unlockedAt: ch(43) },
+    { id: "longbourn", name: "Лонгборн", note: "Дом Беннетов: здесь частные решения становятся семейным делом.", layer: "hertfordshire", map: { x: 14, y: 18 }, imageSrc: placeImage("longbourn"), unlockedAt: ch(1) },
+    { id: "meryton", name: "Меритон", note: "Соседские новости, знакомства и танцы.", layer: "hertfordshire", map: { x: 16, y: 48 }, imageSrc: placeImage("meryton"), unlockedAt: ch(3) },
+    { id: "netherfield", name: "Незерфилд", note: "Новый дом Бингли и место светских встреч.", layer: "hertfordshire", map: { x: 52, y: 19 }, imageSrc: placeImage("netherfield"), unlockedAt: ch(3) },
+    { id: "hunsford", name: "Хансфорд", note: "Скромный дом в тени Розингса; разговоры требуют пересмотра.", layer: "kent", map: { x: 61, y: 40 }, imageSrc: placeImage("hunsford"), unlockedAt: ch(27) },
+    { id: "rosings", name: "Розингс", note: "Усадьба леди Кэтрин, где статус постоянно напоминает о себе.", layer: "kent", map: { x: 86, y: 19 }, imageSrc: placeImage("rosings"), unlockedAt: ch(29) },
+    { id: "pemberley", name: "Пемберли", note: "Поместье Дарси в Дербишире: архитектура и люди меняют взгляд гостьи.", layer: "derbyshire", map: { x: 69, y: 62 }, imageSrc: placeImage("pemberley"), unlockedAt: ch(43) },
   ],
   timeline: [
     { id: "new-neighbour", label: "Новость о Незерфилде", axis: "hertfordshire", placeIds: ["longbourn"], characterIds: ["mrs-bennet", "mr-bennet"], unlockedAt: ch(1) },
@@ -62,10 +65,11 @@ export const prideAndPrejudiceWorld: World = {
     { id: "open-talk", label: "Прогулка и открытый разговор", axis: "hertfordshire", unlockedAt: ch(59) },
   ],
   confusionNodes: [
-    { id: "inheritance", title: "Почему наследство Лонгборна тревожит семью?", summary: "Условия наследования ограничивают будущее дочерей. Это объясняет давление вокруг брака, но не определяет чувства каждой из них.", unlockedAt: ch(1) },
-    { id: "first-impression", title: "Что Элизабет знает о Дарси после бала?", summary: "Отделите его слова и поступки от реакции гостей и собственной обиды Элизабет.", unlockedAt: ch(3) },
-    { id: "charlotte", title: "Почему Шарлотта выбирает иначе?", summary: "Для Шарлотты устойчивое положение значит больше, чем романтическое ожидание. Сравните её обстоятельства с обстоятельствами Элизабет.", unlockedAt: ch(22) },
-    { id: "letter-reading", title: "Что меняет письмо Дарси?", summary: "Письмо предлагает его версию событий. Элизабет перечитывает её вместе с прежними свидетельствами, а не просто принимает на веру.", unlockedAt: ch(36) },
-    { id: "pemberley-perspective", title: "Почему Пемберли важно для нового взгляда?", summary: "Дом, слуги и привычная жизнь хозяина дают Элизабет сведения вне бала и прежних слухов.", unlockedAt: ch(43) },
+    { id: "inheritance", title: "Почему наследство Лонгборна тревожит семью?", summary: "Условия наследования ограничивают будущее дочерей. Это объясняет давление вокруг брака, но не определяет чувства каждой из них.", discussionQuestion: "Где в первой главе тревога о будущем звучит громче шутки?", unlockedAt: ch(1) },
+    { id: "first-impression", title: "Что Элизабет знает о Дарси после бала?", summary: "Отделите его слова и поступки от реакции гостей и собственной обиды Элизабет.", discussionQuestion: "Какая деталь бала для вас факт, а какая — уже толкование?", unlockedAt: ch(3) },
+    { id: "charlotte", title: "Почему Шарлотта выбирает иначе?", summary: "Для Шарлотты устойчивое положение значит больше, чем романтическое ожидание. Сравните её обстоятельства с обстоятельствами Элизабет.", discussionQuestion: "Чей довод о браке вам ближе — Шарлотты или Элизабет — и почему?", unlockedAt: ch(22) },
+    { id: "letter-reading", title: "Что меняет письмо Дарси?", summary: "Письмо предлагает его версию событий. Элизабет перечитывает её вместе с прежними свидетельствами, а не просто принимает на веру.", discussionQuestion: "Какой прежний «факт» вам труднее всего пересмотреть вместе с ней?", unlockedAt: ch(36) },
+    { id: "pemberley-perspective", title: "Почему Пемберли важно для нового взгляда?", summary: "Дом, слуги и привычная жизнь хозяина дают Элизабет сведения вне бала и прежних слухов.", discussionQuestion: "Что убеждает сильнее — вид дома или слова людей о хозяине?", unlockedAt: ch(43) },
+    { id: "open-judgment", title: "Что значит преодолеть предубеждение к финалу?", summary: "Поздние разговоры показывают взаимный пересмотр ошибок. Можно читать финал как победу чувства, как победу самокритики или как умение говорить открыто — текст держит эти линии рядом.", discussionQuestion: "Какая перемена для вас главная — в фактах, в самооценке или в тоне разговора?", unlockedAt: ch(59) },
   ],
 }
