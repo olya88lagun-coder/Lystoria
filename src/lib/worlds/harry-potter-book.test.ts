@@ -2,8 +2,9 @@ import { existsSync } from "node:fs"
 import { expect, it } from "vitest"
 import { guestFreeGrants } from "@/lib/guest-access"
 import { normalizeBookmarkForWork } from "@/lib/progress-server"
+import { readingEdition } from "@/lib/reading-editions"
 import { buildWorldPayload } from "@/lib/world-payload"
-import { harryPotterBookWorld } from "./harry-potter-book"
+import { getClassicEducation, getWorld } from "@/lib/worlds"
 
 const id = "harry-potter-book"
 const chapter = (index: number) => ({ kind: "chapter" as const, index, label: `Глава ${index}` })
@@ -31,16 +32,42 @@ it("sends only the street preview before reading and gates the rest on the serve
 })
 
 it("ships the book illustrations at their referenced media paths", () => {
-  expect(harryPotterBookWorld.characters).toHaveLength(29)
-  expect(harryPotterBookWorld.characters.every(character => Boolean(character.portrait?.imageSrc))).toBe(true)
+  const world = getWorld(id)!
+  expect(world.characters).toHaveLength(29)
+  expect(world.characters.every(character => Boolean(character.portrait?.imageSrc))).toBe(true)
   const paths = [
     "/places/harry-potter-book/map.webp",
-    harryPotterBookWorld.atmosphere?.imageSrc,
-    ...harryPotterBookWorld.places.map(place => place.imageSrc),
-    ...harryPotterBookWorld.characters.map(character => character.portrait?.imageSrc),
-    ...harryPotterBookWorld.chapterIllustrations!.map(art => `/places/${id}/${art.src}`),
+    world.atmosphere?.imageSrc,
+    ...world.places.map(place => place.imageSrc),
+    ...world.characters.map(character => character.portrait?.imageSrc),
+    ...world.chapterIllustrations!.map(art => `/places/${id}/${art.src}`),
   ]
   for (const path of paths) {
     if (path) expect(existsSync(`content/media${path}`), path).toBe(true)
   }
+})
+
+it("opens mixed understanding and school education only at the finale", () => {
+  expect(readingEdition(id).quizMode).toBe("mixed")
+  expect(payload(16).world?.understandingCheck).toBeUndefined()
+  expect(payload(17).world?.understandingCheck?.questions).toHaveLength(6)
+  const questions = payload(17).world!.understandingCheck!.questions
+  expect(questions.filter(q => q.kind === "observation")).toHaveLength(4)
+  expect(questions.filter(q => q.kind === "reflection")).toHaveLength(2)
+  for (const q of questions) {
+    expect(payload(17).unlocked.confusionNodes.some(n => n.id === q.topicId)).toBe(true)
+  }
+  const edu = getClassicEducation(id)!
+  expect(edu.glossary.length).toBeGreaterThanOrEqual(12)
+  expect(edu.quiz?.questions).toHaveLength(8)
+  expect(edu.study?.parallels.length).toBeGreaterThanOrEqual(1)
+  expect(payload(17).education?.quiz?.questions).toHaveLength(8)
+  expect(payload(1).education?.quiz).toBeNull()
+  const byId = Object.fromEntries(getWorld(id)!.places.map(p => [p.id, p.map]))
+  expect(byId["privet-drive"]).toEqual({ x: 14, y: 82 })
+  expect(byId["diagon-alley"]).toEqual({ x: 68, y: 52 })
+  expect(byId.platform).toEqual({ x: 48, y: 72 })
+  expect(byId.hogwarts).toEqual({ x: 78, y: 22 })
+  expect(byId["great-hall"]).toEqual({ x: 86, y: 32 })
+  expect(byId.forest).toEqual({ x: 90, y: 48 })
 })
