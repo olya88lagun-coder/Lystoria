@@ -47,7 +47,7 @@ export function BookCover({
           <div
             className={
               illustrated
-                ? "absolute inset-0 bg-black/5 pointer-events-none"
+                ? "absolute inset-0 bg-gradient-to-b from-black/60 via-black/20 to-transparent pointer-events-none"
                 : "absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/25 pointer-events-none"
             }
           />
@@ -80,8 +80,8 @@ export function BookCover({
         {author ? (
           <p
             className={cn(
-              "uppercase tracking-[0.22em] text-white/80 drop-shadow-[0_1px_8px_rgba(0,0,0,0.75)]",
-              compact ? "text-[9px] tracking-[0.16em]" : "text-[11px]"
+              "uppercase tracking-[0.22em] text-[#fff6e4] drop-shadow-[0_1px_10px_rgba(0,0,0,0.9)]",
+              compact ? "text-[9px] tracking-[0.16em] font-semibold" : "text-[11px] font-semibold"
             )}
           >
             {author}
@@ -91,7 +91,7 @@ export function BookCover({
         )}
         <h3
           className={cn(
-            "font-[family-name:var(--font-display)] leading-tight drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)]",
+            "font-[family-name:var(--font-display)] font-bold leading-[1.15] text-[#fff8ea] drop-shadow-[0_2px_14px_rgba(0,0,0,0.95)]",
             compact ? "text-base sm:text-lg" : "text-2xl"
           )}
         >

@@ -88,9 +88,9 @@ describe("severance series world", () => {
     expect(s2.world?.understandingCheck?.questions[0]?.id.startsWith("s2-")).toBe(true)
   })
 
-  it("keeps catalog partial until publish and lists series materials", () => {
+  it("marks catalog world ready and lists series materials", () => {
     const entry = catalogEntries().find((item) => item.workId === "severance")
-    expect(entry?.worldReadiness).toBe("partial")
+    expect(entry?.worldReadiness).toBe("ready")
     expect(entry?.materials).toEqual(
       expect.arrayContaining(["Идея и создание", "Проверка понимания", "Этаж · снаружи · компания"])
     )

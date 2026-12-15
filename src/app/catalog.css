@@ -36,7 +36,8 @@
 .catalog-card-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 1.2rem; }
 .catalog-card-meta { font-size: .65rem; line-height: 1.6; color: #c5b798; }
 .catalog-card-cover h3 { font-size: 1rem; line-height: 1.15; }
-.catalog-card-copy h3 { font: 600 1.9rem/1.08 var(--font-display), Georgia, serif; margin: .6rem 0 .4rem; overflow-wrap: anywhere; }
+.catalog-card-copy h3 { font: 700 1.95rem/1.18 var(--font-display), Georgia, serif; margin: .6rem 0 .4rem; color: #fff6e4; letter-spacing: .01em; overflow-wrap: anywhere; text-wrap: balance; }
+.catalog-card-copy h3 a { color: inherit; }
 .catalog-card-copy h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em; }
 .catalog-card-author { font-size: .75rem; line-height: 1.6; color: #e0b780; }
 .catalog-card-blurb { font-size: .8rem; line-height: 1.8; margin-top: .75rem; }
