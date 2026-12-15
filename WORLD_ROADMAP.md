@@ -1,4 +1,5 @@
-Обновлено: 15 декабря 2026. **«Разделение» / глубина A+D в main (#115):** About meta, сезоны выше, путь серий. **B · SeriesFloorMap** — PR [#116](https://github.com/olya88lagun-coder/Lystoria/pull/116) / ветка `cursor/severance-floor-map-34a1`. Каталог `partial` до publish. [Спека глубины](docs/superpowers/specs/2026-12-15-severance-series-depth-design.md).
+Обновлено: 15 декабря 2026. **«Разделение» / lightbox портретов и мест** — ветка `cursor/severance-lightbox-34a1` (`ZoomableImage` на карточках героев/мест SeriesShell и film workspaces).
+Обновлено: 15 декабря 2026. **«Разделение» / глубина A+B+D в main (#115–#116):** About meta, путь серий, SeriesFloorMap. Каталог `partial` до publish. [Спека глубины](docs/superpowers/specs/2026-12-15-severance-series-depth-design.md).
 Обновлено: 15 декабря 2026. **«Разделение» / `severance`: локально готово (S1+S2).** SeriesShell `longRunning` + quiz после финала сезона; каталог `partial` до publish. [План](docs/superpowers/plans/2026-12-15-severance-serial-world.md), [приёмка](docs/qa/2026-12-15-severance-serial-world.md).
 Обновлено: 15 декабря 2026. **«Чернобыль»: «Мир создан».** Установка на сайте подтверждена (`/api/health` = `3a31ce2…`, PR №106–108); метка `readyWorldIds` + [приёмка](docs/qa/2026-12-15-chernobyl-world-ready.md).
 Обновлено: 15 декабря 2026. **Сериальный шаблон:** контракт `SeriesShellConfig` + общий `SeriesWorkspace`; Чернобыль — reference. Следующий сериал = конфиг + мир + art, без новой оболочки. [Спека](docs/superpowers/specs/2026-12-15-series-workspace-template-design.md), [чеклист](docs/qa/2026-12-15-series-shell-checklist.md).
@@ -21,7 +22,7 @@
 
 ## Где продолжать сейчас
 
-**15 декабря: «Чернобыль» — «Мир создан»; «Разделение» — глубина (About/путь в main, схема мира в #116).** Эталон + шаблон на сайте. Метка Чернобыля — PR №109. «Разделение» S1+S2 на SeriesShell; каталог `partial` до publish. Занято: `cursor/severance-floor-map-34a1`. [Спека глубины](docs/superpowers/specs/2026-12-15-severance-series-depth-design.md), [чеклист](docs/qa/2026-12-15-series-shell-checklist.md).
+**15 декабря: «Чернобыль» — «Мир создан»; «Разделение» — глубина в main, lightbox в работе.** Эталон + шаблон на сайте. Метка Чернобыля — PR №109. «Разделение» S1+S2 + About/путь/схема (#115–#116); каталог `partial`. Занято: `cursor/severance-lightbox-34a1`. [Спека глубины](docs/superpowers/specs/2026-12-15-severance-series-depth-design.md), [чеклист](docs/qa/2026-12-15-series-shell-checklist.md).
 
 **14 декабря: «Гарри Поттер и философский камень», книга.** Первую книжную версию опубликовали отдельно от фильма (PR №94, live SHA `fa8ea2e`). Визуальный проход в ветке `codex/harry-potter-map-portraits` доводит страницу до книжного образца: карта пути сразу видна в разделе «Места», 29 героев с отдельными книжными портретами и шесть сцен глав; герои и иллюстрации по-прежнему открываются по мере чтения. [Отчёт проверки](docs/qa/2026-12-14-harry-potter-book-visual-pass.md), [манифест новых изображений](docs/art/2026-12-14-harry-potter-book-visual-manifest.json).
 

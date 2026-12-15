@@ -1,8 +1,9 @@
 "use client"
 
 import { mediaUrl } from "@/lib/media-url"
+import { ZoomableImage } from "./zoomable-image"
 
-/** Whole illustrated place card opens discussion — shared by film worlds. */
+/** Illustrated place card: enlarge still, discuss separately. */
 export function IllustratedPlaceCard({
   name,
   note,
@@ -14,15 +15,25 @@ export function IllustratedPlaceCard({
   imageSrc?: string
   onDiscuss: () => void
 }) {
+  const src = mediaUrl(imageSrc)
   return (
-    <button type="button" className="prestige-place-card" onClick={onDiscuss} aria-label={`Место: ${name}`}>
-      {imageSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="film-level-art" src={mediaUrl(imageSrc)} width={1200} height={900} loading="lazy" alt="" />
+    <article className="prestige-place-card">
+      {src ? (
+        <ZoomableImage
+          src={src}
+          alt={name}
+          caption={name}
+          width={1200}
+          height={900}
+          imgClassName="film-level-art"
+          className="film-card-zoom"
+        />
       ) : null}
       <h3>{name}</h3>
       {note ? <p>{note}</p> : null}
-      <span className="prestige-place-card-action">Обсудить место</span>
-    </button>
+      <button type="button" className="prestige-place-card-action" onClick={onDiscuss}>
+        Обсудить место
+      </button>
+    </article>
   )
 }
