@@ -9,7 +9,7 @@
 - Мир: 19 `episodeGuides`, герои/связи/места/timeline/разборы, `understandingChecks` для S1 и S2 (по 6 вопросов).
 - Redact + `SeriesWorkspace`: сезонный quiz; mid-S2 не открывает quiz; S01E09 → S1, S02E10 → S2.
 - Каталог: `hasWorld`, materials, blurb; статус `partial` (не в `readyWorldIds`, не в free personal beta).
-- Art: JPEG-заглушки + [манифест](../art/2026-12-15-severance-art-manifest.json); без likeness актёров.
+- Art: киношный фотореализм (места + портреты с likeness актёров) + [манифест](../art/2026-12-15-severance-art-manifest.json).
 
 ## Локальные проверки
 
@@ -20,7 +20,7 @@
 ## Ещё не сделано / границы
 
 - Браузерный проход `/work/severance` (4 вкладки) на телефоне и production publish.
-- Рисованный art вместо placeholder JPEG.
+- По желанию: дожать отдельные кадры после браузерной приёмки.
 - Повышение `readyWorldIds` / «Мир создан» — только после установки на сайт.
 - Живой Yandex по страницам «Разделения» не проверялся.
 - Production-прогресс пользователей не менять ради тестов.

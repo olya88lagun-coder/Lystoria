@@ -1,188 +1,188 @@
 {
   "workId": "severance",
   "date": "2026-12-15",
-  "status": "placeholder-pack",
-  "policy": "No actor likeness; placeholders until painted art. Paths match severanceWorld.",
+  "status": "cinematic-photoreal",
+  "policy": "Series art uses photoreal cinematic stills (not painted oil). Character portraits may resemble cast. Places/atmosphere: no logos.",
   "assets": [
     {
       "number": 1,
       "id": "atmosphere",
       "kind": "atmosphere",
       "output": "content/media/atmospheres/severance.jpg",
-      "bytes": 8774,
-      "sha256": "97715446a66b89868bf244f4884a4b434ac40d01ce262f7d621c846462a2f5b2",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 53719,
+      "sha256": "345be594c98956b734bf29007ca3ba1ea44eab6c0c4cad6c2710e063e462c7fc",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 2,
       "id": "silhouette",
       "kind": "silhouette",
       "output": "content/media/portraits/severance/silhouette.jpg",
-      "bytes": 4949,
-      "sha256": "4e117392fa6d831a3be4ccbbbce909b48b481df40500f3651b528779e9000b6c",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 29256,
+      "sha256": "565ce3640a562712d4bf86381ae379f20f3eba085d74bda020f714ac84a11b29",
+      "note": "Photoreal fog silhouette"
     },
     {
       "number": 3,
       "id": "devon",
       "kind": "portrait",
       "output": "content/media/portraits/severance/devon.jpg",
-      "bytes": 4948,
-      "sha256": "53153c1ff93f0a914632d6754c1620c53d3ea3f2fc34410e63de2f94d7d2b305",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 113657,
+      "sha256": "cf3f595e88ed06741e2e6ea4460d05f4faa332c216a8d697593804d7e2305ab1",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 4,
       "id": "drummond",
       "kind": "portrait",
       "output": "content/media/portraits/severance/drummond.jpg",
-      "bytes": 4948,
-      "sha256": "b80a3952d0eb74d5950db68d4f49d8edbece72a644f9e05b93506f42ddb33fd1",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 61378,
+      "sha256": "d9154e1209a12a47b4275e480b63e96265ce1c93a88bb8dfd79dd6afcead2aee",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 5,
       "id": "dylan",
       "kind": "portrait",
       "output": "content/media/portraits/severance/dylan.jpg",
-      "bytes": 4949,
-      "sha256": "194e652191855a25f4fdf4de45ae0ff34f3a870cd5f5ff4f8321c7de9d616ee5",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 77971,
+      "sha256": "33f208c20101cbf05a8aa172aa3ddc45d7eeb7b1b02778f404387faacf9a1850",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 6,
       "id": "harmony",
       "kind": "portrait",
       "output": "content/media/portraits/severance/harmony.jpg",
-      "bytes": 4949,
-      "sha256": "54e74bf3f7bd408c0a956b15d6ff48baeebabac663e268478aaad4a45639e49d",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 43512,
+      "sha256": "f1232400c93b0345a79528236639ce674ead03ad3e720dfa755f804d966a4d7e",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 7,
       "id": "helly",
       "kind": "portrait",
       "output": "content/media/portraits/severance/helly.jpg",
-      "bytes": 4948,
-      "sha256": "712ed7c20bffdf767e287c62c13fa87a945439a5202d25713db76a199242629d",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 60336,
+      "sha256": "529fd5a7199c6283be71d2124899796488563f6bbe630b1e294027f0f10209cf",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 8,
       "id": "irving",
       "kind": "portrait",
       "output": "content/media/portraits/severance/irving.jpg",
-      "bytes": 4949,
-      "sha256": "0758650493e12377745753aa259006bc48ab83f98db335157a583bfa9efdd13a",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 56216,
+      "sha256": "da958bacdc851d9ae48dc483af3d4aa94448a92d1227c63e02c64d1b5b710df4",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 9,
       "id": "mark",
       "kind": "portrait",
       "output": "content/media/portraits/severance/mark.jpg",
-      "bytes": 4949,
-      "sha256": "978b9f0e0b9a6c285edd81caf021caea9f8814f4a3f4a0bac79c24dde185affc",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 70268,
+      "sha256": "11c006f6cfc44aa8ec8cae4f710aa682395ef389f67c4c0df0b42f81da4e751d",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 10,
       "id": "milchick",
       "kind": "portrait",
       "output": "content/media/portraits/severance/milchick.jpg",
-      "bytes": 4948,
-      "sha256": "0fa9e3695f4e1577fad74f193fbbe72b8ef4fa68c341510c88cb5ec23f1b4f3e",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 43061,
+      "sha256": "aefa2ac127dbb8fc2ff94291860f6d108b1f5aebae76b432602c932d9721dad7",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 11,
       "id": "reghabi",
       "kind": "portrait",
       "output": "content/media/portraits/severance/reghabi.jpg",
-      "bytes": 4948,
-      "sha256": "58cd42f204d46a3566217586b3cd0a7bcd17cfe551d8742ea6fe5fb5ceeabd5d",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 45856,
+      "sha256": "d642493d9e0141adc4980f6a3d689dc38ecee57f5d11254654fb95f6b0f844e2",
+      "note": "Photoreal cinematic portrait with actor likeness"
     },
     {
       "number": 12,
       "id": "break-room",
       "kind": "place",
       "output": "content/media/places/severance/break-room.jpg",
-      "bytes": 7747,
-      "sha256": "5e9f546ce780324a8372eb4fd1350cecc6d96c4a765b4f76d4c0b8eecf14ccc7",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 66548,
+      "sha256": "6c592df6fb4f1a5fbb32ac98048670078626c3219eba140310222ec65ba8d5b1",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 13,
       "id": "cabin",
       "kind": "place",
       "output": "content/media/places/severance/cabin.jpg",
-      "bytes": 7747,
-      "sha256": "f90a060accf4a2f3e3559a47e501530c4fea85aa27946f4471dbc0319a3b9806",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 194667,
+      "sha256": "fb0ae81d9747954bf2384e5b303d9c6200e06a363526f833ebd91ae1832c9245",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 14,
       "id": "corridor",
       "kind": "place",
       "output": "content/media/places/severance/corridor.jpg",
-      "bytes": 7747,
-      "sha256": "cd31e42a33f2a2a6553781df7a0753723dcddfe0c80fab8b16659a7636e1068e",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 65885,
+      "sha256": "f9aa8674e489fcf0dd53ede6fd538a33d66c3c6f2be0a9cb3ace0e61eb4d4588",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 15,
       "id": "export-hall",
       "kind": "place",
       "output": "content/media/places/severance/export-hall.jpg",
-      "bytes": 7747,
-      "sha256": "e3310f5b24da921b2ed99f4cd36dc0b207e69e384a8244bce9ed8600ded84bd6",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 171769,
+      "sha256": "6308063ebedf0e82c5c23cc04dae5eef6d3f5e93eb68dd496ff985f978d1ac41",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 16,
       "id": "fog",
       "kind": "place",
       "output": "content/media/places/severance/fog.jpg",
-      "bytes": 5848,
-      "sha256": "f386238ca5216bee48c3f7df6a3e300911ae2fd60f63cc62bfec918383c25080",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 15060,
+      "sha256": "30eb949b017a19f10312757e4bbce98d203a957237c0ea7465605b53c54bff23",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 17,
       "id": "manager-office",
       "kind": "place",
       "output": "content/media/places/severance/manager-office.jpg",
-      "bytes": 7748,
-      "sha256": "eebbdf9911a7613a81c5869f2e62f0832968634521a8a9bc1e943f4f7fd990ac",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 52677,
+      "sha256": "d405e050cdb464a31484adaee96334bce1f36dbacf277932e8a88935f3fa15ce",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 18,
       "id": "mdr-floor",
       "kind": "place",
       "output": "content/media/places/severance/mdr-floor.jpg",
-      "bytes": 7747,
-      "sha256": "52bf48c3ad994c762925925957f22407eb715f5e08cfab6829d5dab8d5259e94",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 91548,
+      "sha256": "56ed65ddd98ec598ea6d72c007e82e057ffb444f0ec9caa718d9199d9bd299fe",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 19,
       "id": "outside-town",
       "kind": "place",
       "output": "content/media/places/severance/outside-town.jpg",
-      "bytes": 7747,
-      "sha256": "a72c46a7bfddb433445df0a063e6c34183a88dc3c68825561c533953c163e0db",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 143667,
+      "sha256": "6e80a5e91c3b07ac9e741f9073d32c895bfc375b57d17515d6f1defb37e0e551",
+      "note": "Photoreal cinematic still"
     },
     {
       "number": 20,
       "id": "woe-hollow",
       "kind": "place",
       "output": "content/media/places/severance/woe-hollow.jpg",
-      "bytes": 7747,
-      "sha256": "91ccc69109e90598ac8783fb21ecf5b63ee6e31250e2bdcceb89672564e714db",
-      "note": "Placeholder JPEG (ffmpeg color block); replace with painted art without actor likeness"
+      "bytes": 172219,
+      "sha256": "1e61159fe9d98bc2c2fb36f8dfa31a0081506c9ff452587b8ba20cd7df705211",
+      "note": "Photoreal cinematic still"
     }
   ]
 }
