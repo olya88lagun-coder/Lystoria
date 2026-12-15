@@ -42,9 +42,9 @@
 - Produces: `selectSeriesUnderstandingCheck(world, bookmark): { unlockedAt; questions } | undefined` — предпочитает matching season check; fallback на legacy `understandingCheck`
 - Produces: redact includes unlocked seasonal check for bookmark’s season only (and legacy)
 
-- [ ] **Step 1:** Failing tests — `selectSeriesUnderstandingCheck` / redact: S01E09 → S1 questions; S02E05 → undefined quiz payload; S02E10 → S2; Chernobyl legacy still redacts at E05.
-- [ ] **Step 2:** Add optional `understandingChecks` on `World`; implement select + redact; keep `understandingCheck` for closedMini.
-- [ ] **Step 3:** Tests pass; commit `feat: support per-season understanding checks for series`.
+- [x] **Step 1:** Failing tests — `selectSeriesUnderstandingCheck` / redact: S01E09 → S1 questions; S02E05 → undefined quiz payload; S02E10 → S2; Chernobyl legacy still redacts at E05.
+- [x] **Step 2:** Add optional `understandingChecks` on `World`; implement select + redact; keep `understandingCheck` for closedMini.
+- [x] **Step 3:** Tests pass; commit `feat: support per-season understanding checks for series`.
 
 ### Task 2: SeriesWorkspace uses seasonal quiz
 
@@ -56,9 +56,9 @@
 - Consumes: `selectSeriesUnderstandingCheck`, `canOpenSeriesQuiz`
 - Produces: quiz UI shows selected season’s questions when `quizOpen`
 
-- [ ] **Step 1:** Failing assertion that workspace path resolves seasonal questions (unit on helper if UI hard to mount).
-- [ ] **Step 2:** Wire helper into quiz branch; copy already season-oriented via shell.
-- [ ] **Step 3:** Commit `feat: SeriesWorkspace serves seasonal quiz sets`.
+- [x] **Step 1:** Failing assertion that workspace path resolves seasonal questions (unit on helper if UI hard to mount).
+- [x] **Step 2:** Wire helper into quiz branch; copy already season-oriented via shell.
+- [x] **Step 3:** Commit `feat: SeriesWorkspace serves seasonal quiz sets`.
 
 ### Task 3: Severance shell + About content
 
@@ -71,9 +71,9 @@
 - Produces: `severanceAbout`, `severanceSources`
 - Produces: shell `workId: "severance"`, axes office/outside/company, `skinClass: "severance-series"`, seasons [{1,9},{2,10}], copy for «сезон»
 
-- [ ] **Step 1:** Test `getSeriesShell("severance")` exists; quizGate endOfSeason; episode counts 9/10.
-- [ ] **Step 2:** Content + registration; About без финальных спойлеров.
-- [ ] **Step 3:** Commit `feat: register Severance SeriesShellConfig`.
+- [x] **Step 1:** Test `getSeriesShell("severance")` exists; quizGate endOfSeason; episode counts 9/10.
+- [x] **Step 2:** Content + registration; About без финальных спойлеров.
+- [x] **Step 3:** Commit `feat: register Severance SeriesShellConfig`.
 
 ### Task 4: World data S1+S2
 
@@ -89,9 +89,9 @@
 - Produces: `severanceWorld` with episodeGuides ×19, characters (~8–12), places (~6–8), relations, timeline, ~10–14 confusionNodes, `understandingChecks` for season 1 and 2
 - Produces: helpers `ep(season, episode)` bookmarks
 
-- [ ] **Step 1:** Failing tests — work hasWorld; guides length 19; unlock S01E01 vs S02E01; quiz arrays length 6 each; redact mid-S2.
-- [ ] **Step 2:** Implement world + quizzes + registry + catalog/works.
-- [ ] **Step 3:** Commit `feat: Severance closed world for seasons 1–2`.
+- [x] **Step 1:** Failing tests — work hasWorld; guides length 19; unlock S01E01 vs S02E01; quiz arrays length 6 each; redact mid-S2.
+- [x] **Step 2:** Implement world + quizzes + registry + catalog/works.
+- [x] **Step 3:** Commit `feat: Severance closed world for seasons 1–2`.
 
 ### Task 5: Skin CSS + art stubs/manifest
 
@@ -101,9 +101,9 @@
 - Create: `docs/art/2026-12-15-severance-art-manifest.json`
 - Test: path assertions in `severance.test.ts` / cast-graph style checks if required by suite
 
-- [ ] **Step 1:** Fail if required image paths missing or CSS skin absent.
-- [ ] **Step 2:** Skin + art (generate/accept without actor likeness); manifest hashes.
-- [ ] **Step 3:** Commit `feat: Severance series skin and art pack`.
+- [x] **Step 1:** Fail if required image paths missing or CSS skin absent.
+- [x] **Step 2:** Skin + art (generate/accept without actor likeness); manifest hashes.
+- [x] **Step 3:** Commit `feat: Severance series skin and art pack`.
 
 ### Task 6: Roadmap, QA note, PR
 
@@ -112,9 +112,9 @@
 - Create: `docs/qa/2026-12-15-severance-serial-world.md`
 - Open PR from `cursor/severance-serial-world-34a1`
 
-- [ ] **Step 1:** `npm test`, `npx tsc --noEmit`.
+- [x] **Step 1:** `npm test`, `npx tsc --noEmit`.
 - [ ] **Step 2:** Local smoke `/work/severance` four tabs; progress S1/S2; quiz gates.
-- [ ] **Step 3:** Update roadmap «локально готово»; QA checklist; push + PR.
+- [x] **Step 3:** Update roadmap «локально готово»; QA checklist; push + PR.
 
 ---
 
