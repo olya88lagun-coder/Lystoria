@@ -1,8 +1,9 @@
 "use client"
 
 import { mediaUrl } from "@/lib/media-url"
+import { ZoomableImage } from "./zoomable-image"
 
-/** Whole illustrated character card opens discussion — shared by film worlds. */
+/** Illustrated character card: enlarge portrait, discuss separately. */
 export function IllustratedCharacterCard({
   name,
   role,
@@ -16,16 +17,26 @@ export function IllustratedCharacterCard({
   onDiscuss: () => void
   children?: React.ReactNode
 }) {
+  const src = mediaUrl(imageSrc)
   return (
-    <button type="button" className="film-character-card" onClick={onDiscuss} aria-label={`Герой: ${name}`}>
-      {imageSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className="film-character-art" src={mediaUrl(imageSrc)} width={768} height={1024} loading="lazy" alt="" />
+    <article className="film-character-card">
+      {src ? (
+        <ZoomableImage
+          src={src}
+          alt={name}
+          caption={name}
+          width={768}
+          height={1024}
+          imgClassName="film-character-art"
+          className="film-card-zoom"
+        />
       ) : null}
       {children}
       <h3>{name}</h3>
       {role ? <p>{role}</p> : null}
-      <span className="film-character-card-action">Обсудить героя</span>
-    </button>
+      <button type="button" className="film-character-card-action" onClick={onDiscuss}>
+        Обсудить героя
+      </button>
+    </article>
   )
 }
