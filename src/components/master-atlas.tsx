@@ -40,7 +40,8 @@ export function MasterAtlas({
   const orwell = world.workId === "nineteen-eighty-four"
   const algernon = world.workId === "flowers-for-algernon"
   const littlePrince = world.workId === "little-prince"
-  const school = janeEyre || orwell || algernon || littlePrince || ["eugene-onegin", "master-and-margarita", "crime-and-punishment", "pride-and-prejudice"].includes(world.workId)
+  const beartown = world.workId === "beartown"
+  const school = janeEyre || orwell || algernon || littlePrince || beartown || ["eugene-onegin", "master-and-margarita", "crime-and-punishment", "pride-and-prejudice"].includes(world.workId)
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {
@@ -74,8 +75,8 @@ export function MasterAtlas({
   return <section className="master-atlas" aria-label="Места и события книги">
     <header className="master-atlas-heading">
       <p className="story-eyebrow">География истории</p>
-      <h2>{orwell ? "Лондон: места под надзором" : algernon ? "Нью-Йорк Чарли: места повседневной жизни" : littlePrince ? "От Б-612 к колодцу" : "Места, где всё происходит"}</h2>
-      <p>{orwell ? "Художественная карта романа и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : littlePrince ? "Художественная карта сказки и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : "Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано."}</p>
+      <h2>{orwell ? "Лондон: места под надзором" : algernon ? "Нью-Йорк Чарли: места повседневной жизни" : littlePrince ? "От Б-612 к колодцу" : beartown ? "Медвежий угол: арена, улица, лес" : "Места, где всё происходит"}</h2>
+      <p>{orwell ? "Художественная карта романа и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : littlePrince ? "Художественная карта сказки и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : beartown ? "Художественная карта города и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : "Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано."}</p>
     </header>
     {world.workId === "harry-potter-book" && <figure className="beartown-map harry-book-map">
       <img src={mediaUrl("/places/harry-potter-book/map.webp")} alt="Иллюстрированная карта пути от Тисовой улицы через Лондон и горы к замку у озера и Запретному лесу." loading="lazy" decoding="async" />

@@ -1,3 +1,5 @@
+import "server-only"
+import { beartownQuiz } from "./beartown-quiz"
 import type { Bookmark, World } from "@/lib/types"
 
 const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
@@ -24,6 +26,7 @@ export const beartownWorld: World = {
   },
   silhouetteSrc: BEARTOWN_SILHOUETTE_SRC,
   placeFogSrc: "/atmospheres/beartown.jpg",
+  understandingCheck: { unlockedAt: ch(24), questions: beartownQuiz },
   layerLabels: {
     town: "Город",
     ice: "Лёд",
@@ -345,7 +348,7 @@ export const beartownWorld: World = {
       note: "Храм города: крики, шайба и чужие надежды на плечах юниоров.",
       unlockedAt: ch(1),
       layer: "ice",
-      map: { x: 48, y: 36 },
+      map: { x: 38, y: 22 },
       imageSrc: placeImage("rink"),
     },
     {
@@ -354,7 +357,7 @@ export const beartownWorld: World = {
       note: "Магазины, сплетни и флаги клуба в каждом окне.",
       unlockedAt: ch(1),
       layer: "town",
-      map: { x: 28, y: 55 },
+      map: { x: 26, y: 68 },
       imageSrc: placeImage("main-street"),
     },
     {
@@ -363,7 +366,7 @@ export const beartownWorld: World = {
       note: "Кухня, где хоккей и семья спорят шёпотом.",
       unlockedAt: ch(3),
       layer: "town",
-      map: { x: 62, y: 58 },
+      map: { x: 66, y: 76 },
       imageSrc: placeImage("andersson-house"),
     },
     {
@@ -372,7 +375,7 @@ export const beartownWorld: World = {
       note: "Бюджеты, спонсоры и фразы, в которых нельзя проиграть.",
       unlockedAt: ch(2),
       layer: "club",
-      map: { x: 40, y: 72 },
+      map: { x: 74, y: 44 },
       imageSrc: placeImage("club-office"),
     },
     {
@@ -381,7 +384,7 @@ export const beartownWorld: World = {
       note: "После матча здесь говорят громче, чем на арене — и тише, чем дома.",
       unlockedAt: ch(8),
       layer: "town",
-      map: { x: 52, y: 70 },
+      map: { x: 45, y: 48 },
       imageSrc: placeImage("bear-bar"),
     },
     {
@@ -390,7 +393,7 @@ export const beartownWorld: World = {
       note: "Тишина за городом — место, куда уносят то, о чём нельзя говорить на арене.",
       unlockedAt: ch(12),
       layer: "town",
-      map: { x: 78, y: 40 },
+      map: { x: 82, y: 28 },
       imageSrc: placeImage("forest-road"),
     },
   ],
