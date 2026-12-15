@@ -1,0 +1,714 @@
+"use client"
+
+import Link from "next/link"
+import { useEffect, useRef, useState, type FormEvent } from "react"
+import { BookCover } from "./book-cover"
+import { WorkDiary } from "./work-diary"
+import { WorkAiChat } from "./work-ai-chat"
+import { InceptionUnderstandingCheck } from "./inception-understanding-check"
+import { useStore } from "@/lib/store"
+import { useAccess } from "@/lib/access-context"
+import { useWorkWorld } from "@/lib/work-world-context"
+import { mediaUrl } from "@/lib/media-url"
+import { syncBookmarkToServer } from "@/lib/sync-progress"
+import { formatBookmark } from "@/lib/bookmark"
+import { resolveDiscussionTarget, type DiscussionTarget } from "@/lib/discussion-target"
+import { chernobylAbout, chernobylSources } from "@/lib/chernobyl-content"
+import {
+  canOpenChernobylQuiz,
+  chernobylCompletedBookmark,
+  chernobylEpisodeBookmark,
+  chernobylEpisodeFromBookmark,
+  chernobylSeriesSections,
+  hasChernobylEpisodeProgress,
+  resolveChernobylSeriesSection,
+  type ChernobylSeriesSection,
+} from "@/lib/chernobyl-workspace"
+import type { Bookmark, Work } from "@/lib/types"
+import { IllustratedPlaceCard } from "./illustrated-place-card"
+import { IllustratedCharacterCard } from "./illustrated-character-card"
+
+type Mode = "companion" | "explain" | "quiz"
+
+export function ChernobylSeriesWorkspace({ work, initialTab }: { work: Work; initialTab?: string }) {
+  const { ready: storeReady, getProgress, patchProgress, addNote } = useStore()
+  const { ready, payload, error, refresh } = useWorkWorld()
+  const { canAccessDepth, syncError } = useAccess()
+  const bookmark = getProgress(work.id).bookmark
+  const hasProgress = storeReady && hasChernobylEpisodeProgress(bookmark)
+  const quizOpen = storeReady && canOpenChernobylQuiz(bookmark)
+  const depth = canAccessDepth(work.id)
+  const world = ready && depth && hasProgress ? payload?.world : null
+  const open = Boolean(world && payload?.unlocked.characters.length)
+  const guides = payload?.episodeGuides?.length
+    ? payload.episodeGuides
+    : payload?.world?.episodeGuides ?? []
+  const [section, setSection] = useState(() => resolveChernobylSeriesSection(initialTab))
+  const [worldView, setWorldView] = useState(["atlas", "artwork"].includes(initialTab ?? "") ? "places" : "cast")
+  const [mode, setMode] = useState<Mode>(
+    initialTab === "quiz" ? "quiz" : ["analysis", "confusion"].includes(initialTab ?? "") ? "explain" : "companion"
+  )
+  const [target, setTarget] = useState<DiscussionTarget | null>(null)
+  const [topicId, setTopicId] = useState("what-exploded")
+  const [eventId, setEventId] = useState("explosion-night")
+  const [editing, setEditing] = useState(initialTab === "bookmark")
+  const episodeNow = chernobylEpisodeFromBookmark(bookmark)
+  const viewingStatus = quizOpen ? "finished" : episodeNow > 0 ? "watching" : "new"
+  const [draft, setDraft] = useState(viewingStatus)
+  const [draftEpisode, setDraftEpisode] = useState(Math.max(1, episodeNow || 1))
+  const editorHydrated = useRef(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState("")
+  const [notice, setNotice] = useState("")
+  const progressButton = useRef<HTMLButtonElement>(null)
+  const statusSelect = useRef<HTMLSelectElement>(null)
+  const tabs = useRef<(HTMLButtonElement | null)[]>([])
+  const panel = useRef<HTMLElement>(null)
+  const topic = world?.confusionNodes.find((node) => node.id === topicId) ?? world?.confusionNodes[0]
+  const subject = target && world ? resolveDiscussionTarget(world, bookmark, target) : null
+  const selectedEvent = world?.timeline.find((event) => event.id === eventId) ?? world?.timeline[0]
+  const layerLabels = world?.layerLabels ?? { plant: "АЭС", pripyat: "Припять", power: "Власть" }
+
+  useEffect(() => {
+    setTarget(null)
+    setTopicId(world?.confusionNodes[0]?.id ?? "what-exploded")
+    setEventId(world?.timeline[0]?.id ?? "explosion-night")
+  }, [bookmark.kind, bookmark.kind === "episode" ? bookmark.episode : 0, world?.confusionNodes, world?.timeline])
+
+  useEffect(() => {
+    if (editing) statusSelect.current?.focus()
+  }, [editing])
+
+  useEffect(() => {
+    if (!storeReady || editorHydrated.current) return
+    editorHydrated.current = true
+    if (initialTab === "bookmark") {
+      setDraft(viewingStatus)
+      setDraftEpisode(Math.max(1, episodeNow || 1))
+    }
+  }, [storeReady, initialTab, viewingStatus, episodeNow])
+
+  function navigate(next: ChernobylSeriesSection, view = worldView, nextMode: Mode = mode) {
+    setSection(next)
+    const url = new URL(window.location.href)
+    url.searchParams.set(
+      "tab",
+      next === "about"
+        ? "guide"
+        : next === "world"
+          ? view === "places"
+            ? "atlas"
+            : "cast"
+          : next === "discuss"
+            ? nextMode === "explain"
+              ? "confusion"
+              : nextMode === "quiz"
+                ? "quiz"
+                : "companion"
+            : "diary"
+    )
+    window.history.replaceState(null, "", url.toString())
+  }
+
+  function discuss(next: DiscussionTarget | null = null) {
+    setTarget(next)
+    setMode("companion")
+    navigate("discuss", worldView, "companion")
+    requestAnimationFrame(() => {
+      panel.current?.scrollIntoView({ block: "start" })
+      panel.current?.focus({ preventScroll: true })
+    })
+  }
+
+  function editProgress() {
+    setDraft(quizOpen ? "finished" : episodeNow > 0 ? "watching" : "new")
+    setDraftEpisode(Math.max(1, episodeNow || 1))
+    setSaveError("")
+    setEditing(true)
+    requestAnimationFrame(() => statusSelect.current?.focus())
+  }
+
+  async function saveProgress(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (saving || !storeReady) return
+    const bookmarkToSave: Bookmark =
+      draft === "finished"
+        ? chernobylCompletedBookmark()
+        : draft === "new"
+          ? { kind: "episode", season: 1, episode: 0, label: "Ещё не смотрел(а)" }
+          : chernobylEpisodeBookmark(draftEpisode)
+    setSaving(true)
+    setSaveError("")
+    try {
+      const synced = await syncBookmarkToServer(work.id, bookmarkToSave)
+      if (!synced.ok) {
+        setSaveError(synced.error)
+        return
+      }
+      patchProgress(work.id, {
+        bookmark: synced.bookmark,
+        status: draft === "finished" ? "finished" : draft === "new" ? "want" : "in_progress",
+      })
+      setEditing(false)
+      setNotice("Просмотр сохранён.")
+      progressButton.current?.focus()
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const boundary =
+    !storeReady || !ready ? (
+      <p role="status">Открываем материалы до сохранённой серии…</p>
+    ) : error ? (
+      <div role="alert">
+        <p>{error}</p>
+        <button className="master-secondary" onClick={() => void refresh()}>
+          Повторить загрузку
+        </button>
+      </div>
+    ) : !depth ? (
+      <div className="film-boundary">
+        <h2>Нужен доступ к миру</h2>
+        <p>
+          Закладка по сериям и доступ к материалам проверяются отдельно.{" "}
+          {hasProgress ? "Серия уже отмечена." : "Прогресс можно указать над разделами."} Доступ к
+          этому миру можно проверить в личной библиотеке.
+        </p>
+        <Link className="master-primary" href="/catalog/series?q=Чернобыль">
+          Проверить доступ в каталоге
+        </Link>
+      </div>
+    ) : !hasProgress ? (
+      <div className="film-boundary">
+        <p className="film-eyebrow">По сериям</p>
+        <h2>Сначала поставьте закладку</h2>
+        <p>
+          Мир и разбор открываются до просмотренной серии. Укажите, на какой серии вы остановились —
+          без спойлеров вперёд.
+        </p>
+        <button className="master-primary" onClick={editProgress}>
+          Указать мой просмотр
+        </button>
+      </div>
+    ) : (
+      <div role="status">
+        <p>Обновляем открытый мир…</p>
+        <button className="master-secondary" onClick={() => void refresh()}>
+          Обновить материалы
+        </button>
+      </div>
+    )
+
+  const heroSrc = work.headerSrc ?? work.coverSrc ?? "/atmospheres/chernobyl.jpg"
+
+  return (
+    <article className="work-page master-book inception-film prestige-exemplar chernobyl-series">
+      <header
+        className="master-hero"
+        style={{
+          backgroundImage: `linear-gradient(90deg,rgba(12,22,28,.94),rgba(12,22,28,.65) 55%,rgba(12,22,28,.2)),url("${mediaUrl(heroSrc)}")`,
+        }}
+      >
+        <nav className="master-breadcrumb" aria-label="Хлебные крошки">
+          <Link href="/catalog">Каталог</Link>
+          <span>/</span>
+          <Link href="/catalog/series">Сериалы</Link>
+          <span>/</span>
+          <span aria-current="page">Чернобыль</span>
+        </nav>
+        <div className="master-hero-grid">
+          <div className="master-cover">
+            <BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact />
+          </div>
+          <div>
+            <p className="master-author">Мини-сериал Крейга Мейзина</p>
+            <h1>Чернобыль</h1>
+            <p className="master-meta">2019 · 5 серий · Историческая драма</p>
+            <p className="master-lead">
+              Смотрите сериал там, где вам удобно. Здесь — закладка по сериям, станция, Припять и власть,
+              разговор о цене правды. Материалы до вашей серии; полный тест — после финала.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <section className="master-progress film-viewing" aria-label="Мой просмотр">
+        <div className="film-viewing-summary">
+          <div>
+            <strong>
+              {!storeReady
+                ? "Загружаем просмотр…"
+                : quizOpen
+                  ? "Мини-сериал просмотрен"
+                  : hasProgress
+                    ? `Смотрю · ${formatBookmark(bookmark)}`
+                    : "Ещё не смотрел(а)"}
+            </strong>
+            <p>Закладка — граница без спойлеров. Проверка понимания открывается с пятой серии.</p>
+          </div>
+          <button
+            ref={progressButton}
+            className="master-secondary"
+            aria-expanded={editing}
+            aria-controls="chernobyl-viewing-editor"
+            disabled={saving || !storeReady}
+            onClick={editProgress}
+          >
+            Изменить просмотр
+          </button>
+        </div>
+        {editing && (
+          <form id="chernobyl-viewing-editor" className="film-progress-editor" onSubmit={saveProgress}>
+            <label>
+              Мой просмотр
+              <select
+                ref={statusSelect}
+                value={draft}
+                disabled={saving}
+                onChange={(event) => setDraft(event.target.value)}
+              >
+                <option value="new">Ещё не смотрел(а)</option>
+                <option value="watching">Смотрю — серия</option>
+                <option value="finished">Мини-сериал просмотрен</option>
+              </select>
+            </label>
+            {draft === "watching" && (
+              <label>
+                Серия
+                <select
+                  value={draftEpisode}
+                  disabled={saving}
+                  onChange={(event) => setDraftEpisode(Number(event.target.value))}
+                >
+                  {[1, 2, 3, 4, 5].map((episode) => (
+                    <option key={episode} value={episode}>
+                      S01E{String(episode).padStart(2, "0")}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <button className="master-primary" disabled={saving}>
+              {saving ? "Сохраняем…" : "Сохранить просмотр"}
+            </button>
+            <button
+              type="button"
+              className="master-text-button"
+              disabled={saving}
+              onClick={() => {
+                setEditing(false)
+                progressButton.current?.focus()
+              }}
+            >
+              Отмена
+            </button>
+            <p>Граница — по сериям мини-сериала HBO, не поминутная защита от спойлеров.</p>
+          </form>
+        )}
+        {saveError && (
+          <p role="alert" className="film-save-error">
+            {saveError}
+          </p>
+        )}
+        {notice && (
+          <p role="status" className="sr-only">
+            {notice}
+          </p>
+        )}
+      </section>
+
+      <div className="master-body">
+        <div
+          className="master-tabs"
+          role="tablist"
+          aria-label="Разделы сериала"
+          onKeyDown={(event) => {
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return
+            event.preventDefault()
+            const current = chernobylSeriesSections.findIndex((item) => item.id === section)
+            const next =
+              event.key === "Home"
+                ? 0
+                : event.key === "End"
+                  ? 3
+                  : (current + (event.key === "ArrowRight" ? 1 : 3)) % 4
+            navigate(chernobylSeriesSections[next].id)
+            tabs.current[next]?.focus()
+          }}
+        >
+          {chernobylSeriesSections.map((item, index) => (
+            <button
+              key={item.id}
+              ref={(node) => {
+                tabs.current[index] = node
+              }}
+              id={`chernobyl-tab-${item.id}`}
+              role="tab"
+              aria-selected={section === item.id}
+              aria-controls={`chernobyl-panel-${item.id}`}
+              tabIndex={section === item.id ? 0 : -1}
+              onClick={() => navigate(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="master-sheet paper-surface">
+          {syncError && <p role="status">{syncError}</p>}
+          <section
+            ref={panel}
+            id={`chernobyl-panel-${section}`}
+            role="tabpanel"
+            aria-labelledby={`chernobyl-tab-${section}`}
+            tabIndex={-1}
+          >
+            {section === "about" && (
+              <div className="master-overview">
+                <div>
+                  <p className="film-eyebrow">{chernobylAbout.eyebrow}</p>
+                  <h2>{chernobylAbout.title}</h2>
+                  <p>{chernobylAbout.lead}</p>
+                  <div className="master-themes">
+                    <h3>{chernobylAbout.idea.title}</h3>
+                    <p>{chernobylAbout.idea.body}</p>
+                    <h3>{chernobylAbout.makingOf.title}</h3>
+                    <p>{chernobylAbout.makingOf.body}</p>
+                    <h3>За чем наблюдать</h3>
+                    <dl>
+                      {chernobylAbout.watchFor.map((item) => (
+                        <div key={item.title}>
+                          <dt>{item.title}</dt>
+                          <dd>{item.body}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+                <aside className="master-aside">
+                  <h3>{open ? "Можно глубже по вашей серии" : "Сначала — ваша закладка"}</h3>
+                  <p>
+                    {open
+                      ? "Герои, места по осям АЭС / Припять / власть, разборы и разговор — до сохранённой серии. Тест — после финала."
+                      : "До первой серии здесь нет спойлеров финала. Отметьте прогресс и откройте мир при наличии доступа."}
+                  </p>
+                  <button className="master-primary" onClick={() => (open ? navigate("world") : editProgress())}>
+                    {open ? "Открыть мир сериала" : "Указать мой просмотр"}
+                  </button>
+                  <button className="master-text-button" onClick={() => navigate("records")}>
+                    Записать впечатление
+                  </button>
+                  <p className="master-small">
+                    Историческая драма: кадр сериала не подменяет документ. Источники создания — ниже на
+                    странице.
+                  </p>
+                </aside>
+              </div>
+            )}
+
+            {section === "world" &&
+              (!open || !world ? (
+                boundary
+              ) : (
+                <>
+                  <div className="master-subnav" aria-label="Материалы сериала">
+                    <button
+                      aria-pressed={worldView === "cast"}
+                      onClick={() => {
+                        setWorldView("cast")
+                        navigate("world", "cast")
+                      }}
+                    >
+                      Герои и связи
+                    </button>
+                    <button
+                      aria-pressed={worldView === "places"}
+                      onClick={() => {
+                        setWorldView("places")
+                        navigate("world", "places")
+                      }}
+                    >
+                      Места и события
+                    </button>
+                  </div>
+                  {worldView === "cast" ? (
+                    <>
+                      <h2>Люди у станции, в городе и во власти</h2>
+                      <p className="film-section-lead">
+                        Открыто до {formatBookmark(bookmark)}. Нажмите на связь, чтобы обсудить участника.
+                      </p>
+                      <div className="film-cast-grid">
+                        {world.characters.map((person) => (
+                          <IllustratedCharacterCard
+                            key={person.id}
+                            name={person.name}
+                            role={person.role}
+                            imageSrc={person.portrait?.imageSrc}
+                            onDiscuss={() => discuss({ kind: "character", id: person.id })}
+                          />
+                        ))}
+                      </div>
+                      <h3 className="film-heading">Что связывает героев</h3>
+                      <ul className="film-relations">
+                        {world.relations.map((relation, index) => (
+                          <li key={index}>
+                            <strong>
+                              {world.characters.find((person) => person.id === relation.from)?.name} и{" "}
+                              {world.characters.find((person) => person.id === relation.to)?.name}
+                            </strong>
+                            <p>{relation.relation}</p>
+                            <button
+                              className="master-text-button"
+                              onClick={() => discuss({ kind: "character", id: relation.from })}
+                            >
+                              Обсудить участника связи
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : (
+                    <>
+                      <h2>Места по слоям катастрофы</h2>
+                      <div className="prestige-place-grid">
+                        {world.places.map((place) => (
+                          <IllustratedPlaceCard
+                            key={place.id}
+                            name={place.name}
+                            note={place.note}
+                            imageSrc={place.imageSrc}
+                            onDiscuss={() => discuss({ kind: "place", id: place.id })}
+                          />
+                        ))}
+                      </div>
+                      <h2 className="film-heading">События по осям</h2>
+                      <p>
+                        Три упрощённых ориентира: АЭС, Припять и власть. Это не поминутная карта серии.
+                        Выберите событие и перейдите к герою или месту.
+                      </p>
+                      <div className="prestige-sequences">
+                        {(["plant", "pripyat", "power"] as const).map((axis) => (
+                          <section key={axis}>
+                            <h3>{layerLabels[axis] ?? axis}</h3>
+                            <ol>
+                              {world.timeline
+                                .filter((event) => event.axis === axis)
+                                .map((event) => (
+                                  <li key={event.id}>
+                                    <button
+                                      className="master-secondary"
+                                      aria-pressed={selectedEvent?.id === event.id}
+                                      onClick={() => setEventId(event.id)}
+                                    >
+                                      {event.label}
+                                    </button>
+                                  </li>
+                                ))}
+                            </ol>
+                          </section>
+                        ))}
+                      </div>
+                      {selectedEvent && (
+                        <section className="prestige-event-detail" aria-live="polite">
+                          <h3>{selectedEvent.label}</h3>
+                          <div>
+                            {selectedEvent.characterIds?.map((id) => (
+                              <button
+                                key={id}
+                                className="master-text-button"
+                                onClick={() => discuss({ kind: "character", id })}
+                              >
+                                Обсудить: {world.characters.find((person) => person.id === id)?.name}
+                              </button>
+                            ))}
+                          </div>
+                          <div>
+                            {selectedEvent.placeIds?.map((id) => (
+                              <button
+                                key={id}
+                                className="master-text-button"
+                                onClick={() => discuss({ kind: "place", id })}
+                              >
+                                Место: {world.places.find((place) => place.id === id)?.name}
+                              </button>
+                            ))}
+                          </div>
+                        </section>
+                      )}
+                    </>
+                  )}
+                </>
+              ))}
+
+            {section === "discuss" &&
+              (!open || !world ? (
+                boundary
+              ) : (
+                <>
+                  <div className="master-subnav" aria-label="Как обсудить сериал">
+                    {(
+                      [
+                        ["companion", "Поговорить"],
+                        ["explain", "Объяснить сцену"],
+                        ["quiz", "Проверить понимание"],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        aria-pressed={mode === id}
+                        onClick={() => {
+                          setMode(id)
+                          setTarget(null)
+                          navigate("discuss", worldView, id)
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {mode === "quiz" &&
+                    (quizOpen && world.understandingCheck ? (
+                      <InceptionUnderstandingCheck
+                        questions={world.understandingCheck.questions}
+                        topics={world.confusionNodes}
+                        recordTitle="Проверка понимания «Чернобыля»"
+                        onSave={(text) => addNote(work.id, bookmark, text)}
+                        onOpenNotes={() => navigate("records")}
+                        onReview={(id) => {
+                          setTopicId(id)
+                          setTarget(null)
+                          setMode("explain")
+                          navigate("discuss", worldView, "explain")
+                          requestAnimationFrame(() => panel.current?.focus())
+                        }}
+                      />
+                    ) : (
+                      <div className="film-boundary">
+                        <h2>Сначала досмотрите мини-сериал</h2>
+                        <p>
+                          Шесть вопросов открываются с закладки на пятой серии. Кнопка ниже ставит
+                          «мини-сериал просмотрен».
+                        </p>
+                        <button
+                          className="master-primary"
+                          onClick={() => {
+                            setDraft("finished")
+                            editProgress()
+                          }}
+                        >
+                          Отметить просмотр финала
+                        </button>
+                      </div>
+                    ))}
+                  {mode !== "quiz" && (
+                    <>
+                      {mode === "explain" && topic && (
+                        <div className="film-explanations">
+                          <h2>Как читать сцены сериала</h2>
+                          <div className="film-topic-buttons">
+                            {world.confusionNodes.map((node) => (
+                              <button
+                                key={node.id}
+                                aria-pressed={node.id === topic.id}
+                                onClick={() => {
+                                  setTopicId(node.id)
+                                  setTarget(null)
+                                }}
+                              >
+                                {node.title}
+                              </button>
+                            ))}
+                          </div>
+                          <section className="film-prepared" aria-live="polite">
+                            <p className="film-eyebrow">
+                              Подготовленный разбор · до {formatBookmark(bookmark)}
+                            </p>
+                            <h3>{topic.title}</h3>
+                            <p>{topic.summary}</p>
+                            <p className="film-question">{topic.discussionQuestion}</p>
+                          </section>
+                        </div>
+                      )}
+                      {subject && (
+                        <div className="master-discussion-subject">
+                          <div>
+                            <p>Обсуждаем {subject.kind === "character" ? "героя" : "место"}</p>
+                            <h3>{subject.label}</h3>
+                          </div>
+                          <button className="master-secondary" onClick={() => discuss()}>
+                            Обсудить весь открытый слой
+                          </button>
+                        </div>
+                      )}
+                      <WorkAiChat
+                        key={`${mode}:${subject?.key ?? (mode === "explain" ? topic?.id : "all")}`}
+                        work={work}
+                        bookmark={bookmark}
+                        feature={mode}
+                        title={mode === "companion" ? "Поговорить с лисом" : "Спросить о сцене"}
+                        subtitle="Обсуждение до вашей серии. Факт, драма сериала и трактовки различаются."
+                        prompts={
+                          subject?.prompts ??
+                          (mode === "explain" && topic
+                            ? [topic.title]
+                            : world.confusionNodes.map((node) => node.title))
+                        }
+                        promptsLabel="Можно начать с вопроса"
+                        emptyHint="Подготовленный разбор доступен без запроса к ИИ. Можно продолжить своим вопросом."
+                        placeholder="Что хочется обсудить?"
+                        noBookmarkHint="Укажите серию над разделами."
+                        showNoWorldBanner={false}
+                        discussionTarget={
+                          subject
+                            ? target ?? undefined
+                            : mode === "explain" && topic
+                              ? { kind: "scene", id: topic.id }
+                              : undefined
+                        }
+                        discussionKey={
+                          subject?.key ??
+                          (mode === "explain" && topic ? `scene:${topic.id}` : undefined)
+                        }
+                      />
+                    </>
+                  )}
+                </>
+              ))}
+
+            {section === "records" && (
+              <>
+                <h2>Что осталось после серии</h2>
+                <p className="master-records-intro">
+                  Записи сохраняются в этом браузере с привязкой к вашей закладке.
+                </p>
+                <WorkDiary work={work} bookmark={bookmark} title="Личные заметки" />
+              </>
+            )}
+          </section>
+
+          <details className="film-sources">
+            <summary>О разборе и источниках</summary>
+            <p>
+              Основной источник — мини-сериал HBO/Sky «Chernobyl» (2019). Исторические события 1986 года не
+              подменяются экраном: отделяйте факт, драму сериала и интерпретацию. Материалы о создании
+              помогают понять сжатия и композитных персонажей, но не заменяют просмотр.
+            </p>
+            <ul>
+              {chernobylSources.map((source) => (
+                <li key={source.url}>
+                  <a href={source.url} target="_blank" rel="noreferrer">
+                    {source.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {guides.length > 0 && (
+              <p className="master-small">В мире размечены серии: {guides.map((g) => g.label).join(" · ")}</p>
+            )}
+          </details>
+        </div>
+      </div>
+    </article>
+  )
+}

@@ -66,4 +66,22 @@ describe("Chernobyl closed world", () => {
     expect(world.placeFogSrc).toMatch(/places\/chernobyl\/fog/)
     expect(world.episodeGuides?.[4]?.label).toMatch(/^S01E05/)
   })
+
+  it("deepens analyses with discussion questions and unlocks quiz only at E05", () => {
+    const world = getWorld("chernobyl")!
+    expect(world.confusionNodes).toHaveLength(7)
+    expect(world.confusionNodes.every((node) => node.discussionQuestion)).toBe(true)
+    expect(world.timeline.every((event) => (event.characterIds?.length ?? 0) > 0)).toBe(true)
+    expect(world.understandingCheck?.questions).toHaveLength(6)
+    expect(world.understandingCheck?.unlockedAt).toEqual(
+      expect.objectContaining({ kind: "episode", season: 1, episode: 5 })
+    )
+
+    const early = getUnlockedWorld("chernobyl", ep(1))
+    expect(early.confusionNodes.some((n) => n.id === "drama-vs-history")).toBe(false)
+
+    const finale = getUnlockedWorld("chernobyl", ep(5))
+    expect(finale.confusionNodes.some((n) => n.id === "drama-vs-history")).toBe(true)
+    expect(finale.confusionNodes.some((n) => n.id === "cost-of-truth")).toBe(true)
+  })
 })
