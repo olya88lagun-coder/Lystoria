@@ -107,14 +107,25 @@ export function seriesEpisodeBookmark(
   }
 }
 
-/** Convenience «сезон/мини-сериал просмотрен» — last episode of final season. */
-export function seriesCompletedBookmark(shell: SeriesShellConfig): Bookmark {
-  const finale = seriesFinalSeason(shell)
-  const base = seriesEpisodeBookmark(shell, finale.episodeCount, finale.season)
-  if (shell.workId === "chernobyl") {
+/** Last episode of a given season (defaults to final season). */
+export function seriesSeasonCompletedBookmark(
+  shell: SeriesShellConfig,
+  season?: number
+): Bookmark {
+  const target =
+    season != null
+      ? shell.seasons.find((item) => item.season === season) ?? seriesFinalSeason(shell)
+      : seriesFinalSeason(shell)
+  const base = seriesEpisodeBookmark(shell, target.episodeCount, target.season)
+  if (shell.workId === "chernobyl" && target.season === 1) {
     return { ...base, label: "S01E05. Вічная пам'ять" }
   }
   return base
+}
+
+/** Convenience «мини-сериал / весь сериал просмотрен» — last episode of final season. */
+export function seriesCompletedBookmark(shell: SeriesShellConfig): Bookmark {
+  return seriesSeasonCompletedBookmark(shell)
 }
 
 export function seriesEpisodeFromBookmark(shell: SeriesShellConfig, bookmark: Bookmark): number {

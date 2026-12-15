@@ -9,6 +9,7 @@ import {
   seriesCompletedBookmark,
   seriesEpisodeBookmark,
   seriesEpisodeFromBookmark,
+  seriesSeasonCompletedBookmark,
   seriesShellSections,
 } from "@/lib/series-shell"
 import type { UnderstandingQuestion, World } from "@/lib/types"
@@ -72,6 +73,28 @@ describe("series shell contract", () => {
     expect(hasSeriesEpisodeProgress(shell, seriesEpisodeBookmark(shell, 1))).toBe(true)
     expect(seriesEpisodeFromBookmark(shell, seriesCompletedBookmark(shell))).toBe(5)
     expect(seriesAxesPhrase(shell)).toBe("АЭС / Припять / Власть")
+  })
+
+  it("completes a chosen season for longRunning shells", () => {
+    const long = {
+      ...shell,
+      workId: "example-long",
+      progressProfile: "longRunning" as const,
+      quizGate: "endOfSeason" as const,
+      seasons: [
+        { season: 1, episodeCount: 9 },
+        { season: 2, episodeCount: 10 },
+      ],
+    }
+    expect(seriesSeasonCompletedBookmark(long, 1)).toEqual({
+      kind: "episode",
+      season: 1,
+      episode: 9,
+      label: "S01E09",
+    })
+    const s2 = seriesSeasonCompletedBookmark(long, 2)
+    expect(s2.kind).toBe("episode")
+    if (s2.kind === "episode") expect(s2.episode).toBe(10)
   })
 
   it("selects per-season understanding checks without spilling S1 quiz into mid-S2", () => {
