@@ -1,0 +1,17 @@
+{
+  "workId": "chernobyl",
+  "date": "2026-12-16",
+  "status": "documentary-site-plan",
+  "policy": "Series art: artistic zone board for SeriesFloorMap; not IDE wireframe; pins use existing place.map percentages.",
+  "assets": [
+    {
+      "number": 1,
+      "id": "floor-plan",
+      "kind": "floor-plan",
+      "output": "content/media/places/chernobyl/floor-plan.jpg",
+      "bytes": 259168,
+      "sha256": "0e32a485225495536a8a65d94f089b26aee1b471a37d199959f43f8fc94ca15b",
+      "note": "1600×900 artistic Chernobyl zone plan (plant / Pripyat / power)"
+    }
+  ]
+}
