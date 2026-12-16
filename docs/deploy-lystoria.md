@@ -49,7 +49,11 @@ systemctl enable --now lystoria-auto-deploy.timer
 
 ## Диск заполнен (`no space left on device`)
 
-Симптом: `docker pull` / `git clone` падают, live SHA не двигается, таймер каждые 3 минуты повторяет ошибку.
+Симптом: `docker pull` / `git clone` падают (`failed to extract layer` / `No space left on device`), live SHA не двигается, таймер каждые 3 минуты повторяет ошибку и **снова забивает** частично скачанные слои.
+
+Типичная картина на 48G VPS: после вчерашней чистки снова 99% — не «раздулся media» (в образе ~сотни МБ), а **хвосты неудачных pull** в `/var/lib/docker` + старые `releases/` + повтор таймера.
+
+**Сейчас на VPS (остановить таймер до чистки):**
 
 ```bash
 systemctl stop lystoria-auto-deploy.timer
@@ -59,13 +63,25 @@ rm -rf /opt/lystoria/releases/*
 docker container prune -f
 docker image prune -af
 docker builder prune -af
-journalctl --vacuum-size=80M
+docker system prune -af
+journalctl --vacuum-size=50M
 df -h /
-systemctl start lystoria-auto-deploy.timer
-/opt/lystoria/bin/auto-deploy.sh
+# нужно ≥2G свободно, лучше ≥5G
+du -xh /var/lib/docker 2>/dev/null | sort -hr | head -15
 ```
 
-Скрипт перед выкатом сам чистит неиспользуемые образы; при ENOSPC больше не уходит в локальную сборку (она только усугубляет нехватку места). После правки в `main` обновите `/opt/lystoria/bin/auto-deploy.sh` с репозитория.
+Обновить скрипт с `main` (или с ветки фикса), затем выкат:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/olya88lagun-coder/Lystoria/main/scripts/lystoria-server-auto-deploy.sh \
+  -o /opt/lystoria/bin/auto-deploy.sh
+chmod 755 /opt/lystoria/bin/auto-deploy.sh
+/opt/lystoria/bin/auto-deploy.sh
+systemctl start lystoria-auto-deploy.timer
+curl -sS https://lystoria.ru/api/health
+```
+
+Скрипт перед выкатом чистит `releases/` и unused docker; при ENOSPC **не** уходит в локальную сборку; отказывается деплоить, пока нет ≥12% и ≥2 GiB свободно (`MIN_FREE_PERCENT` / `MIN_FREE_GIB`). После правки в `main` всегда обновляйте `/opt/lystoria/bin/auto-deploy.sh` — systemd не подхватывает файл из git сам.
 
 ## Проверка
 

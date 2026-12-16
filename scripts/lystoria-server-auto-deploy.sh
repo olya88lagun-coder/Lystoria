@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs on the Timeweb VPS (installed to /opt/lystoria/bin/auto-deploy.sh).
-# Polls GitHub main, prefers GHCR images, falls back to local docker build.
+# Polls GitHub main, prefers GHCR images, falls back to local docker build
+# only when GHCR is missing AND the disk has enough free space.
 set -euo pipefail
 
 APP_DIR="${APP_DIR:-/opt/lystoria}"
@@ -10,8 +11,10 @@ OWNER="${GHCR_OWNER:-olya88lagun-coder}"
 STATE_FILE="${APP_DIR}/.deployed-sha"
 LOCK_FILE="${APP_DIR}/.auto-deploy.lock"
 LOG_TAG="lystoria-auto-deploy"
-# Abort early when the root filesystem is almost full (percent used).
-MIN_FREE_PERCENT="${MIN_FREE_PERCENT:-8}"
+# Abort when used% is this high (default: need ≥12% free).
+MIN_FREE_PERCENT="${MIN_FREE_PERCENT:-12}"
+# Abort when free space under APP_DIR is below this many GiB (default 2).
+MIN_FREE_GIB="${MIN_FREE_GIB:-2}"
 
 log() { echo "[$LOG_TAG] $*"; }
 
@@ -19,23 +22,56 @@ disk_used_percent() {
   df -P "$APP_DIR" | awk 'NR==2 { gsub(/%/,"",$5); print $5 }'
 }
 
-free_disk_or_die() {
-  local used
+disk_avail_kib() {
+  df -Pk "$APP_DIR" | awk 'NR==2 { print $4 }'
+}
+
+disk_avail_gib() {
+  local kib
+  kib="$(disk_avail_kib)"
+  if [[ -z "$kib" ]]; then
+    echo 0
+    return
+  fi
+  awk -v kib="$kib" 'BEGIN { printf "%.2f", kib / 1024 / 1024 }'
+}
+
+reclaim_disk() {
+  log "reclaiming disk (releases + unused docker data)"
+  # Drop every release clone; running site does not need them.
+  rm -rf "$APP_DIR"/releases/*/
+  docker container prune -f >/dev/null 2>&1 || true
+  # Drop unused images/layers left by failed pulls (running image stays).
+  docker image prune -af >/dev/null 2>&1 || true
+  docker builder prune -af >/dev/null 2>&1 || true
+  docker system prune -af >/dev/null 2>&1 || true
+}
+
+disk_ok() {
+  local used avail_gib
   used="$(disk_used_percent)"
+  avail_gib="$(disk_avail_gib)"
   if [[ -n "$used" ]] && (( used >= 100 - MIN_FREE_PERCENT )); then
-    log "disk almost full (${used}% used under $APP_DIR); prune before deploy"
-    # Drop failed release clones and unused docker data. Running image stays.
-    rm -rf "$APP_DIR"/releases/*/
-    docker container prune -f >/dev/null 2>&1 || true
-    docker image prune -af >/dev/null 2>&1 || true
-    docker builder prune -af >/dev/null 2>&1 || true
-    used="$(disk_used_percent)"
-    if [[ -n "$used" ]] && (( used >= 100 - MIN_FREE_PERCENT )); then
-      log "still low on disk (${used}% used); refuse deploy to avoid no-space loops"
-      df -h "$APP_DIR" || true
-      docker system df || true
-      exit 1
-    fi
+    return 1
+  fi
+  # bc-free compare: avail_gib * 100 < MIN_FREE_GIB * 100
+  if awk -v a="$avail_gib" -v m="$MIN_FREE_GIB" 'BEGIN { exit !(a + 0 < m + 0) }'; then
+    return 1
+  fi
+  return 0
+}
+
+free_disk_or_die() {
+  if disk_ok; then
+    return 0
+  fi
+  log "disk tight (used=$(disk_used_percent)% avail=$(disk_avail_gib)G); prune before deploy"
+  reclaim_disk
+  if ! disk_ok; then
+    log "still low on disk (used=$(disk_used_percent)% avail=$(disk_avail_gib)G); refuse deploy"
+    df -h "$APP_DIR" || true
+    docker system df || true
+    exit 1
   fi
 }
 
@@ -66,7 +102,9 @@ if [[ "$CURRENT_TAG" == "$SHORT_SHA" ]] && [[ -f "$STATE_FILE" ]] && [[ "$(cat "
   exit 0
 fi
 
-log "deploying $SHORT_SHA ($FULL_SHA)"
+log "deploying $SHORT_SHA ($FULL_SHA); disk used=$(disk_used_percent)% avail=$(disk_avail_gib)G"
+# Always drop stale release trees before pull so retries do not stack clones.
+rm -rf "$APP_DIR"/releases/*/
 free_disk_or_die
 
 WEB_GHCR="ghcr.io/${OWNER}/lystoria-web:sha-${FULL_SHA}"
@@ -84,12 +122,20 @@ else
   cat "$PULL_LOG"
   if grep -qiE 'no space left on device|ENOSPC' "$PULL_LOG"; then
     rm -f "$PULL_LOG"
-    log "GHCR pull failed due to disk space; refusing local build (needs more space)"
-    free_disk_or_die
+    log "GHCR pull failed due to disk space; reclaim and refuse local build"
+    reclaim_disk
+    df -h "$APP_DIR" || true
+    docker system df || true
     exit 1
   fi
   rm -f "$PULL_LOG"
+  # Local build needs several GB for npm + layers. Refuse if already tight.
+  if ! disk_ok; then
+    log "GHCR miss and disk too tight for local build (used=$(disk_used_percent)% avail=$(disk_avail_gib)G); abort"
+    exit 1
+  fi
   log "GHCR miss; building locally from $BRANCH@$SHORT_SHA"
+  reclaim_disk
   free_disk_or_die
   rm -rf "$RELEASE_DIR"
   mkdir -p "$RELEASE_DIR"
