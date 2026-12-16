@@ -732,7 +732,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     {about.makingOf && (
                       <div className="chernobyl-making">
                         <h3>{about.makingOf.title}</h3>
-                        {about.makingOf.facts && about.makingOf.facts.length > 0 ? (
+                        {about.makingOf.body && (
+                          <p className="chernobyl-making-lead">{about.makingOf.body}</p>
+                        )}
+                        {about.makingOf.facts && about.makingOf.facts.length > 0 && (
                           <div className="chernobyl-facts">
                             {about.makingOf.facts.map((fact) => (
                               <article key={fact.title} className="chernobyl-fact">
@@ -741,18 +744,16 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                               </article>
                             ))}
                           </div>
-                        ) : (
-                          about.makingOf.body && <p>{about.makingOf.body}</p>
                         )}
                       </div>
                     )}
                     {about.watchFor && about.watchFor.length > 0 && (
                       <div className="chernobyl-watch">
                         <h3>За чем наблюдать</h3>
-                        <ol>
+                        <ol className="chernobyl-watch-list">
                           {about.watchFor.map((item, index) => (
                             <li key={item.title}>
-                              <span className="chernobyl-watch-num">
+                              <span className="chernobyl-watch-num" aria-hidden="true">
                                 {String(index + 1).padStart(2, "0")}
                               </span>
                               <div>

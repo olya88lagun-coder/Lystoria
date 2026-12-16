@@ -707,6 +707,13 @@
   font: 500 1.85rem/1.15 var(--font-display), Georgia, serif;
   margin: 0 0 1rem;
 }
+.chernobyl-series .chernobyl-making-lead {
+  margin: 0 0 1.15rem;
+  font-size: 0.9rem;
+  line-height: 1.85;
+  color: #3d3226;
+  max-width: 62ch;
+}
 .chernobyl-series .chernobyl-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1181,6 +1188,13 @@
 .severance-series .chernobyl-watch h3 {
   font: 500 1.85rem/1.15 var(--font-display), Georgia, serif;
   margin: 0 0 1rem;
+}
+.severance-series .chernobyl-making-lead {
+  margin: 0 0 1.15rem;
+  font-size: 0.9rem;
+  line-height: 1.85;
+  color: #2c3c3a;
+  max-width: 62ch;
 }
 .severance-series .chernobyl-facts {
   display: grid;
@@ -1909,4 +1923,147 @@ button.series-episode-path-button:hover {
 }
 .true-detective-s2 .master-hero {
   box-shadow: inset 0 0 90px rgba(18, 28, 48, 0.45);
+}
+
+/* About blocks: TD skins reuse chernobyl-* markup but need their own rules
+   (without them <ol> keeps browser "1." next to our "01"). */
+.true-detective-series .chernobyl-idea,
+.true-detective-s1 .chernobyl-idea,
+.true-detective-s2 .chernobyl-idea {
+  margin: 1.5rem 0 1.75rem;
+  padding: 1rem 0 1rem 1.15rem;
+  border-left: 3px solid var(--td-accent, #c4a35a);
+  border-radius: 0 10px 10px 0;
+  background: rgba(232, 220, 190, 0.4);
+}
+.true-detective-series .chernobyl-idea strong,
+.true-detective-s1 .chernobyl-idea strong,
+.true-detective-s2 .chernobyl-idea strong {
+  display: block;
+  font: 500 1.45rem/1.2 var(--font-display), Georgia, serif;
+  color: var(--td-ink, #2a2418);
+  margin-bottom: 0.45rem;
+}
+.true-detective-series .chernobyl-idea p,
+.true-detective-s1 .chernobyl-idea p,
+.true-detective-s2 .chernobyl-idea p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.85;
+  color: #3d3226;
+  max-width: 62ch;
+}
+.true-detective-series .chernobyl-making h3,
+.true-detective-s1 .chernobyl-making h3,
+.true-detective-s2 .chernobyl-making h3,
+.true-detective-series .chernobyl-watch h3,
+.true-detective-s1 .chernobyl-watch h3,
+.true-detective-s2 .chernobyl-watch h3 {
+  font: 500 1.85rem/1.15 var(--font-display), Georgia, serif;
+  margin: 0 0 0.85rem;
+  color: var(--td-ink, #2a2418);
+}
+.true-detective-series .chernobyl-making-lead,
+.true-detective-s1 .chernobyl-making-lead,
+.true-detective-s2 .chernobyl-making-lead {
+  margin: 0 0 1.15rem;
+  font-size: 0.95rem;
+  line-height: 1.85;
+  color: #3d3226;
+  max-width: 62ch;
+}
+.true-detective-series .chernobyl-facts,
+.true-detective-s1 .chernobyl-facts,
+.true-detective-s2 .chernobyl-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+.true-detective-series .chernobyl-fact,
+.true-detective-s1 .chernobyl-fact,
+.true-detective-s2 .chernobyl-fact {
+  padding: 0.95rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--td-accent, #c4a35a) 45%, transparent);
+  border-radius: 10px;
+  background: rgba(255, 252, 245, 0.72);
+  animation: chernobyl-fact-in 0.55s ease-out both;
+}
+.true-detective-series .chernobyl-fact:nth-child(2),
+.true-detective-s1 .chernobyl-fact:nth-child(2),
+.true-detective-s2 .chernobyl-fact:nth-child(2) {
+  animation-delay: 0.08s;
+}
+.true-detective-series .chernobyl-fact:nth-child(3),
+.true-detective-s1 .chernobyl-fact:nth-child(3),
+.true-detective-s2 .chernobyl-fact:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.true-detective-series .chernobyl-fact h4,
+.true-detective-s1 .chernobyl-fact h4,
+.true-detective-s2 .chernobyl-fact h4 {
+  margin: 0 0 0.4rem;
+  font: 600 0.72rem/1.35 system-ui, sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--td-primary, #5a4630);
+}
+.true-detective-series .chernobyl-fact p,
+.true-detective-s1 .chernobyl-fact p,
+.true-detective-s2 .chernobyl-fact p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: #3d3226;
+}
+.true-detective-series .chernobyl-watch ol,
+.true-detective-s1 .chernobyl-watch ol,
+.true-detective-s2 .chernobyl-watch ol,
+.true-detective-series .chernobyl-watch-list,
+.true-detective-s1 .chernobyl-watch-list,
+.true-detective-s2 .chernobyl-watch-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.true-detective-series .chernobyl-watch li,
+.true-detective-s1 .chernobyl-watch li,
+.true-detective-s2 .chernobyl-watch li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.85rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--td-accent, #c4a35a) 35%, transparent);
+}
+.true-detective-series .chernobyl-watch-num,
+.true-detective-s1 .chernobyl-watch-num,
+.true-detective-s2 .chernobyl-watch-num {
+  font: 600 0.78rem/1.4 system-ui, sans-serif;
+  color: var(--td-primary, #5a4630);
+}
+.true-detective-series .chernobyl-watch strong,
+.true-detective-s1 .chernobyl-watch strong,
+.true-detective-s2 .chernobyl-watch strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+  color: var(--td-ink, #2a2418);
+}
+.true-detective-series .chernobyl-watch p,
+.true-detective-s1 .chernobyl-watch p,
+.true-detective-s2 .chernobyl-watch p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: #3d3226;
+}
+@media (max-width: 820px) {
+  .true-detective-series .chernobyl-facts,
+  .true-detective-s1 .chernobyl-facts,
+  .true-detective-s2 .chernobyl-facts {
+    grid-template-columns: 1fr;
+  }
 }
