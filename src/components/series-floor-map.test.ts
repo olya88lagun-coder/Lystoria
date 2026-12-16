@@ -26,4 +26,25 @@ describe("SeriesFloorMap data", () => {
     )
     expect(early.places.some((place) => !place.name && place.map)).toBe(true)
   })
+
+  it("ships a floor-plan board for Chernobyl with plant / pripyat / power pins", () => {
+    const shell = getSeriesShell("chernobyl")!
+    expect(shell.floorPlanSrc).toBe("/places/chernobyl/floor-plan.jpg")
+    expect(
+      existsSync(path.join(process.cwd(), "content/media/places/chernobyl/floor-plan.jpg"))
+    ).toBe(true)
+
+    const places = getWorld("chernobyl")!.places.filter((place) => place.map)
+    expect(places.map((place) => place.id).sort()).toEqual([
+      "control-room",
+      "hospital",
+      "mine-tunnel",
+      "moscow-office",
+      "pripyat-bridge",
+      "pripyat-yard",
+      "reactor-roof",
+      "trial-hall",
+    ])
+    expect(places.every((place) => place.map!.x > 5 && place.map!.x < 95)).toBe(true)
+  })
 })

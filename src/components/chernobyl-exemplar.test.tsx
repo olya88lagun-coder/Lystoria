@@ -27,7 +27,14 @@ describe("Chernobyl serial exemplar shell", () => {
     expect(chernobylAbout.makingOf.facts).toHaveLength(3)
     expect(chernobylAbout.still.imageSrc).toMatch(/reactor-roof/)
     expect(chernobylAbout.atmosphere).toHaveLength(3)
-    expect(chernobylAbout.episodes).toContain("S01E01")
+    expect(chernobylAbout.credits.years).toBe("2019")
+    expect(chernobylAbout.credits.creator).toMatch(/Мейзин/)
+    expect(chernobylAbout.credits.cast).toHaveLength(5)
+    expect(chernobylAbout.credits.cast[0]).toEqual({
+      actor: "Джаред Харрис",
+      role: "Валерий Легасов",
+    })
+    expect("episodes" in chernobylAbout).toBe(false)
     expect(chernobylSources.length).toBeGreaterThanOrEqual(3)
     expect(chernobylAbout.lead).not.toMatch(/суд|Хомюк|эксперимент РБМК/i)
     expect(chernobylAbout.still.imageSrc).not.toMatch(/trial/)

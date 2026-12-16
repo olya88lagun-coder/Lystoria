@@ -48,7 +48,17 @@ export const chernobylAbout = {
       body: "Замечайте, кому выгодно смягчить формулировку и какую цену платит тот, кто отказывается.",
     },
   ],
-  episodes: ["S01E01", "E02", "E03", "E04", "E05"],
+  credits: {
+    years: "2019",
+    creator: "Крейг Мейзин",
+    cast: [
+      { actor: "Джаред Харрис", role: "Валерий Легасов" },
+      { actor: "Стеллан Скарсгард", role: "Борис Щербина" },
+      { actor: "Эмили Уотсон", role: "Ульяна Хомюк" },
+      { actor: "Пол Риттер", role: "Анатолий Дятлов" },
+      { actor: "Джесси Бакли", role: "Людмила Игнатенко" },
+    ],
+  },
   atmosphere: [
     {
       imageSrc: "/places/chernobyl/control-room.jpg",

@@ -33,6 +33,15 @@ describe("series shell contract", () => {
     expect(shell.about.still?.imageSrc).toMatch(/reactor-roof/)
     expect(shell.about.makingOf?.facts).toHaveLength(3)
     expect(shell.worldAxes.map((a) => a.id)).toEqual(["plant", "pripyat", "power"])
+    expect(shell.about.credits?.years).toBe("2019")
+    expect(shell.about.credits?.creator).toMatch(/Мейзин/)
+    expect(shell.about.credits?.cast).toHaveLength(5)
+    expect(shell.about.credits?.cast[0]).toEqual({
+      actor: "Джаред Харрис",
+      role: "Валерий Легасов",
+    })
+    expect(shell.floorPlanSrc).toBe("/places/chernobyl/floor-plan.jpg")
+    expect("episodeChips" in shell.about).toBe(false)
   })
 
   it("maps Prestige-like tab aliases", () => {
@@ -116,7 +125,9 @@ describe("series shell contract", () => {
     expect(severance.about.credits?.creator).toMatch(/Эриксон/)
     expect(severance.about.credits?.cast.length).toBeGreaterThanOrEqual(4)
     expect(severance.floorPlanSrc).toMatch(/floor-plan/)
-    expect(getSeriesShell("chernobyl")?.floorPlanSrc).toBeUndefined()
+    expect(getSeriesShell("chernobyl")?.floorPlanSrc).toBe(
+      "/places/chernobyl/floor-plan.jpg"
+    )
     expect(severance.copy.placesHeading).toMatch(/этаж/i)
     expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 9, 1))).toBe(true)
     expect(canOpenSeriesQuiz(severance, seriesEpisodeBookmark(severance, 5, 2))).toBe(false)
