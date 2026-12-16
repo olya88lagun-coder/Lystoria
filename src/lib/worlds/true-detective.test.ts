@@ -181,4 +181,51 @@ describe("true detective anthology world", () => {
     )
     expect(entry?.blurb.length).toBeGreaterThan(40)
   })
+
+  it("binds every quiz topicId to a confusion node", () => {
+    const world = getWorld("true-detective")!
+    const ids = new Set(world.confusionNodes.map((node) => node.id))
+    const questions = (world.understandingChecks ?? []).flatMap((check) => check.questions)
+    expect(questions.length).toBe(12)
+    for (const question of questions) {
+      expect(ids.has(question.topicId), `${question.id} → ${question.topicId}`).toBe(true)
+    }
+    const grant = {
+      "true-detective": { access: "owned" as const, source: "personal-beta" as const },
+    }
+    for (const bookmark of [ep(1, 8), ep(2, 8)]) {
+      const payload = buildWorldPayload("true-detective", bookmark, grant)
+      for (const question of payload.world?.understandingCheck?.questions ?? []) {
+        expect(
+          payload.unlocked.confusionNodes.some((node) => node.id === question.topicId),
+          question.topicId
+        ).toBe(true)
+      }
+    }
+  })
+
+  it("does not name the next episode's evidence in the current episode", () => {
+    const world = getWorld("true-detective")!
+    const visible = [
+      ...world.episodeGuides.map((guide) => guide.hint),
+      ...world.characters.map((character) => character.role),
+      ...world.places.map((place) => place.note),
+      ...world.confusionNodes.map((node) => `${node.summary} ${node.discussionQuestion ?? ""}`),
+      ...world.relations.map((relation) => relation.relation),
+    ].join("\n")
+    const namedAhead = [
+      "бумаги следующей серии",
+      "Бумаги следующего вечера",
+      "Папка культа",
+      "вечеринку и бумаги следующих серий",
+      "бумаг 1992 года эта комната",
+      "Встреча с ними — ещё не эта серия",
+      "серия ещё не сводит их в одной комнате",
+      "дом покажет только в следующей серии",
+      "сюда вернётся 2002",
+    ]
+    for (const phrase of namedAhead) {
+      expect(visible, phrase).not.toContain(phrase)
+    }
+  })
 })

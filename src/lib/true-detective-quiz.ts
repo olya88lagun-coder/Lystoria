@@ -31,7 +31,7 @@ export const trueDetectiveSeason1Quiz: UnderstandingQuestion[] = [
     id: "s1-axes",
     kind: "observation",
     correctId: "coast-case-time",
-    topicId: "s1-coast-case",
+    topicId: "s1-two-times",
     title: "Какие три оси Листория ведёт для первой истории?",
     options: [
       {
@@ -127,7 +127,7 @@ export const trueDetectiveSeason1Quiz: UnderstandingQuestion[] = [
   {
     id: "s1-reflect-place",
     kind: "reflection",
-    topicId: "s1-coast-case",
+    topicId: "s1-haunted-house",
     title: "Какое место первой истории осталось с вами сильнее сюжета — и почему?",
     options: [
       {
