@@ -23,6 +23,18 @@ describe("media access", () => {
     expect(workIdFromMediaPath(["places", "friends", "central-perk.jpg"])).toBe(
       "friends"
     )
+    expect(
+      workIdFromMediaPath(["atmospheres", "true-detective-s1-hero.jpg"])
+    ).toBe("true-detective")
+    expect(
+      workIdFromMediaPath(["atmospheres", "true-detective-s2-hero.jpg"])
+    ).toBe("true-detective")
+    expect(workIdFromMediaPath(["atmospheres", "true-detective-s1.jpg"])).toBe(
+      "true-detective"
+    )
+    expect(workIdFromMediaPath(["atmospheres", "severance.jpg"])).toBe(
+      "severance"
+    )
   })
 
   it("allows covers without a world grant", () => {

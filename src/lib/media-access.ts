@@ -21,7 +21,12 @@ export function workIdFromMediaPath(parts: string[]): string | null {
   if (!root || !second) return null
 
   if (root === "covers" || root === "atmospheres") {
-    return second.replace(/\.[^.]+$/, "")
+    const stem = second.replace(/\.[^.]+$/, "")
+    // Season / variant stills share the work id:
+    // true-detective-s1-hero.jpg → true-detective
+    const seasonStem = stem.match(/^(.+)-s\d+(?:-.*)?$/)
+    if (seasonStem?.[1]) return seasonStem[1]
+    return stem
   }
   if (root === "portraits" || root === "places") {
     return second
