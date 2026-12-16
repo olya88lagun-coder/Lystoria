@@ -108,8 +108,8 @@ it("still shows season-1 materials when the path is season 1 and the bookmark al
   expect(about).toContain("Эта развязка остаётся внутри первой истории")
   expect(about).toContain("S01E08")
   expect(about).not.toContain("S02E01")
-  expect(about).toContain("/api/media/atmospheres/true-detective-s1.jpg")
-  expect(about).not.toContain("/api/media/atmospheres/true-detective-s2.jpg")
+  expect(about).toContain("/api/media/atmospheres/true-detective-s1-hero.jpg")
+  expect(about).not.toContain("/api/media/atmospheres/true-detective-s2-hero.jpg")
 })
 
 it("follows the active season in the masthead and atmosphere strip", () => {
@@ -122,9 +122,9 @@ it("follows the active season in the masthead and atmosphere strip", () => {
 
   const about = render()
   expect(about).toContain("true-detective-s2")
-  expect(about).toContain("/api/media/atmospheres/true-detective-s2.jpg")
-  expect(about).not.toContain("/api/media/atmospheres/true-detective-s1.jpg")
+  expect(about).toContain("/api/media/atmospheres/true-detective-s2-hero.jpg")
+  expect(about).not.toContain("/api/media/atmospheres/true-detective-s1-hero.jpg")
   expect(about).toContain("chernobyl-atmosphere-strip")
-  expect(about.match(/true-detective-s2\.jpg/g)?.length).toBeGreaterThan(0)
-  expect(about).not.toMatch(/true-detective-s1\.jpg/)
+  expect(about.match(/true-detective-s2-hero\.jpg/g)?.length).toBeGreaterThan(0)
+  expect(about).not.toMatch(/true-detective-s1-hero\.jpg/)
 })

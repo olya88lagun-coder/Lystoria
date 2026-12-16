@@ -359,7 +359,7 @@ describe("series shell contract", () => {
     expect(td?.progressProfile).toBe("anthology")
     expect(td?.quizGate).toBe("endOfSeason")
     expect(td?.skinClass).toBe("true-detective-series")
-    expect(td?.heroFallbackSrc).toBe("/atmospheres/true-detective-s1.jpg")
+    expect(td?.heroFallbackSrc).toBe("/atmospheres/true-detective-s1-hero.jpg")
     expect(td?.floorPlanSrc).toBe("/places/true-detective/s1-map.jpg")
     expect(td?.seasons).toEqual([
       {
@@ -374,7 +374,7 @@ describe("series shell contract", () => {
           { id: "time", label: "Время рассказа" },
         ],
         floorPlanSrc: "/places/true-detective/s1-map.jpg",
-        heroFallbackSrc: "/atmospheres/true-detective-s1.jpg",
+        heroFallbackSrc: "/atmospheres/true-detective-s1-hero.jpg",
       },
       {
         season: 2,
@@ -388,7 +388,7 @@ describe("series shell contract", () => {
           { id: "land", label: "Земля / сделка" },
         ],
         floorPlanSrc: "/places/true-detective/s2-map.jpg",
-        heroFallbackSrc: "/atmospheres/true-detective-s2.jpg",
+        heroFallbackSrc: "/atmospheres/true-detective-s2-hero.jpg",
       },
     ])
     expect(td && seriesSeasonScoped(td)).toBe(true)

@@ -36,7 +36,7 @@ const placeImage = (id: string) => `/places/true-detective/${id}.jpg`
 export const trueDetectiveWorld: World = {
   workId: "true-detective",
   atmosphere: {
-    imageSrc: "/atmospheres/true-detective-s1.jpg",
+    imageSrc: "/atmospheres/true-detective-s1-hero.jpg",
     tint: "#1a2418",
     glow: "rgba(90, 110, 70, 0.16)",
   },
@@ -156,7 +156,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(1, 1),
       portrait: portrait(
         "rust",
-        "Худой мужчина с редкой бородой, тёмный костюм, усталый взгляд, ночное шоссе Луизианы за спиной.",
+        "Мэттью Макконахи в роли Раста Коула: короткие волосы, усы, усталый взгляд, тёмный костюм, Луизиана.",
         "mist",
         "spectacles"
       ),
@@ -168,7 +168,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(1, 1),
       portrait: portrait(
         "marty",
-        "Крепкий мужчина средних лет, короткие светлые волосы, рубашка с закатанными рукавами, тёплый домашний свет.",
+        "Вуди Харрельсон в роли Марти Харта: светлые волосы, рубашка, тёплый свет южного дома.",
         "ochre",
         "hat"
       ),
@@ -180,7 +180,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(1, 1),
       portrait: portrait(
         "maggie",
-        "Женщина с собранными волосами, спокойное лицо, домашняя блузка, вечерняя лампа.",
+        "Мишель Монаган в роли Мэгги Харт: тёмные волосы, спокойное лицо, домашний свет.",
         "gold",
         "quill"
       ),
@@ -192,7 +192,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(1, 1),
       portrait: portrait(
         "gilbough",
-        "Темнокожий мужчина в строгом костюме, внимательный взгляд, комната с диктофоном.",
+        "Майкл Поттс в роли Мэйнарда Гилбо: строгий костюм, допрос 2012 года.",
         "ink",
         "spectacles"
       ),
@@ -204,7 +204,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(1, 1),
       portrait: portrait(
         "papania",
-        "Молодой мужчина в рубашке, блокнот, холодный свет казённой комнаты.",
+        "Тори Киттлз в роли Томаса Папании: рубашка, блокнот, холодный свет казённой комнаты.",
         "mist",
         "quill"
       ),
@@ -216,7 +216,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(1, 2),
       portrait: portrait(
         "tuttle",
-        "Пожилой мужчина в светлом костюме, мягкая улыбка, церковный зал за плечом.",
+        "Джей О. Сандерс в роли Билли Ли Таттла: светлый костюм, мягкая улыбка проповедника.",
         "gold",
         "crown"
       ),
@@ -228,7 +228,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(1, 3),
       portrait: portrait(
         "ledoux",
-        "Высокий мужчина, длинные волосы, обветренное лицо, болотный фон без ясного адреса.",
+        "Чарльз Хэлфорд в роли Реджи Леду: длинные волосы, обветренное лицо, болотный фон.",
         "ember",
         "mask"
       ),
@@ -240,7 +240,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(1, 7),
       portrait: portrait(
         "errol",
-        "Крупный мужчина, шрамы на нижней половине лица, рабочая рубашка, газонокосилка у кладбищенской травы.",
+        "Гленн Флешлер в роли Эррола Чилдресса: шрамы на лице, рабочая рубашка, кладбищенская трава.",
         "blood",
         "mask"
       ),
@@ -252,7 +252,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(2, 1),
       portrait: portrait(
         "ray",
-        "Усталый мужчина с усами, помятый костюм, ночные огни промышленной развязки.",
+        "Колин Фаррелл в роли Рэя Велкоро: борода, помятый костюм, ночной Винчи.",
         "ember",
         "hat"
       ),
@@ -264,7 +264,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(2, 1),
       portrait: portrait(
         "ani",
-        "Женщина с тёмными волосами, собранными назад, кожаная куртка, прямой взгляд, холодный коридор.",
+        "Рэйчел Макадамс в роли Ани Беззеридес: тёмные волосы назад, кожаная куртка, холодный коридор.",
         "ink",
         "wing"
       ),
@@ -276,7 +276,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(2, 1),
       portrait: portrait(
         "paul",
-        "Молодой мужчина в форме патруля, короткие волосы, ночное шоссе и мотоцикл света фар.",
+        "Тейлор Китч в роли Пола Вудро: форма патруля, короткие волосы, калифорнийский свет.",
         "mist",
         "cloak"
       ),
@@ -288,7 +288,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(2, 1),
       portrait: portrait(
         "frank",
-        "Высокий мужчина в дорогом тёмном костюме без галстука, бар, приглушённый свет.",
+        "Винс Вон в роли Фрэнка Семиона: тёмный костюм без галстука, барный свет Винчи.",
         "ochre",
         "crown"
       ),
@@ -300,7 +300,7 @@ export const trueDetectiveWorld: World = {
       unlockedAt: ep(2, 1),
       portrait: portrait(
         "jordan",
-        "Женщина со светлыми волосами, спокойное платье, барная стойка и тёплый боковой свет.",
+        "Келли Райли в роли Джордан Семион: светлые волосы, элегантное платье, барный свет.",
         "gold",
         "quill"
       ),

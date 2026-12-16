@@ -92,7 +92,7 @@ export const works: Work[] = [
     kind: "series",
     title: "Настоящий детектив",
     coverSrc: "/brand/covers/true-detective.webp",
-    headerSrc: "/atmospheres/true-detective-s1.jpg",
+    headerSrc: "/atmospheres/true-detective-s1-hero.jpg",
     author: "Ник Пиццолатто",
     year: 2014,
     country: "США",

@@ -452,7 +452,7 @@ const trueDetectiveShell: SeriesShellConfig = {
         { id: "time", label: "Время рассказа" },
       ],
       floorPlanSrc: "/places/true-detective/s1-map.jpg",
-      heroFallbackSrc: "/atmospheres/true-detective-s1.jpg",
+      heroFallbackSrc: "/atmospheres/true-detective-s1-hero.jpg",
     },
     {
       season: 2,
@@ -466,7 +466,7 @@ const trueDetectiveShell: SeriesShellConfig = {
         { id: "land", label: "Земля / сделка" },
       ],
       floorPlanSrc: "/places/true-detective/s2-map.jpg",
-      heroFallbackSrc: "/atmospheres/true-detective-s2.jpg",
+      heroFallbackSrc: "/atmospheres/true-detective-s2-hero.jpg",
     },
   ],
   worldAxes: [
@@ -475,7 +475,7 @@ const trueDetectiveShell: SeriesShellConfig = {
     { id: "time", label: "Время рассказа" },
   ],
   skinClass: "true-detective-series",
-  heroFallbackSrc: "/atmospheres/true-detective-s1.jpg",
+  heroFallbackSrc: "/atmospheres/true-detective-s1-hero.jpg",
   floorPlanSrc: "/places/true-detective/s1-map.jpg",
   about: {
     eyebrow: trueDetectiveAbout.eyebrow,

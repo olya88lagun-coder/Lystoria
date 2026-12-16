@@ -30,9 +30,9 @@ export const trueDetectiveAbout = {
   lead:
     "Антология HBO «True Detective» («Настоящий детектив», с 2014): каждый сезон — отдельная история, свой штат и свой край. Смотрите вне Листории. Здесь закладка по сезонам и сериям, мир выбранного сезона и разборы без спойлеров вперёд. В этом выпуске — сезоны 1 и 2.",
   still: {
-    imageSrc: "/atmospheres/true-detective-s1.jpg",
-    caption: "Атмосфера первого сезона · влажный юг",
-    alt: "Ночное шоссе среди болотных деревьев Луизианы",
+    imageSrc: "/atmospheres/true-detective-s1-hero.jpg",
+    caption: "Сезон 1 · Раст и Марти",
+    alt: "Мэттью Макконахи и Вуди Харрельсон как детективы у болотной дороги Луизианы",
   },
   idea: {
     title: "Сквозная идея",
@@ -79,9 +79,9 @@ export const trueDetectiveAbout = {
       lead:
         "Восемь серий 2014 года: двое детективов из Луизианы возвращаются к ритуальному делу, а рассказ держит рядом 1995 и 2012 годы. Смотрите побережье, само дело и то, как время рассказа перекладывает одни и те же улики. Развязка сезона здесь не пересказывается.",
       still: {
-        imageSrc: "/atmospheres/true-detective-s1.jpg",
-        caption: "Сезон 1 · влажный юг",
-        alt: "Рассветный туман над болотной дорогой Луизианы",
+        imageSrc: "/atmospheres/true-detective-s1-hero.jpg",
+        caption: "Сезон 1 · Раст и Марти",
+        alt: "Мэттью Макконахи и Вуди Харрельсон на обочине болотной дороги",
       },
       images: [
         {
@@ -108,9 +108,9 @@ export const trueDetectiveAbout = {
       lead:
         "Восемь серий 2015 года: новая история в калифорнийском промышленном городе. Три офицера и человек из криминального мира сходятся вокруг земельного проекта и коридоров власти. Это не продолжение первой истории, и её развязка здесь закрыта.",
       still: {
-        imageSrc: "/atmospheres/true-detective-s2.jpg",
-        caption: "Сезон 2 · калифорнийский город",
-        alt: "Ночные огни промышленного шоссе и развязки",
+        imageSrc: "/atmospheres/true-detective-s2-hero.jpg",
+        caption: "Сезон 2 · Рэй, Ани и Пол",
+        alt: "Колин Фаррелл, Рэйчел Макадамс и Тейлор Китч в ночном Винчи",
       },
       images: [
         {
@@ -134,12 +134,12 @@ export const trueDetectiveAbout = {
   ],
   atmosphere: [
     {
-      imageSrc: "/atmospheres/true-detective-s1.jpg",
-      alt: "Влажный южный пейзаж первого сезона",
+      imageSrc: "/atmospheres/true-detective-s1-hero.jpg",
+      alt: "Раст и Марти у болотной дороги · сезон 1",
     },
     {
-      imageSrc: "/atmospheres/true-detective-s2.jpg",
-      alt: "Ночной калифорнийский горизонт второго сезона",
+      imageSrc: "/atmospheres/true-detective-s2-hero.jpg",
+      alt: "Рэй, Ани и Пол в ночном Винчи · сезон 2",
     },
   ],
 } as const
