@@ -598,6 +598,20 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     <p className="film-eyebrow">{about.eyebrow}</p>
                     <h2>{about.title}</h2>
                     <p>{about.lead}</p>
+                    {!(about.seasons && about.seasons.length > 0) && (
+                      <>
+                        <h4 className="series-episode-path-heading">Серии</h4>
+                        <SeriesEpisodePath
+                          seasons={shell.seasons}
+                          guides={guides}
+                          bookmark={bookmark}
+                          selectedSeason={shell.seasons[0]?.season ?? 1}
+                          onSelectSeason={setPathSeason}
+                          variant="compact"
+                          hideSeasonNav
+                        />
+                      </>
+                    )}
                     {about.seasons && about.seasons.length > 0 && (
                       <div className="series-season-chapters">
                         <div className="master-subnav" aria-label="Сезоны сериала">
