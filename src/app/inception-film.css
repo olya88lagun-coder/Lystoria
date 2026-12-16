@@ -1651,3 +1651,262 @@ button.series-episode-path-button:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* True Detective anthology skins */
+/* S1: humid Louisiana cypress and title-sequence yellow. S2: California indigo night and highway sodium. */
+.true-detective-series {
+  --td-ink: #161810;
+  --td-deep: #24281c;
+  --td-primary: #3e4630;
+  --td-primary-hover: #55603e;
+  --td-cream: #f4efe4;
+  --td-accent: #b9a36a;
+  --td-accent-soft: #e4d3a4;
+  --td-muted: #7d7868;
+  --td-line: #6e684855;
+  --td-paper: rgba(247, 243, 232, 0.92);
+  --td-paper-ink: #3a382c;
+}
+.true-detective-s1 {
+  --td-ink: #1c1e12;
+  --td-deep: #2e2a16;
+  --td-primary: #4f5d2c;
+  --td-primary-hover: #65783a;
+  --td-cream: #f3ecd6;
+  --td-accent: #d4ae56;
+  --td-accent-soft: #f0dba0;
+  --td-muted: #7a7054;
+  --td-line: #8c784866;
+  --td-paper: rgba(247, 241, 223, 0.94);
+  --td-paper-ink: #3d3824;
+}
+.true-detective-s2 {
+  --td-ink: #12141c;
+  --td-deep: #1c2436;
+  --td-primary: #2c4a68;
+  --td-primary-hover: #3d6286;
+  --td-cream: #f2ebe4;
+  --td-accent: #e07a3a;
+  --td-accent-soft: #f0b48a;
+  --td-muted: #8a8178;
+  --td-line: #c46a3c55;
+  --td-paper: rgba(244, 239, 232, 0.94);
+  --td-paper-ink: #2a3038;
+}
+.true-detective-series .master-primary,
+.true-detective-s1 .master-primary,
+.true-detective-s2 .master-primary {
+  background: var(--td-primary);
+  border-color: var(--td-primary-hover);
+  color: var(--td-cream);
+  box-shadow: 0 6px 18px rgba(12, 14, 8, 0.22);
+}
+.true-detective-series .master-primary:hover:not(:disabled),
+.true-detective-s1 .master-primary:hover:not(:disabled),
+.true-detective-s2 .master-primary:hover:not(:disabled) {
+  background: var(--td-primary-hover);
+}
+.true-detective-series .master-primary:disabled,
+.true-detective-s1 .master-primary:disabled,
+.true-detective-s2 .master-primary:disabled,
+.true-detective-series .master-secondary:disabled,
+.true-detective-s1 .master-secondary:disabled,
+.true-detective-s2 .master-secondary:disabled,
+.true-detective-series button:disabled.master-primary,
+.true-detective-s1 button:disabled.master-primary,
+.true-detective-s2 button:disabled.master-primary {
+  opacity: 0.42;
+  color: var(--td-cream);
+  background: var(--td-muted);
+  border-color: var(--td-muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.true-detective-series .master-secondary,
+.true-detective-s1 .master-secondary,
+.true-detective-s2 .master-secondary {
+  background: transparent;
+  border-color: var(--td-accent);
+  color: var(--td-accent-soft);
+}
+.true-detective-series .master-secondary:hover:not(:disabled),
+.true-detective-s1 .master-secondary:hover:not(:disabled),
+.true-detective-s2 .master-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--td-accent) 16%, transparent);
+  color: var(--td-cream);
+}
+.true-detective-series .master-body .master-secondary,
+.true-detective-s1 .master-body .master-secondary,
+.true-detective-s2 .master-body .master-secondary {
+  color: var(--td-deep);
+  border-color: var(--td-primary);
+}
+.true-detective-series .master-body .master-secondary:hover:not(:disabled),
+.true-detective-s1 .master-body .master-secondary:hover:not(:disabled),
+.true-detective-s2 .master-body .master-secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--td-primary) 10%, transparent);
+  color: var(--td-ink);
+}
+.true-detective-series .master-text-button,
+.true-detective-s1 .master-text-button,
+.true-detective-s2 .master-text-button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--td-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+  box-shadow: none;
+}
+.true-detective-series .master-body .master-text-button,
+.true-detective-s1 .master-body .master-text-button,
+.true-detective-s2 .master-body .master-text-button {
+  color: var(--td-deep);
+}
+.true-detective-series .series-hero-actions,
+.true-detective-s1 .series-hero-actions,
+.true-detective-s2 .series-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.15rem;
+  margin-top: 1.35rem;
+}
+.true-detective-series .series-hero-actions .master-text-button,
+.true-detective-s1 .series-hero-actions .master-text-button,
+.true-detective-s2 .series-hero-actions .master-text-button {
+  color: var(--td-accent-soft);
+  min-height: 44px;
+  padding: 0.35rem 0.15rem;
+}
+.true-detective-series .series-progress-gate,
+.true-detective-s1 .series-progress-gate,
+.true-detective-s2 .series-progress-gate {
+  max-width: 36rem;
+  margin: 1.5rem auto;
+  padding: 1.35rem 1.4rem 1.5rem;
+  border: 1px solid var(--td-line);
+  border-radius: 14px;
+  background: var(--td-paper);
+  box-shadow: 0 18px 40px rgba(16, 18, 10, 0.08);
+}
+.true-detective-series .series-progress-gate .film-eyebrow,
+.true-detective-s1 .series-progress-gate .film-eyebrow,
+.true-detective-s2 .series-progress-gate .film-eyebrow {
+  color: var(--td-muted);
+}
+.true-detective-series .series-progress-gate h2,
+.true-detective-s1 .series-progress-gate h2,
+.true-detective-s2 .series-progress-gate h2 {
+  margin: 0.35rem 0 0.65rem;
+  font: 500 clamp(1.45rem, 3vw, 1.9rem) / 1.2 var(--font-display), Georgia, serif;
+  color: var(--td-ink);
+}
+.true-detective-series .series-progress-gate p,
+.true-detective-s1 .series-progress-gate p,
+.true-detective-s2 .series-progress-gate p {
+  margin: 0 0 1.15rem;
+  color: var(--td-paper-ink);
+  line-height: 1.75;
+}
+.true-detective-series .series-episode-path .master-subnav button[aria-pressed="true"],
+.true-detective-s1 .series-episode-path .master-subnav button[aria-pressed="true"],
+.true-detective-s2 .series-episode-path .master-subnav button[aria-pressed="true"],
+.true-detective-series .series-floor-map-toolbar button[aria-pressed="true"],
+.true-detective-s1 .series-floor-map-toolbar button[aria-pressed="true"],
+.true-detective-s2 .series-floor-map-toolbar button[aria-pressed="true"],
+.true-detective-series .series-discuss-modes button[aria-pressed="true"],
+.true-detective-s1 .series-discuss-modes button[aria-pressed="true"],
+.true-detective-s2 .series-discuss-modes button[aria-pressed="true"],
+.true-detective-series .notes-views button[aria-pressed="true"],
+.true-detective-s1 .notes-views button[aria-pressed="true"],
+.true-detective-s2 .notes-views button[aria-pressed="true"] {
+  background: var(--td-primary);
+  border-color: var(--td-primary);
+  color: var(--td-cream);
+}
+.true-detective-series .series-ai-chat .work-ai-send,
+.true-detective-s1 .series-ai-chat .work-ai-send,
+.true-detective-s2 .series-ai-chat .work-ai-send,
+.true-detective-series .diary-save-button,
+.true-detective-s1 .diary-save-button,
+.true-detective-s2 .diary-save-button {
+  background: var(--td-primary) !important;
+  color: var(--td-cream) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 16px rgba(12, 14, 8, 0.2);
+}
+.true-detective-series .series-ai-chat .work-ai-send:hover:not(:disabled),
+.true-detective-s1 .series-ai-chat .work-ai-send:hover:not(:disabled),
+.true-detective-s2 .series-ai-chat .work-ai-send:hover:not(:disabled),
+.true-detective-series .diary-save-button:hover:not(:disabled),
+.true-detective-s1 .diary-save-button:hover:not(:disabled),
+.true-detective-s2 .diary-save-button:hover:not(:disabled) {
+  background: var(--td-primary-hover) !important;
+}
+.true-detective-series .series-ai-chat .work-ai-send:disabled,
+.true-detective-s1 .series-ai-chat .work-ai-send:disabled,
+.true-detective-s2 .series-ai-chat .work-ai-send:disabled,
+.true-detective-series .diary-save-button:disabled,
+.true-detective-s1 .diary-save-button:disabled,
+.true-detective-s2 .diary-save-button:disabled {
+  opacity: 0.42;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.true-detective-series .film-quiz-option:has(input:checked),
+.true-detective-s1 .film-quiz-option:has(input:checked),
+.true-detective-s2 .film-quiz-option:has(input:checked) {
+  border-color: var(--td-primary);
+}
+.true-detective-series .film-quiz-option:focus-within,
+.true-detective-s1 .film-quiz-option:focus-within,
+.true-detective-s2 .film-quiz-option:focus-within {
+  outline-color: var(--td-primary);
+}
+.true-detective-series .film-quiz-option input,
+.true-detective-s1 .film-quiz-option input,
+.true-detective-s2 .film-quiz-option input {
+  accent-color: var(--td-primary);
+}
+.true-detective-series .film-quiz-feedback,
+.true-detective-s1 .film-quiz-feedback,
+.true-detective-s2 .film-quiz-feedback {
+  border-left-color: var(--td-accent);
+}
+.true-detective-series .series-floor-map-scroll,
+.true-detective-s1 .series-floor-map-scroll,
+.true-detective-s2 .series-floor-map-scroll,
+.true-detective-series .series-floor-map-board,
+.true-detective-s1 .series-floor-map-board,
+.true-detective-s2 .series-floor-map-board,
+.true-detective-series .series-floor-map-art,
+.true-detective-s1 .series-floor-map-art,
+.true-detective-s2 .series-floor-map-art {
+  background: var(--td-deep);
+  border-color: var(--td-line);
+}
+.true-detective-series .series-floor-map-pin > span,
+.true-detective-s1 .series-floor-map-pin > span,
+.true-detective-s2 .series-floor-map-pin > span {
+  background: var(--td-primary);
+  border-color: var(--td-cream);
+}
+.true-detective-series .series-floor-map-pin[aria-pressed="true"] > span,
+.true-detective-s1 .series-floor-map-pin[aria-pressed="true"] > span,
+.true-detective-s2 .series-floor-map-pin[aria-pressed="true"] > span {
+  background: var(--td-accent);
+  border-color: var(--td-cream);
+  color: var(--td-ink);
+}
+.true-detective-s1 .film-character-art {
+  filter: saturate(0.76) sepia(0.22) contrast(1.05) brightness(0.96);
+}
+.true-detective-s2 .film-character-art {
+  filter: saturate(0.68) contrast(1.08) brightness(0.94) hue-rotate(8deg);
+}
+.true-detective-s1 .master-hero {
+  box-shadow: inset 0 0 80px rgba(80, 70, 20, 0.28);
+}
+.true-detective-s2 .master-hero {
+  box-shadow: inset 0 0 90px rgba(18, 28, 48, 0.45);
+}

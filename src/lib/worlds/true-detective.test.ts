@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto"
+import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vitest"
 import { buildWorldPayload } from "@/lib/world-payload"
 import {
@@ -19,6 +22,81 @@ const ep = (season: number, episode: number) => ({
 
 const S1_LAYERS = new Set(["coast", "case", "time"])
 const S2_LAYERS = new Set(["city", "corridor", "land"])
+
+/** Hand-listed stills the world, shell, About chapters, and catalog cover reference. */
+const TRUE_DETECTIVE_MEDIA = [
+  "/brand/covers/true-detective.webp",
+  "/atmospheres/true-detective-s1.jpg",
+  "/atmospheres/true-detective-s2.jpg",
+  "/portraits/true-detective/rust.jpg",
+  "/portraits/true-detective/marty.jpg",
+  "/portraits/true-detective/maggie.jpg",
+  "/portraits/true-detective/gilbough.jpg",
+  "/portraits/true-detective/papania.jpg",
+  "/portraits/true-detective/tuttle.jpg",
+  "/portraits/true-detective/ledoux.jpg",
+  "/portraits/true-detective/errol.jpg",
+  "/portraits/true-detective/ray.jpg",
+  "/portraits/true-detective/ani.jpg",
+  "/portraits/true-detective/paul.jpg",
+  "/portraits/true-detective/frank.jpg",
+  "/portraits/true-detective/jordan.jpg",
+  "/portraits/true-detective/silhouette.jpg",
+  "/places/true-detective/cane-field.jpg",
+  "/places/true-detective/bayou-road.jpg",
+  "/places/true-detective/state-cid.jpg",
+  "/places/true-detective/hart-house.jpg",
+  "/places/true-detective/interview-2012.jpg",
+  "/places/true-detective/burned-church.jpg",
+  "/places/true-detective/ledoux-lab.jpg",
+  "/places/true-detective/carcosa.jpg",
+  "/places/true-detective/vinci-yards.jpg",
+  "/places/true-detective/rail-land.jpg",
+  "/places/true-detective/caspere-house.jpg",
+  "/places/true-detective/vinci-hall.jpg",
+  "/places/true-detective/shootout-block.jpg",
+  "/places/true-detective/club-room.jpg",
+  "/places/true-detective/motel-room.jpg",
+  "/places/true-detective/desert-edge.jpg",
+  "/places/true-detective/fog.jpg",
+  "/places/true-detective/s1-map.jpg",
+  "/places/true-detective/s2-map.jpg",
+  "/places/true-detective/s1-coast.jpg",
+  "/places/true-detective/s1-case.jpg",
+  "/places/true-detective/s1-time.jpg",
+  "/places/true-detective/s2-city.jpg",
+  "/places/true-detective/s2-corridor.jpg",
+  "/places/true-detective/s2-land.jpg",
+] as const
+
+function referencedMediaSrcs(): string[] {
+  const found = new Set<string>()
+  const visit = (value: unknown) => {
+    if (typeof value === "string") {
+      if (
+        value.startsWith("/portraits/") ||
+        value.startsWith("/places/") ||
+        value.startsWith("/atmospheres/") ||
+        value.startsWith("/brand/covers/") ||
+        value.startsWith("/covers/")
+      ) {
+        found.add(value)
+      }
+      return
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) visit(item)
+      return
+    }
+    if (value && typeof value === "object") {
+      for (const item of Object.values(value)) visit(item)
+    }
+  }
+  visit(getWork("true-detective"))
+  visit(getWorld("true-detective"))
+  visit(getSeriesShell("true-detective"))
+  return [...found]
+}
 
 describe("true detective anthology world", () => {
   it("registers a closed anthology world with sixteen episode guides", () => {
@@ -226,6 +304,63 @@ describe("true detective anthology world", () => {
     ]
     for (const phrase of namedAhead) {
       expect(visible, phrase).not.toContain(phrase)
+    }
+  })
+
+  it("ships every referenced still, including both season maps and chapter frames", () => {
+    const mediaRoot = join(process.cwd(), "content/media")
+    const referenced = referencedMediaSrcs()
+    expect(referenced).toEqual(expect.arrayContaining([...TRUE_DETECTIVE_MEDIA]))
+    for (const src of new Set([...TRUE_DETECTIVE_MEDIA, ...referenced])) {
+      const file = join(mediaRoot, src.replace(/^\//, ""))
+      expect(existsSync(file), src).toBe(true)
+    }
+  })
+
+  it("skins both seasons with primary, secondary, ghost, and disabled treatments", () => {
+    const css = readFileSync(join(process.cwd(), "src/app/inception-film.css"), "utf8")
+    const start = css.indexOf("/* True Detective anthology skins */")
+    expect(start).toBeGreaterThan(-1)
+    const block = css.slice(start)
+    expect(block).not.toMatch(/#995426|--sev-|--ch-|#a56539|#2a524a|#c4a574|#3a4a38/)
+    for (const name of ["true-detective-series", "true-detective-s1", "true-detective-s2"]) {
+      expect(block).toContain(`.${name} {`)
+      expect(block).toContain(`.${name} .master-primary`)
+      expect(block).toContain(`.${name} .master-secondary`)
+      expect(block).toContain(`.${name} .master-text-button`)
+      expect(block).toContain(`.${name} .master-primary:disabled`)
+    }
+    const token = (name: string, key: string) => {
+      const body = block.match(new RegExp(`\\.${name} \\{([^}]+)\\}`))?.[1] ?? ""
+      const value = body.match(new RegExp(`${key}:\\s*([^;]+)`))?.[1]?.trim()
+      expect(value, `${name} ${key}`).toBeTruthy()
+      return value!
+    }
+    expect(token("true-detective-s1", "--td-primary")).not.toBe(
+      token("true-detective-s2", "--td-primary")
+    )
+    expect(token("true-detective-s1", "--td-accent")).not.toBe(
+      token("true-detective-s2", "--td-accent")
+    )
+    expect(token("true-detective-series", "--td-primary")).toBeTruthy()
+  })
+
+  it("records sha256 and byte size for every true detective still", () => {
+    const manifestPath = join(
+      process.cwd(),
+      "docs/art/2026-12-16-true-detective-art-manifest.json"
+    )
+    expect(existsSync(manifestPath)).toBe(true)
+    const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as {
+      assets: { output: string; bytes: number; sha256: string }[]
+    }
+    for (const src of TRUE_DETECTIVE_MEDIA) {
+      const output = `content/media${src}`
+      const asset = manifest.assets.find((item) => item.output === output)
+      expect(asset, src).toBeTruthy()
+      const bytes = readFileSync(join(process.cwd(), output))
+      expect(asset!.bytes).toBe(bytes.length)
+      expect(asset!.sha256).toBe(createHash("sha256").update(bytes).digest("hex"))
     }
   })
 })
