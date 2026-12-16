@@ -328,6 +328,316 @@
   .prestige-exemplar .master-cover h3 { font-size: .65rem; }
 }
 
+/* Chernobyl serial — documentary tokens + B+C skin (not Lumon) */
+.chernobyl-series {
+  --ch-ink: #1c241c;
+  --ch-deep: #173326;
+  --ch-primary: #3a4a38;
+  --ch-primary-hover: #4a5c47;
+  --ch-cream: #f3e8ce;
+  --ch-amber: #a56539;
+  --ch-amber-soft: #c48955;
+  --ch-muted: #8a7a68;
+  --ch-line: #9e825466;
+}
+.chernobyl-series .master-primary {
+  background: var(--ch-primary);
+  border-color: #4f634b;
+  color: var(--ch-cream);
+  box-shadow: 0 6px 18px rgba(16, 40, 31, 0.2);
+}
+.chernobyl-series .master-primary:hover:not(:disabled) {
+  background: var(--ch-primary-hover);
+}
+.chernobyl-series .master-primary:disabled,
+.chernobyl-series .master-secondary:disabled,
+.chernobyl-series button:disabled.master-primary {
+  opacity: 0.45;
+  color: var(--ch-cream);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.chernobyl-series .master-secondary {
+  border-color: var(--ch-amber);
+  color: var(--ch-amber-soft);
+  background: transparent;
+}
+.chernobyl-series .master-secondary:hover:not(:disabled) {
+  background: rgba(165, 101, 57, 0.12);
+  color: #d4a06a;
+}
+.chernobyl-series .master-body .master-secondary {
+  color: var(--ch-deep);
+  border-color: #87552d;
+}
+.chernobyl-series .master-body .master-secondary:hover:not(:disabled) {
+  background: rgba(58, 74, 56, 0.08);
+  color: var(--ch-ink);
+}
+.chernobyl-series .master-text-button {
+  color: var(--ch-amber);
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+.chernobyl-series .master-body .master-text-button {
+  color: #5a4630;
+}
+.chernobyl-series .series-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.15rem;
+  margin-top: 1.35rem;
+}
+.chernobyl-series .series-hero-actions .master-text-button {
+  color: var(--ch-cream);
+  min-height: 44px;
+  padding: 0.35rem 0.15rem;
+}
+.chernobyl-series .series-progress-gate {
+  max-width: 36rem;
+  margin: 1.5rem auto;
+  padding: 1.35rem 1.4rem 1.5rem;
+  border: 1px solid var(--ch-line);
+  border-radius: 14px;
+  background: linear-gradient(165deg, rgba(243, 232, 206, 0.92), rgba(255, 252, 245, 0.88));
+  box-shadow: 0 18px 40px rgba(16, 40, 31, 0.08);
+}
+.chernobyl-series .series-progress-gate .film-eyebrow {
+  color: #87552d;
+}
+.chernobyl-series .series-progress-gate h2 {
+  margin: 0.35rem 0 0.65rem;
+  font: 500 clamp(1.45rem, 3vw, 1.9rem) / 1.2 var(--font-display), Georgia, serif;
+  color: var(--ch-ink);
+}
+.chernobyl-series .series-progress-gate p {
+  margin: 0 0 1.15rem;
+  color: #3d3226;
+  line-height: 1.75;
+}
+.chernobyl-series .series-about-aside {
+  align-self: start;
+  position: sticky;
+  top: 5.75rem;
+  display: grid;
+  gap: 0.85rem;
+  padding: 0.85rem 0.95rem 1rem;
+  border: 1px solid #c9b18a88;
+  border-radius: 12px;
+  background: rgba(255, 252, 245, 0.92);
+  max-height: calc(100vh - 6.5rem);
+  overflow: auto;
+}
+.chernobyl-series .series-about-aside .series-credits h3,
+.chernobyl-series .series-about-aside-cta h3 {
+  margin: 0 0 0.4rem;
+  font: 600 0.9rem/1.3 system-ui, sans-serif;
+  color: var(--ch-ink);
+}
+.chernobyl-series .series-about-aside-cta p {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #5a4630;
+}
+.chernobyl-series .series-credits dl {
+  margin: 0;
+  display: grid;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+}
+.chernobyl-series .series-about-aside .master-primary {
+  width: 100%;
+}
+.chernobyl-series .series-about-aside .master-text-button {
+  display: inline-flex;
+  margin-top: 0.55rem;
+}
+.chernobyl-series .series-credits-cast {
+  display: grid;
+  gap: 0.45rem;
+}
+.chernobyl-series .series-episode-path-locked-note {
+  margin: 0 0 0.85rem;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #5a4630;
+}
+.chernobyl-series .series-episode-path-item.is-locked {
+  opacity: 0.72;
+}
+.chernobyl-series .series-episode-path .master-subnav button,
+.chernobyl-series .series-floor-map-toolbar button {
+  border-radius: 10px;
+}
+.chernobyl-series .series-episode-path .master-subnav button[aria-pressed="true"],
+.chernobyl-series .series-floor-map-toolbar button[aria-pressed="true"] {
+  background: var(--ch-primary);
+  border-color: var(--ch-primary);
+  color: var(--ch-cream);
+}
+.chernobyl-series .series-discuss-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+  padding: 0.35rem;
+  border: 1px solid #c9b18a88;
+  border-radius: 12px;
+  background: rgba(255, 250, 240, 0.72);
+}
+.chernobyl-series .series-discuss-modes button {
+  min-height: 44px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ch-ink);
+  font: 600 0.82rem/1.3 system-ui, sans-serif;
+}
+.chernobyl-series .series-discuss-modes button[aria-pressed="true"] {
+  background: var(--ch-primary);
+  color: var(--ch-cream);
+  border-color: var(--ch-primary);
+}
+.chernobyl-series .series-ai-chat .work-ai-status {
+  padding: 0.55rem 0.85rem;
+  font-size: 0.72rem;
+  line-height: 1.45;
+  opacity: 0.92;
+}
+.chernobyl-series .series-ai-chat .work-ai-send,
+.chernobyl-series .diary-save-button {
+  background: var(--ch-primary) !important;
+  color: var(--ch-cream) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 16px rgba(16, 40, 31, 0.18);
+}
+.chernobyl-series .series-ai-chat .work-ai-send:hover:not(:disabled),
+.chernobyl-series .diary-save-button:hover:not(:disabled) {
+  background: var(--ch-primary-hover) !important;
+}
+.chernobyl-series .series-ai-chat .work-ai-send:disabled,
+.chernobyl-series .diary-save-button:disabled {
+  opacity: 0.42;
+  box-shadow: none;
+}
+.chernobyl-series .series-ai-chat [class*="bg-[#d4a05a]"],
+.chernobyl-series .series-ai-chat .ml-6.rounded-\[1\.35rem\] {
+  background: #4f634b !important;
+  color: var(--ch-cream) !important;
+  box-shadow: none !important;
+}
+.chernobyl-series .film-quiz {
+  max-width: none;
+}
+.chernobyl-series .film-quiz-option:has(input:checked) {
+  background: rgba(232, 218, 185, 0.55);
+  border-color: var(--ch-amber);
+}
+.chernobyl-series .film-quiz-option:focus-within {
+  outline-color: var(--ch-amber);
+}
+.chernobyl-series .film-quiz-option input {
+  accent-color: var(--ch-amber);
+}
+.chernobyl-series .film-quiz-feedback {
+  border-left-color: var(--ch-amber);
+  background: rgba(232, 218, 185, 0.35);
+}
+.chernobyl-series .film-cast-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem 1.25rem;
+}
+.chernobyl-series .film-character-art {
+  filter: saturate(0.86) contrast(1.04) brightness(0.97);
+  border-radius: 10px;
+}
+.chernobyl-series .film-character-card-action,
+.chernobyl-series .prestige-place-card-action {
+  color: #5a4630;
+  text-underline-offset: 0.28em;
+  font-size: 0.82rem;
+}
+.chernobyl-series .film-card-zoom [class*="Увеличить"],
+.chernobyl-series .film-card-zoom button {
+  background: rgba(16, 40, 31, 0.78);
+  color: var(--ch-cream);
+  border-radius: 8px;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+.chernobyl-series .series-episode-path--full .series-episode-path-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.chernobyl-series .series-world-path .master-subnav,
+.chernobyl-series .master-subnav:not(.series-discuss-modes) {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  border-radius: 12px;
+  border: 1px solid #c9b18a88;
+  background: rgba(255, 250, 240, 0.65);
+}
+.chernobyl-series .series-world-path .master-subnav button,
+.chernobyl-series .master-body > .master-subnav button {
+  border-radius: 9px;
+}
+.chernobyl-series .echo-panel {
+  margin-top: 0.35rem;
+}
+.chernobyl-series .notes-views {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  border-radius: 10px;
+  border: 1px solid #c9b18a88;
+  background: rgba(255, 250, 240, 0.7);
+}
+.chernobyl-series .notes-views button {
+  min-height: 40px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ch-ink);
+  font: 600 0.8rem/1.2 system-ui, sans-serif;
+}
+.chernobyl-series .notes-views button[aria-pressed="true"] {
+  background: var(--ch-primary);
+  color: var(--ch-cream);
+  border-color: var(--ch-primary);
+}
+.chernobyl-series .notes-empty {
+  margin-top: 1rem;
+  padding: 1.1rem 1.15rem;
+  border: 1px dashed #9e825488;
+  border-radius: 12px;
+  color: #5a4630;
+  line-height: 1.65;
+}
+@media (max-width: 900px) {
+  .chernobyl-series .series-discuss-modes {
+    grid-template-columns: 1fr;
+  }
+  .chernobyl-series .series-episode-path--full .series-episode-path-list {
+    grid-template-columns: 1fr;
+  }
+  .chernobyl-series .series-hero-actions {
+    width: 100%;
+  }
+  .chernobyl-series .series-hero-actions .master-primary {
+    flex: 1 1 auto;
+  }
+  .chernobyl-series .series-world-path .master-subnav,
+  .chernobyl-series .master-subnav:not(.series-discuss-modes) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+}
+
 /* Chernobyl serial — cinema-spread About (scoped) */
 .chernobyl-series .chernobyl-about { display: grid; gap: 1.75rem; }
 .chernobyl-series .chernobyl-still {
@@ -345,6 +655,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 38%;
   filter: saturate(0.88) contrast(1.04);
 }
 .chernobyl-series .chernobyl-still figcaption {
