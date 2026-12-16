@@ -271,6 +271,29 @@ export function isActiveInSeriesSeason(
   return isSeriesSeasonBoundary(unlockedAt, season)
 }
 
+/**
+ * Anthology seasons are separate stories. Guides and confusion for the active
+ * path stay on that season; long-running and closed-mini lists are unchanged.
+ * Unlock within the season still comes from `isUnlocked` before this filter.
+ */
+export function filterSeriesConfusionForSeason<T extends { unlockedAt: Bookmark }>(
+  profile: SeriesProgressProfile,
+  nodes: readonly T[],
+  season: number
+): T[] {
+  if (profile !== "anthology") return [...nodes]
+  return nodes.filter((node) => isSeriesSeasonBoundary(node.unlockedAt, season))
+}
+
+export function filterSeriesGuidesForSeason<T extends { season: number }>(
+  profile: SeriesProgressProfile,
+  guides: readonly T[],
+  season: number
+): T[] {
+  if (profile !== "anthology") return [...guides]
+  return guides.filter((guide) => guide.season === season)
+}
+
 export function canOpenSeriesQuiz(shell: SeriesShellConfig, bookmark: Bookmark): boolean {
   if (shell.quizGate === "off") return false
   if (bookmark.kind !== "episode") return false

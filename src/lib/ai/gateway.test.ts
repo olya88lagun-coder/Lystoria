@@ -372,6 +372,38 @@ describe("runAi gateway", () => {
     expect(res.reply.toLowerCase()).toMatch(/заклад|спойлер|вперёд|глав/)
   })
 
+  it("keeps a True Detective S02E04 discussion off season-1 finale copy", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: "Ответ" } }] }),
+    })
+    vi.stubGlobal("fetch", provider)
+    await runAi({
+      feature: "companion",
+      workId: "true-detective",
+      bookmark: { kind: "episode", season: 2, episode: 4, label: "S02E04" },
+      message: "Что уже показано?",
+    })
+    const mid = JSON.parse(provider.mock.calls[0][1].body).messages[0].content as string
+    expect(mid).not.toMatch(/Каркоз|Чилдресс/)
+    expect(mid).toContain("Чем стрельба отличается от ответа?")
+    expect(mid).not.toContain("Какие «другие жизни»")
+    expect(mid).not.toContain("финал болота")
+
+    await runAi({
+      feature: "companion",
+      workId: "true-detective",
+      bookmark: { kind: "episode", season: 1, episode: 8, label: "S01E08" },
+      message: "Что остаётся от финала?",
+    })
+    const finale = JSON.parse(provider.mock.calls[1][1].body).messages[0].content as string
+    expect(finale).toMatch(/Каркоз/)
+    expect(finale).toMatch(/Чилдресс/)
+    expect(finale).not.toMatch(/Велкоро|Винчи/)
+  })
+
   it("attaches a usage event on responses", async () => {
     delete process.env.YANDEX_API_KEY
     const res = await runAi({

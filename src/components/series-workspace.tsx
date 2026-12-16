@@ -15,6 +15,8 @@ import { formatBookmark } from "@/lib/bookmark"
 import { resolveDiscussionTarget, type DiscussionTarget } from "@/lib/discussion-target"
 import {
   canOpenSeriesQuiz,
+  filterSeriesConfusionForSeason,
+  filterSeriesGuidesForSeason,
   filterSeriesRelationsForSeason,
   getSeriesShell,
   hasSeriesEpisodeProgress,
@@ -69,13 +71,12 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     : payload?.world?.episodeGuides ?? []
   const [section, setSection] = useState(() => resolveSeriesSection(initialTab))
   const [worldView, setWorldView] = useState(["atlas", "artwork"].includes(initialTab ?? "") ? "places" : "cast")
-  const [aboutSeason, setAboutSeason] = useState(
-    about.seasons?.[0]?.season ?? shell.seasons[0]?.season ?? 1
-  )
-  const [pathSeason, setPathSeason] = useState(() => {
-    if (bookmark.kind === "episode" && bookmark.season > 0) return bookmark.season
-    return shell.seasons[0]?.season ?? 1
-  })
+  const openingSeason =
+    bookmark.kind === "episode" && bookmark.season > 0
+      ? bookmark.season
+      : about.seasons?.[0]?.season ?? shell.seasons[0]?.season ?? 1
+  const [aboutSeason, setAboutSeason] = useState(openingSeason)
+  const [pathSeason, setPathSeason] = useState(openingSeason)
   const [pathEpisode, setPathEpisode] = useState<number | null>(null)
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
   const seasonScoped = seriesSeasonScoped(shell)
@@ -86,6 +87,24 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const seasonFloorPlanSrc = resolveSeriesSeasonFloorPlanSrc(shell, pathSeason)
   const seasonHeroFallback =
     resolveSeriesSeasonSpec(shell, liveSeason).heroFallbackSrc ?? shell.heroFallbackSrc
+  const visibleGuides = filterSeriesGuidesForSeason(
+    shell.progressProfile,
+    guides,
+    liveSeason
+  )
+  const seasonConfusion = filterSeriesConfusionForSeason(
+    shell.progressProfile,
+    world?.confusionNodes ?? [],
+    pathSeason
+  )
+  const atmosphereFrames =
+    shell.progressProfile === "anthology"
+      ? (about.atmosphere ?? []).filter(
+          (frame) =>
+            frame.imageSrc ===
+            resolveSeriesSeasonSpec(shell, aboutSeason).heroFallbackSrc
+        )
+      : (about.atmosphere ?? [])
   const openCharacters = seasonScoped
     ? openCharactersAll.filter((person) =>
         isActiveInSeriesSeason(person.unlockedAt, pathSeason, person.seasons)
@@ -116,7 +135,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     initialTab === "quiz" ? "quiz" : ["analysis", "confusion"].includes(initialTab ?? "") ? "explain" : "companion"
   )
   const [target, setTarget] = useState<DiscussionTarget | null>(null)
-  const [topicId, setTopicId] = useState(world?.confusionNodes[0]?.id ?? "")
+  const [topicId, setTopicId] = useState(seasonConfusion[0]?.id ?? "")
   const [eventId, setEventId] = useState(world?.timeline[0]?.id ?? "")
   const [editing, setEditing] = useState(initialTab === "bookmark")
   const episodeNow = seriesEpisodeFromBookmark(shell, bookmark)
@@ -137,7 +156,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const statusSelect = useRef<HTMLSelectElement>(null)
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const panel = useRef<HTMLElement>(null)
-  const topic = world?.confusionNodes.find((node) => node.id === topicId) ?? world?.confusionNodes[0]
+  const topic = seasonConfusion.find((node) => node.id === topicId) ?? seasonConfusion[0]
   const subject = target && world ? resolveDiscussionTarget(world, bookmark, target) : null
   const selectedEvent = openTimeline.find((event) => event.id === eventId) ?? openTimeline[0]
   const layerLabels = {
@@ -158,9 +177,22 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
 
   useEffect(() => {
     setTarget(null)
-    setTopicId(world?.confusionNodes[0]?.id ?? "")
+    const nodes = filterSeriesConfusionForSeason(
+      shell.progressProfile,
+      world?.confusionNodes ?? [],
+      pathSeason
+    )
+    setTopicId(nodes[0]?.id ?? "")
     setEventId(world?.timeline[0]?.id ?? "")
-  }, [bookmark.kind, bookmark.kind === "episode" ? bookmark.episode : 0, world?.confusionNodes, world?.timeline])
+  }, [
+    bookmark.kind,
+    bookmark.kind === "episode" ? bookmark.season : 0,
+    bookmark.kind === "episode" ? bookmark.episode : 0,
+    pathSeason,
+    shell.progressProfile,
+    world?.confusionNodes,
+    world?.timeline,
+  ])
 
   useEffect(() => {
     if (editing) statusSelect.current?.focus()
@@ -175,6 +207,11 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
       setDraftEpisode(Math.max(1, episodeNow || 1))
     }
   }, [storeReady, initialTab, viewingStatus, episodeNow, seasonNow])
+
+  function selectSeason(season: number) {
+    setAboutSeason(season)
+    setPathSeason(season)
+  }
 
   function navigate(next: SeriesShellSection, view = worldView, nextMode: Mode = mode) {
     setSection(next)
@@ -317,7 +354,11 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
       </div>
     )
 
-  const heroSrc = work.headerSrc ?? work.coverSrc ?? seasonHeroFallback
+  const heroSrc =
+    resolveSeriesSeasonSpec(shell, liveSeason).heroFallbackSrc ??
+    work.headerSrc ??
+    work.coverSrc ??
+    seasonHeroFallback
   const articleClassName = [
     "work-page master-book inception-film prestige-exemplar",
     shell.skinClass,
@@ -622,10 +663,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         <h4 className="series-episode-path-heading">Серии</h4>
                         <SeriesEpisodePath
                           seasons={shell.seasons}
-                          guides={guides}
+                          guides={visibleGuides}
                           bookmark={bookmark}
                           selectedSeason={shell.seasons[0]?.season ?? 1}
-                          onSelectSeason={setPathSeason}
+                          onSelectSeason={selectSeason}
                           variant="compact"
                           hideSeasonNav
                         />
@@ -641,10 +682,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                                 key={chapter.season}
                                 type="button"
                                 aria-pressed={aboutSeason === chapter.season}
-                                onClick={() => {
-                                  setAboutSeason(chapter.season)
-                                  setPathSeason(chapter.season)
-                                }}
+                                onClick={() => selectSeason(chapter.season)}
                               >
                                 {chapter.title}
                                 {year ? ` · ${year}` : ""}
@@ -674,13 +712,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                             <h4 className="series-episode-path-heading">Серии сезона</h4>
                             <SeriesEpisodePath
                               seasons={shell.seasons}
-                              guides={guides}
+                              guides={visibleGuides}
                               bookmark={bookmark}
                               selectedSeason={aboutSeason}
-                              onSelectSeason={(season) => {
-                                setAboutSeason(season)
-                                setPathSeason(season)
-                              }}
+                              onSelectSeason={selectSeason}
                               variant="compact"
                               hideSeasonNav
                             />
@@ -774,13 +809,14 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     </div>
                   </aside>
                 </div>
-                {(!about.seasons || about.seasons.length === 0) &&
-                  about.atmosphere &&
-                  about.atmosphere.length > 0 && (
+                {atmosphereFrames.length > 0 &&
+                  (shell.progressProfile === "anthology" ||
+                    !about.seasons ||
+                    about.seasons.length === 0) && (
                   <div className="chernobyl-atmosphere">
                     <p className="film-eyebrow">Атмосфера мест</p>
                     <div className="chernobyl-atmosphere-strip">
-                      {about.atmosphere.map((frame) => (
+                      {atmosphereFrames.map((frame) => (
                         <img
                           key={frame.imageSrc}
                           src={mediaUrl(frame.imageSrc)}
@@ -806,13 +842,13 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     <h2>Путь по сезону</h2>
                     <SeriesEpisodePath
                       seasons={shell.seasons}
-                      guides={guides}
+                      guides={visibleGuides}
                       bookmark={bookmark}
                       selectedSeason={pathSeason}
-                      onSelectSeason={setPathSeason}
+                      onSelectSeason={selectSeason}
                       selectedEpisode={pathEpisode}
                       onSelectEpisode={(season, episode) => {
-                        setPathSeason(season)
+                        selectSeason(season)
                         setPathEpisode(episode)
                       }}
                       variant="full"
@@ -1024,7 +1060,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     (quizOpen && quizQuestions?.length ? (
                       <InceptionUnderstandingCheck
                         questions={quizQuestions}
-                        topics={world.confusionNodes}
+                        topics={seasonConfusion}
                         recordTitle={`Проверка понимания «${work.title}»`}
                         onSave={(text) => addNote(work.id, bookmark, text)}
                         onOpenNotes={() => navigate("records")}
@@ -1059,7 +1095,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         <div className="film-explanations">
                           <h2>Как читать сцены сериала</h2>
                           <div className="film-topic-buttons">
-                            {world.confusionNodes.map((node) => (
+                            {seasonConfusion.map((node) => (
                               <button
                                 key={node.id}
                                 aria-pressed={node.id === topic.id}
@@ -1104,7 +1140,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           subject?.prompts ??
                           (mode === "explain" && topic
                             ? [topic.title]
-                            : world.confusionNodes.map((node) => node.title))
+                            : seasonConfusion.map((node) => node.title))
                         }
                         promptsLabel="Можно начать с вопроса"
                         emptyHint="Подготовленный разбор доступен без запроса к ИИ. Можно продолжить своим вопросом."
@@ -1153,8 +1189,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 </li>
               ))}
             </ul>
-            {guides.length > 0 && (
-              <p className="master-small">В мире размечены серии: {guides.map((g) => g.label).join(" · ")}</p>
+            {visibleGuides.length > 0 && (
+              <p className="master-small">В мире размечены серии: {visibleGuides.map((g) => g.label).join(" · ")}</p>
             )}
           </details>
         </div>
