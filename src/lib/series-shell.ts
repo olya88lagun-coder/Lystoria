@@ -13,7 +13,7 @@ export const seriesShellSections = [
 
 export type SeriesShellSection = (typeof seriesShellSections)[number]["id"]
 
-export type SeriesProgressProfile = "closedMini" | "longRunning"
+export type SeriesProgressProfile = "closedMini" | "longRunning" | "anthology"
 
 export type SeriesQuizGate = "endOfSeries" | "endOfSeason" | "off"
 
@@ -56,6 +56,14 @@ export type SeriesSeasonSpec = {
   title?: string
   /** Calendar year of the season premiere (UI path / tabs). */
   year?: number
+  /** Season CSS hook; falls back to the shell skin when omitted. */
+  skinClass?: string
+  /** Season world axes; falls back to the shell axes when omitted. */
+  worldAxes?: readonly SeriesWorldAxis[]
+  /** Season set-plan; falls back to the shell floor plan when omitted. */
+  floorPlanSrc?: string
+  /** Optional season hero still. No resolver yet; readers use the shell hero when this is absent. */
+  heroFallbackSrc?: string
 }
 
 export type SeriesWorldAxis = { id: string; label: string }
@@ -110,6 +118,37 @@ export function resolveSeriesSection(tab?: string): SeriesShellSection {
 
 export function seriesFinalSeason(shell: SeriesShellConfig): SeriesSeasonSpec {
   return shell.seasons[shell.seasons.length - 1]!
+}
+
+/** Long-running and anthology shells share multi-season UI; a closed mini does not. */
+export function isMultiSeasonSeriesProfile(profile: SeriesProgressProfile): boolean {
+  return profile === "longRunning" || profile === "anthology"
+}
+
+/** Season row for `season`, or the final season when that number is not in the shell. */
+export function resolveSeriesSeasonSpec(
+  shell: SeriesShellConfig,
+  season: number
+): SeriesSeasonSpec {
+  return shell.seasons.find((item) => item.season === season) ?? seriesFinalSeason(shell)
+}
+
+export function resolveSeriesSeasonSkinClass(shell: SeriesShellConfig, season: number): string {
+  return resolveSeriesSeasonSpec(shell, season).skinClass ?? shell.skinClass
+}
+
+export function resolveSeriesSeasonWorldAxes(
+  shell: SeriesShellConfig,
+  season: number
+): readonly SeriesWorldAxis[] {
+  return resolveSeriesSeasonSpec(shell, season).worldAxes ?? shell.worldAxes
+}
+
+export function resolveSeriesSeasonFloorPlanSrc(
+  shell: SeriesShellConfig,
+  season: number
+): string | undefined {
+  return resolveSeriesSeasonSpec(shell, season).floorPlanSrc ?? shell.floorPlanSrc
 }
 
 export function seriesEpisodeBookmark(

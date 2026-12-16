@@ -12,7 +12,12 @@ import {
   seriesSeasonCompletedBookmark,
   seriesSeasonCompletedLabel,
   isActiveInSeriesSeason,
+  isMultiSeasonSeriesProfile,
   isSeriesSeasonBoundary,
+  resolveSeriesSeasonFloorPlanSrc,
+  resolveSeriesSeasonSkinClass,
+  resolveSeriesSeasonSpec,
+  resolveSeriesSeasonWorldAxes,
   seriesShellSections,
 } from "@/lib/series-shell"
 import type { UnderstandingQuestion, World } from "@/lib/types"
@@ -203,5 +208,82 @@ describe("series shell contract", () => {
         label: "S02E10",
       })?.questions[0]?.id
     ).toBe("s2")
+  })
+
+  it("treats anthology as multi-season and resolves each season's visuals", () => {
+    expect(isMultiSeasonSeriesProfile("anthology")).toBe(true)
+    expect(isMultiSeasonSeriesProfile("longRunning")).toBe(true)
+    expect(isMultiSeasonSeriesProfile("closedMini")).toBe(false)
+
+    const anthology = {
+      ...shell,
+      workId: "example-anthology",
+      progressProfile: "anthology" as const,
+      skinClass: "td-shell",
+      worldAxes: [{ id: "shell-axis", label: "Оболочка" }],
+      floorPlanSrc: "/places/example/shell-plan.jpg",
+      heroFallbackSrc: "/places/example/shell-hero.jpg",
+      seasons: [
+        {
+          season: 1,
+          episodeCount: 8,
+          skinClass: "td-s1",
+          worldAxes: [
+            { id: "coast", label: "Побережье" },
+            { id: "case", label: "Дело" },
+          ],
+          floorPlanSrc: "/places/example/s1-plan.jpg",
+          heroFallbackSrc: "/places/example/s1-hero.jpg",
+        },
+        {
+          season: 2,
+          episodeCount: 8,
+          skinClass: "td-s2",
+          worldAxes: [{ id: "city", label: "Город" }],
+          floorPlanSrc: "/places/example/s2-plan.jpg",
+        },
+      ],
+    }
+
+    expect(resolveSeriesSeasonSpec(anthology, 1).skinClass).toBe("td-s1")
+    expect(resolveSeriesSeasonSpec(anthology, 2).floorPlanSrc).toBe(
+      "/places/example/s2-plan.jpg"
+    )
+    expect(resolveSeriesSeasonSpec(anthology, 1).heroFallbackSrc).toBe(
+      "/places/example/s1-hero.jpg"
+    )
+    expect(resolveSeriesSeasonSkinClass(anthology, 1)).toBe("td-s1")
+    expect(resolveSeriesSeasonSkinClass(anthology, 2)).toBe("td-s2")
+    expect(resolveSeriesSeasonWorldAxes(anthology, 1).map((axis) => axis.id)).toEqual([
+      "coast",
+      "case",
+    ])
+    expect(resolveSeriesSeasonWorldAxes(anthology, 2).map((axis) => axis.id)).toEqual([
+      "city",
+    ])
+    expect(resolveSeriesSeasonFloorPlanSrc(anthology, 1)).toBe("/places/example/s1-plan.jpg")
+    expect(resolveSeriesSeasonFloorPlanSrc(anthology, 2)).toBe("/places/example/s2-plan.jpg")
+
+    const partial = {
+      ...anthology,
+      seasons: [
+        { season: 1, episodeCount: 8 },
+        {
+          season: 2,
+          episodeCount: 8,
+          skinClass: "td-s2",
+          worldAxes: [{ id: "city", label: "Город" }],
+        },
+      ],
+    }
+    expect(resolveSeriesSeasonSkinClass(partial, 1)).toBe("td-shell")
+    expect(resolveSeriesSeasonWorldAxes(partial, 1).map((axis) => axis.id)).toEqual([
+      "shell-axis",
+    ])
+    expect(resolveSeriesSeasonFloorPlanSrc(partial, 1)).toBe("/places/example/shell-plan.jpg")
+    expect(resolveSeriesSeasonSkinClass(partial, 2)).toBe("td-s2")
+    expect(resolveSeriesSeasonWorldAxes(partial, 2).map((axis) => axis.id)).toEqual(["city"])
+    expect(resolveSeriesSeasonFloorPlanSrc(partial, 2)).toBe("/places/example/shell-plan.jpg")
+    expect(resolveSeriesSeasonSpec(partial, 99).season).toBe(2)
   })
 })

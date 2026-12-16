@@ -28,10 +28,13 @@
 |---|---|---|---|
 | `closedMini` | Мини-сериал, один «круг» (reference: Чернобыль) | обычно `endOfSeries` | Одна линия серий; статус «сериал просмотрен» |
 | `longRunning` | 2+ сезона (reference: Разделение) | обычно `endOfSeason` | **Вкладки сезонов**, карточки статуса, «Сезон N просмотрен» |
+| `anthology` | Антология: каждый сезон — отдельная история, без сквозного каста | обычно `endOfSeason` | Вкладки сезонов как у `longRunning`; **скин, оси и карта сезона** (`skinClass` / `worldAxes` / `floorPlanSrc` на сезоне, иначе оболочка). Приёмка: путь сезона N без чужого каста |
 
 Пока профиль не выбран — код мира не писать.
 
 Для `longRunning` сразу зафиксировать: **какие сезоны входят в первый релиз** (не «весь сериал навсегда»). Пример: Severance — S1+S2.
+
+Для `anthology` тоже зафиксировать сезоны первого релиза. Визуал сезона (`skinClass`, `worldAxes`, `floorPlanSrc`, `heroFallbackSrc` на `SeriesSeasonSpec`) перекрывает оболочку, если поле задано. Приёмка: путь сезона N без чужого каста.
 
 ---
 
@@ -231,6 +234,7 @@ Locked-серии: без девяти одинаковых пустых стр�
 |---|---|
 | Чернобыль `chernobyl` | `closedMini`, cinema About, quiz endOfSeries |
 | Разделение `severance` | `longRunning`, сезон-скоуп + `seasons`, путь, карта, прогресс-вкладки, эталон B+C |
+| Профиль `anthology` | Сезон-скоуп скина, осей и карты; приёмка: путь сезона N без чужого каста |
 | Код | `src/lib/series-shell.ts`, `src/components/series-workspace.tsx` |
 | Контракт | [series-workspace-template-design](../superpowers/specs/2026-12-15-series-workspace-template-design.md) |
 | Глубина UI | [severance-series-depth-design](../superpowers/specs/2026-12-15-severance-series-depth-design.md) |
