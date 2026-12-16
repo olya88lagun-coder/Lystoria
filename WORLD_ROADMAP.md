@@ -1,3 +1,4 @@
+Обновлено: 16 декабря 2026. **Антология SeriesShell / «Настоящий детектив»** — design в чате; ветка `cursor/true-detective-anthology-design-70b9`: профиль `anthology`, релиз S1+S2, UI как у «Разделения», смена сезона меняет весь скин/мир. Код — после утверждения спеки. [Спека](docs/superpowers/specs/2026-12-16-true-detective-anthology-design.md).
 Обновлено: 16 декабря 2026. **«Чернобыль» / паритет SeriesShell B+C** — ветка `cursor/chernobyl-shell-parity-e552` (PR #126): credits/aside, компактный путь серий, схема зоны, скин `.chernobyl-series`, still framing; без смены quizGate и без новой метки ready. [Спека](docs/superpowers/specs/2026-12-16-chernobyl-series-shell-parity-design.md), [план](docs/superpowers/plans/2026-12-16-chernobyl-series-shell-parity.md).
 Обновлено: 15 декабря 2026. **«Разделение»: «Мир создан»** — ветка `cursor/severance-world-ready-34a1`: `readyWorldIds` + читаемость заголовка карточки. [Приёмка](docs/qa/2026-12-15-severance-world-ready.md).
 Обновлено: 15 декабря 2026. **Маршрут сборки сериалов** — канон в [docs/qa/2026-12-15-series-shell-checklist.md](docs/qa/2026-12-15-series-shell-checklist.md): профиль, этапы A–I, `seasons`/каст, прогресс, About/путь/карта, art, приёмка, publish. Следующий сериал вести только по нему.
@@ -30,7 +31,9 @@
 
 ## Где продолжать сейчас
 
-**16 декабря: «Чернобыль» — паритет оболочки с эталоном «Разделения».** Ветка `cursor/chernobyl-shell-parity-e552` / PR #126: credits, путь серий, карта зоны, скин B+C. Метка «Мир создан» уже была; не трогать `readyWorldIds`. Перед любым новым сериалом читать [маршрут SeriesShell](docs/qa/2026-12-15-series-shell-checklist.md).
+**16 декабря: антология — «Настоящий детектив» (design).** Ветка `cursor/true-detective-anthology-design-70b9`: спека профиля `anthology`, первый релиз S1+S2 полной плотности, оформление как у «Разделения», без нового workspace. Ждём утверждения спеки → план A→I → код. [Спека](docs/superpowers/specs/2026-12-16-true-detective-anthology-design.md). Перед сборкой читать [маршрут SeriesShell](docs/qa/2026-12-15-series-shell-checklist.md).
+
+**16 декабря: «Чернобыль» — паритет оболочки с эталоном «Разделения».** Ветка `cursor/chernobyl-shell-parity-e552` / PR #126: credits, путь серий, карта зоны, скин B+C. Метка «Мир создан» уже была; не трогать `readyWorldIds`.
 
 **15 декабря: «Чернобыль» и «Разделение» — «Мир создан».** Severance S1+S2 в main (#115–#124); метка готовности — ветка `cursor/severance-world-ready-34a1`.
 
