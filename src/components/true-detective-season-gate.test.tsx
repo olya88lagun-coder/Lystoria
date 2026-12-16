@@ -82,7 +82,7 @@ it("keeps an S02E04 bookmark off season-1 finale confusion and episode hints", (
   expect(discuss).not.toContain("Какие «другие жизни» начинаются через два месяца?")
 
   const about = render()
-  expect(about).not.toContain("Эта развязка остаётся внутри первой истории")
+  expect(about).not.toContain("Развязка остаётся внутри первой истории")
   expect(about).not.toContain("S01E08")
   expect(about).toContain("S02E04")
   expect(about).toContain("Облава в квартале превращается в долгую стрельбу")
@@ -105,7 +105,7 @@ it("still shows season-1 materials when the path is season 1 and the bookmark al
   expect(discuss).not.toContain("Чем стрельба отличается от ответа?")
 
   const about = render()
-  expect(about).toContain("Эта развязка остаётся внутри первой истории")
+  expect(about).toContain("Развязка остаётся внутри первой истории")
   expect(about).toContain("S01E08")
   expect(about).not.toContain("S02E01")
   expect(about).toContain("/api/media/atmospheres/true-detective-s1-hero.jpg")
