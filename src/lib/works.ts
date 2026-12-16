@@ -88,6 +88,21 @@ export const works: Work[] = [
     hasWorld: true,
   },
   {
+    id: "true-detective",
+    kind: "series",
+    title: "Настоящий детектив",
+    coverSrc: "/brand/covers/true-detective.webp",
+    headerSrc: "/atmospheres/true-detective-s1.jpg",
+    author: "Ник Пиццолатто",
+    year: 2014,
+    country: "США",
+    genre: "Криминальная антология",
+    coverTone: "from-[#1a2418] via-[#3d4a38] to-[#c4a574]",
+    synopsis:
+      "Антология HBO: каждый сезон — отдельное дело, свой край и свой состав. Закрытый мир Листории ведёт сезоны 1–2 без спойлеров вперёд и без общего каста.",
+    hasWorld: true,
+  },
+  {
     id: "dark", kind: "series", title: "Тьма", coverSrc: "/brand/covers/dark.webp",
     author: "Баран бо Одар, Янтье Фризе", year: 2017, country: "Германия", genre: "Мистический триллер",
     coverTone: "from-[#1c3028] via-[#4a6250] to-[#b2a562]",

@@ -7,6 +7,13 @@ import {
 } from "@/lib/ai/yandex"
 import { getUnlockedWorld } from "@/lib/worlds"
 import { getWork } from "@/lib/works"
+import {
+  filterSeriesConfusionForSeason,
+  filterSeriesGuidesForSeason,
+  getSeriesShell,
+  isActiveInSeriesSeason,
+  isSeriesSeasonBoundary,
+} from "@/lib/series-shell"
 import type { UsageEvent } from "@/lib/types"
 import { resolveDiscussionTarget } from "@/lib/discussion-target"
 import { getWorld } from "@/lib/worlds"
@@ -46,7 +53,34 @@ function buildContext(
   }
 
   const filmWorld = workId === "inception" && canOpenInceptionAnalysis(bookmark) ? inceptionWorld : workId === "harry-potter-film" && canOpenHarryAnalysis(bookmark) ? harryWorld : workId === "interstellar" && canOpenInterstellarAnalysis(bookmark) ? interstellarWorld : undefined
-  const world = filmWorld ?? getUnlockedWorld(workId, bookmark)
+  const unlocked = filmWorld ?? getUnlockedWorld(workId, bookmark)
+  const shell = getSeriesShell(workId)
+  const bookmarkSeason = bookmark.kind === "episode" ? bookmark.season : 0
+  const world =
+    !filmWorld && shell?.progressProfile === "anthology" && bookmarkSeason > 0
+      ? {
+          ...unlocked,
+          characters: unlocked.characters.filter((person) =>
+            isActiveInSeriesSeason(person.unlockedAt, bookmarkSeason, person.seasons)
+          ),
+          places: unlocked.places.filter((place) =>
+            isActiveInSeriesSeason(place.unlockedAt, bookmarkSeason, place.seasons)
+          ),
+          timeline: unlocked.timeline.filter((event) =>
+            isSeriesSeasonBoundary(event.unlockedAt, bookmarkSeason)
+          ),
+          confusionNodes: filterSeriesConfusionForSeason(
+            shell.progressProfile,
+            unlocked.confusionNodes,
+            bookmarkSeason
+          ),
+          episodeGuides: filterSeriesGuidesForSeason(
+            shell.progressProfile,
+            unlocked.episodeGuides ?? [],
+            bookmarkSeason
+          ),
+        }
+      : unlocked
 
   return {
     workTitle: work?.title ?? workId,

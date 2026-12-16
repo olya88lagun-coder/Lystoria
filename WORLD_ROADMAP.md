@@ -1,3 +1,6 @@
+Обновлено: 16 декабря 2026. **«Настоящий детектив»: сезонная граница антологии.** Закладка S2 не открывает финал S1 в «Обсудить», в «Сериях сезона» и в контексте чата; шапка и полоса атмосферы следуют активному сезону. Каталог `partial`, не «Мир создан». [Отчёт](.superpowers/sdd/2026-12-16-true-detective-anthology/final-fix-report.md).
+Обновлено: 16 декабря 2026. **«Настоящий детектив»: локально готово (S1+S2).** Ветка `cursor/true-detective-anthology-design-70b9` / [PR #127](https://github.com/olya88lagun-coder/Lystoria/pull/127). SeriesShell `anthology`, quiz после финала сезона; каталог `partial`, id нет в `readyWorldIds`. Это не «Мир создан». [Приёмка](docs/qa/2026-12-16-true-detective-anthology.md).
+Обновлено: 16 декабря 2026. **Антология SeriesShell / «Настоящий детектив»** — спека **утверждена**; план A→I в ветке `cursor/true-detective-anthology-design-70b9`. Код — после выбора способа исполнения плана. [Спека](docs/superpowers/specs/2026-12-16-true-detective-anthology-design.md), [план](docs/superpowers/plans/2026-12-16-true-detective-anthology.md).
 Обновлено: 16 декабря 2026. **«Чернобыль» / паритет SeriesShell B+C** — ветка `cursor/chernobyl-shell-parity-e552` (PR #126): credits/aside, компактный путь серий, схема зоны, скин `.chernobyl-series`, still framing; без смены quizGate и без новой метки ready. [Спека](docs/superpowers/specs/2026-12-16-chernobyl-series-shell-parity-design.md), [план](docs/superpowers/plans/2026-12-16-chernobyl-series-shell-parity.md).
 Обновлено: 15 декабря 2026. **«Разделение»: «Мир создан»** — ветка `cursor/severance-world-ready-34a1`: `readyWorldIds` + читаемость заголовка карточки. [Приёмка](docs/qa/2026-12-15-severance-world-ready.md).
 Обновлено: 15 декабря 2026. **Маршрут сборки сериалов** — канон в [docs/qa/2026-12-15-series-shell-checklist.md](docs/qa/2026-12-15-series-shell-checklist.md): профиль, этапы A–I, `seasons`/каст, прогресс, About/путь/карта, art, приёмка, publish. Следующий сериал вести только по нему.
@@ -30,7 +33,9 @@
 
 ## Где продолжать сейчас
 
-**16 декабря: «Чернобыль» — паритет оболочки с эталоном «Разделения».** Ветка `cursor/chernobyl-shell-parity-e552` / PR #126: credits, путь серий, карта зоны, скин B+C. Метка «Мир создан» уже была; не трогать `readyWorldIds`. Перед любым новым сериалом читать [маршрут SeriesShell](docs/qa/2026-12-15-series-shell-checklist.md).
+**16 декабря: «Настоящий детектив» — локально готово (S1+S2), сезонная граница закрыта.** Ветка `cursor/true-detective-anthology-design-70b9`, открытый [PR #127](https://github.com/olya88lagun-coder/Lystoria/pull/127). Профиль `anthology`, каталог `partial`, в `readyWorldIds` этого id нет. Закладка другого сезона не подмешивает чужой финал в «Обсудить» и в список серий. Публикация и плашка «Мир создан» — только после установки на сайт. [Отчёт правки](.superpowers/sdd/2026-12-16-true-detective-anthology/final-fix-report.md), [приёмка](docs/qa/2026-12-16-true-detective-anthology.md), [спека](docs/superpowers/specs/2026-12-16-true-detective-anthology-design.md), [план A→I](docs/superpowers/plans/2026-12-16-true-detective-anthology.md), [маршрут SeriesShell](docs/qa/2026-12-15-series-shell-checklist.md).
+
+**16 декабря: «Чернобыль» — паритет оболочки с эталоном «Разделения».** Ветка `cursor/chernobyl-shell-parity-e552` / PR #126: credits, путь серий, карта зоны, скин B+C. Метка «Мир создан» уже была; не трогать `readyWorldIds`.
 
 **15 декабря: «Чернобыль» и «Разделение» — «Мир создан».** Severance S1+S2 в main (#115–#124); метка готовности — ветка `cursor/severance-world-ready-34a1`.
 
