@@ -1,386 +1,226 @@
 {
   "workId": "true-detective",
-  "date": "2026-12-16",
-  "status": "cinematic-photoreal",
-  "policy": "Anthology art: photoreal cinematic stills; portraits may resemble the cast; season 1 humid Louisiana and season 2 California neo-noir; floor plans are painted maps.",
+  "note": "Hero stills and cast portraits use actor likeness (series rule 2026-12-16). Landscape atmospheres kept as optional extras.",
   "assets": [
     {
-      "number": 1,
-      "id": "cover",
-      "kind": "cover",
       "output": "content/media/brand/covers/true-detective.webp",
-      "bytes": 67148,
-      "sha256": "6922b8680b6e631378f144b46b6fbc3d6b6172ae98f058275d493d47327c1378",
-      "note": "Vertical cinematic still, cane field at night"
+      "bytes": 70762,
+      "sha256": "c82060eef8275b63990f1166e570879ffe33669c764fac76319a55f748783d98"
     },
     {
-      "number": 2,
-      "id": "true-detective-s1",
-      "kind": "atmosphere",
-      "output": "content/media/atmospheres/true-detective-s1.jpg",
-      "bytes": 125978,
-      "sha256": "615a7bd3ddfe707ec179c95f579a476169fbb7651bb53a0581c3246152285bee",
-      "note": "Season 1 humid Louisiana highway"
+      "output": "content/media/atmospheres/true-detective-s1-hero.jpg",
+      "bytes": 167052,
+      "sha256": "17f4bd3d0fd9a2e7a5b7c669eb74475420ae536a72f4b2490b1857ffa8dd811f"
     },
     {
-      "number": 3,
-      "id": "true-detective-s2",
-      "kind": "atmosphere",
-      "output": "content/media/atmospheres/true-detective-s2.jpg",
-      "bytes": 90696,
-      "sha256": "6171ccbc35a42e9930eb9b66e626e3c2a05d2e810c7f4126cb690617f8976a49",
-      "note": "Season 2 California industrial night"
+      "output": "content/media/atmospheres/true-detective-s2-hero.jpg",
+      "bytes": 87671,
+      "sha256": "555097ced35cb84c863c366b8bfa35e3e922695893d1bcde127ca114f29134d7"
     },
     {
-      "number": 4,
-      "id": "rust",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/rust.jpg",
-      "bytes": 87636,
-      "sha256": "56a35d9b91a4cdfd99f5dfed7d163263b2898abdf49972dbbfcb51424bffd297",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 91441,
+      "sha256": "eb0cf93378b08c245a4989acdeecd44c695518182a0957858c6ef9de626470b4"
     },
     {
-      "number": 5,
-      "id": "marty",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/marty.jpg",
-      "bytes": 102513,
-      "sha256": "f0e88328beb75ffd78c8c038e4341ed2b5bcace023e16a4c119b2d8788f8ee1e",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 133409,
+      "sha256": "1d7398d46625efa62b2dd1cccab22bc45ea54a3cce834b318c7adf624416926c"
     },
     {
-      "number": 6,
-      "id": "maggie",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/maggie.jpg",
-      "bytes": 105454,
-      "sha256": "e3a6ee20933130800c59ef4796f96ce0a7ca2e4abcfe79bed73293c3928a29bb",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 130842,
+      "sha256": "1f65af8ccf9efd76defd6f4fa2b0013b3c7b7b2b20ec89e0de294b6951a4993a"
     },
     {
-      "number": 7,
-      "id": "gilbough",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/gilbough.jpg",
-      "bytes": 60704,
-      "sha256": "d2c0cec22ce30fce2702fd27ad2be8731dea87ffa3fa26fad3928ea56247fabf",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 114338,
+      "sha256": "23b0bb33457c95c021c542c0b6ddfc7834fe3999cfded3c79e7c43c444ccd421"
     },
     {
-      "number": 8,
-      "id": "papania",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/papania.jpg",
-      "bytes": 66967,
-      "sha256": "746a957c8bc2c862867d52f690fe5e9f5db744142a775092ea232e2024b7fbae",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 120536,
+      "sha256": "c3d6a8aaa219f8ce911b2ddd3d0dcf9f033b818f8ecbd40bb63a042efa708ad1"
     },
     {
-      "number": 9,
-      "id": "tuttle",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/tuttle.jpg",
-      "bytes": 112336,
-      "sha256": "3ea9d596156d77199503e278a2e1057d4dac10594f5285d0a629fa0fb743b613",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 113937,
+      "sha256": "df48e2e9ccbe3e735a75b307e6da64a8fc97b3cc8c9517e1e749767f8598f67e"
     },
     {
-      "number": 10,
-      "id": "ledoux",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/ledoux.jpg",
-      "bytes": 130071,
-      "sha256": "4ae267d0dbb529cab59a3e8814d698613425ff4d393ac96f7976e8daee50591b",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 158700,
+      "sha256": "3a131457ffbee987714c39732ee4555abb5d8a25a11727cd897085d9e76f924e"
     },
     {
-      "number": 11,
-      "id": "errol",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/errol.jpg",
-      "bytes": 117774,
-      "sha256": "608e59cf57722f54fb5e807f8ecb513786684de4ab4df089a555d353ed5a9bd8",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 148453,
+      "sha256": "fd9feee9c74ec51107e382338ece6deba5c5f24b30e1a551b177a48b1e315dfa"
     },
     {
-      "number": 12,
-      "id": "ray",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/ray.jpg",
-      "bytes": 79585,
-      "sha256": "41ab06cf58d5f843db630eb859d7405234bbac97bce85316ba974663cc57cc70",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 140098,
+      "sha256": "55ca2d03d06c3666f4d55a8e83bc112938234c1e11427f587834ce550d9950ef"
     },
     {
-      "number": 13,
-      "id": "ani",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/ani.jpg",
-      "bytes": 80886,
-      "sha256": "f19d9b792bd2533e9c9966e96624ba2c82cbbc07b575ecd5fd4d02ac697613d4",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 77041,
+      "sha256": "e744c653862c50ffb6d6dc53bc195004017ee1d89f4368b48fc8f6d4022b1ce9"
     },
     {
-      "number": 14,
-      "id": "paul",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/paul.jpg",
-      "bytes": 79021,
-      "sha256": "27efc48f8fb9e5e761e7ba5ae3e3828be349ce7528860ad613812f88af306811",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 100541,
+      "sha256": "d4c661baef76b0859c70d898186b4ed07bb6e0d20369f7fa50cb34652c6a79fc"
     },
     {
-      "number": 15,
-      "id": "frank",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/frank.jpg",
-      "bytes": 81166,
-      "sha256": "39e479f03a75158f5308a5054619a8f9c7a65b9de787a206514055df980ff29b",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 87956,
+      "sha256": "fbcd53b4a99ee88351f4f56f0dba48550529ea8dd83b50b08d2070e1934ff0dc"
     },
     {
-      "number": 16,
-      "id": "jordan",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/jordan.jpg",
-      "bytes": 72585,
-      "sha256": "729ba6c077faf2a09055eac36946f4592178c7a33b3134e4b032c6f0048710db",
-      "note": "Photoreal cinematic portrait"
+      "bytes": 112684,
+      "sha256": "1e90a9a590c6226fadc7b73c2219d7e21904cb63d6070bfcb48d3e43c40c623d"
     },
     {
-      "number": 17,
-      "id": "silhouette",
-      "kind": "portrait",
       "output": "content/media/portraits/true-detective/silhouette.jpg",
       "bytes": 65948,
-      "sha256": "feb896c62f57b538802ee00bed242df9c692a6359fc6b194db6696ceaf2251f5",
-      "note": "Anonymous fog silhouette"
+      "sha256": "feb896c62f57b538802ee00bed242df9c692a6359fc6b194db6696ceaf2251f5"
     },
     {
-      "number": 18,
-      "id": "cane-field",
-      "kind": "place",
       "output": "content/media/places/true-detective/cane-field.jpg",
       "bytes": 143174,
-      "sha256": "143423a83ecfe4e087b96b4a64a61724165f2b72f282d120c54d707958873366",
-      "note": "Photoreal cinematic still"
+      "sha256": "143423a83ecfe4e087b96b4a64a61724165f2b72f282d120c54d707958873366"
     },
     {
-      "number": 19,
-      "id": "bayou-road",
-      "kind": "place",
       "output": "content/media/places/true-detective/bayou-road.jpg",
       "bytes": 191618,
-      "sha256": "17d9c6fd159b9a4a3c2e665c88f54bf23f553c9182279d3eeea065a07a4f6d72",
-      "note": "Photoreal cinematic still"
+      "sha256": "17d9c6fd159b9a4a3c2e665c88f54bf23f553c9182279d3eeea065a07a4f6d72"
     },
     {
-      "number": 20,
-      "id": "state-cid",
-      "kind": "place",
       "output": "content/media/places/true-detective/state-cid.jpg",
       "bytes": 103379,
-      "sha256": "fd7b928fca0320b26fcaa3fce6d0984e85639595e13931a088700fd84a75a7cc",
-      "note": "Photoreal cinematic still"
+      "sha256": "fd7b928fca0320b26fcaa3fce6d0984e85639595e13931a088700fd84a75a7cc"
     },
     {
-      "number": 21,
-      "id": "hart-house",
-      "kind": "place",
       "output": "content/media/places/true-detective/hart-house.jpg",
       "bytes": 83904,
-      "sha256": "160c174f04eae236954f6eb16e2db7bcd6185ed2549771e80fe7bd4e07f0d44e",
-      "note": "Photoreal cinematic still"
+      "sha256": "160c174f04eae236954f6eb16e2db7bcd6185ed2549771e80fe7bd4e07f0d44e"
     },
     {
-      "number": 22,
-      "id": "interview-2012",
-      "kind": "place",
       "output": "content/media/places/true-detective/interview-2012.jpg",
       "bytes": 85736,
-      "sha256": "ca067961a37e82525cf6b802688260dc1b172a89b656cad69c120e4dd830112f",
-      "note": "Photoreal cinematic still"
+      "sha256": "ca067961a37e82525cf6b802688260dc1b172a89b656cad69c120e4dd830112f"
     },
     {
-      "number": 23,
-      "id": "burned-church",
-      "kind": "place",
       "output": "content/media/places/true-detective/burned-church.jpg",
       "bytes": 257087,
-      "sha256": "942c9c3675fb17c5740a1b42c456e613963836de80acd6c8967306626fa48547",
-      "note": "Photoreal cinematic still"
+      "sha256": "942c9c3675fb17c5740a1b42c456e613963836de80acd6c8967306626fa48547"
     },
     {
-      "number": 24,
-      "id": "ledoux-lab",
-      "kind": "place",
       "output": "content/media/places/true-detective/ledoux-lab.jpg",
       "bytes": 124455,
-      "sha256": "2b1a42a4ed9b8d46f1c4359f34fd5c71cb7f85898e17d193caebe3164e80a3c3",
-      "note": "Photoreal cinematic still"
+      "sha256": "2b1a42a4ed9b8d46f1c4359f34fd5c71cb7f85898e17d193caebe3164e80a3c3"
     },
     {
-      "number": 25,
-      "id": "carcosa",
-      "kind": "place",
       "output": "content/media/places/true-detective/carcosa.jpg",
       "bytes": 215906,
-      "sha256": "f6745520902407b688841a16bbf01e1a69065f41df5370f7c85651cd4bde4bad",
-      "note": "Photoreal cinematic still"
+      "sha256": "f6745520902407b688841a16bbf01e1a69065f41df5370f7c85651cd4bde4bad"
     },
     {
-      "number": 26,
-      "id": "vinci-yards",
-      "kind": "place",
       "output": "content/media/places/true-detective/vinci-yards.jpg",
       "bytes": 111087,
-      "sha256": "eca744e1fd15c12530d0dbb5f315e9b936aa00bf6ce2fa736431b0813d9ce817",
-      "note": "Photoreal cinematic still"
+      "sha256": "eca744e1fd15c12530d0dbb5f315e9b936aa00bf6ce2fa736431b0813d9ce817"
     },
     {
-      "number": 27,
-      "id": "rail-land",
-      "kind": "place",
       "output": "content/media/places/true-detective/rail-land.jpg",
       "bytes": 191027,
-      "sha256": "03203d82c6ecb444932ecd4915719e4c3e6aacbde5eeae4060182b72d32d216a",
-      "note": "Photoreal cinematic still"
+      "sha256": "03203d82c6ecb444932ecd4915719e4c3e6aacbde5eeae4060182b72d32d216a"
     },
     {
-      "number": 28,
-      "id": "caspere-house",
-      "kind": "place",
       "output": "content/media/places/true-detective/caspere-house.jpg",
       "bytes": 99808,
-      "sha256": "e0494cb4d945b0ac0e2e3162e03bafb08ec508cff4032f8b7538a63ccbdd7a55",
-      "note": "Photoreal cinematic still"
+      "sha256": "e0494cb4d945b0ac0e2e3162e03bafb08ec508cff4032f8b7538a63ccbdd7a55"
     },
     {
-      "number": 29,
-      "id": "vinci-hall",
-      "kind": "place",
       "output": "content/media/places/true-detective/vinci-hall.jpg",
       "bytes": 67232,
-      "sha256": "13955bd832e944e5a3ce3c1b0f27bba8b18fba4f057ebb91facb5836857b173e",
-      "note": "Photoreal cinematic still"
+      "sha256": "13955bd832e944e5a3ce3c1b0f27bba8b18fba4f057ebb91facb5836857b173e"
     },
     {
-      "number": 30,
-      "id": "shootout-block",
-      "kind": "place",
       "output": "content/media/places/true-detective/shootout-block.jpg",
       "bytes": 125362,
-      "sha256": "b544998ade4567a6861dee78743c1e619386a950e35ce8651704b20428480a38",
-      "note": "Photoreal cinematic still"
+      "sha256": "b544998ade4567a6861dee78743c1e619386a950e35ce8651704b20428480a38"
     },
     {
-      "number": 31,
-      "id": "club-room",
-      "kind": "place",
       "output": "content/media/places/true-detective/club-room.jpg",
       "bytes": 88679,
-      "sha256": "71d9578bebbcc48832aa284caf2a99d1efdfcbae922b48712c2dfb007cd6e63d",
-      "note": "Photoreal cinematic still"
+      "sha256": "71d9578bebbcc48832aa284caf2a99d1efdfcbae922b48712c2dfb007cd6e63d"
     },
     {
-      "number": 32,
-      "id": "motel-room",
-      "kind": "place",
       "output": "content/media/places/true-detective/motel-room.jpg",
       "bytes": 115834,
-      "sha256": "3d44bf65e4a548fcf73fa7433114e12b25f44feec21c9c3815c154129adda771",
-      "note": "Photoreal cinematic still"
+      "sha256": "3d44bf65e4a548fcf73fa7433114e12b25f44feec21c9c3815c154129adda771"
     },
     {
-      "number": 33,
-      "id": "desert-edge",
-      "kind": "place",
       "output": "content/media/places/true-detective/desert-edge.jpg",
       "bytes": 97160,
-      "sha256": "85ce8a8ab19c94c14187edcf693b5e2a630888e49e713858ed434b085f0fc996",
-      "note": "Photoreal cinematic still"
+      "sha256": "85ce8a8ab19c94c14187edcf693b5e2a630888e49e713858ed434b085f0fc996"
     },
     {
-      "number": 34,
-      "id": "fog",
-      "kind": "place",
       "output": "content/media/places/true-detective/fog.jpg",
       "bytes": 61473,
-      "sha256": "65159d030f3e95f01fea3b0533d8f474bd14a6dcdce02f4172c086c0452433ce",
-      "note": "Photoreal cinematic still"
+      "sha256": "65159d030f3e95f01fea3b0533d8f474bd14a6dcdce02f4172c086c0452433ce"
     },
     {
-      "number": 35,
-      "id": "s1-map",
-      "kind": "map",
       "output": "content/media/places/true-detective/s1-map.jpg",
       "bytes": 287173,
-      "sha256": "fd566f9ce7e3511c46342feb70c2c3d2cc3feb521e00c5e43e7cb6ae65747602",
-      "note": "Painted season plan, not a wireframe"
+      "sha256": "fd566f9ce7e3511c46342feb70c2c3d2cc3feb521e00c5e43e7cb6ae65747602"
     },
     {
-      "number": 36,
-      "id": "s2-map",
-      "kind": "map",
       "output": "content/media/places/true-detective/s2-map.jpg",
       "bytes": 222990,
-      "sha256": "f93a9ce0265f29aaaea601de3470a38b339e603aff7270b0b110a1ab97c819bb",
-      "note": "Painted season plan, not a wireframe"
+      "sha256": "f93a9ce0265f29aaaea601de3470a38b339e603aff7270b0b110a1ab97c819bb"
     },
     {
-      "number": 37,
-      "id": "s1-coast",
-      "kind": "chapter",
       "output": "content/media/places/true-detective/s1-coast.jpg",
       "bytes": 107794,
-      "sha256": "fc13ff2e1c1d4a0a677f74432a28f1fd0613acd4bfeee0645a0d04d607f98fc2",
-      "note": "About chapter still"
+      "sha256": "fc13ff2e1c1d4a0a677f74432a28f1fd0613acd4bfeee0645a0d04d607f98fc2"
     },
     {
-      "number": 38,
-      "id": "s1-case",
-      "kind": "chapter",
       "output": "content/media/places/true-detective/s1-case.jpg",
       "bytes": 117720,
-      "sha256": "565579afed90360d21a09f633685589902476c3714d813ad92e092f59d855d2d",
-      "note": "About chapter still"
+      "sha256": "565579afed90360d21a09f633685589902476c3714d813ad92e092f59d855d2d"
     },
     {
-      "number": 39,
-      "id": "s1-time",
-      "kind": "chapter",
       "output": "content/media/places/true-detective/s1-time.jpg",
       "bytes": 154565,
-      "sha256": "e9a22ab6d361f9ee8d31778daab3cadfa6eb5089cee8ec81b274212097e40a20",
-      "note": "About chapter still"
+      "sha256": "e9a22ab6d361f9ee8d31778daab3cadfa6eb5089cee8ec81b274212097e40a20"
     },
     {
-      "number": 40,
-      "id": "s2-city",
-      "kind": "chapter",
       "output": "content/media/places/true-detective/s2-city.jpg",
       "bytes": 80895,
-      "sha256": "013eb334b9cf7c5fb652b6051dd480125cf00cc67a5d3e6711f1b9518d1c5c57",
-      "note": "About chapter still"
+      "sha256": "013eb334b9cf7c5fb652b6051dd480125cf00cc67a5d3e6711f1b9518d1c5c57"
     },
     {
-      "number": 41,
-      "id": "s2-corridor",
-      "kind": "chapter",
       "output": "content/media/places/true-detective/s2-corridor.jpg",
       "bytes": 124330,
-      "sha256": "8af8c397d9315472204cbbeee1c504964081d964fa8b742223a67ea8f76ffff1",
-      "note": "About chapter still"
+      "sha256": "8af8c397d9315472204cbbeee1c504964081d964fa8b742223a67ea8f76ffff1"
     },
     {
-      "number": 42,
-      "id": "s2-land",
-      "kind": "chapter",
       "output": "content/media/places/true-detective/s2-land.jpg",
       "bytes": 182987,
-      "sha256": "e4695c6d8091988eba152847bc8c9b9b79cd59858a9d019dc292d6702d9ef9ca",
-      "note": "About chapter still"
+      "sha256": "e4695c6d8091988eba152847bc8c9b9b79cd59858a9d019dc292d6702d9ef9ca"
+    },
+    {
+      "output": "content/media/atmospheres/true-detective-s1.jpg",
+      "bytes": 125978,
+      "sha256": "615a7bd3ddfe707ec179c95f579a476169fbb7651bb53a0581c3246152285bee"
+    },
+    {
+      "output": "content/media/atmospheres/true-detective-s2.jpg",
+      "bytes": 90696,
+      "sha256": "6171ccbc35a42e9930eb9b66e626e3c2a05d2e810c7f4126cb690617f8976a49"
     }
   ]
 }

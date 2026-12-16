@@ -26,8 +26,8 @@ const S2_LAYERS = new Set(["city", "corridor", "land"])
 /** Hand-listed stills the world, shell, About chapters, and catalog cover reference. */
 const TRUE_DETECTIVE_MEDIA = [
   "/brand/covers/true-detective.webp",
-  "/atmospheres/true-detective-s1.jpg",
-  "/atmospheres/true-detective-s2.jpg",
+  "/atmospheres/true-detective-s1-hero.jpg",
+  "/atmospheres/true-detective-s2-hero.jpg",
   "/portraits/true-detective/rust.jpg",
   "/portraits/true-detective/marty.jpg",
   "/portraits/true-detective/maggie.jpg",

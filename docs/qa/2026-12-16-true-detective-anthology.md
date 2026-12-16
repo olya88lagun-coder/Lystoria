@@ -12,7 +12,7 @@
 - About: still, lead, главы сезонов сразу под lead, затем идея → «История создания» → «За чем наблюдать». Aside «О сериале»: годы, создатель, короткий каст.
 - 16 `episodeGuides`, плотные `confusionNodes` после своей серии, два `understandingChecks` (по 6 вопросов) только на финале сезона.
 - Каталог: `hasWorld`, blurb и materials; `worldReadiness: partial`; нет в free personal beta.
-- Art и скины: [манифест](../art/2026-12-16-true-detective-art-manifest.json). Отдельного workspace-файла нет.
+- Art и скины: [манифест](../art/2026-12-16-true-detective-art-manifest.json). Hero — кадры с актёрами сезона (`*-hero.jpg`); портреты — likeness каста (не выдуманные лица). Правило зафиксировано в [чеклисте §0 / §7](2026-12-15-series-shell-checklist.md). Отдельного workspace-файла нет.
 
 Порядок About сверен с `SeriesWorkspace`: главы сезонов стоят под lead, до идеи. Регрессии порядка нет, код оболочки для этого шага не менялся.
 
