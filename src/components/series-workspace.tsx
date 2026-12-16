@@ -153,6 +153,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const quizQuestions = quizCheck?.questions ?? world?.understandingCheck?.questions
   const seasonChapter =
     about.seasons?.find((chapter) => chapter.season === aboutSeason) ?? about.seasons?.[0]
+  const aboutStill = seasonChapter?.still ?? about.still
+  const aboutCredits = seasonChapter?.credits ?? about.credits
 
   useEffect(() => {
     setTarget(null)
@@ -597,17 +599,17 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
           >
             {section === "about" && (
               <div className="series-about chernobyl-about">
-                {about.still && (
+                {aboutStill && (
                   <figure className="chernobyl-still">
                     <img
-                      src={mediaUrl(about.still.imageSrc)}
-                      alt={about.still.alt}
+                      src={mediaUrl(aboutStill.imageSrc)}
+                      alt={aboutStill.alt}
                       width={1600}
                       height={686}
                       loading="eager"
                       decoding="async"
                     />
-                    <figcaption>{about.still.caption}</figcaption>
+                    <figcaption>{aboutStill.caption}</figcaption>
                   </figure>
                 )}
                 <div className="master-overview">
@@ -729,23 +731,23 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     )}
                   </div>
                   <aside className="master-aside series-about-aside">
-                    {about.credits && (
+                    {aboutCredits && (
                       <div className="series-credits">
                         <h3>О сериале</h3>
                         <dl>
                           <div>
                             <dt>Годы</dt>
-                            <dd>{about.credits.years}</dd>
+                            <dd>{aboutCredits.years}</dd>
                           </div>
                           <div>
                             <dt>Создатель</dt>
-                            <dd>{about.credits.creator}</dd>
+                            <dd>{aboutCredits.creator}</dd>
                           </div>
                           <div>
                             <dt>В ролях</dt>
                             <dd>
                               <ul className="series-credits-cast">
-                                {about.credits.cast.slice(0, 5).map((person) => (
+                                {aboutCredits.cast.slice(0, 5).map((person) => (
                                   <li key={`${person.actor}-${person.role}`}>
                                     <span className="series-credits-actor">{person.actor}</span>
                                     <span className="series-credits-role">{person.role}</span>

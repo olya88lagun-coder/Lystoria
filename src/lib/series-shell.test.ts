@@ -352,4 +352,109 @@ describe("series shell contract", () => {
       filterSeriesRelationsForSeason("anthology", [seasonOneBond, seasonTwoBond], active, 2)
     ).toEqual([seasonTwoBond])
   })
+
+  it("registers True Detective as an anthology gated at the end of each season", () => {
+    const td = getSeriesShell("true-detective")
+    expect(td?.workId).toBe("true-detective")
+    expect(td?.progressProfile).toBe("anthology")
+    expect(td?.quizGate).toBe("endOfSeason")
+    expect(td?.skinClass).toBe("true-detective-series")
+    expect(td?.heroFallbackSrc).toBe("/atmospheres/true-detective-s1.jpg")
+    expect(td?.floorPlanSrc).toBe("/places/true-detective/s1-map.jpg")
+    expect(td?.seasons).toEqual([
+      {
+        season: 1,
+        episodeCount: 8,
+        title: "Сезон 1",
+        year: 2014,
+        skinClass: "true-detective-s1",
+        worldAxes: [
+          { id: "coast", label: "Побережье" },
+          { id: "case", label: "Дело" },
+          { id: "time", label: "Время рассказа" },
+        ],
+        floorPlanSrc: "/places/true-detective/s1-map.jpg",
+        heroFallbackSrc: "/atmospheres/true-detective-s1.jpg",
+      },
+      {
+        season: 2,
+        episodeCount: 8,
+        title: "Сезон 2",
+        year: 2015,
+        skinClass: "true-detective-s2",
+        worldAxes: [
+          { id: "city", label: "Город" },
+          { id: "corridor", label: "Коридоры власти" },
+          { id: "land", label: "Земля / сделка" },
+        ],
+        floorPlanSrc: "/places/true-detective/s2-map.jpg",
+        heroFallbackSrc: "/atmospheres/true-detective-s2.jpg",
+      },
+    ])
+    expect(td && seriesSeasonScoped(td)).toBe(true)
+    expect(td && canOpenSeriesQuiz(td, seriesEpisodeBookmark(td, 7, 1))).toBe(false)
+    expect(td && canOpenSeriesQuiz(td, seriesEpisodeBookmark(td, 8, 1))).toBe(true)
+    expect(td && canOpenSeriesQuiz(td, seriesEpisodeBookmark(td, 4, 2))).toBe(false)
+    expect(td && canOpenSeriesQuiz(td, seriesEpisodeBookmark(td, 8, 2))).toBe(true)
+    expect(td && seriesSeasonCompletedLabel(td, 1)).toBe("Сезон 1 просмотрен")
+    expect(td && seriesSeasonCompletedLabel(td, 2)).toBe("Сезон 2 просмотрен")
+  })
+
+  it("resolves True Detective season skin, axes, and map independently", () => {
+    const td = getSeriesShell("true-detective")
+    expect(td).toBeDefined()
+    if (!td) return
+    expect(resolveSeriesSeasonSkinClass(td, 1)).toBe("true-detective-s1")
+    expect(resolveSeriesSeasonSkinClass(td, 2)).toBe("true-detective-s2")
+    expect(resolveSeriesSeasonWorldAxes(td, 1).map((axis) => axis.id)).toEqual([
+      "coast",
+      "case",
+      "time",
+    ])
+    expect(resolveSeriesSeasonWorldAxes(td, 2).map((axis) => axis.label)).toEqual([
+      "Город",
+      "Коридоры власти",
+      "Земля / сделка",
+    ])
+    expect(resolveSeriesSeasonFloorPlanSrc(td, 1)).toBe("/places/true-detective/s1-map.jpg")
+    expect(resolveSeriesSeasonFloorPlanSrc(td, 2)).toBe("/places/true-detective/s2-map.jpg")
+    expect(resolveSeriesSeasonSkinClass(td, 1)).not.toBe(resolveSeriesSeasonSkinClass(td, 2))
+  })
+
+  it("keeps True Detective season chapters free of finale spoilers", () => {
+    const td = getSeriesShell("true-detective")
+    expect(td).toBeDefined()
+    if (!td) return
+    expect(td.about.makingOf?.title).toBe("История создания")
+    expect(td.about.makingOf?.body || td.about.makingOf?.facts?.length).toBeTruthy()
+    expect(td.about.seasons).toHaveLength(2)
+    expect(td.about.seasons?.map((chapter) => chapter.season)).toEqual([1, 2])
+    expect(td.about.seasons?.every((chapter) => chapter.lead.length > 40)).toBe(true)
+    expect(td.about.seasons?.every((chapter) => chapter.images.length >= 2)).toBe(true)
+    const leads = [td.about.lead, ...(td.about.seasons ?? []).map((chapter) => chapter.lead)].join(
+      "\n"
+    )
+    expect(leads).not.toMatch(
+      /чайлдресс|childress|эррол|каркос|погиба|убит|пустын|каталист|catalyst/i
+    )
+    expect(td.copy.boundaryNote).toMatch(/сезон/i)
+    expect(td.copy.boundaryNote).toMatch(/HBO/)
+    expect(td.copy.boundaryNote).toMatch(/True Detective|Настоящий детектив/)
+    expect(td.about.sources?.length).toBeGreaterThan(0)
+  })
+
+  it("gives True Detective a different cast on each season chapter", () => {
+    const td = getSeriesShell("true-detective")
+    expect(td).toBeDefined()
+    if (!td) return
+    const casts = (td.about.seasons ?? []).map((chapter) => chapter.credits?.cast ?? [])
+    expect(casts).toHaveLength(2)
+    expect(casts[0]?.length).toBeGreaterThanOrEqual(4)
+    expect(casts[1]?.length).toBeGreaterThanOrEqual(4)
+    expect(casts[0]).not.toEqual(casts[1])
+    expect(casts[0]?.some((person) => person.role === "Раст Коул")).toBe(true)
+    expect(casts[1]?.some((person) => person.role === "Рэй Велкоро")).toBe(true)
+    const firstActors = new Set(casts[0]?.map((person) => person.actor))
+    expect(casts[1]?.some((person) => firstActors.has(person.actor))).toBe(false)
+  })
 })
