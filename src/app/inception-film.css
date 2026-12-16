@@ -364,7 +364,7 @@
 }
 .chernobyl-series .master-secondary:hover:not(:disabled) {
   background: rgba(165, 101, 57, 0.12);
-  color: #d4a06a;
+  color: #b8733f;
 }
 .chernobyl-series .master-body .master-secondary {
   color: var(--ch-deep);
@@ -476,6 +476,18 @@
   background: var(--ch-primary);
   border-color: var(--ch-primary);
   color: var(--ch-cream);
+}
+.chernobyl-series .series-floor-map-scroll {
+  background: var(--ch-deep);
+  border-color: var(--ch-line);
+}
+.chernobyl-series .series-floor-map-board {
+  aspect-ratio: 16 / 9;
+  min-width: 560px;
+  background: var(--ch-deep);
+}
+.chernobyl-series .series-floor-map-art {
+  background: var(--ch-deep);
 }
 .chernobyl-series .series-discuss-modes {
   display: grid;

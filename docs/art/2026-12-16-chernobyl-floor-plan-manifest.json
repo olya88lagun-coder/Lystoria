@@ -9,9 +9,9 @@
       "id": "floor-plan",
       "kind": "floor-plan",
       "output": "content/media/places/chernobyl/floor-plan.jpg",
-      "bytes": 259168,
-      "sha256": "0e32a485225495536a8a65d94f089b26aee1b471a37d199959f43f8fc94ca15b",
-      "note": "1600×900 artistic Chernobyl zone plan (plant / Pripyat / power)"
+      "bytes": 236517,
+      "sha256": "b62f391e70d433575bb50714ba923ef0d3889d2188064a8e514d5e0b7a6ae881",
+      "note": "1600×900 artistic Chernobyl zone plan without baked pins (plant / Pripyat / power)"
     }
   ]
 }

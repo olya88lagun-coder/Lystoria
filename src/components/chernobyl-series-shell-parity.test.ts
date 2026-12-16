@@ -49,5 +49,20 @@ describe("Chernobyl SeriesShell B+C parity", () => {
     expect(block).toMatch(/\.series-progress-gate/)
     expect(block).toMatch(/\.series-discuss-modes/)
     expect(block).toMatch(/\.diary-save-button/)
+    expect(block).toMatch(
+      /\.series-floor-map-board \{[^}]*aspect-ratio:\s*16\s*\/\s*9/
+    )
+  })
+
+  it("keeps Severance compact path nested inside about.seasons chapters", () => {
+    const source = readFileSync(
+      path.join(process.cwd(), "src/components/series-workspace.tsx"),
+      "utf8"
+    )
+    const seasonsBlock = source.match(
+      /\{about\.seasons && about\.seasons\.length > 0 && \([\s\S]*?SeriesEpisodePath[\s\S]*?variant="compact"[\s\S]*?hideSeasonNav[\s\S]*?\)\}/
+    )
+    expect(seasonsBlock).not.toBeNull()
+    expect(getSeriesShell("severance")!.about.seasons?.length).toBe(2)
   })
 })
