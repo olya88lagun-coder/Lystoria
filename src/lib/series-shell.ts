@@ -47,8 +47,6 @@ export type SeriesAboutModule = {
   seasons?: readonly SeriesSeasonChapter[]
   /** Right-rail facts: years, creator, cast. */
   credits?: SeriesCredits
-  /** Decorative episode chips under About (optional). */
-  episodeChips?: readonly string[]
   sources?: readonly { label: string; url: string }[]
 }
 
@@ -250,6 +248,7 @@ const chernobylShell: SeriesShellConfig = {
   ],
   skinClass: "chernobyl-series",
   heroFallbackSrc: "/atmospheres/chernobyl.jpg",
+  floorPlanSrc: "/places/chernobyl/floor-plan.jpg",
   about: {
     eyebrow: chernobylAbout.eyebrow,
     title: chernobylAbout.title,
@@ -263,7 +262,7 @@ const chernobylShell: SeriesShellConfig = {
     watchFor: chernobylAbout.watchFor,
     still: chernobylAbout.still,
     atmosphere: chernobylAbout.atmosphere,
-    episodeChips: [...chernobylAbout.episodes],
+    credits: chernobylAbout.credits,
     sources: chernobylSources,
   },
   copy: {
