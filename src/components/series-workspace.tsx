@@ -15,10 +15,16 @@ import { formatBookmark } from "@/lib/bookmark"
 import { resolveDiscussionTarget, type DiscussionTarget } from "@/lib/discussion-target"
 import {
   canOpenSeriesQuiz,
+  filterSeriesRelationsForSeason,
   getSeriesShell,
   hasSeriesEpisodeProgress,
   isActiveInSeriesSeason,
+  isMultiSeasonSeriesProfile,
   isSeriesSeasonBoundary,
+  resolveSeriesSeasonFloorPlanSrc,
+  resolveSeriesSeasonSkinClass,
+  resolveSeriesSeasonSpec,
+  resolveSeriesSeasonWorldAxes,
   resolveSeriesSection,
   selectSeriesUnderstandingCheck,
   seriesCompletedBookmark,
@@ -26,6 +32,7 @@ import {
   seriesEpisodeFromBookmark,
   seriesSeasonCompletedBookmark,
   seriesSeasonCompletedLabel,
+  seriesSeasonScoped,
   seriesShellSections,
   type SeriesShellSection,
 } from "@/lib/series-shell"
@@ -71,8 +78,14 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   })
   const [pathEpisode, setPathEpisode] = useState<number | null>(null)
   const [selectedPlaceId, setSelectedPlaceId] = useState<string | null>(null)
-  const seasonScoped =
-    shell.progressProfile === "longRunning" && shell.seasons.length > 1
+  const seasonScoped = seriesSeasonScoped(shell)
+  const multiSeason = isMultiSeasonSeriesProfile(shell.progressProfile)
+  const liveSeason = section === "about" ? aboutSeason : pathSeason
+  const seasonSkinClass = resolveSeriesSeasonSkinClass(shell, liveSeason)
+  const seasonAxes = resolveSeriesSeasonWorldAxes(shell, pathSeason)
+  const seasonFloorPlanSrc = resolveSeriesSeasonFloorPlanSrc(shell, pathSeason)
+  const seasonHeroFallback =
+    resolveSeriesSeasonSpec(shell, liveSeason).heroFallbackSrc ?? shell.heroFallbackSrc
   const openCharacters = seasonScoped
     ? openCharactersAll.filter((person) =>
         isActiveInSeriesSeason(person.unlockedAt, pathSeason, person.seasons)
@@ -88,16 +101,12 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     : openTimelineAll
   const openCharacterIds = new Set(openCharacters.map((person) => person.id))
   const openRelations = seasonScoped
-    ? (world?.relations ?? []).filter((relation) => {
-        if (isSeriesSeasonBoundary(relation.unlockedAt, pathSeason)) return true
-        // Carry earlier-season bonds forward when both people remain on this season's cast.
-        return (
-          relation.unlockedAt.kind === "episode" &&
-          relation.unlockedAt.season < pathSeason &&
-          openCharacterIds.has(relation.from) &&
-          openCharacterIds.has(relation.to)
-        )
-      })
+    ? filterSeriesRelationsForSeason(
+        shell.progressProfile,
+        world?.relations ?? [],
+        openCharacterIds,
+        pathSeason
+      )
     : world?.relations ?? []
   const bookmarkSeasonLabel =
     bookmark.kind === "episode" && bookmark.season > 0
@@ -131,9 +140,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const topic = world?.confusionNodes.find((node) => node.id === topicId) ?? world?.confusionNodes[0]
   const subject = target && world ? resolveDiscussionTarget(world, bookmark, target) : null
   const selectedEvent = openTimeline.find((event) => event.id === eventId) ?? openTimeline[0]
-  const layerLabels =
-    world?.layerLabels ??
-    Object.fromEntries(shell.worldAxes.map((axis) => [axis.id, axis.label]))
+  const layerLabels = {
+    ...(world?.layerLabels ?? {}),
+    ...Object.fromEntries(seasonAxes.map((axis) => [axis.id, axis.label])),
+  }
   const draftSeasonSpec =
     shell.seasons.find((item) => item.season === draftSeason) ?? shell.seasons[0]!
   const maxEpisode = draftSeasonSpec.episodeCount
@@ -234,7 +244,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     event.preventDefault()
     const bookmarkToSave: Bookmark =
       draft === "finished"
-        ? shell.progressProfile === "longRunning"
+        ? multiSeason
           ? seriesSeasonCompletedBookmark(shell, draftSeason)
           : seriesCompletedBookmark(shell)
         : draft === "new"
@@ -252,7 +262,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
 
   async function markMiniSeriesFinished() {
     const next =
-      shell.progressProfile === "longRunning"
+      multiSeason
         ? seriesSeasonCompletedBookmark(shell, seasonNow)
         : seriesCompletedBookmark(shell)
     const wholeSeriesDone =
@@ -305,10 +315,17 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
       </div>
     )
 
-  const heroSrc = work.headerSrc ?? work.coverSrc ?? shell.heroFallbackSrc
+  const heroSrc = work.headerSrc ?? work.coverSrc ?? seasonHeroFallback
+  const articleClassName = [
+    "work-page master-book inception-film prestige-exemplar",
+    shell.skinClass,
+    seasonSkinClass !== shell.skinClass ? seasonSkinClass : "",
+  ]
+    .filter(Boolean)
+    .join(" ")
 
   return (
-    <article className={`work-page master-book inception-film prestige-exemplar ${shell.skinClass}`}>
+    <article className={articleClassName}>
       <header
         className="master-hero"
         style={{
@@ -335,7 +352,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             <p className="master-meta">
               {[
                 work.year,
-                shell.progressProfile === "longRunning"
+                multiSeason
                   ? `${shell.seasons.length} сезона · ${totalEpisodes} серий`
                   : `${totalEpisodes} ${totalEpisodes === 1 ? "серия" : "серий"}`,
                 work.genre,
@@ -868,11 +885,11 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           Сезон {pathSeason} · места и события до вашей закладки.
                         </p>
                       )}
-                      {shell.floorPlanSrc && (
+                      {seasonFloorPlanSrc && (
                         <SeriesFloorMap
-                          boardSrc={shell.floorPlanSrc}
+                          boardSrc={seasonFloorPlanSrc}
                           places={openPlaces}
-                          axes={shell.worldAxes}
+                          axes={seasonAxes}
                           axisLabels={layerLabels}
                           selectedId={selectedPlaceId}
                           onSelect={(id) => {
@@ -918,7 +935,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         Выберите событие и перейдите к герою или месту.
                       </p>
                       <div className="prestige-sequences">
-                        {shell.worldAxes.map((axis) => (
+                        {seasonAxes.map((axis) => (
                           <section key={axis.id}>
                             <h3>{layerLabels[axis.id] ?? axis.label}</h3>
                             <ol>
@@ -1028,7 +1045,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         >
                           {saving
                             ? "Сохраняем…"
-                            : shell.progressProfile === "longRunning"
+                            : multiSeason
                               ? `Отметить: ${seriesSeasonCompletedLabel(shell, seasonNow)}`
                               : shell.copy.markCompletedLabel}
                         </button>

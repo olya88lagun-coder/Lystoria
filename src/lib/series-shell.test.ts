@@ -11,6 +11,7 @@ import {
   seriesEpisodeFromBookmark,
   seriesSeasonCompletedBookmark,
   seriesSeasonCompletedLabel,
+  filterSeriesRelationsForSeason,
   isActiveInSeriesSeason,
   isMultiSeasonSeriesProfile,
   isSeriesSeasonBoundary,
@@ -18,6 +19,7 @@ import {
   resolveSeriesSeasonSkinClass,
   resolveSeriesSeasonSpec,
   resolveSeriesSeasonWorldAxes,
+  seriesSeasonScoped,
   seriesShellSections,
 } from "@/lib/series-shell"
 import type { UnderstandingQuestion, World } from "@/lib/types"
@@ -285,5 +287,69 @@ describe("series shell contract", () => {
     expect(resolveSeriesSeasonWorldAxes(partial, 2).map((axis) => axis.id)).toEqual(["city"])
     expect(resolveSeriesSeasonFloorPlanSrc(partial, 2)).toBe("/places/example/shell-plan.jpg")
     expect(resolveSeriesSeasonSpec(partial, 99).season).toBe(2)
+  })
+
+  it("scopes every multi-season profile and leaves a single-season closed mini unscoped", () => {
+    expect(seriesSeasonScoped(shell)).toBe(false)
+    expect(
+      seriesSeasonScoped({
+        ...shell,
+        progressProfile: "anthology",
+        seasons: [
+          { season: 1, episodeCount: 8 },
+          { season: 2, episodeCount: 8 },
+        ],
+      })
+    ).toBe(true)
+    expect(
+      seriesSeasonScoped({
+        ...shell,
+        progressProfile: "longRunning",
+        seasons: [
+          { season: 1, episodeCount: 9 },
+          { season: 2, episodeCount: 10 },
+        ],
+      })
+    ).toBe(true)
+    expect(
+      seriesSeasonScoped({
+        ...shell,
+        progressProfile: "anthology",
+        seasons: [{ season: 1, episodeCount: 8 }],
+      })
+    ).toBe(false)
+  })
+
+  it("keeps an earlier-season bond in a later long-running season when both ends stay active", () => {
+    const carried = {
+      from: "mark",
+      to: "helly",
+      relation: "напарники",
+      unlockedAt: { kind: "episode" as const, season: 1, episode: 2, label: "S01E02" },
+    }
+    const active = new Set(["mark", "helly"])
+
+    expect(filterSeriesRelationsForSeason("longRunning", [carried], active, 2)).toEqual([carried])
+    expect(filterSeriesRelationsForSeason("longRunning", [carried], new Set(["mark"]), 2)).toEqual([])
+  })
+
+  it("never carries an earlier-season bond into a later anthology season", () => {
+    const seasonOneBond = {
+      from: "rust",
+      to: "marty",
+      relation: "партнёры",
+      unlockedAt: { kind: "episode" as const, season: 1, episode: 1, label: "S01E01" },
+    }
+    const seasonTwoBond = {
+      from: "ray",
+      to: "ani",
+      relation: "следствие",
+      unlockedAt: { kind: "episode" as const, season: 2, episode: 1, label: "S02E01" },
+    }
+    const active = new Set(["rust", "marty", "ray", "ani"])
+
+    expect(
+      filterSeriesRelationsForSeason("anthology", [seasonOneBond, seasonTwoBond], active, 2)
+    ).toEqual([seasonTwoBond])
   })
 })

@@ -1,5 +1,5 @@
 import { isUnlocked } from "@/lib/bookmark"
-import type { Bookmark, UnderstandingCheck, World } from "@/lib/types"
+import type { Bookmark, Relation, UnderstandingCheck, World } from "@/lib/types"
 import { chernobylAbout, chernobylSources } from "@/lib/chernobyl-content"
 import { severanceAbout, severanceSources } from "@/lib/severance-content"
 
@@ -125,6 +125,11 @@ export function isMultiSeasonSeriesProfile(profile: SeriesProgressProfile): bool
   return profile === "longRunning" || profile === "anthology"
 }
 
+/** Season tabs, cast, and places apply only when a multi-season shell has more than one season. */
+export function seriesSeasonScoped(shell: SeriesShellConfig): boolean {
+  return isMultiSeasonSeriesProfile(shell.progressProfile) && shell.seasons.length > 1
+}
+
 /** Season row for `season`, or the final season when that number is not in the shell. */
 export function resolveSeriesSeasonSpec(
   shell: SeriesShellConfig,
@@ -222,6 +227,29 @@ export function seriesSeasonCompletedLabel(
 /** True when an unlock boundary belongs to a season (episode bookmarks only). */
 export function isSeriesSeasonBoundary(unlockedAt: Bookmark, season: number): boolean {
   return unlockedAt.kind === "episode" && unlockedAt.season === season
+}
+
+/**
+ * Relations visible on a season path.
+ * Anthology seasons do not carry earlier bonds. Long-running seasons keep a bond
+ * when it unlocks in this season, or earlier while both ends are still active.
+ */
+export function filterSeriesRelationsForSeason(
+  profile: SeriesProgressProfile,
+  relations: readonly Relation[],
+  openCharacterIds: ReadonlySet<string>,
+  season: number
+): Relation[] {
+  return relations.filter((relation) => {
+    if (isSeriesSeasonBoundary(relation.unlockedAt, season)) return true
+    if (profile === "anthology") return false
+    return (
+      relation.unlockedAt.kind === "episode" &&
+      relation.unlockedAt.season < season &&
+      openCharacterIds.has(relation.from) &&
+      openCharacterIds.has(relation.to)
+    )
+  })
 }
 
 /**
