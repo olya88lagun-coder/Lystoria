@@ -1,0 +1,117 @@
+{
+  "workId": "east-of-eden",
+  "assets": [
+    {
+      "output": "content/media/brand/covers/east-of-eden.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 800,
+      "height": 1200,
+      "sha256": "c6070a273ef55198e287a890668b6d190deac6703c495fe06ff17a62632d9be3"
+    },
+    {
+      "output": "content/media/places/east-of-eden/farm.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 1200,
+      "height": 800,
+      "sha256": "7912421de52094c3a1a8081bb71c8721ac8cb07a2f08063cffa3107123809e78"
+    },
+    {
+      "output": "content/media/places/east-of-eden/forge.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 1200,
+      "height": 800,
+      "sha256": "df835e6ca6b5c0f52a9c2d4433df7451ec6dd5a3d66f4ea8c241c7a79b05b256"
+    },
+    {
+      "output": "content/media/places/east-of-eden/garden.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 1200,
+      "height": 800,
+      "sha256": "09baf6b03cef7aad48cc8b9f03c20c0d16bf1bb8a8dde577971c5761f742172f"
+    },
+    {
+      "output": "content/media/places/east-of-eden/header.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 1800,
+      "height": 600,
+      "sha256": "63347fef177672736583349753f12a689ca60bc039565361e938a42ab8f597a6"
+    },
+    {
+      "output": "content/media/places/east-of-eden/kitchen.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 1200,
+      "height": 800,
+      "sha256": "a7e496e4f93a93c512c7c99d9c6517d6c08af674ba4784870dad52a84a1c8437"
+    },
+    {
+      "output": "content/media/places/east-of-eden/parlor.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 1200,
+      "height": 800,
+      "sha256": "e1eb95b426d596fa06b64b786d927f181eb581f5e0a86d35b7eb2d6e865bb8f9"
+    },
+    {
+      "output": "content/media/places/east-of-eden/station.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 1200,
+      "height": 800,
+      "sha256": "51414da7368b3781652ca4f7ecde20e005be466877dc6472ca19d8dfda6a3ee8"
+    },
+    {
+      "output": "content/media/places/east-of-eden/town.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 1200,
+      "height": 675,
+      "sha256": "1fcc4273e7200d402c09bfb0856c6b42f6cc697dcd3b90e72a8354c98dd3af75"
+    },
+    {
+      "output": "content/media/portraits/east-of-eden/adam.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 640,
+      "height": 625,
+      "sha256": "5c59866090c364ba977bb0459466773de26900df1ec7c7117554e9b5363cdddf"
+    },
+    {
+      "output": "content/media/portraits/east-of-eden/aron.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 640,
+      "height": 585,
+      "sha256": "a5ebee2673a0f81acd49b1fc226845983934162ef38ea6df639b031731ed644a"
+    },
+    {
+      "output": "content/media/portraits/east-of-eden/cal.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 640,
+      "height": 640,
+      "sha256": "5c01acc4bd3218645d0e8a70dbdaa1e396a579abbe79c62c1fb4916805e76b2a"
+    },
+    {
+      "output": "content/media/portraits/east-of-eden/cathy.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 640,
+      "height": 700,
+      "sha256": "3f6224f9efa1f48f3698c37ae56312f5ac81e926195cb2ea43227ae83672034c"
+    },
+    {
+      "output": "content/media/portraits/east-of-eden/charles.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 640,
+      "height": 665,
+      "sha256": "400272a4239ca2617a29dc5f720455e3958489d0d9357918feec0628ca5f2f36"
+    },
+    {
+      "output": "content/media/portraits/east-of-eden/lee.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 640,
+      "height": 700,
+      "sha256": "de49ebbe65a81b32e7904f90d09f549398bfa453824f65cd481736140f311078"
+    },
+    {
+      "output": "content/media/portraits/east-of-eden/samuel.webp",
+      "source": "OpenAI ImageGen, original illustration generated for this world",
+      "width": 640,
+      "height": 640,
+      "sha256": "12d1baee39ca80ea4aef1b1b3851a0f7d5216f36fe6bfd793f5c11fbb3b4c62d"
+    }
+  ]
+}

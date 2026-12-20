@@ -50,6 +50,7 @@ export function getPlan(id: string): PlanOffer | undefined {
  */
 export function freePersonalBetaWorldIds(): string[] {
   return [
+    "east-of-eden",
     "harry-potter-film",
     "harry-potter-book",
     "master-and-margarita",

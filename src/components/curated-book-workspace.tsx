@@ -21,6 +21,7 @@ import { BookUnderstandingCheck } from "./book-understanding-check"
 import { WorkEducationShelves } from "./work-education-shelves"
 import { WorkActivitiesQuiz } from "./work-activities-quiz"
 import { WorkCompositionStudio } from "./work-composition-studio"
+import { edenChapterLabel } from "@/lib/eden-chapters"
 import { orwellChapterLabel } from "@/lib/orwell-chapters"
 import { crimeChapterLabel } from "@/lib/crime-chapters"
 import { flowersForAlgernonChapterLabel } from "@/lib/flowers-for-algernon-chapters"
@@ -69,6 +70,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const chapters = ready ? payload?.chapterGuides ?? [] : []
   const max = chapters.length ? Math.max(...chapters.map(g => g.index)) : copy.chapters
   const depth = canAccessDepth(work.id)
+  const isEden = work.id === "east-of-eden"
   const isCrime = work.id === "crime-and-punishment"
   const isOrwell = work.id === "nineteen-eighty-four"
   const isAlgernon = work.id === "flowers-for-algernon"
@@ -78,7 +80,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     ? { about: "Начало", world: "Герои", discuss: "Вопросы", records: "Мои мысли" }
     : Object.fromEntries(masterSections.map(item => [item.id, item.label])) as Record<MasterSection, string>
   const mixedQuiz = isSchool && readingEdition(work.id).quizMode === "mixed"
-  const structured = isCrime || isOrwell || isAlgernon || isSchool
+  const structured = isEden || isCrime || isOrwell || isAlgernon || isSchool
   const unitAccusative = isAlgernon ? "отчёт" : "главу"
   const progressHint = progressHintForState({
     chapter,
@@ -86,7 +88,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     unit: isAlgernon ? "report" : "chapter",
   })
   const readingLabel = (index: number) =>
-    isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : work.id === "master-and-margarita" && index === 33 ? "Эпилог" : `Глава ${index}`
+    isEden ? edenChapterLabel(index) : isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : work.id === "master-and-margarita" && index === 33 ? "Эпилог" : `Глава ${index}`
   const check = ready && depth && (!isSchool || mixedQuiz) ? payload?.world?.understandingCheck : undefined
   const topics = ready && depth ? payload?.unlocked.confusionNodes ?? [] : []
   const education = ready && depth ? payload?.education ?? null : null
@@ -260,6 +262,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       {isSchool && <div className="school-progress-line" role="progressbar" aria-label="Прочитано" aria-valuemin={0} aria-valuemax={max} aria-valuenow={chapter}><span style={{ width: `${Math.min(100, chapter / max * 100)}%` }} /></div>}
       {editing && <form id="master-progress-editor" className="master-progress-editor" onSubmit={event => { event.preventDefault(); void saveProgress() }}>
         <label htmlFor="master-read-chapter">{isAlgernon ? "Номер отчёта" : "Последняя прочитанная глава"}<select ref={chapterSelect} id="master-read-chapter" value={draft} disabled={!ready || saving || !chapters.length} onChange={event => setDraft(Number(event.target.value))}><option value={0}>Ещё не начал(а)</option>{chapters.map(g => <option key={g.index} value={g.index}>{structured ? readingLabel(g.index) : g.label}</option>)}</select></label>
+        {isEden && <p className="master-small">Четыре части, 55 глав. Выбирайте последнюю полностью прочитанную главу.</p>}
         {isCrime && <p className="master-small">Шесть частей и эпилог. Выбирайте часть и главу по своему изданию; номера страниц не нужны.</p>}
         {isOrwell && <p className="master-small">Три части: 8, 10 и 6 глав. Приложение о новоязе отмечается отдельно. Выбирайте часть и главу, а не номер страницы.</p>}
         {isAlgernon && <p className="master-small">Семнадцать отчётов Чарли. Выбирайте номер отчёта по своему изданию романа 1966 года, а не страницу.</p>}
@@ -415,7 +418,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
             {education && !isSchool ? <WorkActivitiesQuiz key={chapter} education={education} /> : null}
             <WorkConfusion work={work} bookmark={bookmark} />
           </>}
-          {structured && !check && !education?.quiz && chapter < (isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
+          {structured && !check && !education?.quiz && chapter < (isEden ? 55 : isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isEden || isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
         </section>
         <section id="master-panel-records" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-records" hidden={section !== "records"}>
           <h2>То, что хочется оставить</h2><p className="master-records-intro">Мысли, цитаты и впечатления от книги — в одном месте. Записи сохраняются в этом браузере.</p>
@@ -425,6 +428,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           <WorkDiary work={work} bookmark={bookmark} title="Мои мысли о книге" />
           <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p></details>
         </section>
+        {isEden && <details className="master-rating"><summary>О материалах и источниках</summary><p>Разборы основаны на романе Джона Стейнбека. Иллюстрации передают художественные образы долины и героев.</p><p><a href="https://www.steinbeckintheschools.com/east-of-eden-reading-guides/synopsis" target="_blank" rel="noreferrer">Обзор романа</a> · <a href="https://www.oprah.com/oprahsbookclub/your-guide-to-east-of-eden-chapter-summaries" target="_blank" rel="noreferrer">Справочник по главам</a></p></details>}
         {isOrwell && <details className="master-rating"><summary>О материалах и источниках</summary><p>Основа — роман Джорджа Оруэлла, три части и приложение. Разборы отделяют события от объяснений персонажей и возможных прочтений. Иллюстрации — художественные образы, не карта города.</p><p><a href="https://www.orwellfoundation.com/wp-content/uploads/2010/09/Nineteen-Eighty-Four.pdf" target="_blank" rel="noreferrer">Первая глава · Orwell Foundation</a> · <a href="https://orwell.ru/library/novels/1984/english/" target="_blank" rel="noreferrer">Структура и текст романа · Orwell.ru</a></p></details>}
       </div>
     </div>

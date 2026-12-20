@@ -8,7 +8,7 @@ it('separates completed pages, partial worlds and introductions',()=>{
   const entries=catalogEntries()
   const ready=filterCatalog(entries,{readyWorld:true})
   expect(ready.map(e=>e.workId).sort()).toEqual(['arrival','beartown','chernobyl','crime-and-punishment','eugene-onegin','flowers-for-algernon','harry-potter-book','harry-potter-film','inception','interstellar','jane-eyre','little-prince','master-and-margarita','nineteen-eighty-four','pride-and-prejudice','severance','shutter-island','stalker','the-prestige'])
-  expect(entries.filter(e=>e.worldReadiness==='partial').map(e=>e.workId).sort()).toEqual(['friends','true-detective'])
+  expect(entries.filter(e=>e.worldReadiness==='partial').map(e=>e.workId).sort()).toEqual(['east-of-eden','friends','true-detective'])
   expect(catalogReadinessLabel(entries.find(e=>e.workId==='eugene-onegin')!)).toBe('Мир создан')
   expect(catalogReadinessLabel(entries.find(e=>e.workId==='chernobyl')!)).toBe('Мир создан')
   expect(catalogReadinessLabel(entries.find(e=>e.workId==='severance')!)).toBe('Мир создан')
