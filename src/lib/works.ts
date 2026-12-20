@@ -2,6 +2,14 @@ import type { Work } from "@/lib/types"
 
 export const works: Work[] = [
   {
+    id: "anna-karenina", title: "Анна Каренина", kind: "book", author: "Лев Толстой",
+    year: 1878, country: "Россия", genre: "Роман", hasWorld: true,
+    coverTone: "from-[#26372c] to-[#846246]",
+    coverSrc: "/brand/covers/anna-karenina.webp",
+    headerSrc: "/places/anna-karenina/header.webp",
+    synopsis: "Семейный разлад в доме Облонских сводит вместе людей, по-разному понимающих любовь, долг и счастье.",
+  },
+  {
     id: "east-of-eden", kind: "book", title: "К востоку от Эдема", coverSrc: "/brand/covers/east-of-eden.webp",
     headerSrc: "/places/east-of-eden/header.webp", author: "Джон Стейнбек", year: 1952, country: "США", genre: "Семейный роман",
     coverTone: "from-[#30382a] via-[#72623c] to-[#c5a16c]",

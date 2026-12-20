@@ -21,6 +21,7 @@ import { BookUnderstandingCheck } from "./book-understanding-check"
 import { WorkEducationShelves } from "./work-education-shelves"
 import { WorkActivitiesQuiz } from "./work-activities-quiz"
 import { WorkCompositionStudio } from "./work-composition-studio"
+import { annaChapters } from "@/lib/anna-chapters"
 import { edenChapterLabel } from "@/lib/eden-chapters"
 import { orwellChapterLabel } from "@/lib/orwell-chapters"
 import { crimeChapterLabel } from "@/lib/crime-chapters"
@@ -70,6 +71,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const chapters = ready ? payload?.chapterGuides ?? [] : []
   const max = chapters.length ? Math.max(...chapters.map(g => g.index)) : copy.chapters
   const depth = canAccessDepth(work.id)
+  const isAnna = work.id === "anna-karenina"
   const isEden = work.id === "east-of-eden"
   const isCrime = work.id === "crime-and-punishment"
   const isOrwell = work.id === "nineteen-eighty-four"
@@ -80,7 +82,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     ? { about: "Начало", world: "Герои", discuss: "Вопросы", records: "Мои мысли" }
     : Object.fromEntries(masterSections.map(item => [item.id, item.label])) as Record<MasterSection, string>
   const mixedQuiz = isSchool && readingEdition(work.id).quizMode === "mixed"
-  const structured = isEden || isCrime || isOrwell || isAlgernon || isSchool
+  const structured = isAnna || isEden || isCrime || isOrwell || isAlgernon || isSchool
   const unitAccusative = isAlgernon ? "отчёт" : "главу"
   const progressHint = progressHintForState({
     chapter,
@@ -88,7 +90,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     unit: isAlgernon ? "report" : "chapter",
   })
   const readingLabel = (index: number) =>
-    isEden ? edenChapterLabel(index) : isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : work.id === "master-and-margarita" && index === 33 ? "Эпилог" : `Глава ${index}`
+    isAnna ? annaChapters[index - 1]?.label ?? "Начало" : isEden ? edenChapterLabel(index) : isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : work.id === "master-and-margarita" && index === 33 ? "Эпилог" : `Глава ${index}`
   const check = ready && depth && (!isSchool || mixedQuiz) ? payload?.world?.understandingCheck : undefined
   const topics = ready && depth ? payload?.unlocked.confusionNodes ?? [] : []
   const education = ready && depth ? payload?.education ?? null : null
@@ -385,22 +387,22 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(work.id === "master-and-margarita" ? { workTitle: "Мастера и Маргариты", boundaryLabel: "После эпилога", savedBoundary: "эпилогу" } : {})} {...(isOnegin ? { workTitle: "Евгения Онегина", boundaryLabel: "После восьмой главы", savedBoundary: "восьмой главе" } : {})} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
           {mode === "practice" && isSchool && education ? <><p className="school-quiz-guidance">Отдельная короткая проверка по уже прочитанным сценам. Вспомните детали и попробуйте объяснить поступки героев; результат не оценивается.</p><WorkActivitiesQuiz key={chapter} education={education} showQuiz={!mixedQuiz || Boolean(education.quiz)} /></> : mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
             {structured && topics.length > 0 && (() => {
-              const activeId = reviewedTopic ?? topics[0]?.id
-              const topic = topics.find(t => t.id === activeId) ?? topics[0]
+              const fallbackTopic = isAnna ? topics[topics.length - 1] : topics[0]
+              const topic = topics.find(t => t.id === reviewedTopic) ?? fallbackTopic
               return (
                 <section className="crime-readings" aria-label="Подготовленные разборы">
                   <p className="crime-readings-eyebrow">Разборы</p>
-                  <h2>Сцена в фокусе</h2>
-                  <p>Только до вашей закладки. Выберите сцену — ниже один спокойный текст.</p>
+                  <h2>{isAnna ? "Разбор прочитанной главы" : "Сцена в фокусе"}</h2>
+                  <p>{isAnna ? "Выберите главу. В списке только то, что вы отметили как прочитанное." : "Выберите сцену до вашей закладки."}</p>
                   <div className="crime-topic-select">
-                    <label htmlFor="crime-topic-picker">Сцена</label>
+                    <label htmlFor="crime-topic-picker">{isAnna ? "Глава" : "Сцена"}</label>
                     <select
                       id="crime-topic-picker"
-                      value={activeId}
+                      value={topic.id}
                       onChange={event => setReviewedTopic(event.target.value)}
                     >
                       {topics.map(item => (
-                        <option key={item.id} value={item.id}>{item.title}</option>
+                        <option key={item.id} value={item.id}>{isAnna ? `${item.unlockedAt.label} — ${item.title}` : item.title}</option>
                       ))}
                     </select>
                   </div>
@@ -418,7 +420,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
             {education && !isSchool ? <WorkActivitiesQuiz key={chapter} education={education} /> : null}
             <WorkConfusion work={work} bookmark={bookmark} />
           </>}
-          {structured && !check && !education?.quiz && chapter < (isEden ? 55 : isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isEden || isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
+          {structured && !check && !education?.quiz && chapter < (isAnna ? max : isEden ? 55 : isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isAnna || isEden || isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
         </section>
         <section id="master-panel-records" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-records" hidden={section !== "records"}>
           <h2>То, что хочется оставить</h2><p className="master-records-intro">Мысли, цитаты и впечатления от книги — в одном месте. Записи сохраняются в этом браузере.</p>

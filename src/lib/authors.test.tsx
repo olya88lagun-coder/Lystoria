@@ -10,8 +10,8 @@ import { StoreProvider } from "./store"
 import { AccessProvider } from "./access-context"
 
 it("maps all books to exactly one real author without screen adaptations", () => {
-  expect(authors).toHaveLength(11)
-  expect(new Set(authors.map(a => a.id)).size).toBe(11)
+  expect(authors).toHaveLength(12)
+  expect(new Set(authors.map(a => a.id)).size).toBe(12)
   const books = works.filter(w => w.kind === "book")
   expect(authors.flatMap(a => authorBooks(a.id).map(w => w.id)).sort()).toEqual(books.map(w => w.id).sort())
   expect(getAuthorForWork("harry-potter-book")?.id).toBe("jk-rowling")
