@@ -28,6 +28,7 @@ import { littlePrinceWorld } from "@/lib/worlds/little-prince"
 import { crimeWorld } from "@/lib/worlds/crime-and-punishment"
 import { masterAndMargaritaWorld } from "@/lib/worlds/master-and-margarita"
 import { prestigeWorld } from "@/lib/worlds/prestige"
+import { edenWorld } from "@/lib/worlds/east-of-eden"
 import { orwellWorld } from "@/lib/worlds/nineteen-eighty-four"
 import { arrivalWorld } from "@/lib/worlds/arrival"
 import { janeEyreWorld } from "@/lib/worlds/jane-eyre"
@@ -41,6 +42,7 @@ import {
 import type { ClassicEducation } from "@/lib/classic-education"
 
 const worldsByWorkId: Record<string, World> = {
+  "east-of-eden": edenWorld,
   "harry-potter-film": harryPotterFilmWorld,
   "harry-potter-book": harryPotterBookWorld,
   "master-and-margarita": masterAndMargaritaWorld,

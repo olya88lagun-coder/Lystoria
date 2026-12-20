@@ -2,6 +2,12 @@ import type { Work } from "@/lib/types"
 
 export const works: Work[] = [
   {
+    id: "east-of-eden", kind: "book", title: "К востоку от Эдема", coverSrc: "/brand/covers/east-of-eden.webp",
+    headerSrc: "/places/east-of-eden/header.webp", author: "Джон Стейнбек", year: 1952, country: "США", genre: "Семейный роман",
+    coverTone: "from-[#30382a] via-[#72623c] to-[#c5a16c]",
+    synopsis: "История нескольких поколений в долине Салинас. Семейные связи, соперничество и свобода выбора раскрываются в судьбах Трасков и Гамильтонов.", hasWorld: true,
+  },
+  {
     id: "crime-and-punishment", kind: "book", title: "Преступление и наказание", coverSrc: "/brand/covers/crime-and-punishment.webp",
     author: "Фёдор Достоевский", year: 1866, country: "Россия", genre: "Психологический роман",
     coverTone: "from-[#302723] via-[#685345] to-[#bba17e]",
