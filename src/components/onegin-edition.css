@@ -1,0 +1,76 @@
+.school-book[data-edition="eugene-onegin"] {
+  --onegin-ink: #212e45;
+  --onegin-paper: #fbf4e6;
+  --onegin-edge: max(5vw, (100% - 1184px) / 2);
+  --onegin-top: 82px;
+  & #reading-cover .school-hero h1 { color: #fff5df !important; }
+  & #reading-diary .echo-panel { background: #202e44; border-radius: 8px; }
+  & #reading-diary .echo-panel-sheen { display: none; }
+  & .onegin-actions .onegin-mobile-finish { display: none; }
+  & .reading-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-inline: var(--onegin-edge); color: var(--onegin-ink); background: var(--onegin-paper);
+    gap: clamp(20px, 3vw, 56px); border-bottom: 1px solid #d4c4aa;
+    position: sticky; top: var(--onegin-top); z-index: 20;
+  }
+  & .reading-nav span { margin-right: auto; font: 500 1.45rem/1.25 var(--font-display), Georgia, serif; }
+  & .reading-nav a { padding: 1.1rem 0 .95rem; border-bottom: 3px solid transparent; font-size: .95rem; color: inherit; text-decoration: none; }
+  & .reading-nav [aria-current] { border-color: #9f5b30; color: #7e401e; }
+  & .reading-pages { background: var(--onegin-paper); color: var(--onegin-ink); outline: none; min-height: 65vh; }
+  & .reading-pages > [hidden] { display: none !important; }
+  & .reading-pages > .master-sheet {
+    width: 100%; max-width: none; border: 0; box-shadow: none; border-radius: 0;
+    margin: 0; padding: 2rem var(--onegin-edge) 4rem; background: var(--onegin-paper); overflow: visible;
+  }
+  & #reading-path { padding-top: 0; }
+  & #reading-path .master-progress { position: relative; inset: auto; width: 100%; margin: 0; padding: 1rem 1.25rem; border-radius: 0 0 6px 6px; z-index: 1; }
+  & .onegin-path { padding: 2rem 0 0; }
+  & .onegin-spread { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0,1fr); gap: clamp(2rem,6vw,6rem); align-items: start; }
+  & .onegin-spread figure { margin: 0; min-width: 0; }
+  & .onegin-spread .zoomable-image-trigger { display: block; width: 100%; overflow: hidden; border-radius: 49% 49% 3px 3px; outline: 1px solid #b2935d; outline-offset: 5px; margin-top: .65rem; }
+  & .onegin-spread img { width: 100%; height: clamp(320px,33vw,500px); object-fit: cover; }
+  & .onegin-spread figcaption { text-align: center; font: italic 1.15rem var(--font-display),Georgia,serif; margin-top: 1rem; }
+  & .onegin-spread .school-eyebrow { display: flex; gap: .6rem; align-items: center; font-family: var(--font-sans),sans-serif; }
+  & .onegin-spread h2[id] { scroll-margin-top: calc(var(--onegin-top) + 108px); }
+  & .onegin-actions, & .onegin-chapters { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+  & .onegin-actions { margin-top: 2rem; padding-top: 1.2rem; border-top: 1px solid #cabaa0; }
+  & .onegin-chapters { margin-bottom: 1.35rem; font-size: .87rem; }
+  & .onegin-actions button, & .onegin-chapters button, & .onegin-tools > *, & .reading-return {
+    display: flex; align-items: center; justify-content: space-between; gap: .45rem; padding: .7rem 1rem;
+    min-height: 44px; color: var(--onegin-ink); border: 1px solid #bca984; border-radius: 4px;
+    font: 600 .9rem/1.45 var(--font-sans), sans-serif; cursor: pointer; text-align: left;
+  }
+  & .onegin-chapters button { justify-content: center; width: 44px; }
+  & .onegin-chapters [aria-pressed=true], & .onegin-actions button:last-child { background: var(--onegin-ink); color: white; }
+  & .onegin-tools { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin-block: 1.8rem; }
+  & .onegin-tools > * { min-height: 82px; background: #fffaf0; }
+  & .onegin-tools > *:hover, & .onegin-actions button:hover, & .onegin-chapters button:hover { color: #713a22; background: #efe2ce; }
+  & .onegin-page > h2 { margin: .4rem 0 1.5rem; }
+  & .onegin-page > blockquote, & .onegin-page details > blockquote { margin-block: 1rem; padding-left: 1rem; border-left: 2px solid #ab7b49; white-space: pre-line; overflow-wrap: anywhere; }
+  & .reading-return { margin-bottom: 1rem; }
+  & .reading-pages :is(button,textarea,summary,a,input,select) { scroll-margin-top: calc(var(--onegin-top) + 75px); }
+  @media(max-width: 1023px) {
+    --onegin-top: 70px;
+    & .onegin-tools { grid-template-columns: 1fr 1fr; }
+    & .reading-nav span { display: none; }
+    & .reading-nav { gap: 0; }
+    & .reading-nav a { font-size: .83rem; padding: .85rem 0 .7rem; }
+  }
+  @media(max-width: 767px) {
+    & .reading-pages > .master-sheet { padding-top: 1rem; padding-bottom: 6rem; }
+    & #reading-path .master-progress { padding: .65rem .75rem; }
+    & .onegin-path { padding-top: .9rem; }
+    & .onegin-spread { grid-template-columns: minmax(0,1fr); gap: .45rem; }
+    & .onegin-spread .zoomable-image-trigger { margin: 0; outline: none; border-radius: 3px; }
+    & .onegin-spread img { height: clamp(128px,35vw,200px); object-position: center 40%; }
+    & .onegin-spread figcaption { font-size: .95rem; margin-top: .35rem; }
+    & .onegin-tools { grid-template-columns: 1fr; gap: .45rem; }
+    & .onegin-tools > * { min-height: 54px; }
+    & .onegin-chapters { gap: .4rem; margin-bottom: .85rem; }
+    & .onegin-chapters span { width: 100%; }
+    & .onegin-chapters button { flex: 1; min-width: 30px; max-width: 44px; padding: .45rem .25rem; }
+    & .onegin-actions .onegin-mobile-finish { display: flex; }
+    & .onegin-actions button { width: 100%; }
+    & .reading-nav a { font-size: clamp(.7rem,3.35vw,.87rem); }
+  }
+}

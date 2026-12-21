@@ -3,12 +3,13 @@
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { ArrowRight, Feather } from "lucide-react"
-import type { StanzaLesson } from "@/lib/classic-education"
+import type { CompositionPrompt, StanzaLesson } from "@/lib/classic-education"
 import type { Note } from "@/lib/types"
 import styles from "./onegin-opening.module.css"
 
 type Props = {
   chapter: number
+  prompt?: CompositionPrompt
   lesson?: StanzaLesson | null
   notes: Note[]
   onSave: (text: string) => boolean
@@ -19,16 +20,12 @@ const before = [
   ["Облегчение ещё ничего не говорит о дружбе", "Представьте, что друг узнал о вашей радости. Как бы вы ему объяснили, что всё ещё хотите помочь?"],
   ["Важнее, что я сделаю потом", "А если друг так и не попросит о помощи снова? Как вы покажете ему, что вы рядом?"],
 ]
-const after = [
-  ["Онегин жесток", "Какие слова вас задели? Сравните их с поступком, который вы успели представить."],
-  ["Он хотя бы честен с собой", "Согласились бы вы услышать такую честность вслух? Посмотрим, кому достались эти слова."],
-  ["Пока неясно, что он сделал", "Есть способ это проверить. Прочитайте первые две строки следующей строфы."],
-]
 const routes = ["К уроку", "Для себя"]
 
-export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Props) {
-  const scene = chapter > 0 && lesson?.reveal ? lesson.opening : undefined
-  const choices = scene ? after : before
+export function OneginOpening({ chapter, lesson, notes, onSave, onRecords, prompt }: Props) {
+  const scene = chapter === 1 && lesson?.reveal ? lesson.opening : undefined
+  const reading = prompt?.reading
+  const choices = [...(reading?.choices ?? before), ["У меня свой ответ", "Какая деталь привела вас к этой мысли? С неё можно начать свою запись."]]
   const [pick, setPick] = useState<number | null>(null)
   const [route, setRoute] = useState<number | null>(null)
   const [done, setDone] = useState(false)
@@ -40,7 +37,7 @@ export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Pro
   const key = "lystoria.onegin.opening.v1." + chapter
   const previous = notes.find(note => note.workId === "eugene-onegin" && !note.deletedAt &&
     note.origin === "onegin-opening" && note.bookmark.kind === "chapter" && note.bookmark.index <= chapter)
-  const question = scene ? "Вы бы осудили Онегина?" : "Можно ли судить за одну мысль?"
+  const question = scene ? "Вы бы осудили Онегина?" : prompt?.schoolQuestion ?? "Можно ли судить за одну мысль?"
 
   useEffect(() => {
     try {
@@ -54,7 +51,7 @@ export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Pro
         setDraft(data.draft)
       }
     } catch { setTemporary(true) }
-  }, [choices, key])
+  }, [key, choices.length])
 
   function updateDraft(value: string, direction = route, position = pick) {
     setFailed(false)
@@ -77,7 +74,7 @@ export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Pro
     if (pick === null || done) return
     if (save && route !== null && draft.trim()) {
       const stored = onSave([question, "Первое впечатление — " + choices[pick][0], routes[route] + " · " +
-        (scene ? "Глава I, строфы I–II" : "До чтения"), draft.trim()].join("\n"))
+        (reading?.locator ?? "До чтения"), draft.trim()].join("\n"))
       if (!stored) { setFailed(true); return }
       updateDraft("")
     }
@@ -86,11 +83,12 @@ export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Pro
     focusStep()
   }
 
-  const heading = done ? "Кому вы поверите на балу?" : pick === null ? question :
+  const bridge = chapter <= 1 || chapter === 5 || chapter === 8
+  const heading = done ? bridge ? "Кому вы поверите на балу?" : "К чему вернуться в этой главе?" : pick === null ? question :
     route === 0 ? "На чём держится ваша версия?" : route === 1 ? "Что вы думаете теперь?" :
-    scene ? "А где сейчас Онегин?" : "А если всё изменится?"
+    scene ? "А где сейчас Онегин?" : reading ? "Проверим по тексту" : "А если всё изменится?"
   return <div className={styles.scene}>
-    <p className="school-eyebrow"><Feather size={15} aria-hidden="true" />{done ? "Другая книга · та же тема" : scene ? "Первое впечатление · глава I" : "До чтения · 2 минуты"}</p>
+    <p className="school-eyebrow"><Feather size={15} aria-hidden="true" />{done && bridge ? "Другая книга · та же тема" : prompt?.title ?? "До чтения · 2 минуты"}</p>
     <h2 ref={title} tabIndex={-1} id="school-overview-title">{heading}</h2>
     {previous && !done && <details className={styles.memory}>
       <summary>Вспомнить свою запись</summary>
@@ -99,8 +97,9 @@ export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Pro
     </details>}
     {done ? <>
       <p role="status">{saved ? "Мысль добавлена в ваши записи." : draft.trim() ? "Вы пропустили запись. Черновик остался в форме." : "Вы можете вернуться к вопросу в любой момент."}</p>
-      <p>В «Гордости и предубеждении» Джейн Остин познакомьтесь с мистером Дарси глазами гостей на балу. Что вы заметили сами, а что вам подсказали окружающие?</p>
-      <Link className={styles.primary} href="/work/pride-and-prejudice">Заглянуть к Джейн Остин <ArrowRight size={17} aria-hidden="true" /></Link>
+      {bridge ? <><p>В «Гордости и предубеждении» Джейн Остин познакомьтесь с мистером Дарси глазами гостей на балу. Что вы заметили сами, а что вам подсказали окружающие?</p>
+      <Link className={styles.primary} href="/work/pride-and-prejudice">Заглянуть к Джейн Остин <ArrowRight size={17} aria-hidden="true" /></Link></> :
+        <p>{reading?.personal}</p>}
       {saved && <button onClick={onRecords}>Открыть мои мысли</button>}
       <button onClick={() => {
         if (!draft.trim()) { setPick(null); setRoute(null) }
@@ -110,6 +109,8 @@ export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Pro
       {scene ? <>
         <blockquote>{lesson?.reveal?.lines.slice(-4).join("\n")}</blockquote>
         <a href={scene.source} target="_blank" rel="noreferrer">Глава I, строфа I · текст Пушкина</a>
+      </> : reading ? <><blockquote>{reading.excerpt}</blockquote>
+        <a href={reading.source} target="_blank" rel="noreferrer">{reading.locator} · текст Пушкина</a>
       </> : <p>Вы обещали помочь другу в выходной. Он пишет, что справится сам. Первая мысль — «Какое счастье!» Что это говорит о вас?</p>}
       {choices.map(([answer], index) => <button key={answer} onClick={() => {
         setPick(index); updateDraft(draft, route, index); focusStep()
@@ -121,13 +122,13 @@ export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Pro
           <blockquote>{scene.lines.join("\n")}</blockquote>
           <a href={scene.source} target="_blank" rel="noreferrer">Глава I, строфа II · текст Пушкина</a>
           <p>{scene.observation}</p>
-        </> : <p>Через минуту вы всё-таки звоните и спрашиваете, точно ли помощь не нужна. Изменилось ли ваше первое впечатление? В начале романа попробуйте так же разделить мысль героя и поступок.</p>}
+        </> : <p>{reading?.detail ?? "Через минуту вы всё-таки звоните и спрашиваете, точно ли помощь не нужна. Изменилось ли ваше первое впечатление? В начале романа попробуйте так же разделить мысль героя и поступок."}</p>}
         {routes.map((label, index) => <button key={label} onClick={() => {
           setRoute(index); updateDraft(draft, index); focusStep()
         }}>{label} · {index ? "сравнить с собой" : "найти аргумент"}</button>)}
       </> : <>
-        <p>{route === 0 ? scene?.prompt ?? "Когда начнёте читать, выпишите одну мысль героя и одно его действие. Согласуются ли они? Укажите строфу, которая помогла вам решить." :
-          "Вспомните случай, когда вы подумали одно, а сделали другое. По чему вы хотели бы, чтобы о вас судили?"}</p>
+        <p>{route === 0 ? scene?.prompt ?? (reading ? `${question} Найдите подтверждение в тексте и одно возможное возражение.` : "Когда начнёте читать, выпишите одну мысль героя и одно его действие. Согласуются ли они? Укажите строфу, которая помогла вам решить.") :
+          reading?.personal ?? "Вспомните случай, когда вы подумали одно, а сделали другое. По чему вы хотели бы, чтобы о вас судили?"}</p>
         <label>{routes[route]} · моя мысль
           <textarea rows={3} placeholder={route === 0 ? "Сначала кажется, что… Но одна деталь…" : "Я думаю, что…"} value={draft} onChange={event => updateDraft(event.target.value)} />
         </label>

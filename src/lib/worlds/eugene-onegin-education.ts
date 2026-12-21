@@ -1,4 +1,5 @@
 import type { ClassicEducation } from "@/lib/classic-education"
+import { oneginQuestions } from "./onegin-questions"
 
 const ch = (index: number, label = `Глава ${index}`) =>
   ({ kind: "chapter" as const, index, label })
@@ -813,6 +814,7 @@ export const eugeneOneginEducation: ClassicEducation = {
     intro:
       "Мастерская не выдаёт готовое сочинение. Она помогает собрать мысль: тезис → доказательства из текста → контраргумент → вывод.",
     prompts: [
+      ...oneginQuestions,
       {
         id: "comp-onegin",
         title: "Характер Онегина",
@@ -831,7 +833,7 @@ export const eugeneOneginEducation: ClassicEducation = {
         schoolQuestion: "Почему Татьяну называют «милым идеалом» повествователя — и согласны ли вы?",
         scaffold: [
           "Тезис: в чём сила Татьяны.",
-          "Доказательства: письмо / сад / кабинет (что уже открыто).",
+          "Найдите две детали в уже прочитанных сценах с Татьяной.",
           "Контраргумент: где её можно упрекнуть.",
           "Вывод: ваш спор с повествователем.",
         ],

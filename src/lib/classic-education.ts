@@ -90,6 +90,17 @@ export type ClassicActivity = EducationGate & {
 }
 
 export type CompositionPrompt = EducationGate & {
+  reading?: {
+    chapter: number
+    placeId: string
+    locator: string
+    source: string
+    excerpt: string
+    detail: string
+    choices: [string, string][]
+    personal: string
+    tool: "form" | "voices" | "scenes" | "parallels" | "context"
+  }
   id: string
   title: string
   schoolQuestion: string

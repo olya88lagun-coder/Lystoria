@@ -39,7 +39,7 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
       <h1>{edition.title[0]}{edition.title[1] && <>{" "}<br /><em>{edition.title[1]}</em></>}</h1>
       <p className="school-hero-meta">{edition.meta}</p>
       <p className="school-hero-lead">{edition.lead}</p>
-      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell || algernon || anna ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>Как устроена страница <ArrowDown size={16} aria-hidden="true" /></button></div>
+      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell || algernon || anna ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>{work.id === "eugene-onegin" ? "Мир книги" : "Как устроена страница"} <ArrowDown size={16} aria-hidden="true" /></button></div>
       <p className="school-hero-footnote"><ShieldCheck size={15} aria-hidden="true" /> Материалы открываются по мере чтения</p>
     </div>
     <div className="school-hero-caption" aria-hidden="true"><span>Иллюстрированный мир</span><b>{edition.caption}</b></div>
@@ -283,8 +283,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
   </section>
 }
 
-export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy, onFinish, opening }: {
-  onFinish?: () => void; opening?: React.ReactNode
+export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy }: {
   workId: string; chapter: number; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void
 }) {
   const edition = readingEdition(workId)
@@ -295,28 +294,22 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
   const austen = workId === "pride-and-prejudice"
   const guided = onegin || workId === "crime-and-punishment" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon" || littlePrince || beartown || austen
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
-    {opening ?? <div className="school-intro">
+    <div className="school-intro">
       <p className="school-eyebrow">Читать. Замечать. Понимать.</p>
       <h2 id="school-overview-title">{edition.introTitle[0]}<br /><em>{edition.introTitle[1]}</em></h2>
       <p>{edition.intro}</p>
-    </div>}
+    </div>
     {guided ? <div className="school-first-steps">
-      {onegin ? <div className="school-start-copy">
-        <p className="school-eyebrow">Восемь глав романа</p>
-        <h3>{chapter === 8 ? "Весь роман открыт" : chapter ? "Вернуться к чтению" : "Уже знакомы с Онегиным?"}</h3>
-        <p>{chapter === 8 ? "Сравните письма, исследуйте сцены или соберите аргументы для сочинения." : "Отметьте последнюю прочитанную главу. Герои, места и разборы откроются до её конца."}</p>
-      </div> : <div className="school-start-copy">
+      <div className="school-start-copy">
         <p className="school-eyebrow">{littlePrince ? "Войти в сказку" : beartown ? "Войти в Медвежий угол" : "Войти в роман"}</p>
         <h3>{littlePrince ? "Путешествовать по главам" : "Читать можно в своём темпе"}</h3>
         <p>Укажите {workId === "flowers-for-algernon" ? "последний прочитанный отчёт" : "последнюю прочитанную главу"} — и мы подберём героев, сцены и разборы без спойлеров.</p>
-      </div>}
-      <button className="school-start-primary" onClick={onegin && chapter === 8 ? onStudy : onBegin}>
+      </div>
+      <button className="school-start-primary" onClick={onBegin}>
         <BookOpen size={20} aria-hidden="true" />
-        {onegin ? <span><b>{chapter === 8 ? "Исследовать роман" : chapter ? "Изменить закладку" : "Сейчас читаю"}</b><small>{chapter === 8 ? "Сцены и разные прочтения" : "Выбрать главу"}</small></span> :
-          <span><b>{workId === "flowers-for-algernon" ? "Выбрать отчёт" : "Выбрать главу"}</b><small>Настроить страницу под своё чтение</small></span>}
+        <span><b>{workId === "flowers-for-algernon" ? "Выбрать отчёт" : "Выбрать главу"}</b><small>Настроить страницу под своё чтение</small></span>
         <ArrowUpRight size={19} aria-hidden="true" />
       </button>
-      {onegin && chapter < 8 && onFinish && <button className="master-text-button" onClick={onFinish}>Уже прочитано · все 8 глав</button>}
       <details className="school-extra-entrances"><summary>Все возможности страницы</summary><div>
         <button onClick={onWorld}>Герои, отношения и места</button>
         <button onClick={onStudy}>{onegin ? "Словарь, строфа, эпоха и разборы" : "События, эпоха и прочтения"}</button>
