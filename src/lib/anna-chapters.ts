@@ -20,3 +20,12 @@ export function annaChapterNumber(index: number) {
   const part = annaParts.find(({ start, end }) => index >= start && index <= end)
   return part ? index - part.start + 1 : index
 }
+
+// In the online edition parts I–IV are sections 002–005 of text 9,
+// and parts V–VIII are sections 001–004 of text 7 in the next volume.
+export function annaChapterUrl(index: number) {
+  const part = annaParts.findIndex(({ start, end }) => index >= start && index <= end)
+  const section = part < 4 ? `h00000900${part + 2}` : `h00000700${part - 3}`
+  const chapter = String(annaChapterNumber(index)).padStart(3, "0")
+  return `https://tolstoy.ru/online/90/${part < 4 ? 18 : 19}/#${section}${chapter}`
+}

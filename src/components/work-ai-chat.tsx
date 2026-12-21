@@ -136,7 +136,8 @@ export function WorkAiChat({
       setMode(data.mode ?? null)
       setFallbackReason(data.fallbackReason ?? null)
       setPreparedAnswer(Boolean(data.preparedAnswer))
-      setSuggestedPrompts(data.suggestedPrompts ?? [])
+      // Prepared replies otherwise reset this edition to the very first three topics.
+      setSuggestedPrompts(work.id === "master-and-margarita" ? [] : data.suggestedPrompts ?? [])
       setProviderIssue(data.providerIssue ?? null)
     } catch {
       if (!active.current) return
@@ -162,7 +163,18 @@ export function WorkAiChat({
     )
   }
 
-  const statusNotice = (
+  const master = work.id === "master-and-margarita"
+  const afterTitle = statusAfterTitle || master
+  const statusNotice = master ? (
+    <p className="work-ai-status">
+      {mode === "local" && (fallbackReason === "guest_prepared" || fallbackReason === "not_configured")
+        ? "Сейчас доступны подготовленные разборы до вашей закладки."
+        : <>
+          {mode === "local" && (preparedAnswer ? "Ответ из материалов книги. " : "Не удалось получить ответ. ")}
+          {mode === "yandex" ? "Для ответа Yandex AI" : "Если подключён Yandex AI,"} сообщение и недавняя переписка передаются в Yandex Cloud.
+        </>}
+    </p>
+  ) : (
     <>
       {showNoWorldBanner && (
         <p className="work-ai-status rounded-2xl border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
@@ -195,12 +207,14 @@ export function WorkAiChat({
 
   return (
     <EchoPanel className={["space-y-4", className].filter(Boolean).join(" ")}>
-      {!statusAfterTitle ? statusNotice : null}
+      {!afterTitle ? statusNotice : null}
 
       <EchoSectionTitle
-        title={title}
-        subtitle={`${subtitle} · ${formatBookmark(bookmark)}`}
-        aside={
+        title={master && feature === "companion" ? "Обсудить с лисом" : title}
+        subtitle={master && bookmark.kind === "chapter"
+          ? bookmark.index === 33 ? "После эпилога" : `Ваша закладка · Глава ${bookmark.index}`
+          : `${subtitle} · ${formatBookmark(bookmark)}`}
+        aside={master ? null :
           <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-[#d7cbb6]">
             {feature === "explain" ? "разбор" : "разговор"}
             {mode ? ` · ${mode === "yandex" ? "Yandex AI" : "локально"}` : ""}
@@ -208,7 +222,7 @@ export function WorkAiChat({
         }
       />
 
-      {statusAfterTitle ? statusNotice : null}
+      {afterTitle ? statusNotice : null}
 
       <div className="space-y-2">
         <p className="work-ai-prompts-label text-[11px] uppercase tracking-[0.16em] text-[#d7cbb6]/55">
@@ -229,7 +243,7 @@ export function WorkAiChat({
         </div>
       </div>
 
-      <div role="log" aria-label={`История: ${title}`} aria-live="polite" aria-relevant="additions text" tabIndex={0} className="work-ai-history max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
+      <div role="log" hidden={master && !messages.length && !pending} aria-label={`История: ${title}`} aria-live="polite" aria-relevant="additions text" tabIndex={0} className="work-ai-history max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
         {messages.length === 0 && (
           <p className="text-sm text-[#d7cbb6]/70">{emptyHint}</p>
         )}
@@ -268,7 +282,7 @@ export function WorkAiChat({
           disabled={pending}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          placeholder={placeholder}
+          placeholder={master ? "Задайте свой вопрос…" : placeholder}
           className="min-h-24 border-0 bg-transparent text-[#f4efe4] shadow-none placeholder:text-[#d7cbb6]/40 focus-visible:ring-0"
         />
         <div className="flex justify-end">

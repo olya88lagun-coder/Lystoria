@@ -5,6 +5,25 @@ import { useId, useState } from "react"
 import { mediaUrl } from "@/lib/media-url"
 import type { AtlasPlacePin } from "@/lib/atlas"
 
+const annaMapPositions: Record<string, { x: number; y: number }> = {
+  home: { x: 15, y: 34 },
+  office: { x: 32, y: 42 },
+  ice: { x: 13, y: 53 },
+  station: { x: 49, y: 32 },
+  petersburg: { x: 68, y: 18 },
+  fields: { x: 41, y: 79 },
+  estate: { x: 72, y: 73 },
+  shcherbatsky: { x: 32, y: 22 },
+  ballroom: { x: 18, y: 17 },
+  racecourse: { x: 73, y: 39 },
+  spa: { x: 15, y: 80 },
+  church: { x: 29, y: 62 },
+  "hotel-nikolai": { x: 56, y: 63 },
+  assembly: { x: 85, y: 56 },
+  "lydia-house": { x: 86, y: 23 },
+  obiralovka: { x: 54, y: 46 },
+}
+
 /** A literary diagram, deliberately not a claim about geographical distances. */
 export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }: {
   workId: string; places: AtlasPlacePin[]; selectedId?: string; labels: Record<string, string>; onSelect: (id: string) => void
@@ -21,10 +40,13 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const pride = workId === "pride-and-prejudice"
   const beartown = workId === "beartown"
   const harryBook = workId === "harry-potter-book"
+  const anna = workId === "anna-karenina"
   const pilateUnlocked = master && places.some(place => place.layer === "pilate")
   const illustratedMap = onegin || crime || master || janeEyre || orwell || algernon || littlePrince || pride || beartown || harryBook
   const janeMap = janeEyre
-  const mapCopy = pride
+  const mapCopy = anna
+    ? { eyebrow: "Атлас романа", title: "Москва, Петербург и дороги между ними", text: "Выберите номер на схеме или место в списке. Откроются его иллюстрация и события до вашей закладки." }
+    : pride
     ? { eyebrow: "Путеводитель по роману", title: "От Лонгборна к Пемберли", text: "Художественная карта связывает усадьбы и места встреч. Выберите уже открытое место, чтобы увидеть его события и героев без спойлеров." }
     : beartown
     ? { eyebrow: "Путеводитель по роману", title: "Медвежий угол: арена, улица, лес", text: "Художественная карта связывает арену, улицу, дом, бар, кабинет клуба и дорогу к лесу. Выберите уже открытое место — увидите связанные события и героев." }
@@ -49,7 +71,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
             : null
   const layers = [...new Set(places.map(place => place.layer))]
   const visible = places.filter(place => layer === "all" || place.layer === layer)
-  const numbered = places.map((place, index) => ({ ...place, number: index + 1 }))
+  const numbered = places.map((place, index) => ({ ...place, ...(anna ? annaMapPositions[place.id] : undefined), number: index + 1 }))
   const mapPositions: Record<string, { x: number; y: number }> = pride
     ? { longbourn: { x: 14, y: 18 }, meryton: { x: 16, y: 48 }, netherfield: { x: 52, y: 19 }, hunsford: { x: 61, y: 40 }, rosings: { x: 86, y: 19 }, pemberley: { x: 69, y: 62 } }
     : beartown
@@ -71,13 +93,13 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
       : master
         ? { "patriarch-ponds": { x: 18, y: 63 }, "moscow-day": { x: 38, y: 46 }, "herod-palace": { x: 83, y: 62 }, "pilate-layer": { x: 67, y: 45 }, griboedov: { x: 32, y: 25 }, clinic: { x: 12, y: 40 }, apartment: { x: 35, y: 70 }, "variety-theatre": { x: 44, y: 37 }, "master-basement": { x: 27, y: 79 }, "bald-mountain": { x: 74, y: 80 } }
         : {}
-  const connections = janeEyre || orwell || littlePrince || beartown || harryBook ? [] : layers.flatMap(axis => {
+  const connections = anna || janeEyre || orwell || littlePrince || beartown || harryBook ? [] : layers.flatMap(axis => {
     const group = visible.filter(place => place.layer === axis).sort((a, b) => (a.unlockedAt.kind === "chapter" ? a.unlockedAt.index : 0) - (b.unlockedAt.kind === "chapter" ? b.unlockedAt.index : 0))
     return group.slice(1).map((place, index) => ({ a: group[index], b: place }))
   })
   return <div className="school-atlas-map" data-work-id={workId} data-literary-map={illustratedMap ? "illustrated" : undefined} data-jane-map={janeMap ? "drawn" : undefined}>
     {mapCopy && <header className="school-map-intro"><span>{mapCopy.eyebrow}</span><h3>{mapCopy.title}</h3><p>{mapCopy.text}</p></header>}
-    {places.length > 0 && <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>}
+    {places.length > 0 && !anna && <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>}
     <div className="school-map-scroll" role="region" tabIndex={0} aria-label={onegin ? "Схема пути по роману. Выберите отмеченное место или воспользуйтесь списком ниже." : "Схема мест произведения. Выберите отмеченное место или воспользуйтесь списком ниже."}>
       <div className={master && !pilateUnlocked ? "school-map-board school-map-board--moscow-preview" : "school-map-board"}>{illustratedMap && <img className={`school-map-art${master && !pilateUnlocked ? " school-map-art--moscow-preview" : ""}`} src={mediaUrl(onegin ? "/places/eugene-onegin/map-illustration.png" : orwell ? "/places/nineteen-eighty-four/map-atlas.webp" : algernon ? "/places/flowers-for-algernon/literary-map.png" : littlePrince ? "/places/little-prince/map.png" : pride ? "/places/pride-and-prejudice/map.png" : beartown ? "/places/beartown/town-map.png" : harryBook ? "/places/harry-potter-book/map.webp" : `/places/${workId}/map-atlas.png`)} alt="" aria-hidden="true" /> }{master && !pilateUnlocked && <span className="school-map-progress-hint">Новые места откроются дальше</span>}
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">

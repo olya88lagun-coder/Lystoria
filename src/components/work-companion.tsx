@@ -32,7 +32,7 @@ export function WorkCompanion({
 
   return (
     <div>
-    {subject && <div className="master-discussion-subject" role="status"><div><p>Обсуждаем {subject.kind === "character" ? "героя" : "место"}</p><h3>{subject.label}</h3><span>Выберите вопрос ниже или напишите свой.</span></div><button type="button" className="master-secondary" onClick={onClearSubject}>Обсудить всю книгу</button></div>}
+    {subject && <div className="master-discussion-subject" role="status"><div><p>Обсуждаем {subject.kind === "character" ? "героя" : subject.kind === "scene" ? "сцену" : "место"}</p><h3>{subject.label}</h3><span>Выберите вопрос ниже или напишите свой.</span></div><button type="button" className="master-secondary" onClick={onClearSubject}>Обсудить всю книгу</button></div>}
     <WorkAiChat
       key={`${subject?.key ?? "general"}:${JSON.stringify(bookmark)}`}
       discussionTarget={subject ? { kind: subject.kind, id: subject.id } : undefined}

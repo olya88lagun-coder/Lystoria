@@ -7,8 +7,13 @@
 @import "./authors.css";
 @import "./master-book.css";
 @import "./school-book.css";
+@import "./reading-edition.css";
 @import "./inception-film.css";
 @import "./notes.css";
+@import "./master-reader.css";
+@import "./master-journal.css";
+@import "./anna-edition.css";
+@import "./anna-journal.css";
 
 @custom-variant dark (&:is(.dark *));
 

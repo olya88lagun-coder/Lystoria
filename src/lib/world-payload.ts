@@ -22,6 +22,9 @@ import {
   getWorld,
 } from "@/lib/worlds"
 import { redactWorldForBookmark } from "@/lib/world-redact"
+import { masterReflection } from "@/lib/worlds/master-reflections"
+import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
+import { openAnnaFocus } from "@/lib/worlds/anna-focus"
 
 export type { WorldClientPayload } from "@/lib/world-payload-types"
 
@@ -80,6 +83,31 @@ export function buildWorldPayload(
   const education = rawEducation
     ? filterClassicEducation(rawEducation, bookmark, { lastChapterIndex })
     : null
+  const annaFocus = workId === "anna-karenina" && bookmark.kind === "chapter"
+    ? openAnnaFocus(bookmark.index) : undefined
+  if (annaFocus && education) {
+    // Even the title and the chapter number of a later parallel can give away a motif.
+    if (education.study) {
+      education.study.parallels = education.study.parallels.filter(pair => !pair.a.locked && !pair.b.locked)
+    }
+    const current = unlocked.confusionNodes.at(-1)
+    if (current?.discussionQuestion) {
+      education.compositionStudio.prompts.unshift({
+        id: current.id, title: current.title, unlockedAt: current.unlockedAt,
+        schoolQuestion: current.discussionQuestion,
+        scaffold: ["Чьими глазами показана сцена?", "Какая деталь поддерживает ваш ответ?",
+          "Как ещё можно понять эту деталь?", "Что изменилось в вашем первом впечатлении?"],
+      })
+    }
+  }
+  const leaves = workId === "master-and-margarita" && bookmark.kind === "chapter"
+    ? openMasterLeaves(bookmark.index) : undefined
+  if (education && leaves) {
+    education.compositionStudio = {
+      ...education.compositionStudio,
+      prompts: [...leaves.map(writingPrompt).reverse(), ...education.compositionStudio.prompts],
+    }
+  }
 
   const dossierSummary = [
     bookmark.kind === "chapter" && bookmark.index === 0
@@ -101,6 +129,10 @@ export function buildWorldPayload(
   return {
     workId,
     depth: true,
+    ...(annaFocus && { annaFocus }),
+    ...(workId === "master-and-margarita" && bookmark.kind === "chapter"
+      ? { reflection: masterReflection(bookmark.index), leaves }
+      : {}),
     access,
     atmosphere: world.atmosphere ?? null,
     silhouetteSrc: world.silhouetteSrc,
@@ -118,7 +150,9 @@ export function buildWorldPayload(
       characters: world.characters.length,
       places: world.places.length,
     },
-    companionPrompts: companionPrompts(work, bookmark),
+    companionPrompts: annaFocus && guide?.hint
+      ? [guide.hint, "Какую деталь этой главы легко пропустить?", "Помоги увидеть сцену глазами другого героя"]
+      : companionPrompts(work, bookmark),
     confusionPrompts: confusionPrompts(work, bookmark),
     dossierSummary,
     education,

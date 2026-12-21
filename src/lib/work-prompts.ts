@@ -300,6 +300,9 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
   }
   if (work.id === "east-of-eden" || work.id === "master-and-margarita" || work.id === "little-prince" || work.id === "crime-and-punishment" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") {
     const topics = getUnlockedWorld(work.id, bookmark).confusionNodes
+    if (work.id === "master-and-margarita" && topics.length) {
+      return topics.slice(-3).reverse().map(topic => topic.title)
+    }
     return topics.length ? topics.slice(-3).map(topic => topic.title) : DEFAULT_COMPANION
   }
   if (work.id === "chernobyl") {
@@ -328,17 +331,11 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
 }
 
 export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
+  if (work.id === "master-and-margarita") return companionPrompts(work, bookmark)
   if (work.id === "east-of-eden" || work.id === "crime-and-punishment" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") return companionPrompts(work, bookmark)
   const unlocked = getUnlockedWorld(work.id, bookmark)
   if (unlocked.confusionNodes.length > 0) {
     return unlocked.confusionNodes.slice(-3).map((node) => node.title)
-  }
-  if (work.id === "master-and-margarita") {
-    return [
-      "Кто такой Воланд?",
-      "Как связаны два сюжета?",
-      "Что здесь ещё путается?",
-    ]
   }
   if (work.id === "chernobyl") {
     return [

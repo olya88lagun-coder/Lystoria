@@ -8,6 +8,7 @@ import type { Bookmark, World } from "@/lib/types"
 import { CharacterPortraitImage } from "./character-portrait"
 import { ZoomableImage } from "./zoomable-image"
 import { SchoolAtlasMap } from "./school-atlas-map"
+import { SchoolIllustration, SchoolIllustrationFallback } from "./school-illustration"
 import { orwellChapterLabel } from "@/lib/orwell-chapters"
 import { flowersForAlgernonChapterLabel } from "@/lib/flowers-for-algernon-chapters"
 
@@ -42,7 +43,8 @@ export function MasterAtlas({
   const littlePrince = world.workId === "little-prince"
   const beartown = world.workId === "beartown"
   const harryBook = world.workId === "harry-potter-book"
-  const school = janeEyre || orwell || algernon || littlePrince || beartown || harryBook || ["eugene-onegin", "master-and-margarita", "crime-and-punishment", "pride-and-prejudice"].includes(world.workId)
+  const anna = world.workId === "anna-karenina"
+  const school = anna || janeEyre || orwell || algernon || littlePrince || beartown || harryBook || ["eugene-onegin", "master-and-margarita", "crime-and-punishment", "pride-and-prejudice"].includes(world.workId)
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {
@@ -64,7 +66,7 @@ export function MasterAtlas({
           aria-pressed={selected?.id === place.id} aria-controls="master-place-detail"
           onClick={() => selectPlace(place.id)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {place.imageSrc && <img src={mediaUrl(place.imageSrc)} alt="" loading="lazy" decoding="async" width={720} height={540} />}
+          {anna ? <SchoolIllustration src={place.imageSrc} alt="" /> : place.imageSrc && <img src={mediaUrl(place.imageSrc)} alt="" loading="lazy" decoding="async" width={720} height={540} />}
           <span className="master-place-copy">
             <small>{world.layerLabels?.[place.layer] ?? place.layer} · {chapterLabel(place.unlockedAt, world.workId)}</small>
             <span className="master-place-name">{place.name}</span>
@@ -97,8 +99,9 @@ export function MasterAtlas({
               width={720}
               height={540}
               imgClassName="master-place-scene-image"
+              fallback={anna ? <SchoolIllustrationFallback /> : undefined}
             />
-          ) : null}
+          ) : anna ? <SchoolIllustrationFallback /> : null}
           <p>{world.layerLabels?.[selected.layer] ?? selected.layer} · Знакомо с {chapterLabel(selected.unlockedAt, world.workId).toLowerCase().replace("глава", "главы")}</p>
         </div>
         <div className="master-place-story">

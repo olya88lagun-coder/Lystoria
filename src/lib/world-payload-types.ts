@@ -1,5 +1,7 @@
 import type { ResolvedAccess } from "@/lib/access"
+import type { AnnaFocus } from "@/lib/anna-focus-types"
 import type { ClassicEducation } from "@/lib/classic-education"
+import type { OpenLeaf } from "@/lib/worlds/master-leaf"
 import type {
   Bookmark,
   ChapterGuide,
@@ -17,9 +19,23 @@ export type UnlockedWorldView = {
   episodeGuides: EpisodeGuide[]
 }
 
+export type ReadingChoice = { label: string; response: string }
+
+/** A discussion starter, not a quiz: neither reading has a score. */
+export type ChapterReflection = {
+  chapter: number
+  placeId: string
+  question: string
+  context: string
+  choices: [ReadingChoice, ReadingChoice]
+}
+
 /** Shape returned by POST /api/world — safe to import on the client. */
 export type WorldClientPayload = {
   workId: string
+  reflection?: ChapterReflection
+  leaves?: OpenLeaf[]
+  annaFocus?: AnnaFocus[]
   depth: boolean
   access: ResolvedAccess
   atmosphere: WorldAtmosphere | null

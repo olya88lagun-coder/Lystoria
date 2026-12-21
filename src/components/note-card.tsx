@@ -1,15 +1,23 @@
 "use client"
 
 import Link from "next/link"
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useStore } from "@/lib/store"
 import { formatBookmark } from "@/lib/bookmark"
 import { getWork } from "@/lib/works"
 import { noteHref } from "@/lib/notes"
 import type { Note } from "@/lib/types"
 
-export function NoteCard({ note, active = true, showWork = false, onChange }: { note: Note; active?: boolean; showWork?: boolean; onChange?: (message: string) => void }) {
+export function NoteCard({ note, active = true, showWork = false, onChange, children, initiallyConcealed = false }: {
+  active?: boolean
+  note: Note
+  showWork?: boolean
+  onChange?: (message: string) => void
+  children?: ReactNode
+  initiallyConcealed?: boolean
+}) {
   const { editNote, trashNote, restoreNote } = useStore()
+  const [concealed, setConcealed] = useState(initiallyConcealed)
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(note.text)
   const article = useRef<HTMLElement>(null)
@@ -21,6 +29,10 @@ export function NoteCard({ note, active = true, showWork = false, onChange }: { 
   }, [note.id, active])
   if (!active) return null
   function beginEdit() { setDraft(note.text); setEditing(true); requestAnimationFrame(() => editor.current?.focus()) }
+  if (concealed) return <article id={`note-${note.id}`} ref={article} tabIndex={-1} className="note-card">
+    <p className="note-meta">Запись к более поздней главе</p>
+    <button type="button" className="reading-link" onClick={() => { setConcealed(false); article.current?.focus() }}>Показать запись</button>
+  </article>
   return <article id={`note-${note.id}`} ref={article} tabIndex={-1} className="note-card">
     <p className="note-meta">{showWork && <>{getWork(note.workId)?.title ?? "Произведение"} · </>}{formatBookmark(note.bookmark)}</p>
     <p className="note-date"><time dateTime={note.createdAt}>{new Date(note.createdAt).toLocaleDateString("ru-RU")}</time>{note.updatedAt && " · изменено"}</p>
@@ -33,7 +45,7 @@ export function NoteCard({ note, active = true, showWork = false, onChange }: { 
       <p className="note-hint">Произведение и глава этой записи сохранятся.</p>
       <div className="note-actions"><button type="submit" disabled={!draft.trim()}>Сохранить изменения</button><button type="button" onClick={() => { setEditing(false); article.current?.focus() }}>Отмена</button></div>
     </form> : <>
-      <p className="note-text">{note.text}</p>
+      {children ?? <p className="note-text">{note.text}</p>}
       <div className="note-actions">
         {note.deletedAt ? <button type="button" onClick={() => { restoreNote(note.id); onChange?.("Запись восстановлена.") }}>Восстановить запись</button> : <>
           <button type="button" onClick={beginEdit}>Изменить запись</button>

@@ -1,0 +1,177 @@
+[
+  {
+    "id": "refusal",
+    "label": "Левин получает отказ Кити",
+    "placeIds": [
+      "shcherbatsky"
+    ],
+    "characterIds": [
+      "levin",
+      "kitty"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 13,
+      "label": "Часть I · глава 13"
+    }
+  },
+  {
+    "id": "ball",
+    "label": "Кити наблюдает за Анной и Вронским на мазурке",
+    "placeIds": [
+      "ballroom"
+    ],
+    "characterIds": [
+      "kitty",
+      "anna",
+      "vronsky"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 23,
+      "label": "Часть I · глава 23"
+    }
+  },
+  {
+    "id": "races",
+    "label": "Скачки: падение Фру-Фру",
+    "placeIds": [
+      "racecourse"
+    ],
+    "characterIds": [
+      "vronsky"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 59,
+      "label": "Часть II · глава 25"
+    }
+  },
+  {
+    "id": "confession",
+    "label": "Анна говорит Каренину о Вронском",
+    "placeIds": [],
+    "characterIds": [
+      "anna",
+      "karenin"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 63,
+      "label": "Часть II · глава 29"
+    }
+  },
+  {
+    "id": "spa-meeting",
+    "label": "Кити знакомится с Варенькой",
+    "placeIds": [
+      "spa"
+    ],
+    "characterIds": [
+      "kitty",
+      "varenka"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 65,
+      "label": "Часть II · глава 31"
+    }
+  },
+  {
+    "id": "wedding",
+    "label": "Венчание Левина и Кити",
+    "placeIds": [
+      "church"
+    ],
+    "characterIds": [
+      "levin",
+      "kitty"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 130,
+      "label": "Часть V · глава 6"
+    }
+  },
+  {
+    "id": "nikolai-death",
+    "label": "Смерть Николая Левина",
+    "placeIds": [
+      "hotel-nikolai"
+    ],
+    "characterIds": [
+      "levin",
+      "kitty",
+      "nikolai"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 144,
+      "label": "Часть V · глава 20"
+    }
+  },
+  {
+    "id": "elections",
+    "label": "Избрание губернского предводителя в Кашине",
+    "placeIds": [
+      "assembly"
+    ],
+    "characterIds": [
+      "levin",
+      "sviazhsky",
+      "koznyshhev"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 187,
+      "label": "Часть VI · глава 30"
+    }
+  },
+  {
+    "id": "seance",
+    "label": "Облонский у Лидии Ивановны",
+    "placeIds": [
+      "lydia-house"
+    ],
+    "characterIds": [
+      "karenin",
+      "lydia",
+      "stiva"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 210,
+      "label": "Часть VII · глава 21"
+    }
+  },
+  {
+    "id": "last-journey",
+    "label": "Последняя поездка Анны",
+    "placeIds": [
+      "obiralovka"
+    ],
+    "characterIds": [
+      "anna"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 220,
+      "label": "Часть VII · глава 31"
+    }
+  },
+  {
+    "id": "levin-meaning",
+    "label": "Левин находит опору",
+    "placeIds": [
+      "fields"
+    ],
+    "characterIds": [
+      "levin"
+    ],
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 239,
+      "label": "Часть VIII · глава 19"
+    }
+  }
+]

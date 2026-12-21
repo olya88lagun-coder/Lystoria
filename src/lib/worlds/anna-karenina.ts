@@ -4,6 +4,8 @@ import type { World } from "@/lib/types"
 import { annaLaterReadings } from "./anna-readings"
 import packCharacters from "../../../content-packs/anna-karenina/characters.json"
 import packRelations from "../../../content-packs/anna-karenina/relations.json"
+import packPlaces from "../../../content-packs/anna-karenina/places.json"
+import packTimeline from "../../../content-packs/anna-karenina/timeline.json"
 
 const boundary = (index: number) => ({ kind: "chapter" as const, ...annaChapters[index - 1] })
 const header = "/places/anna-karenina/header.webp"
@@ -73,6 +75,7 @@ export const annaWorld: World = {
     ...packCharacters as World["characters"],
   ],
   relations: packRelations as World["relations"],
+  layerLabels: { main: "Места романа" },
   places: [
     { id: "home", name: "Дом Облонских", note: "Москва. Домашний распорядок нарушен семейным разладом.", imageSrc: illustration("home"), map: { x: 23, y: 34 }, unlockedAt: boundary(1) },
     { id: "office", name: "Присутственное место", note: "В служебном кабинете Облонского Левин ищет случая поговорить с ним наедине.", imageSrc: illustration("office"), map: { x: 20, y: 52 }, unlockedAt: boundary(5) },
@@ -81,15 +84,17 @@ export const annaWorld: World = {
     { id: "petersburg", name: "Петербург", note: "Дом Карениных и круг столичных знакомств.", imageSrc: illustration("petersburg"), map: { x: 67, y: 19 }, unlockedAt: boundary(34) },
     { id: "fields", name: "Покровское", note: "Хозяйство Левина и луга, где он косит наравне с крестьянами.", imageSrc: "/places/anna-karenina/haymaking.webp", map: { x: 38, y: 69 }, unlockedAt: boundary(73) },
     { id: "estate", name: "Воздвиженское", note: "Усадьба, которую читатель видит глазами приехавшей в гости Долли.", imageSrc: illustration("estate"), map: { x: 76, y: 64 }, unlockedAt: boundary(174) },
+    ...packPlaces.map(place => ({ ...place, unlockedAt: boundary(place.unlockedAt.index) })),
   ],
-  timeline: [
+  timeline: ([
     { id: "discord", label: "Разлад в доме Облонских", placeIds: ["home"], characterIds: ["stiva", "dolly"], unlockedAt: boundary(1) },
     { id: "office-meeting", label: "Левин застаёт Облонского на службе", placeIds: ["office"], characterIds: ["stiva"], unlockedAt: boundary(5) },
     { id: "skating", label: "Левин и Кити встречаются на катке", placeIds: ["ice"], characterIds: ["levin", "kitty"], unlockedAt: boundary(9) },
     { id: "arrival", label: "Приезд Анны в Москву", placeIds: ["station"], characterIds: ["anna", "vronsky"], unlockedAt: boundary(18) },
     { id: "hay", label: "Левин косит вместе с крестьянами", placeIds: ["fields"], characterIds: ["levin"], unlockedAt: boundary(73) },
     { id: "visit", label: "Долли приезжает в Воздвиженское", placeIds: ["estate"], characterIds: ["dolly", "anna"], unlockedAt: boundary(174) },
-  ],
+    ...packTimeline.map(event => ({ ...event, unlockedAt: boundary(event.unlockedAt.index) })),
+  ]).sort((a, b) => a.unlockedAt.index - b.unlockedAt.index),
   confusionNodes: readings.map(([index, title, summary, discussionQuestion]) => ({
     id: `reading-${index}`, title, summary, discussionQuestion, unlockedAt: boundary(index),
   })),

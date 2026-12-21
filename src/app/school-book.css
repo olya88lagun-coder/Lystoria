@@ -200,6 +200,41 @@ button.school-chapter-cover { cursor: pointer; }
 .school-study-tabs button { font-size: .72rem !important; padding-block: .85rem; min-height: 46px; border-bottom: 2px solid transparent; color: #676054; }
 .school-study-tabs button[aria-pressed="true"] { border-bottom-color: #9a5638; color: #713b27; font-weight: 700; }
 .school-study-content { padding-top: 1.5rem; }
+.school-art-fallback {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .65rem;
+  aspect-ratio: 3 / 2;
+  background: #ebe0c7;
+  color: #654d31;
+  font-size: .8rem;
+  text-align: center;
+}
+.school-study-places { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #c5b694; }
+.school-study-places summary { cursor: pointer; color: #713b27; font-weight: 650; }
+.school-study-places > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: .9rem;
+  margin-top: 1rem;
+}
+.school-study-places figure { overflow: hidden; border: 1px solid #c5b694; border-radius: .5rem; }
+.school-study-places img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.school-study-places figcaption { padding: .7rem; font: 500 1rem/1.3 var(--font-display), Georgia, serif; }
+.school-witnesses { margin-top: 1.2rem; padding-top: .9rem; border-top: 1px solid #c5b694; }
+.school-witnesses h4 { margin-bottom: .65rem; font: 600 1.05rem/1.25 var(--font-display), Georgia, serif; }
+.school-witnesses ul { display: grid; gap: .7rem; }
+.school-witnesses li { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); align-items: start; gap: .65rem; }
+.school-witnesses strong { font-size: .8rem; }
+.school-witnesses li p { font-size: .8rem; line-height: 1.55; }
+.school-psych-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 1rem; }
+.school-psych-card { min-width: 0; padding: 1rem; border: 1px solid #c5b694; border-top-width: 3px; border-radius: .55rem; background: #fff8e9; }
+.school-psych-card header { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); align-items: center; gap: .8rem; }
+.school-psych-card header h3 { margin-top: .2rem; }
+.school-psych-card dl { display: grid; gap: .65rem; margin-top: 1rem; }
+.school-psych-card dt { color: #6b422c; font-size: .75rem; font-weight: 700; }
+.school-psych-card dd { font: 400 .85rem/1.6 var(--font-reading), Georgia, serif; }
 .school-search { display: flex; align-items: center; gap: .75rem; border: 1px solid #baa98a; border-radius: 3px; padding: .6rem .85rem; background: #fbf6ec; }
 .school-search input { min-width: 0; flex: 1; padding: .25rem 0; font-size: .75rem !important; background: transparent; color: #2c303a; outline-offset: 1px !important; }
 .school-search input::placeholder { color: #7d7467; }
@@ -487,6 +522,15 @@ button.school-chapter-cover { cursor: pointer; }
 .school-map-toolbar button[aria-pressed="true"] { color: #fbf3e5; background: #172335; border-color: #172335; }
 .school-map-scroll { overflow-x: auto; scrollbar-width: thin; border: 1px solid #bca67b; overscroll-behavior-x: contain; }
 .school-map-board { position: relative; min-width: 600px; aspect-ratio: 10/7; background: #eee4d0; }
+.school-atlas-map[data-work-id="anna-karenina"] .school-map-board { min-width: 0; aspect-ratio: 4 / 3; }
+.school-atlas-map[data-work-id="anna-karenina"] .school-map-pin { z-index: 1; }
+.school-atlas-map[data-work-id="anna-karenina"] .school-map-pin > span { background: #fff6e5; border-color: #87613c; }
+.school-atlas-map[data-work-id="anna-karenina"] .school-map-pin[aria-pressed="true"] > span { background: #274137; border-color: #274137; }
+@media (max-width: 520px) {
+  .school-atlas-map[data-work-id="anna-karenina"] .school-map-board { aspect-ratio: 1; }
+  .school-atlas-map[data-work-id="anna-karenina"] .school-map-pin { width: 36px; height: 36px; }
+  .school-atlas-map[data-work-id="anna-karenina"] .school-map-pin > span { width: 26px; height: 26px; }
+}
 .school-map-board > svg { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
 .school-map-pin { position: absolute; width: 44px; height: 44px; transform: translate(-50%,-50%); display: grid; place-items: center; color: #213143; }
 .school-map-pin > span { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid #977b4c; border-radius: 50%; background: #f8f0df; box-shadow: 0 2px 7px #66503426; transition: background .15s ease,box-shadow .15s ease; font-size: .8rem; }
