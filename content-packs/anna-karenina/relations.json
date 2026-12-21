@@ -1,0 +1,202 @@
+[
+  {
+    "from": "anna",
+    "to": "stiva",
+    "relation": "Сестра и брат",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 18,
+      "label": "Часть I · глава 18"
+    }
+  },
+  {
+    "from": "dolly",
+    "to": "kitty",
+    "relation": "Сёстры",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 9,
+      "label": "Часть I · глава 9"
+    }
+  },
+  {
+    "from": "anna",
+    "to": "seryozha",
+    "relation": "Мать и сын",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 34,
+      "label": "Часть I · глава 34"
+    }
+  },
+  {
+    "from": "stiva",
+    "to": "dolly",
+    "relation": "Муж и жена",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 1,
+      "label": "Часть I · глава 1"
+    }
+  },
+  {
+    "from": "anna",
+    "to": "vronsky",
+    "relation": "Встреча на вокзале",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 18,
+      "label": "Часть I · глава 18"
+    }
+  },
+  {
+    "from": "anna",
+    "to": "karenin",
+    "relation": "Муж и жена",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 30,
+      "label": "Часть I · глава 30"
+    }
+  },
+  {
+    "from": "anna",
+    "to": "dolly",
+    "relation": "Родство через Стиву",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 19,
+      "label": "Часть I · глава 19"
+    }
+  },
+  {
+    "from": "levin",
+    "to": "kitty",
+    "relation": "Предложение Левина и отказ Кити",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 14,
+      "label": "Часть I · глава 14"
+    }
+  },
+  {
+    "from": "levin",
+    "to": "stiva",
+    "relation": "Давние друзья",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 5,
+      "label": "Часть I · глава 5"
+    }
+  },
+  {
+    "from": "levin",
+    "to": "nikolai",
+    "relation": "Братья",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 24,
+      "label": "Часть I · глава 24"
+    }
+  },
+  {
+    "from": "levin",
+    "to": "koznyshhev",
+    "relation": "Братья",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 7,
+      "label": "Часть I · глава 7"
+    }
+  },
+  {
+    "from": "koznyshhev",
+    "to": "varenka",
+    "relation": "Несказанное",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 162,
+      "label": "Часть VI · глава 5"
+    }
+  },
+  {
+    "from": "kitty",
+    "to": "varenka",
+    "relation": "Знакомство на водах",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 65,
+      "label": "Часть II · глава 31"
+    }
+  },
+  {
+    "from": "karenin",
+    "to": "lydia",
+    "relation": "Дружба в петербургском кругу",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 32,
+      "label": "Часть I · глава 32"
+    }
+  },
+  {
+    "from": "anna",
+    "to": "betsy",
+    "relation": "Общий светский круг",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 38,
+      "label": "Часть II · глава 4"
+    }
+  },
+  {
+    "from": "vronsky",
+    "to": "yashvin",
+    "relation": "Полковой товарищ",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 53,
+      "label": "Часть II · глава 19"
+    }
+  },
+  {
+    "from": "levin",
+    "to": "sviazhsky",
+    "relation": "Знакомые помещики",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 95,
+      "label": "Часть III · глава 26"
+    }
+  },
+  {
+    "from": "levin",
+    "to": "veselovsky",
+    "relation": "Гость из Петербурга",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 163,
+      "label": "Часть VI · глава 6"
+    }
+  },
+  {
+    "from": "vronsky",
+    "to": "karenin",
+    "relation": "Соперники",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 63,
+      "label": "Часть II · глава 29"
+    }
+  },
+  {
+    "from": "nikolai",
+    "to": "kitty",
+    "relation": "Кити ухаживает за больным Николаем",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 142,
+      "label": "Часть V · глава 18"
+    }
+  }
+]

@@ -75,6 +75,23 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
           </article>}
           <SchoolReadingPosition workId={workId} debates={debates} onSave={onSave} />
         </> : <StudyEmpty text="Разные прочтения появятся после соответствующих глав." />}
+        {workId === "anna-karenina" && education.essays.length > 0 && (
+          <section className="school-debate-card" aria-labelledby="school-essays-title">
+            <h3 id="school-essays-title">Эссе о прочитанном</h3>
+            <div className="school-debate-positions">
+              {education.essays.map(essay => (
+                <details key={essay.id}>
+                  <summary><strong>{essay.title}</strong></summary>
+                  <p>{essay.body}</p>
+                  <aside className="school-debate-prompt">
+                    <p className="school-eyebrow">Вопрос к себе</p>
+                    <p>{essay.readerPrompt}</p>
+                  </aside>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
       </div>}
     </div>
     <SchoolSources workId={workId} />
