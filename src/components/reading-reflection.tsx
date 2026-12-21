@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState } from "react"
+import { useId, useRef, useState } from "react"
 import { ArrowRight, Check, Feather } from "lucide-react"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
@@ -19,6 +19,7 @@ type Props = {
 
 export function ReadingReflection({ work, bookmark, scene, label, illustration, onRecords }: Props) {
   const { state, addNote, ready } = useStore()
+  const questionId = useId()
   const [selected, setSelected] = useState<number | "own" | null>(null)
   const [draft, setDraft] = useState("")
   const reply = useRef<HTMLDivElement>(null)
@@ -45,20 +46,20 @@ export function ReadingReflection({ work, bookmark, scene, label, illustration, 
     })
   }
 
-  return <section className="reading-reflection" aria-labelledby="reflection-question">
+  return <section className="reading-reflection" aria-labelledby={questionId}>
     {src && illustration && <figure className={scene.chapter ? "reflection-scene" : "reflection-frontispiece"}>
       <ZoomableImage src={src} alt={illustration.alt} className="reflection-art" loading="eager" />
       <figcaption>{illustration.alt}</figcaption>
     </figure>}
     <div className="reflection-copy">
       <p className="reflection-label">{label}</p>
-      <h2 id="reflection-question">{scene.question}</h2>
+      <h2 id={questionId}>{scene.question}</h2>
       <p className="reflection-context">{scene.context}</p>
       {previous && selected === null && <details className="reflection-previous">
         <summary>Моя прошлая мысль</summary>
         <p>{previous.text.slice(scene.question.length).trim()}</p>
       </details>}
-      <div className="reflection-options" role="group" aria-labelledby="reflection-question">
+      <div className="reflection-options" role="group" aria-labelledby={questionId}>
         {scene.choices.map(({ label }, index) =>
           <button key={label} aria-pressed={selected === index} onClick={() => answerQuestion(index)}>
             {label}{selected === index ? <Check size={17} /> : <ArrowRight size={17} />}

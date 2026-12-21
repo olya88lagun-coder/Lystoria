@@ -51,15 +51,18 @@ export function MasterOpening({ onRecords, onCharacter, children }: {
   const faces = new Set(unlocked.timeline
     .filter(event => event.unlockedAt.kind === "chapter" && event.unlockedAt.index === chapter)
     .flatMap(event => event.characterIds ?? []))
+  const featured = payload.leaves?.at(-1)?.person
+  if (featured) faces.add(featured)
   const people = unlocked.characters.filter(person => faces.has(person.id) && person.portrait?.imageSrc)
+    .sort((a, b) => Number(b.id === featured) - Number(a.id === featured))
 
   return <>
     <ReadingReflection key={chapter} scene={reflection} work={work} bookmark={bookmark}
       label={readingUnitLabel(work.id, chapter)} onRecords={onRecords}
       illustration={place?.imageSrc ? { src: place.imageSrc, alt: place.name } : undefined} />
     {children}
-    {people.length > 0 && <section className="edition-faces" aria-label="Герои главы">
-      <h2>Герои главы</h2>
+    {people.length > 0 && <section className="edition-faces" aria-label="Герои рядом">
+      <h2>В фокусе чтения</h2>
       <div>{people.map(person => <button key={person.id} onClick={() => onCharacter(person.id)}>
         <img src={mediaUrl(person.portrait?.imageSrc)} alt="" loading="lazy" />
         <span>{person.name} <ArrowUpRight size={18} aria-hidden="true" /></span>

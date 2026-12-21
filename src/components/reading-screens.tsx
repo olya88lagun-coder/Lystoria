@@ -12,21 +12,26 @@ const screens = [
 type Screen = typeof screens[number]["id"]
 
 // Older room, bookmark and note links still identify the corresponding tool.
-export function readingRoute(tab?: string): { screen: Screen; detail?: string } {
+export function readingRoute(tab?: string, from?: string | null): { screen: Screen; detail?: string } {
+  const origin = screens.find(s => s.id === from)?.id
   switch (tab) {
     case "about": case "bookmark": case "path": return { screen: "path" }
-    case "diary": case "records": case "dossier": return { screen: "diary" }
+    case "diary": case "records": case "dossier": case "journal": return { screen: "diary" }
     case "world": return { screen: "world" }
-    case "companion": case "discuss": return { screen: "path", detail: "companion" }
+    case "companion": case "discuss": return { screen: origin ?? "path", detail: "companion" }
     case "cast": case "atlas": case "confusion": case "practice": case "quiz":
     case "scenes": case "context": case "voices": case "history": case "gallery":
-      return { screen: "world", detail: tab }
+    case "words": case "form": case "parallels":
+      return { screen: origin ?? "world", detail: tab }
     default: return { screen: "cover" }
   }
 }
 
 export function openReadingView(tab: string, item?: string) {
   const url = new URL(window.location.href)
+  const parent = readingRoute(url.searchParams.get("tab") ?? undefined, url.searchParams.get("from"))
+  if (readingRoute(tab).detail && parent.screen !== "cover") url.searchParams.set("from", parent.screen)
+  else url.searchParams.delete("from")
   url.searchParams.set("tab", tab)
   if (item) url.searchParams.set("item", item)
   else url.searchParams.delete("item")
@@ -35,32 +40,25 @@ export function openReadingView(tab: string, item?: string) {
   else window.scrollTo({ top: 0, behavior: "instant" })
 }
 
-export function ReadingScreens({ route, title, pages, detail, notices, focusId }: {
+export function ReadingScreens({ route, title, pages, detail, notices, item }: {
   route: ReturnType<typeof readingRoute>
   title: string
   pages: Record<Screen, ReactNode>
   detail: ReactNode
   notices: ReactNode
-  focusId?: string
+  item?: string | null
 }) {
   const { screen, detail: tool } = route
-  const active = tool ?? screen
+  const active = tool ? `${tool}:${item ?? ""}` : screen
   const previous = useRef(active)
   const content = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const target = focusId && document.getElementById(focusId)
-    if (target) {
-      previous.current = active
-      target.scrollIntoView({ block: "start" })
-      target.focus({ preventScroll: true })
-      return
-    }
     if (previous.current === active) return
     previous.current = active
     if (window.location.hash) return
     window.scrollTo({ top: 0, behavior: "instant" })
     content.current?.focus({ preventScroll: true })
-  }, [active, focusId])
+  }, [active])
 
   return <>
     <nav className="reading-nav" aria-label="Разделы книги">
@@ -80,8 +78,8 @@ export function ReadingScreens({ route, title, pages, detail, notices, focusId }
         className={id === "cover" ? undefined : "master-sheet paper-surface"}
         hidden={screen !== id || Boolean(tool)}>{pages[id]}</section>)}
       {tool && <section className="master-sheet paper-surface reading-tool">
-        <button className="reading-link" onClick={() => openReadingView(screen)}>
-          <ArrowLeft size={17} />{screen === "path" ? "Мой путь" : "Мир книги"}
+        <button className="reading-link reading-return" onClick={() => openReadingView(screen)}>
+          <ArrowLeft size={17} />{screens.find(s => s.id === screen)?.label}
         </button>
         {detail}
       </section>}

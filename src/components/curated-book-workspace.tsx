@@ -2,10 +2,12 @@
 
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
-import { MasterDiary, MasterHistory, MasterPath, MasterWorld } from "./master-edition"
+import { MasterHistory, MasterPath, MasterWorld } from "./master-edition"
+import { MasterJournal } from "./master-journal"
+import { MasterReader } from "./master-reader"
 import { openReadingView, readingRoute, ReadingScreens } from "./reading-screens"
 import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
-import { SchoolBookHero, SchoolOverview, SchoolReadingPath, SchoolVisualGallery, isSchoolExemplar } from "./school-book-chrome"
+import { SchoolBookHero, SchoolOverview, SchoolReadingPath, isSchoolExemplar } from "./school-book-chrome"
 import { SchoolStudy } from "./school-study"
 import { SchoolComposition } from "./school-composition"
 import { Fragment } from "react"
@@ -61,7 +63,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const isMaster = work.id === "master-and-margarita"
   const ready = worldReady && (!isMaster || !payload?.reflection || payload.reflection.chapter === chapter)
   const params = useSearchParams()
-  const route = readingRoute(params ? params.get("tab") ?? undefined : initialTab)
+  const route = readingRoute(params ? params.get("tab") ?? undefined : initialTab, params?.get("from"))
   const tool = route.detail
   const depth = canAccessDepth(work.id)
   const data = ready && depth && payload?.depth ? payload : undefined
@@ -69,16 +71,12 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const [section, setSection] = useState<MasterSection>(() => resolveMasterSection(initialTab))
   const [pathOpen, setPathOpen] = useState(!isMaster && chapter > 0)
   const [studyOpen, setStudyOpen] = useState(false)
-  const [selectedWorld, setWorldSection] = useState(initialTab === "atlas" ? "atlas" : "cast")
-  const [selectedCharacter, setFocusedCharacterId] = useState<string>()
-  const [selectedPlace, setFocusedPlaceId] = useState<string>()
-  const focusedCharacterId = item && tool === "cast" ? data?.unlocked.characters.find(c => c.id === item)?.id : selectedCharacter
-  const focusedPlaceId = item && tool === "atlas" ? data?.unlocked.places.find(p => p.id === item)?.id : selectedPlace
+  const [worldSection, setWorldSection] = useState(initialTab === "atlas" ? "atlas" : "cast")
+  const [focusedCharacterId, setFocusedCharacterId] = useState<string>()
+  const [focusedPlaceId, setFocusedPlaceId] = useState<string>()
   const [discussionTarget, setDiscussionTarget] = useState<DiscussionTarget | null>(null)
   const discussionPanel = useRef<HTMLElement>(null)
-  const [selectedMode, setMode] = useState(initialTab === "confusion" ? "explain" : initialTab === "practice" ? "practice" : "talk")
-  const worldSection = isMaster ? tool === "atlas" ? "atlas" : "cast" : selectedWorld
-  const mode = isMaster ? tool === "confusion" ? "explain" : tool === "practice" || tool === "quiz" ? tool : "talk" : selectedMode
+  const [mode, setMode] = useState(initialTab === "confusion" ? "explain" : initialTab === "practice" ? "practice" : "talk")
   const [reviewedTopic, setReviewedTopic] = useState<string>()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(chapter)
@@ -363,7 +361,6 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   </>
   const rating = <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p></details>
 
-  const studyTool = tool === "scenes" || tool === "voices" || tool === "context" ? tool : undefined
   return <article ref={schoolRoot} className={`work-page master-book${isSchool ? " school-book" : ""}`} data-edition={isSchool ? work.id : undefined} onFocusCapture={event => {
     if (!isSchool || !window.matchMedia("(max-height: 500px) and (max-width: 1023px)").matches) return
     const field = event.target
@@ -374,21 +371,22 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     })
   }}>
     {isMaster ? <ReadingScreens title={work.title} route={route} notices={notices}
-      focusId={focusedCharacterId ? `cast-detail-${work.id}` : focusedPlaceId ? "master-place-detail" : undefined}
+      item={item}
       pages={{
         cover: <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady}
           onBegin={() => openReadingView("path")} onExplore={() => openReadingView("world")} />,
         path: <>
           <MasterPath chapter={chapter} data={data} progress={progressEditor}
-            onCharacter={openCharacter}
+            onCharacter={openCharacter} onNext={() => selectReadChapter(chapter + 1)}
             onPlace={openAtlasPlace} onDiscuss={() => discuss()} />
           {chapter > 0 && !depth && <WorldAccessGate title="Мой путь" />}
           {chapter > 0 && !ready && <p role="status">Открываем главу…</p>}
         </>,
         world: <MasterWorld data={data} onDiscuss={() => discuss()} />,
-        diary: <MasterDiary tools={<>
-          {education && <details className="master-rating"><summary>Мастерская сочинения</summary>
-            <SchoolComposition workId={work.id} education={education} onSave={text => addNote(work.id, bookmark, text)} />
+        diary: <MasterJournal data={data} tools={<>
+          {education && chapter > 0 && <details className="master-rating"><summary>Мастерская сочинения</summary>
+            <SchoolComposition key={chapter} workId={work.id} education={education} leaves={data?.leaves}
+              onSave={(text, position) => addNote(work.id, position ?? bookmark, text)} />
           </details>}
           {rating}
         </>} />,
@@ -397,12 +395,11 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         : !ready ? <p role="status">Открываем материалы…</p>
         : !data ? <WorldAccessGate title="Мир книги" />
         : !chapter ? <button className="reading-link" onClick={() => openReadingView("path")}>Укажите прочитанную главу в разделе «Мой путь»</button>
-        : tool === "cast" || tool === "atlas" ? worldContent
-        : tool === "gallery" ? <SchoolVisualGallery key={chapter} workId={work.id} chapter={chapter} />
-        : studyTool && education ? <SchoolStudy key={`${chapter}:${studyTool}`} workId={work.id} education={education}
-          initialTool={studyTool} timeline={data.unlocked.timeline} characters={data.unlocked.characters}
-          onSave={text => addNote(work.id, bookmark, text)} />
-        : <section ref={discussionPanel} id="master-panel-discuss" tabIndex={-1}>{conversation}</section>}
+        : tool === "companion" ? <section id="master-panel-discuss">
+          <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} />
+        </section>
+        : tool && <MasterReader key={`${tool}:${chapter}:${item ?? ""}`} tool={tool} data={data}
+          item={item ?? undefined} bookmark={bookmark} onDiscuss={discuss} />}
     /> : <>
     {isSchool ? <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady} onBegin={continueReading} onExplore={() => choose("about")} /> : <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
       <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
