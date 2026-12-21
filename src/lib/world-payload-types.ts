@@ -1,4 +1,5 @@
 import type { ResolvedAccess } from "@/lib/access"
+import type { AnnaFocus } from "@/lib/anna-focus-types"
 import type { ClassicEducation } from "@/lib/classic-education"
 import type { OpenLeaf } from "@/lib/worlds/master-leaf"
 import type {
@@ -34,6 +35,7 @@ export type WorldClientPayload = {
   workId: string
   reflection?: ChapterReflection
   leaves?: OpenLeaf[]
+  annaFocus?: AnnaFocus[]
   depth: boolean
   access: ResolvedAccess
   atmosphere: WorldAtmosphere | null
