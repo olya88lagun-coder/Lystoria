@@ -12,6 +12,8 @@
 @import "./notes.css";
 @import "./master-reader.css";
 @import "./master-journal.css";
+@import "./anna-edition.css";
+@import "./anna-journal.css";
 
 @custom-variant dark (&:is(.dark *));
 
