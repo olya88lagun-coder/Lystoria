@@ -2,6 +2,8 @@ import "server-only"
 import { annaChapters } from "@/lib/anna-chapters"
 import type { World } from "@/lib/types"
 import { annaLaterReadings } from "./anna-readings"
+import packCharacters from "../../../content-packs/anna-karenina/characters.json"
+import packRelations from "../../../content-packs/anna-karenina/relations.json"
 
 const boundary = (index: number) => ({ kind: "chapter" as const, ...annaChapters[index - 1] })
 const header = "/places/anna-karenina/header.webp"
@@ -68,12 +70,9 @@ export const annaWorld: World = {
     { id: "kitty", name: "Екатерина Щербацкая", role: "Младшая сестра Долли", unlockedAt: boundary(9), portrait: portrait("kitty", "Екатерина Щербацкая") },
     { id: "karenin", name: "Алексей Каренин", role: "Муж Анны", unlockedAt: boundary(30), portrait: portrait("karenin", "Каренин в круглой шляпе") },
     { id: "seryozha", name: "Серёжа", role: "Сын Анны", unlockedAt: boundary(32), portrait: portrait("seryozha", "Серёжа со светлыми кудрями") },
+    ...packCharacters as World["characters"],
   ],
-  relations: [
-    { from: "anna", to: "stiva", relation: "Сестра и брат", unlockedAt: boundary(18) },
-    { from: "dolly", to: "kitty", relation: "Сёстры", unlockedAt: boundary(9) },
-    { from: "anna", to: "seryozha", relation: "Мать и сын", unlockedAt: boundary(34) },
-  ],
+  relations: packRelations as World["relations"],
   places: [
     { id: "home", name: "Дом Облонских", note: "Москва. Домашний распорядок нарушен семейным разладом.", imageSrc: illustration("home"), map: { x: 23, y: 34 }, unlockedAt: boundary(1) },
     { id: "office", name: "Присутственное место", note: "В служебном кабинете Облонского Левин ищет случая поговорить с ним наедине.", imageSrc: illustration("office"), map: { x: 20, y: 52 }, unlockedAt: boundary(5) },

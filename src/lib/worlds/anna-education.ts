@@ -2,6 +2,8 @@ import "server-only"
 import { annaChapters } from "@/lib/anna-chapters"
 import type { ClassicEducation } from "@/lib/classic-education"
 import type { OpenStudyParallelSide, StudySource } from "@/lib/literary-study"
+import packGlossary from "../../../content-packs/anna-karenina/glossary.json"
+import packEssays from "../../../content-packs/anna-karenina/essays.json"
 
 const ch = (index: number) => ({ kind: "chapter" as const, index, label: annaChapters[index - 1]?.label ?? "Начало" })
 const source = (index: number): StudySource => ({
@@ -60,6 +62,7 @@ export const annaEducation: ClassicEducation = {
     { id: "zemstvo", term: "Земство", meaning: "Местное самоуправление в Российской империи. К его делам относились школы, медицина и другие нужды уезда.", theme: "society", context: "Левин и Кознышев спорят об участии помещика в этом деле.", unlockedAt: ch(72), source: source(72) },
     { id: "viewpoint", term: "Точка зрения", meaning: "Положение человека, через восприятие которого показана сцена.", theme: "poetics", context: "Скачки сначала даны с места всадника, затем через то, что замечают с трибуны.", unlockedAt: ch(62), source: source(62) },
     { id: "gov", term: "Говенье", meaning: "Подготовка к исповеди и причастию, связанная с постом и посещением богослужений.", theme: "byt", context: "Свадебные хлопоты напоминают Левину об обязанности, о которой он не подумал.", unlockedAt: ch(125), source: source(125) },
+    ...packGlossary as ClassicEducation["glossary"],
   ],
   creationStory: [
     { id: "serial", title: "От журнала к книге", body: "Первые семь частей печатались в «Русском вестнике» в 1875–1877 годах. Восьмая вышла отдельно. Затем Толстой вернулся к напечатанному тексту и переработал его для книжного издания 1878 года.", unlockedAt: ch(0), source: source(1) },
@@ -70,7 +73,7 @@ export const annaEducation: ClassicEducation = {
     { id: "ball", title: "На кого смотрят на балу", body: "Порядок танцев, приглашение и выбор партнёра позволяют судить о близости. Кити читает эти сигналы быстро, хотя намерения других людей остаются для неё не до конца ясны.", unlockedAt: ch(23), source: source(23) },
     { id: "divorce", title: "Семейное дело у адвоката", body: "Каренин обращается к адвокату за объяснением возможных действий. Следите за тем, как семейная история становится вопросом о свидетельствах и процедуре. Это разговор персонажей о праве их времени.", unlockedAt: ch(106), source: source(106) },
   ],
-  psychPortraits: [], essays: [], stanzaLesson: null,
+  psychPortraits: [], essays: packEssays as ClassicEducation["essays"], stanzaLesson: null,
   activities: [
     { id: "look", title: "Восстановить взгляд Кити", kind: "notice", prompt: "Выпишите три детали, которые Кити замечает на балу. Отметьте, где в каждой строке начинается её догадка.", unlockedAt: ch(23) },
     { id: "care", title: "Сравнить заботу и страх", kind: "compare", prompt: "Сопоставьте действия Кити у постели Николая со взглядом Левина. Какую деталь первым замечает каждый?", unlockedAt: ch(142) },

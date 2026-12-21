@@ -1,0 +1,130 @@
+[
+  {
+    "id": "nikolai",
+    "name": "Николай Левин",
+    "role": "Старший брат Константина Левина",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 24,
+      "label": "Часть I · глава 24"
+    },
+    "portrait": {
+      "imageSrc": "/portraits/anna-karenina/nikolai.webp",
+      "description": "Худой человек с выдающимися костями и беспокойным выражением лица.",
+      "accent": "ink",
+      "motif": "cloak"
+    }
+  },
+  {
+    "id": "koznyshhev",
+    "name": "Сергей Кознышев",
+    "role": "Брат Левина по матери, известный писатель",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 7,
+      "label": "Часть I · глава 7"
+    },
+    "portrait": {
+      "imageSrc": "/portraits/anna-karenina/koznyshhev.webp",
+      "description": "Молодое на вид лицо без седины; доброжелательная и сдержанная улыбка.",
+      "accent": "mist",
+      "motif": "quill"
+    }
+  },
+  {
+    "id": "varenka",
+    "name": "Варенька",
+    "role": "Девушка, которую Кити замечает среди отдыхающих на водах",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 64,
+      "label": "Часть II · глава 30"
+    },
+    "portrait": {
+      "imageSrc": "/portraits/anna-karenina/varenka.webp",
+      "description": "Тёмные волосы, спокойное лицо и тихая улыбка.",
+      "accent": "mist",
+      "motif": "wing"
+    }
+  },
+  {
+    "id": "lydia",
+    "name": "Графиня Лидия Ивановна",
+    "role": "Подруга Каренина, заметная фигура в его петербургском кругу",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 32,
+      "label": "Часть I · глава 32"
+    },
+    "portrait": {
+      "imageSrc": "/portraits/anna-karenina/lydia.webp",
+      "description": "Высокая полная женщина с желтоватым цветом лица и задумчивыми чёрными глазами.",
+      "accent": "ink",
+      "motif": "quill"
+    }
+  },
+  {
+    "id": "betsy",
+    "name": "Княгиня Бетси Тверская",
+    "role": "Княгиня из светского круга Анны, кузина Вронского",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 38,
+      "label": "Часть II · глава 4"
+    },
+    "portrait": {
+      "imageSrc": "/portraits/anna-karenina/betsy.webp",
+      "description": "Длинное бледное лицо и тщательно уложенные волосы.",
+      "accent": "gold",
+      "motif": "crown"
+    }
+  },
+  {
+    "id": "yashvin",
+    "name": "Яшвин",
+    "role": "Полковой товарищ Вронского, страстный игрок",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 53,
+      "label": "Часть II · глава 19"
+    },
+    "portrait": {
+      "imageSrc": "/portraits/anna-karenina/yashvin.webp",
+      "description": "Очень высокий офицер с чёрными глазами и усами.",
+      "accent": "ochre",
+      "motif": "hat"
+    }
+  },
+  {
+    "id": "sviazhsky",
+    "name": "Свияжский",
+    "role": "Знакомый Левина, помещик и уездный предводитель дворянства",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 95,
+      "label": "Часть III · глава 26"
+    },
+    "portrait": {
+      "imageSrc": "/portraits/anna-karenina/sviazhsky.webp",
+      "description": "Добродушный взгляд. В дороге носит фуражку с кокардой и красным околышем.",
+      "accent": "mist",
+      "motif": "hat"
+    }
+  },
+  {
+    "id": "veselovsky",
+    "name": "Васенька Весловский",
+    "role": "Молодой родственник Щербацких, гость Левиных",
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 163,
+      "label": "Часть VI · глава 6"
+    },
+    "portrait": {
+      "imageSrc": "/portraits/anna-karenina/veselovsky.webp",
+      "description": "Полный молодой человек в шотландском колпачке с лентами.",
+      "accent": "gold",
+      "motif": "hat"
+    }
+  }
+]
