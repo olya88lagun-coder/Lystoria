@@ -9,6 +9,7 @@ import { ArrowDown, ArrowUpRight, BookOpen, Check, ChevronDown, Feather, LockKey
 import type { Author } from "@/lib/authors"
 import type { ChapterGuide, ChapterIllustration, Work } from "@/lib/types"
 import { mediaUrl } from "@/lib/media-url"
+import { MasterOpening } from "./master-opening"
 
 export function isSchoolExemplar(id: string) {
   return isReadingEdition(id)
@@ -18,6 +19,7 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   work: Work; author: Author; chapter: number; ready: boolean; onBegin: () => void; onExplore: () => void
 }) {
   const edition = readingEdition(work.id)
+  const master = work.id === "master-and-margarita"
   const janeEyre = work.id === "jane-eyre"
   const orwell = work.id === "nineteen-eighty-four"
   const algernon = work.id === "flowers-for-algernon"
@@ -31,6 +33,15 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
     <img className="school-hero-art" src={heroImage} srcSet={austen || beartown || littlePrince || janeEyre || orwell || algernon || harryBook || anna ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
     <nav className="school-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Библиотека</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
+    {master ? <div className="edition-title">
+      <Link href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>
+      <h1>Мастер<br /><em>и</em> Маргарита</h1>
+      <p>Два города, две тысячи лет между ними.<br />Что связывает Москву и Ершалаим?</p>
+      <button onClick={onExplore} disabled={!ready}>
+        {chapter === 33 ? "После финала" : chapter ? `К сцене главы ${chapter}` : "Первый вопрос"}
+        <ArrowDown size={18} aria-hidden="true" />
+      </button>
+    </div> : <>
     <div className="school-hero-content">
       <p className="school-kicker"><span /> {littlePrince ? "Философская сказка. Своими глазами" : beartown ? "Северный роман. Своими глазами" : "Классика. Своими глазами"}</p>
       <Link className="school-author" href={`/catalog/books/authors/${author.id}`}>{author.name}<span>{author.years}</span></Link>
@@ -41,6 +52,7 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
       <p className="school-hero-footnote"><ShieldCheck size={15} aria-hidden="true" /> Материалы открываются по мере чтения</p>
     </div>
     <div className="school-hero-caption" aria-hidden="true"><span>Иллюстрированный мир</span><b>{edition.caption}</b></div>
+    </>}
   </header>
 }
 
@@ -77,7 +89,7 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
       <div className="school-path-heading-copy">
         <p className="school-eyebrow">Ваш читательский маршрут</p>
         <h2 id="school-path-title">Путь по книге</h2>
-        <p className="school-path-instruction"><LockKeyhole size={14} aria-hidden="true" /> Отметьте последний прочитанный {isAlgernon ? "отчёт" : "главу"} — будущие материалы останутся скрыты.</p>
+        <p className="school-path-instruction"><LockKeyhole size={14} aria-hidden="true" /> {isMaster ? "Выберите последнюю прочитанную главу." : <>Отметьте последний прочитанный {isAlgernon ? "отчёт" : "главу"} — будущие материалы останутся скрыты.</>}</p>
       </div>
       <div className="school-path-progress">
         <div className="school-path-progress-label">
@@ -131,7 +143,7 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
       <span className="school-current-mark"><BookOpen size={19} aria-hidden="true" /></span>
       <div>
         <p className="school-eyebrow">{chapter ? "Ваша закладка" : "Первая страница"}</p>
-        <h3>{current?.label ?? (chapter ? isAlgernon ? "Отчёт " + chapter : "Глава " + chapter : "У каждой истории есть начало")}</h3>
+        <h3>{current?.label ?? (chapter ? isMaster ? readingUnitLabel(workId, chapter) : isAlgernon ? "Отчёт " + chapter : "Глава " + chapter : "У каждой истории есть начало")}</h3>
         <p>{current?.hint || "Читайте в своём издании. Здесь можно вернуться к деталям, героям и своим вопросам."}</p>
       </div>
       <button className="school-inline-link" disabled={!ready} onClick={chapter ? onExplore : () => onChoose(1)}>
@@ -193,7 +205,8 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
     ? isAnna || isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
     : false
 
-  const covers = chapterCovers.map(cover => {
+  const isMaster = workId === "master-and-margarita"
+  const covers = chapterCovers.filter(cover => !isMaster || cover.index <= chapter).map(cover => {
     const group = edition.groups.find(item => cover.index >= item.start && cover.index <= item.end) ?? edition.groups[0]
     const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
     const read = isAnna || isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index <= chapter : Boolean(group && group.end <= chapter)
@@ -203,7 +216,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
       label,
       groupLabel: group?.label ?? "Иллюстрированный мир",
       groupEnd: group?.end ?? cover.index,
-      status: read ? "Вы уже здесь" : next ? "Следующий шаг" : "Дальше по роману",
+      status: isMaster ? read ? "Прочитано" : "Сейчас читаю" : read ? "Вы уже здесь" : next ? "Следующий шаг" : "Дальше по роману",
     }
   })
 
@@ -280,16 +293,23 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   </section>
 }
 
-export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy }: {
-  workId: string; chapter: number; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void
+export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy, onCharacter }: {
+  workId: string; chapter: number; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void; onCharacter: (id: string) => void
 }) {
+  if (workId === "master-and-margarita") return <div id="about-intro">
+    <MasterOpening onRecords={onRecords} onCharacter={onCharacter} />
+    {chapter > 0 && <details className="school-tools-disclosure">
+      <summary><span>Роман в иллюстрациях</span><small>По вашей закладке</small></summary>
+      <SchoolVisualGallery key={chapter} workId={workId} chapter={chapter} />
+    </details>}
+  </div>
   const edition = readingEdition(workId)
   const onegin = workId === "eugene-onegin"
   const isOrwell = workId === "nineteen-eighty-four"
   const littlePrince = workId === "little-prince"
   const beartown = workId === "beartown"
   const austen = workId === "pride-and-prejudice"
-  const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon" || littlePrince || beartown || austen
+  const guided = onegin || workId === "crime-and-punishment" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon" || littlePrince || beartown || austen
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
     <div className="school-intro">
       <p className="school-eyebrow">Читать. Замечать. Понимать.</p>
