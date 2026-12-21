@@ -4,9 +4,14 @@ import { readingUnitLabel } from "@/lib/reading-editions"
 import { useEffect, useRef, useState } from "react"
 import { ArrowLeft, ArrowRight, ExternalLink, LockKeyhole, Pause, Play } from "lucide-react"
 import type { StudyScene } from "@/lib/literary-study"
+import type { Character } from "@/lib/types"
 import { mediaUrl } from "@/lib/media-url"
+import { CharacterPortraitImage } from "./character-portrait"
+import { SchoolIllustration } from "./school-illustration"
 
-export function SchoolSceneGallery({ scenes, workId = "" }: { scenes: StudyScene[]; workId?: string }) {
+export function SchoolSceneGallery({ scenes, workId = "", characters = [] }: {
+  scenes: StudyScene[]; workId?: string; characters?: Character[]
+}) {
   const [index, setIndex] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [detail, setDetail] = useState<number | null>(null)
@@ -20,6 +25,7 @@ export function SchoolSceneGallery({ scenes, workId = "" }: { scenes: StudyScene
   const gallery = useRef<HTMLDivElement>(null)
   const currentIndex = Math.min(index, Math.max(0, scenes.length - 1))
   const scene = scenes[currentIndex]
+  const anna = workId === "anna-karenina"
   // A changed server slice resets playback; a chapter rollback cannot retain a late image/detail.
   const sceneKey = scenes.map(scene => scene.id).join("|")
   const storageKey = `lystoria.scene-route.v1.${workId}`
@@ -94,13 +100,28 @@ export function SchoolSceneGallery({ scenes, workId = "" }: { scenes: StudyScene
         <button disabled={currentIndex === scenes.length - 1} aria-label="Дальше: следующая сцена" onClick={() => select(currentIndex + 1)}><span>Дальше</span><ArrowRight size={16} aria-hidden="true" /></button>
       </div>
       <article ref={sceneRef} tabIndex={-1} className="school-scene" key={scene.id} aria-roledescription="слайд" aria-label={`${currentIndex + 1} из ${scenes.length}: ${scene.title}`}>
-        {scene.imageSrc && <div className="school-scene-stage"><div className="school-scene-art" style={{ maxWidth: `${560 * (scene.imageWidth ?? 1440) / (scene.imageHeight ?? 1080)}px` }}>
-          <img src={mediaUrl(scene.imageSrc)} alt={scene.imageAlt ?? scene.title} width={scene.imageWidth ?? 1440} height={scene.imageHeight ?? 1080} loading="lazy" decoding="async" />
+        {(anna || scene.imageSrc) && <div className="school-scene-stage"><div className="school-scene-art" style={{ maxWidth: `${560 * (scene.imageWidth ?? 1440) / (scene.imageHeight ?? 1080)}px` }}>
+          {anna
+            ? <SchoolIllustration src={scene.imageSrc} alt={scene.imageAlt ?? scene.title} width={scene.imageWidth ?? 1440} height={scene.imageHeight ?? 1080} />
+            : <img src={mediaUrl(scene.imageSrc)} alt={scene.imageAlt ?? scene.title} width={scene.imageWidth ?? 1440} height={scene.imageHeight ?? 1080} loading="lazy" decoding="async" />}
           {scene.details?.map((item, i) => <button className="school-art-point" key={item.label} style={{ left: `${item.x}%`, top: `${item.y}%` }} aria-label={`Деталь ${i + 1}: ${item.label}`} aria-pressed={detail === i} onClick={() => { setPlaying(false); setDetail(detail === i ? null : i) }}>{i + 1}</button>)}
         </div></div>}
         <div className="school-scene-copy">
           <p className="school-eyebrow">Что происходит</p>
           <p className="school-eyebrow">{readingUnitLabel(workId, scene.chapter)} · {scene.sequence ? "цикл «Сон Татьяны»" : "событие"}</p><h3>{scene.title}</h3><p>{scene.observation}</p>
+          {!!scene.witnesses?.length && (
+            <section className="school-witnesses" aria-label="Свидетели">
+              <h4>Свидетели</h4>
+              <ul>{scene.witnesses.map(witness => {
+                const person = characters.find(character => character.id === witness.characterId)
+                if (!person) return null
+                return <li key={person.id}>
+                  <CharacterPortraitImage id={`witness-${scene.id}-${person.id}`} unlocked portrait={person.portrait} size="sm" />
+                  <div><strong>{person.name}</strong><p>{witness.observation}</p></div>
+                </li>
+              })}</ul>
+            </section>
+          )}
           {!!scene.details?.length && <div className="school-art-details"><p className="school-eyebrow">Рассмотреть деталь</p><div>{scene.details.map((item, i) => <button key={item.label} aria-pressed={detail === i} onClick={() => { setPlaying(false); setDetail(detail === i ? null : i) }}>{i + 1}. {item.label}</button>)}</div>{detail !== null && scene.details[detail] && <p role="status">{scene.details[detail].note}</p>}</div>}
           {scene.interpretation ? <details className="school-scene-reading"><summary>Как можно прочитать сцену</summary><p>{scene.interpretation}</p></details> : <p className="school-sealed"><LockKeyhole size={15} aria-hidden="true" />Позднее толкование пока закрыто.</p>}
           <a href={scene.source.url} target="_blank" rel="noreferrer">Источник: {scene.source.label}<ExternalLink size={13} aria-hidden="true" /></a>

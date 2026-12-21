@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type ReactNode } from "react"
 import {
   Dialog,
   DialogClose,
@@ -25,6 +25,7 @@ export function ZoomableImage({
   loading = "lazy",
   decoding = "async",
   caption,
+  fallback,
 }: {
   src: string
   alt: string
@@ -35,9 +36,13 @@ export function ZoomableImage({
   loading?: "lazy" | "eager"
   decoding?: "async" | "auto" | "sync"
   caption?: string
+  fallback?: ReactNode
 }) {
   const [open, setOpen] = useState(false)
+  const [failedSrc, setFailedSrc] = useState<string>()
   const label = alt || caption || "Увеличить изображение"
+
+  if (fallback && src === failedSrc) return fallback
 
   return (
     <>
@@ -57,6 +62,7 @@ export function ZoomableImage({
           decoding={decoding}
           draggable={false}
           className={imgClassName}
+          onError={fallback ? () => { setOpen(false); setFailedSrc(src) } : undefined}
         />
         <span className="zoomable-image-hint" aria-hidden="true">
           Увеличить

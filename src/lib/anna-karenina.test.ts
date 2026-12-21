@@ -54,7 +54,7 @@ it("returns only the scenes and chapter hints available at each of the 239 bookm
     })),
     ...complete.unlocked.places.map(place => ({ path: place.imageSrc, boundary: place.unlockedAt })),
   ]
-  expect(art).toHaveLength(23)
+  expect(art).toHaveLength(32)
   for (const { path, boundary } of art) {
     expect(path).toBeTruthy()
     expect(existsSync(`content/media${path}`)).toBe(true)
@@ -74,13 +74,61 @@ it("returns only the scenes and chapter hints available at each of the 239 bookm
   expect(at(1).world?.understandingCheck).toBeUndefined()
 })
 
+it("opens atlas places, events, illustrated scenes and psychological portraits by chapter", () => {
+  const grants = guestFreeGrants()
+  const at = (index: number) => buildWorldPayload("anna-karenina", {
+    kind: "chapter", index, label: annaChapters[index - 1]?.label ?? "Начало",
+  }, grants)
+  expect(at(239).totals).toEqual({ characters: 16, places: 16 })
+  for (const [index, places, timeline, scenes, portraits] of [
+    [20, 5, 5, 2, 0],
+    [63, 8, 8, 4, 0],
+    [149, 12, 12, 7, 4],
+    [220, 16, 16, 9, 5],
+    [239, 16, 17, 9, 6],
+  ]) {
+    const payload = at(index)
+    expect(payload.unlocked.places).toHaveLength(places)
+    expect(payload.unlocked.timeline).toHaveLength(timeline)
+    expect(payload.education?.study?.scenes).toHaveLength(scenes)
+    expect(payload.education?.psychPortraits).toHaveLength(portraits)
+  }
+
+  const complete = at(239)
+  const scenes = complete.education?.study?.scenes ?? []
+  expect(scenes.filter(scene => scene.witnesses?.length)).toHaveLength(5)
+  for (const scene of scenes) {
+    expect(scene.imageSrc).toBeTruthy()
+    expect(existsSync(`content/media${scene.imageSrc}`)).toBe(true)
+    expect(JSON.stringify(at(scene.chapter - 1).education?.study?.scenes)).not.toContain(scene.imageSrc)
+  }
+  for (const { index } of annaChapters) {
+    const current = at(index)
+    expect(current.world?.places).toEqual(current.unlocked.places)
+    expect(current.world?.timeline.map(event => event.id)).toEqual(current.unlocked.timeline.map(event => event.id))
+    const characters = new Set(current.unlocked.characters.map(character => character.id))
+    const places = new Set(current.unlocked.places.map(place => place.id))
+    for (const event of current.unlocked.timeline) {
+      expect(event.characterIds?.every(id => characters.has(id)) ?? true).toBe(true)
+      expect(event.placeIds?.every(id => places.has(id)) ?? true).toBe(true)
+    }
+    for (const scene of current.education?.study?.scenes ?? []) {
+      expect(scene.chapter).toBeLessThanOrEqual(index)
+      expect(scene.witnesses?.every(witness => characters.has(witness.characterId)) ?? true).toBe(true)
+    }
+    const portraits = current.education?.psychPortraits ?? []
+    expect(portraits.every(portrait => characters.has(portrait.characterId))).toBe(true)
+    expect(portraits.some(portrait => portrait.id === "psych-levin")).toBe(index === 239)
+  }
+})
+
 it("reveals the expanded cast, connections, glossary and essays at their reading boundaries", () => {
   const grants = guestFreeGrants()
   const at = (index: number) => buildWorldPayload("anna-karenina", {
     kind: "chapter", index, label: annaChapters[index - 1]?.label ?? "Начало",
   }, grants)
   const complete = at(239)
-  expect(complete.totals).toEqual({ characters: 16, places: 7 })
+  expect(complete.totals.characters).toBe(16)
   for (const [index, characters, words, essays] of [
     [20, 7, 6, 1],
     [239, 16, 40, 6],

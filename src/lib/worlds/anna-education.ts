@@ -4,6 +4,8 @@ import type { ClassicEducation } from "@/lib/classic-education"
 import type { OpenStudyParallelSide, StudySource } from "@/lib/literary-study"
 import packGlossary from "../../../content-packs/anna-karenina/glossary.json"
 import packEssays from "../../../content-packs/anna-karenina/essays.json"
+import packScenes from "../../../content-packs/anna-karenina/scenes.json"
+import packPsych from "../../../content-packs/anna-karenina/psych.json"
 
 const ch = (index: number) => ({ kind: "chapter" as const, index, label: annaChapters[index - 1]?.label ?? "Начало" })
 const source = (index: number): StudySource => ({
@@ -29,7 +31,7 @@ export const annaEducation: ClassicEducation = {
         a: side(18, "Первая встреча на вокзале", "Анна и Вронский знакомятся среди людей, которые ждут разных пассажиров. Оживление встречи сменяется известием о несчастье."),
         b: side(220, "Последняя поездка", "Звонок, движение людей на платформе и память о первой встрече входят в восприятие Анны. Сопоставьте композицию двух сцен.") },
     ],
-    scenes: [
+    scenes: ([
       { id: "oblonksy-house", title: "Утро в доме Облонских", chapter: 1, unlockedAt: ch(1), imageSrc: "/places/anna-karenina/home.webp", imageAlt: "Свет из окна в доме Облонских",
         observation: "Ссора супругов нарушает жизнь всего дома. Толстой даёт увидеть это через беспорядок, утренние хлопоты и пробуждение Стивы.",
         interpretation: "Слова о семье в начале главы сразу проверяются на одном доме. Присмотритесь, сколько людей зависит от решения двоих взрослых.", interpretationChapter: 1, source: source(1) },
@@ -42,7 +44,8 @@ export const annaEducation: ClassicEducation = {
       { id: "estate", title: "Воздвиженское глазами Долли", chapter: 177, unlockedAt: ch(177), imageSrc: "/places/anna-karenina/estate.webp", imageAlt: "Дом и сад в Воздвиженском",
         observation: "Хозяева показывают сад, дом и хозяйственные постройки. Долли рассматривает их с опытом матери и хозяйки.",
         interpretation: "Устройство имения говорит о средствах и труде хозяев. Внимание Долли к повседневным нуждам даёт другую меру благополучия.", interpretationChapter: 177, source: source(177) },
-    ],
+      ...packScenes.map(scene => ({ ...scene, unlockedAt: ch(scene.chapter) })),
+    ]).sort((a, b) => a.chapter - b.chapter),
     debates: [
       { id: "family-opening", question: "Можно ли судить обо всей семье по взгляду Стивы?", unlockedAt: ch(4), source: source(4),
         positions: [
@@ -73,7 +76,8 @@ export const annaEducation: ClassicEducation = {
     { id: "ball", title: "На кого смотрят на балу", body: "Порядок танцев, приглашение и выбор партнёра позволяют судить о близости. Кити читает эти сигналы быстро, хотя намерения других людей остаются для неё не до конца ясны.", unlockedAt: ch(23), source: source(23) },
     { id: "divorce", title: "Семейное дело у адвоката", body: "Каренин обращается к адвокату за объяснением возможных действий. Следите за тем, как семейная история становится вопросом о свидетельствах и процедуре. Это разговор персонажей о праве их времени.", unlockedAt: ch(106), source: source(106) },
   ],
-  psychPortraits: [], essays: packEssays as ClassicEducation["essays"], stanzaLesson: null,
+  psychPortraits: packPsych as ClassicEducation["psychPortraits"],
+  essays: packEssays as ClassicEducation["essays"], stanzaLesson: null,
   activities: [
     { id: "look", title: "Восстановить взгляд Кити", kind: "notice", prompt: "Выпишите три детали, которые Кити замечает на балу. Отметьте, где в каждой строке начинается её догадка.", unlockedAt: ch(23) },
     { id: "care", title: "Сравнить заботу и страх", kind: "compare", prompt: "Сопоставьте действия Кити у постели Николая со взглядом Левина. Какую деталь первым замечает каждый?", unlockedAt: ch(142) },

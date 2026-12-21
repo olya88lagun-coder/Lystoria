@@ -15,6 +15,7 @@ export type StudyScene = EducationGate & {
   imageSrc?: string; imageAlt?: string; imageWidth?: number; imageHeight?: number
   sequence?: string
   details?: { label: string; note: string; x: number; y: number }[]
+  witnesses?: { characterId: string; observation: string }[]
   interpretation: string; interpretationChapter: number; source: StudySource
 }
 export type StudyDebate = EducationGate & {
