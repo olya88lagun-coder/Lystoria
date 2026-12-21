@@ -56,6 +56,7 @@ export function redactWorldForBookmark(
     characters.filter((c) => c.name).map((c) => c.id)
   )
   const openPlaces = new Set(world.places.filter(p => isUnlocked(p.unlockedAt, bookmark)).map(p => p.id))
+  const anna = world.workId === "anna-karenina"
   const previewAtStart = world.workId === "nineteen-eighty-four" && bookmark.kind === "chapter" && bookmark.index === 0
   const isHarryBookOpening = world.workId === "harry-potter-book" && bookmark.kind === "chapter" && bookmark.index === 0
   const openingPreviewCopy: Record<number, { alt: string; description: string }> = isHarryBookOpening ? {
@@ -106,8 +107,8 @@ export function redactWorldForBookmark(
         openIds.has(relation.from) &&
         openIds.has(relation.to)
     ),
-    places: world.places.map((p) => redactPlace(p, bookmark)),
-    timeline: world.timeline.map((e) => {
+    places: anna ? world.places.filter(p => openPlaces.has(p.id)) : world.places.map(p => redactPlace(p, bookmark)),
+    timeline: (anna ? world.timeline.filter(e => isUnlocked(e.unlockedAt, bookmark)) : world.timeline).map((e) => {
       const event = redactTimelineEvent(e, bookmark)
       return {
         ...event,

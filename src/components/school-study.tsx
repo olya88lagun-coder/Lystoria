@@ -4,7 +4,7 @@ import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
 import { useState } from "react"
 import { BookOpen, ExternalLink, Search } from "lucide-react"
 import type { ClassicEducation } from "@/lib/classic-education"
-import type { TimelineEvent } from "@/lib/types"
+import type { Character, Place, TimelineEvent } from "@/lib/types"
 import { TatianaLetter } from "./tatiana-letter"
 import { WorkMotiveCards } from "./work-motive-cards"
 
@@ -12,16 +12,21 @@ import { SchoolStanzaLab } from "./school-stanza-lab"
 import { SchoolSceneGallery } from "./school-scene-gallery"
 import { SchoolParallels } from "./school-parallels"
 import { SchoolReadingPosition } from "./school-reading-position"
+import { CharacterPortraitImage } from "./character-portrait"
+import { SchoolIllustration } from "./school-illustration"
+import { portraitColors } from "@/lib/portraits"
 
-type StudyTab = "words" | "form" | "context" | "parallels" | "scenes" | "voices" | "text"
-type ReadingTool = Exclude<StudyTab, "scenes" | "voices" | "text">
+type StudyTab = "words" | "form" | "context" | "parallels" | "scenes" | "voices" | "psych" | "text"
+type ReadingTool = Exclude<StudyTab, "scenes" | "voices" | "psych" | "text">
 
-export function SchoolStudy({ workId, education, timeline, onSave }: {
+export function SchoolStudy({ workId, education, timeline, onSave, characters = [], places = [] }: {
   workId: string; education: ClassicEducation; timeline: TimelineEvent[]; onSave: (text: string) => void
+  characters?: Character[]; places?: Place[]
 }) {
   const onegin = workId === "eugene-onegin"
   const master = workId === "master-and-margarita"
   const crime = workId === "crime-and-punishment"
+  const anna = workId === "anna-karenina"
   const guided = onegin || master || crime
   const [tab, setTab] = useState<StudyTab>(guided ? "scenes" : "words")
   const [readingTool, setReadingTool] = useState<ReadingTool>("words")
@@ -32,6 +37,7 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
   const tabs: { id: StudyTab; label: string }[] = onegin
     ? [{ id: "scenes", label: "Ключевые сцены" }, { id: "text", label: "Текст и эпоха" }, { id: "voices", label: "Разные прочтения" }]
     : [{ id: "words", label: "Словарь" }, { id: "form", label: master ? "Время романа" : crime ? "Порядок событий" : "Ход романа" }, { id: "context", label: guided ? "Эпоха и быт" : "Эпоха" }, { id: "parallels", label: "Параллели" }, { id: "scenes", label: guided ? "Ключевые сцены" : "Сцены" }, { id: "voices", label: guided ? "Разные прочтения" : "Трактовки" }]
+  if (anna) tabs.push({ id: "psych", label: "Психологические портреты" })
   const activeTab = tab === "text" ? readingTool : tab
   const normalize = (text: string) => text.toLocaleLowerCase("ru").replace(/ё/g, "е")
   const words = education.glossary.filter(word => normalize([word.term, word.meaning, word.context].join(" ")).includes(normalize(query)))
@@ -54,10 +60,38 @@ export function SchoolStudy({ workId, education, timeline, onSave }: {
           {master && <div className="school-time-switch">{[{ id: "moscow", label: "Москва" }, { id: "pilate", label: "Ершалаим" }, { id: "between", label: "Между мирами" }].map(item => <button key={item.id} aria-pressed={layer === item.id} onClick={() => setLayer(item.id)}>{item.label}</button>)}</div>}
           <ol className="school-time-line">{timeline.filter(event => !master || (event.axis ?? "moscow") === layer).map(event => <li key={event.id}><span>{event.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, event.unlockedAt.index) : event.unlockedAt.label}</span><p>{event.label}</p></li>)}</ol>
           {!timeline.some(event => !master || (event.axis ?? "moscow") === layer) && <StudyEmpty text="На вашей закладке в этой линии ещё нет открытых событий." />}
+          {anna && places.length > 0 && <details className="school-study-places">
+            <summary>Иллюстрированные места · {places.length}</summary>
+            <div>{places.map(place => <figure key={place.id}>
+              <SchoolIllustration src={place.imageSrc} alt="" />
+              <figcaption>{place.name}</figcaption>
+            </figure>)}</div>
+          </details>}
         </div>)}
       {activeTab === "context" && <><p className="school-tool-explainer">{master ? "Москва 1930-х и древний Ершалаим — два разных уклада жизни внутри одного романа. Сопоставляйте быт, власть и привычки, сохраняя различие эпох." : crime ? "Петербург XIX века — не фон сам по себе: тесное жильё, улицы и повседневные правила влияют на то, как герои видят свои возможности." : "Здесь коротко о том, как были устроены повседневная жизнь, привычки, одежда и места героев. Этот фон помогает понять, что для них было обычным — и почему их выбор имел значение."}</p><div className="school-context">{[...education.creationStory, ...education.eraGuide].map(item => <article key={item.id}><p className="school-eyebrow">{item.unlockedAt?.label ?? "После чтения"}</p><h3>{item.title}</h3><p>{item.body}</p>{item.source && <a className="school-lab-source" href={item.source.url} target="_blank" rel="noreferrer">{item.source.label}<ExternalLink size={13} aria-hidden="true" /></a>}</article>)}{!education.creationStory.length && !education.eraGuide.length && <StudyEmpty text="Контекст откроется по мере чтения." />}</div></>}
       {activeTab === "parallels" && <><SchoolParallels workId={workId} parallels={lab?.parallels ?? []} />{education.letterArtifact && <TatianaLetter artifact={education.letterArtifact} />}</>}
-      {activeTab === "scenes" && <><p className="school-scene-guidance">Выберите сцену по названию. Иллюстрация и разбор относятся друг к другу: на широком экране они стоят рядом, на телефоне разбор сразу под изображением.</p><SchoolSceneGallery workId={workId} key={scenes.map(scene => scene.id).join("|")} scenes={scenes} />{education.motiveScenes?.length ? <WorkMotiveCards scenes={education.motiveScenes} onSaveThought={onSave} /> : null}</>}
+      {activeTab === "scenes" && <><p className="school-scene-guidance">Выберите сцену по названию. Иллюстрация и разбор относятся друг к другу: на широком экране они стоят рядом, на телефоне разбор сразу под изображением.</p><SchoolSceneGallery workId={workId} key={scenes.map(scene => scene.id).join("|")} scenes={scenes} characters={characters} />{education.motiveScenes?.length ? <WorkMotiveCards scenes={education.motiveScenes} onSaveThought={onSave} /> : null}</>}
+      {activeTab === "psych" && (education.psychPortraits.length ? (
+        <div className="school-psych-grid">
+          {education.psychPortraits.map(entry => {
+            const person = characters.find(character => character.id === entry.characterId)
+            if (!person) return null
+            return <article key={entry.id} className="school-psych-card"
+              style={{ borderTopColor: portraitColors(person.portrait).fill }}>
+              <header>
+                <CharacterPortraitImage id={entry.id} unlocked portrait={person.portrait} size="md" />
+                <div><p className="school-eyebrow">Возможное прочтение</p><h3>{entry.title}</h3></div>
+              </header>
+              <dl>
+                <div><dt>Чего хочет</dt><dd>{entry.wants}</dd></div>
+                <div><dt>Чего боится</dt><dd>{entry.fears}</dd></div>
+                <div><dt>Внутреннее противоречие</dt><dd>{entry.contradiction}</dd></div>
+                <div><dt>Выбор героя</dt><dd>{entry.choice}</dd></div>
+              </dl>
+            </article>
+          })}
+        </div>
+      ) : <StudyEmpty text="Психологические портреты откроются по мере чтения." />)}
       {activeTab === "voices" && <div className="school-interpretations">
         <p className="school-interpretation-guidance">Здесь нет одного ответа для проверки. Выберите вопрос, сравните две точки зрения и решите, какая лучше подтверждается текстом. Начните с любого вопроса — все прочтения доступны отдельно.</p>
         {debates.length ? <>

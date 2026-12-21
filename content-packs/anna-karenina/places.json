@@ -1,0 +1,137 @@
+[
+  {
+    "id": "shcherbatsky",
+    "name": "Дом Щербацких",
+    "note": "Московский дом, где бывают Левин и Облонский. Память о семье Щербацких для Левина связана с юностью и с представлением о домашней жизни.",
+    "map": {
+      "x": 27,
+      "y": 38
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 10,
+      "label": "Часть I · глава 10"
+    },
+    "imageSrc": "/places/anna-karenina/shcherbatsky.webp"
+  },
+  {
+    "id": "ballroom",
+    "name": "Московский бал",
+    "note": "Кити поднимается по освещённой лестнице и попадает в зал под звуки вальса. В толпе она отыскивает Анну и Вронского.",
+    "map": {
+      "x": 31,
+      "y": 44
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 22,
+      "label": "Часть I · глава 22"
+    },
+    "imageSrc": "/places/anna-karenina/ballroom.webp"
+  },
+  {
+    "id": "racecourse",
+    "name": "Скачки в Красном Селе",
+    "note": "Офицерская скачка с препятствиями в Красном Селе. С дорожки видны соперники и барьеры, с трибуны — ход заезда.",
+    "map": {
+      "x": 63,
+      "y": 27
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 59,
+      "label": "Часть II · глава 25"
+    },
+    "imageSrc": "/places/anna-karenina/racecourse.webp"
+  },
+  {
+    "id": "spa",
+    "name": "Немецкие воды",
+    "note": "На немецком курорте Кити присматривается к русским приезжим. Среди них её особенно занимает Варенька.",
+    "map": {
+      "x": 10,
+      "y": 22
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 64,
+      "label": "Часть II · глава 30"
+    },
+    "imageSrc": "/places/anna-karenina/spa.webp"
+  },
+  {
+    "id": "church",
+    "name": "Церковь в Москве",
+    "note": "У аналоя стоят Левин и Кити. Собравшиеся следят за обрядом, замечая в нём каждый своё.",
+    "map": {
+      "x": 24,
+      "y": 28
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 129,
+      "label": "Часть V · глава 5"
+    },
+    "imageSrc": "/places/anna-karenina/church.webp"
+  },
+  {
+    "id": "hotel-nikolai",
+    "name": "Гостиница, где остановился Николай",
+    "note": "Кити распоряжается в гостиничном номере и старается облегчить Николаю болезнь. Левин с трудом переносит вид брата.",
+    "map": {
+      "x": 52,
+      "y": 56
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 142,
+      "label": "Часть V · глава 18"
+    },
+    "imageSrc": "/places/anna-karenina/hotel-nikolai.webp"
+  },
+  {
+    "id": "assembly",
+    "name": "Губернское собрание",
+    "note": "В залах губернского собрания дворяне сходятся для выборов. За церемонией Левин пытается разобрать, что разделяет участников.",
+    "map": {
+      "x": 57,
+      "y": 48
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 183,
+      "label": "Часть VI · глава 26"
+    },
+    "imageSrc": "/places/anna-karenina/assembly.webp"
+  },
+  {
+    "id": "lydia-house",
+    "name": "Дом Лидии Ивановны",
+    "note": "В петербургской гостиной разговор о деле Анны уступает место чтению и рассуждениям о вере. Облонский с удивлением наблюдает, с каким вниманием здесь следят за Ландо.",
+    "map": {
+      "x": 71,
+      "y": 23
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 210,
+      "label": "Часть VII · глава 21"
+    },
+    "imageSrc": "/places/anna-karenina/lydia-house.webp"
+  },
+  {
+    "id": "obiralovka",
+    "name": "Станция Обираловка",
+    "note": "На платформе Обираловки Анна получает записку Вронского. Шум попутчиков и стук каблуков по доскам переданы так, как она их слышит.",
+    "map": {
+      "x": 49,
+      "y": 31
+    },
+    "unlockedAt": {
+      "kind": "chapter",
+      "index": 220,
+      "label": "Часть VII · глава 31"
+    },
+    "imageSrc": "/places/anna-karenina/obiralovka.webp"
+  }
+]

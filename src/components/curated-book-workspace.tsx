@@ -22,6 +22,8 @@ import { WorkEducationShelves } from "./work-education-shelves"
 import { WorkActivitiesQuiz } from "./work-activities-quiz"
 import { WorkCompositionStudio } from "./work-composition-studio"
 import { annaChapters } from "@/lib/anna-chapters"
+import { isUnlocked } from "@/lib/bookmark"
+import { filterClassicEducation } from "@/lib/classic-education"
 import { edenChapterLabel } from "@/lib/eden-chapters"
 import { orwellChapterLabel } from "@/lib/orwell-chapters"
 import { crimeChapterLabel } from "@/lib/crime-chapters"
@@ -93,7 +95,13 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     isAnna ? annaChapters[index - 1]?.label ?? "Начало" : isEden ? edenChapterLabel(index) : isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : work.id === "master-and-margarita" && index === 33 ? "Эпилог" : `Глава ${index}`
   const check = ready && depth && (!isSchool || mixedQuiz) ? payload?.world?.understandingCheck : undefined
   const topics = ready && depth ? payload?.unlocked.confusionNodes ?? [] : []
-  const education = ready && depth ? payload?.education ?? null : null
+  const openEducation = ready && depth ? payload?.education ?? null : null
+  // Hide later materials immediately when the bookmark moves back, including
+  // the render before the matching server response replaces the previous one.
+  const education = isAnna && openEducation
+    ? filterClassicEducation(openEducation, bookmark, { lastChapterIndex: max })
+    : openEducation
+  const studyTimeline = payload?.unlocked.timeline ?? []
   const finished = chapter > 0 && chapter >= max
   const openThroughLabel = chapter > 0
     ? isAlgernon
@@ -294,7 +302,21 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
               <summary><span>Мой путь по роману</span><small>{chapter ? `Отмечено до ${isAlgernon ? "отчёта" : "главы"} ${chapter} из ${max}` : `Отметьте ${isAlgernon ? "отчёт" : "главу"}, до которой дочитали`}</small></summary>
               <SchoolReadingPath ready={storeReady && ready && !saving} workId={work.id} chapter={chapter} max={max} guides={chapters} onChoose={selectReadChapter} onExplore={() => choose("world")} />
             </details>
-            {!ready || accessStatus === "loading" ? <div className="school-empty" role="status">Открываем материалы до вашей главы…</div> : !depth ? <WorldAccessGate title="Мастерская чтения" /> : education ? <details id="school-study-disclosure" className="school-tools-disclosure" open={studyOpen} onToggle={event => setStudyOpen(event.currentTarget.open)}><summary><span>Исследовать роман глубже</span><small>Сцены, слова, эпоха и разные прочтения</small></summary><SchoolStudy key={chapter} workId={work.id} education={education} timeline={payload?.unlocked.timeline ?? []} onSave={text => addNote(work.id, bookmark, text)} /></details> : null}
+            {!ready || accessStatus === "loading" ? (
+              <div className="school-empty" role="status">Открываем материалы до вашей главы…</div>
+            ) : !depth ? (
+              <WorldAccessGate title="Мастерская чтения" />
+            ) : education ? (
+              <details id="school-study-disclosure" className="school-tools-disclosure" open={studyOpen}
+                onToggle={event => setStudyOpen(event.currentTarget.open)}>
+                <summary><span>Исследовать роман глубже</span><small>Сцены, слова, эпоха и разные прочтения</small></summary>
+                <SchoolStudy key={chapter} workId={work.id} education={education}
+                  timeline={isAnna ? studyTimeline.filter(event => isUnlocked(event.unlockedAt, bookmark)) : studyTimeline}
+                  characters={isAnna ? payload?.unlocked.characters.filter(person => isUnlocked(person.unlockedAt, bookmark)) : undefined}
+                  places={isAnna ? payload?.unlocked.places.filter(place => isUnlocked(place.unlockedAt, bookmark)) : undefined}
+                  onSave={text => addNote(work.id, bookmark, text)} />
+              </details>
+            ) : null}
           </> : <>
           <div className="master-overview">
             <div>
