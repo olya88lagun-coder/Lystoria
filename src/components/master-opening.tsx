@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowUpRight } from "lucide-react"
+import type { ReactNode } from "react"
 import { useAccess } from "@/lib/access-context"
 import { mediaUrl } from "@/lib/media-url"
 import { readingUnitLabel } from "@/lib/reading-editions"
@@ -23,9 +24,10 @@ const invitation = {
   ],
 } satisfies Omit<ChapterReflection, "placeId">
 
-export function MasterOpening({ onRecords, onCharacter }: {
+export function MasterOpening({ onRecords, onCharacter, children }: {
   onRecords: () => void
   onCharacter: (id: string) => void
+  children: ReactNode
 }) {
   const { getProgress } = useStore()
   const { bookmark } = getProgress(work.id)
@@ -34,9 +36,10 @@ export function MasterOpening({ onRecords, onCharacter }: {
   if (bookmark.kind !== "chapter") return null
   const chapter = bookmark.index
   if (!chapter) {
-    return <ReadingReflection key={0} scene={invitation} work={work} bookmark={bookmark}
+    return <><ReadingReflection key={0} scene={invitation} work={work} bookmark={bookmark}
       label="До первой главы" onRecords={onRecords}
-      illustration={{ src: work.coverSrc!, alt: "Ночь над Москвой" }} />
+      illustration={{ src: `/places/${work.id}/header-1536.webp`, alt: "Москва. Вечер у пруда" }} />
+      {children}</>
   }
 
   // The previous payload can still be present on the first render after a rewind.
@@ -54,6 +57,7 @@ export function MasterOpening({ onRecords, onCharacter }: {
     <ReadingReflection key={chapter} scene={reflection} work={work} bookmark={bookmark}
       label={readingUnitLabel(work.id, chapter)} onRecords={onRecords}
       illustration={place?.imageSrc ? { src: place.imageSrc, alt: place.name } : undefined} />
+    {children}
     {people.length > 0 && <section className="edition-faces" aria-label="Герои главы">
       <h2>Герои главы</h2>
       <div>{people.map(person => <button key={person.id} onClick={() => onCharacter(person.id)}>

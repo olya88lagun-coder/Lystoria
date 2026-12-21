@@ -9,7 +9,7 @@ import { ArrowDown, ArrowUpRight, BookOpen, Check, ChevronDown, Feather, LockKey
 import type { Author } from "@/lib/authors"
 import type { ChapterGuide, ChapterIllustration, Work } from "@/lib/types"
 import { mediaUrl } from "@/lib/media-url"
-import { MasterOpening } from "./master-opening"
+import { MasterCover } from "./master-edition"
 
 export function isSchoolExemplar(id: string) {
   return isReadingEdition(id)
@@ -19,7 +19,7 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   work: Work; author: Author; chapter: number; ready: boolean; onBegin: () => void; onExplore: () => void
 }) {
   const edition = readingEdition(work.id)
-  const master = work.id === "master-and-margarita"
+  if (work.id === "master-and-margarita") return <MasterCover chapter={chapter} ready={ready} onBegin={onBegin} />
   const janeEyre = work.id === "jane-eyre"
   const orwell = work.id === "nineteen-eighty-four"
   const algernon = work.id === "flowers-for-algernon"
@@ -33,15 +33,6 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
     <img className="school-hero-art" src={heroImage} srcSet={austen || beartown || littlePrince || janeEyre || orwell || algernon || harryBook || anna ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
     <nav className="school-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Библиотека</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
-    {master ? <div className="edition-title">
-      <Link href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>
-      <h1>Мастер<br /><em>и</em> Маргарита</h1>
-      <p>Два города, две тысячи лет между ними.<br />Что связывает Москву и Ершалаим?</p>
-      <button onClick={onExplore} disabled={!ready}>
-        {chapter === 33 ? "После финала" : chapter ? `К сцене главы ${chapter}` : "Первый вопрос"}
-        <ArrowDown size={18} aria-hidden="true" />
-      </button>
-    </div> : <>
     <div className="school-hero-content">
       <p className="school-kicker"><span /> {littlePrince ? "Философская сказка. Своими глазами" : beartown ? "Северный роман. Своими глазами" : "Классика. Своими глазами"}</p>
       <Link className="school-author" href={`/catalog/books/authors/${author.id}`}>{author.name}<span>{author.years}</span></Link>
@@ -52,7 +43,6 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
       <p className="school-hero-footnote"><ShieldCheck size={15} aria-hidden="true" /> Материалы открываются по мере чтения</p>
     </div>
     <div className="school-hero-caption" aria-hidden="true"><span>Иллюстрированный мир</span><b>{edition.caption}</b></div>
-    </>}
   </header>
 }
 
@@ -153,7 +143,7 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
 
   </section>
 }
-function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: number }) {
+export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: number }) {
   const edition = readingEdition(workId)
   const { payload } = useWorkWorld()
   const isOnegin = workId === "eugene-onegin"
@@ -293,16 +283,9 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   </section>
 }
 
-export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy, onCharacter }: {
-  workId: string; chapter: number; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void; onCharacter: (id: string) => void
+export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy }: {
+  workId: string; chapter: number; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void
 }) {
-  if (workId === "master-and-margarita") return <div id="about-intro">
-    <MasterOpening onRecords={onRecords} onCharacter={onCharacter} />
-    {chapter > 0 && <details className="school-tools-disclosure">
-      <summary><span>Роман в иллюстрациях</span><small>По вашей закладке</small></summary>
-      <SchoolVisualGallery key={chapter} workId={workId} chapter={chapter} />
-    </details>}
-  </div>
   const edition = readingEdition(workId)
   const onegin = workId === "eugene-onegin"
   const isOrwell = workId === "nineteen-eighty-four"
