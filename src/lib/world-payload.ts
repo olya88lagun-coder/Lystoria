@@ -23,6 +23,7 @@ import {
 } from "@/lib/worlds"
 import { redactWorldForBookmark } from "@/lib/world-redact"
 import { masterReflection } from "@/lib/worlds/master-reflections"
+import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
 
 export type { WorldClientPayload } from "@/lib/world-payload-types"
 
@@ -81,6 +82,14 @@ export function buildWorldPayload(
   const education = rawEducation
     ? filterClassicEducation(rawEducation, bookmark, { lastChapterIndex })
     : null
+  const leaves = workId === "master-and-margarita" && bookmark.kind === "chapter"
+    ? openMasterLeaves(bookmark.index) : undefined
+  if (education && leaves) {
+    education.compositionStudio = {
+      ...education.compositionStudio,
+      prompts: [...leaves.map(writingPrompt).reverse(), ...education.compositionStudio.prompts],
+    }
+  }
 
   const dossierSummary = [
     bookmark.kind === "chapter" && bookmark.index === 0
@@ -103,7 +112,7 @@ export function buildWorldPayload(
     workId,
     depth: true,
     ...(workId === "master-and-margarita" && bookmark.kind === "chapter"
-      ? { reflection: masterReflection(bookmark.index) }
+      ? { reflection: masterReflection(bookmark.index), leaves }
       : {}),
     access,
     atmosphere: world.atmosphere ?? null,

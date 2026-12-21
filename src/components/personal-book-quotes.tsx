@@ -5,7 +5,7 @@ import { decodePersonalBook, findBookPassages, MAX_BOOK_BYTES, type BookPassage 
 import { useStore } from "@/lib/store"
 import type { Bookmark } from "@/lib/types"
 
-export function PersonalBookQuotes({ workId, bookmark }: { workId: string; bookmark: Bookmark }) {
+export function PersonalBookQuotes({ workId, bookmark, epilogue = false }: { workId: string; bookmark: Bookmark; epilogue?: boolean }) {
   const { addNote } = useStore()
   const [open, setOpen] = useState(false)
   const [book, setBook] = useState<{ name: string; text: string } | null>(null)
@@ -80,7 +80,7 @@ export function PersonalBookQuotes({ workId, bookmark }: { workId: string; bookm
           <textarea ref={quoteInput} id="personal-book-quote" value={quote} maxLength={2000} rows={4} onChange={event => setQuote(event.target.value)} />
           <label htmlFor="personal-book-comment">Почему хочется это сохранить?</label>
           <textarea id="personal-book-comment" value={comment} maxLength={4000} rows={3} onChange={event => setComment(event.target.value)} placeholder="Моя мысль рядом с цитатой…" />
-          <p className="master-small">Запись будет привязана к {bookmark.kind === "chapter" && bookmark.index > 0 ? `прочитанной главе ${bookmark.index}` : "началу книги"}. Если цитата из другой главы, сначала измените прогресс.</p>
+          <p className="master-small">Запись будет привязана к {epilogue ? "эпилогу" : bookmark.kind === "chapter" && bookmark.index > 0 ? `прочитанной главе ${bookmark.index}` : "началу книги"}. Если цитата из другой главы, сначала измените прогресс.</p>
           <button className="master-primary" disabled={!quote.trim()} onClick={save}>Сохранить цитату и мысль</button>
         </div>}
       </>}

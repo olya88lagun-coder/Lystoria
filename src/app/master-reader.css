@@ -1,0 +1,184 @@
+.school-book[data-edition="master-and-margarita"] {
+  & .reading-pages > .reading-tool { padding-top: .65rem; }
+  & .reading-pages:focus { outline: none; }
+  & .reading-tool .reading-return {
+    display: flex;
+    margin: 0 0 1.2rem;
+    width: fit-content;
+    padding-right: 1rem;
+  }
+  & .book-trail { margin: 1rem 0 2.5rem; }
+  & .book-trail header, & .edition-next-step, & .folio-bar, & .reading-tool [data-plate] figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+  }
+  & .book-trail header h2 { margin: .8rem 0; }
+  & .book-stops {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(305px,100%), 1fr));
+    column-gap: 2rem;
+    border-top: 1px solid var(--school-rule);
+  }
+  & .book-stop {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 1rem;
+    align-items: center;
+    text-align: left;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--school-rule);
+    font: 600 1.5rem/1.04 var(--font-display), Georgia, serif;
+  }
+  & .book-stop img { width: 4.5rem; height: 5.4rem; object-fit: cover; }
+  & .book-stop small {
+    color: var(--edition-brass);
+    font: 600 .78rem/1.4 var(--font-sans), sans-serif;
+    display: flex; align-items: center; gap: .6rem; margin-bottom: .36rem;
+  }
+  & .book-stop:hover, & .album-index button:hover { color: var(--edition-brass); }
+  & .book-echo {
+    text-align: center;
+    max-width: 47rem;
+    margin: 2.5rem auto 0;
+    text-wrap: pretty;
+    font: 1.16rem/1.65 var(--font-reading), Georgia, serif;
+  }
+  & .book-echo .edition-kicker { margin-bottom: .7rem; }
+  & .book-echo .edition-kicker::after { content: ""; width: 2rem; border-top: 1px solid; }
+  & .book-echo .reading-link { margin-inline: auto; font-family: var(--font-sans),sans-serif; }
+  & .edition-next-step .folio-hint { max-width: 60ch; line-height: 1.65; }
+  & .edition-next-step { border-top: 1px solid var(--school-rule); padding: 1.25rem 0; }
+  & .edition-next-step button, & .folio-links button { margin: 0; }
+  & .folio-bar { padding-bottom: 1rem; border-bottom: 1px solid var(--school-rule); margin-bottom: 1.7rem; }
+  & .folio-bar select {
+    max-width: 100%;
+    border: 1px solid #b8ac93;
+    border-radius: 3px;
+    background: var(--school-paper);
+    color: var(--school-ink);
+    padding: .45rem .7rem;
+    min-height: 44px;
+    font-size: 1rem;
+  }
+  & .folio-spread {
+    display: grid;
+    grid-template-columns: minmax(0,1.04fr) minmax(0,1fr);
+    align-items: center;
+    gap: clamp(2rem,5vw,5rem);
+    margin: 1.5rem 0 2.4rem;
+  }
+  & .folio-copy { overflow-wrap: anywhere; }
+  & .folio-copy h2 {
+    font: 500 clamp(2.25rem,4.2vw,4rem)/1.02 var(--font-display), Georgia, serif;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+    margin: 0 0 1.25rem;
+  }
+  & .folio-copy .edition-kicker { margin-bottom: 1rem; }
+  & .folio[data-leaf] .folio-copy:has(textarea) h2 { font-size: clamp(1.9rem, 3vw, 2.8rem); }
+  & .folio-copy p:not(.edition-kicker), & .edition-next-step .folio-hint p {
+    margin: .85rem 0;
+    white-space: pre-line;
+    font: 400 clamp(1rem,1.28vw,1.14rem)/1.7 var(--font-reading), Georgia, serif;
+  }
+  & .folio-copy textarea {
+    width: 100%; display: block; background: #fffcf5; padding: 1rem;
+    border: 1px solid #b8ac93; font-size: 1rem; margin-block: 1rem;
+  }
+  & .folio-copy .edition-action:disabled { opacity: .65; }
+  & .folio-links { display: flex; align-items: center; gap: .35rem 1.2rem; flex-wrap: wrap; margin-top: 1rem; }
+  & .folio-more { border-top: 1px solid var(--school-rule); }
+  & .folio-more > summary, & .folio-hint summary {
+    padding-block: 1.1rem;
+    cursor: pointer;
+    font: 600 1.65rem/1.12 var(--font-display), Georgia, serif;
+  }
+  & .folio-more > summary::marker, & .folio-hint summary::marker { font-size: .75rem; color: var(--edition-brass); }
+  & .folio-more > .reading-link { display: flex; text-align: left; }
+  & .folio-hint summary { font: 600 .94rem/1.45 var(--font-sans), sans-serif; color: var(--edition-brass); padding-block: .75rem; }
+  & .folio-art, & .folio-art img { width: 100%; display: block; border-radius: 0; }
+  & .folio-art img { aspect-ratio: 1.3; object-fit: cover; }
+  & .folio-spread [data-plate="portrait"], & [data-reading="voices"] figure {
+    width: min(82%, 42vh);
+    margin: auto;
+    outline: 1px solid #ae905c;
+    outline-offset: 6px;
+    border-radius: 50% 50% 0 0 / 39% 39% 0 0;
+    overflow: hidden;
+  }
+  & [data-reading="voices"] figure { outline: none; }
+  & [data-plate="portrait"] img, & [data-reading="voices"] .reflection-art img {
+    aspect-ratio: .78; object-position: 50% 23%;
+  }
+  & [data-reading="practice"] .folio-art img { aspect-ratio: 1.65; }
+  & .album-landscapes, & .album-portraits {
+    display: grid; gap: 1.5rem; grid-template-columns: repeat(3,minmax(0,1fr));
+    margin-bottom: 2.8rem;
+  }
+  & .album-portraits { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  & .album-landscapes figure:first-child { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; }
+  & .album-landscapes figure:first-child .folio-art { position: relative; flex: 1; min-height: 20rem; }
+  & .album-landscapes figure:first-child img { position: absolute; inset: 0; height: 100%; }
+  & .reading-tool [data-plate] figcaption { flex-wrap: nowrap; gap: .25rem; margin-top: .3rem; }
+  & .reading-tool [data-plate] .reading-link {
+    text-align: left;
+    font: 600 clamp(1.2rem,1.8vw,1.7rem)/1.05 var(--font-display),Georgia,serif;
+    overflow-wrap: anywhere;
+  }
+  & .reading-tool .reading-link svg { flex: none; }
+  & .album-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(185px,100%),1fr));
+    gap: 1rem;
+    margin: 2.3rem 0;
+  }
+  & .album-index button {
+    display: flex; gap: .7rem; align-items: center; text-align: left;
+    font-size: .9rem; line-height: 1.2;
+  }
+  & .album-index img { width: 52px; height: 62px; object-fit: cover; object-position: center 28%; }
+  & .album-index button[aria-pressed=true] { color: var(--edition-brass); font-weight: 700; }
+  & .album-index button[aria-pressed=true] img { outline: 1px solid var(--edition-brass); outline-offset: 3px; }
+  & .reading-tool .work-ai-status { padding: .4rem 0; font-size: .85rem; line-height: 1.5; }
+  & .reading-tool .work-ai-prompts-label + div button { min-height: 44px; font-size: .95rem; }
+  & .reading-tool .work-ai-send { min-height: 44px; }
+  & .reading-tool .cast-mobile-strip {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,7rem),1fr));
+  }
+  & .reading-tool .cast-mobile-strip button { min-width: 0; overflow-wrap: anywhere; }
+  & .master-journal .school-composition select { max-width: 100%; }
+  @media (max-width: 767px) {
+    & .reading-path-head .edition-kicker { display: none; }
+    & .reading-path-head { margin-bottom: 1rem; padding-bottom: 0; border-bottom: 0; }
+    & .reading-path-head h2 { margin: 0; font-size: 1.75rem; }
+    & #reading-path .reflection-copy h2 { font-size: 2rem; }
+    & #reading-path .reflection-scene .reflection-art img { aspect-ratio: 2.35; }
+    & .reading-tool .reading-return { margin-bottom: .35rem; }
+    & .folio-spread { grid-template-columns: minmax(0,1fr); gap: 1rem; margin: 1rem 0 1.6rem; }
+    & .folio-copy h2 { margin-bottom: .8rem; }
+    & .folio-copy p:not(.edition-kicker), & .book-echo { font-size: 1rem; line-height: 1.58; }
+    & figure:not([data-plate="portrait"]) .folio-art img { aspect-ratio: 1.95; }
+    & .folio-spread [data-plate="portrait"] { margin-block: .6rem; width: min(46%, 20svh); }
+    & [data-reading="voices"] figure { width: min(40%, 18svh); }
+    & [data-reading="voices"] .reflection-art img { aspect-ratio: .9; }
+    & [data-reading="voices"] .reflection-copy h2 { font-size: 2rem; }
+    & [data-reading="practice"] figure .folio-art img { aspect-ratio: 2.75; }
+    & .folio-bar { margin-bottom: 1rem; padding-bottom: .6rem; gap: .25rem; }
+    & .folio-bar .edition-kicker { letter-spacing: .1em; }
+    & .folio-bar .edition-kicker::before { display: none; }
+    & .folio-bar select { padding-inline: .3rem; }
+    & .album-landscapes, & .album-portraits, & .album-index { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem .7rem; }
+    & .album-index button { gap: .4rem; font-size: .8rem; overflow-wrap: anywhere; }
+    & .album-index img { width: 2.45rem; height: 3.2rem; }
+    & .album-landscapes figure:first-child .folio-art { min-height: 48vw; }
+    & .album-landscapes figure:not(:first-child) .folio-art img { aspect-ratio: 1.15; }
+    & .reading-tool [data-plate] .reading-link { font-size: 1.12rem; }
+    & .reading-tool [data-plate] .reading-link svg { display: none; }
+    & .edition-next-step .edition-action { padding-inline: 1rem; gap: .6rem; }
+    & .book-echo { margin-top: 1.5rem; }
+  }
+}

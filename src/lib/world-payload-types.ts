@@ -1,5 +1,6 @@
 import type { ResolvedAccess } from "@/lib/access"
 import type { ClassicEducation } from "@/lib/classic-education"
+import type { OpenLeaf } from "@/lib/worlds/master-leaf"
 import type {
   Bookmark,
   ChapterGuide,
@@ -32,6 +33,7 @@ export type ChapterReflection = {
 export type WorldClientPayload = {
   workId: string
   reflection?: ChapterReflection
+  leaves?: OpenLeaf[]
   depth: boolean
   access: ResolvedAccess
   atmosphere: WorldAtmosphere | null
