@@ -28,18 +28,23 @@ export function AnnaWorld({ data }: { data: WorldClientPayload }) {
   const places = unlocked.places
   const hero = cast.find(c => c.id === focus?.people[0])
   const scene = education?.study?.scenes.at(-1)
-  const sceneArt = scene?.imageSrc === hero?.portrait?.imageSrc ? undefined : scene?.imageSrc
   const other = cast.find(c => c.id === "levin" && c !== hero) ?? cast.find(c => c !== hero)
   const place = places.find(p => p.id === focus?.place) ?? places.at(-1)
+  const used = new Set<string>()
+  const pick = (...sources: (string | undefined)[]) => {
+    const src = sources.find(item => item && !used.has(item)) ?? sources.find(Boolean)
+    if (src) used.add(src)
+    return src
+  }
   const images = [
-    ["scenes", "Глазами героев", sceneArt ?? (focus && (place?.imageSrc ?? station))],
-    ["cast", "Лица и судьбы", hero?.portrait?.imageSrc],
-    ["atlas", "Атлас романа", place?.imageSrc],
-    ["parallels", "Две жизни", education?.study?.parallels.length ? other?.portrait?.imageSrc : undefined],
-    ["voices", "Между строк", education?.study?.debates.length ? (cast.find(c => c.id === "anna" && c !== hero) ?? cast.at(-1))?.portrait?.imageSrc : undefined],
-    ["context", "Время Толстого", education?.glossary.length || education?.eraGuide.length ? places[1]?.imageSrc ?? station : undefined],
-    ["history", "История создания", portrait],
-    ["gallery", "Картинная галерея", focus && station],
+    ["scenes", "Глазами героев", pick(focus?.image?.src, scene?.imageSrc, place?.imageSrc, station)],
+    ["cast", "Лица и судьбы", pick(hero?.portrait?.imageSrc)],
+    ["atlas", "Атлас романа", pick(place?.imageSrc, places.find(item => item.imageSrc !== place?.imageSrc)?.imageSrc)],
+    ["parallels", "Две жизни", education?.study?.parallels.length ? pick(other?.portrait?.imageSrc) : undefined],
+    ["voices", "Между строк", education?.study?.debates.length ? pick(cast.find(c => c.id === "anna")?.portrait?.imageSrc, cast.at(-1)?.portrait?.imageSrc) : undefined],
+    ["context", "Время Толстого", education?.glossary.length || education?.eraGuide.length ? pick(places[1]?.imageSrc, station) : undefined],
+    ["history", "История создания", pick(portrait)],
+    ["gallery", "Картинная галерея", focus ? pick(station, scene?.imageSrc) : undefined],
   ] as const
   return <>
     <p className="anna-kicker">{focus ? chapterLabel(focus.chapter) : "До первой главы"}</p>
@@ -181,10 +186,6 @@ export function AnnaReader({ tool, data, work, bookmark, item }: {
       <AnnaThought question={debate.prompt} chapter={chapter} />
       {sorted.map(d => <button key={d.id} className="anna-row" aria-pressed={d === debate}
         onClick={() => open("voices", d.id)}>{d.question}<ArrowUpRight size={17} /></button>)}
-      {!!education.essays.length && <h3>Эссе о прочитанном</h3>}
-      {latest(education.essays).map(essay => <details className="anna-fold" key={essay.id}>
-        <summary>{essay.title}</summary><p>{essay.body}</p><AnnaThought chapter={chapter} question={essay.readerPrompt} />
-      </details>)}
     </>
   }
   if (tool === "quiz" && world.understandingCheck) return <BookUnderstandingCheck workTitle="Анны Карениной"

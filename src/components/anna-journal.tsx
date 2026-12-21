@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore, type 
 import { ArrowUpRight, Bookmark as Ribbon, ChevronDown, Feather, Heart, Quote } from "lucide-react"
 import { annaChapterCount } from "@/lib/anna-chapters"
 import {
-  chapterLabel, impressions, journalText, prompts, quotation, resolveItem, savedKeys, savedSnapshot,
+  chapterLabel, heroHeading, heroReply, impressions, journalText, prompts, quotation, resolveItem, savedKeys, savedSnapshot,
   subscribeSaved, toggleSaved, views, workId, type Mode, type SavedItem, type SaveRef,
 } from "@/lib/anna-journal"
 import { isUnlocked } from "@/lib/bookmark"
@@ -76,7 +76,7 @@ function Collection({ data, bookmark }: Position) {
         <FoldTitle count={group.length}>{title}</FoldTitle>
         {group.length ? <ul className="anna-album">{group.map(item =>
           <li key={`${item.kind}:${item.id}`} data-kind={item.kind}>
-            <button type="button" className="anna-album-open" onClick={() => openReadingView(views[item.kind], item.id)}>
+            <button type="button" className="anna-album-open" onClick={() => openReadingView(views[item.kind], item.kind === "plate" ? `reading-${item.id}` : item.id)}>
               {item.src && <img src={mediaUrl(item.src)} alt="" loading="lazy" />}
               <span>{item.title} <ArrowUpRight size={16} aria-hidden="true" /></span>
               <small>{chapterLabel(item.chapter)}</small>
@@ -99,6 +99,73 @@ function EntryText({ text }: { text: string }) {
     {quote.source && <figcaption>{quote.source}</figcaption>}
     {quote.comment && <p className="note-text">{quote.comment}</p>}
   </figure>
+}
+
+function Heroes({ data, bookmark, notes }: Position & { notes: Note[] }) {
+  const { ready, addNote } = useStore()
+  const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
+  const people = data?.workId === workId && data.depth ? data.unlocked.characters.filter(person =>
+    person.unlockedAt.kind === "chapter" && isUnlocked(person.unlockedAt, bookmark)) : []
+  const replies = notes.flatMap(note => {
+    if (note.deletedAt || note.bookmark.kind !== "chapter") return []
+    const person = people.find(item => heroReply(note.text, item.name))
+    return person ? [{ note, person, text: heroReply(note.text, person.name)! }] : []
+  }).sort((a, b) => a.note.createdAt.localeCompare(b.note.createdAt))
+  const current = data?.annaFocus?.[chapter - 1]?.people ?? []
+  const cast = people.filter(person => current.includes(person.id) || replies.some(item => item.person.id === person.id))
+  const latest = replies.at(-1)?.person.id
+  const [picked, setPicked] = useState<string>()
+  const [draft, setDraft] = useState("")
+  const [writing, setWriting] = useState(false)
+  const selected = cast.find(person => person.id === picked) ?? cast.find(person => person.id === latest) ?? cast[0]
+  if (!chapter || !selected) return null
+  const story = replies.filter(item => item.person.id === selected.id)
+  const question = data?.annaFocus?.flatMap(focus => focus.views ?? []).findLast(view => view.id === selected.id)?.question
+    ?? "Как я отношусь к этому герою?"
+  return <section className="anna-heroes" aria-label="Я и герои">
+    <h3>Я и герои</h3>
+    <div className="anna-heroes-cast" role="group" aria-label="Герои">
+      {cast.map(person => <button key={person.id} type="button" aria-pressed={person.id === selected.id}
+        onClick={() => { setPicked(person.id); setWriting(false); setDraft("") }}>
+        {person.portrait?.imageSrc && <img src={mediaUrl(person.portrait.imageSrc)} alt="" />}
+        <span>{person.name}</span>
+      </button>)}
+    </div>
+    <div className="anna-heroes-story">
+      {selected.portrait?.imageSrc && <img src={mediaUrl(selected.portrait.imageSrc)} alt="" />}
+      <div>
+        <p className="anna-heroes-name">{selected.name}</p>
+        {story.map(({ note, text }) => {
+          const mark = note.bookmark
+          return mark.kind === "chapter" && <article key={note.id}>
+          <small>{chapterLabel(mark.index)}</small>
+          <p>{text}</p>
+          <button type="button" className="anna-link" onClick={() => openReadingView("confusion", `reading-${mark.index}`)}>
+            Разбор главы <ArrowUpRight size={15} aria-hidden="true" />
+          </button>
+        </article>
+        })}
+        <button type="button" className="anna-link" aria-expanded={writing} onClick={() => setWriting(!writing)}>
+          <Feather size={16} aria-hidden="true" />Записать своё отношение
+        </button>
+        {writing && <form className="anna-journal-editor" onSubmit={event => {
+          event.preventDefault()
+          if (!draft.trim() || !ready) return
+          addNote(workId, bookmark, `${heroHeading(selected.name, question)}\n\n${draft.trim()}`)
+          setDraft("")
+          setWriting(false)
+        }}>
+          <label>{question}
+            <textarea rows={3} value={draft} onChange={event => setDraft(event.target.value)} />
+          </label>
+          <div className="anna-journal-actions">
+            <button type="submit" className="anna-action" disabled={!ready || !draft.trim()}>Сохранить запись</button>
+            <button type="button" className="anna-link" onClick={() => setWriting(false)}>Закрыть</button>
+          </div>
+        </form>}
+      </div>
+    </div>
+  </section>
 }
 
 const Records = memo(function Records({ notes }: { notes: Note[] }) {
@@ -233,6 +300,7 @@ export function AnnaJournal({ data, tools, bookmark }: Position & { tools: React
     </form>}
     {notice && <p role="status">{notice}</p>}
 
+    {ready && <Heroes data={data} bookmark={bookmark} notes={notes} />}
     {ready ? <Records key={chapter} notes={notes} /> : <p role="status">Открываем записи…</p>}
     <Collection data={data} bookmark={bookmark} />
     <PersonalBookQuotes key={`txt:${chapter}`} workId={workId} bookmark={bookmark} />

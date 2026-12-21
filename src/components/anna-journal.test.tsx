@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { annaChapters } from "@/lib/anna-chapters"
-import { journalText, resolveItem, savedKeys, storageKey, toggleSaved } from "@/lib/anna-journal"
+import { heroHeading, journalText, resolveItem, savedKeys, storageKey, toggleSaved } from "@/lib/anna-journal"
 import { guestFreeGrants } from "@/lib/guest-access"
 import type { Bookmark, Note } from "@/lib/types"
 import { buildWorldPayload } from "@/lib/world-payload"
@@ -143,4 +143,82 @@ it("resolves every real portrait, place and scene at its own chapter even when a
     expect(resolveItem(key, data, chapter(at.index - 1)), key).toBeUndefined()
     expect(resolveItem(key, data, at), key).toMatchObject({ chapter: at.index, src: expect.any(String) })
   }
+})
+
+it("reads only explicit replies for the selected hero, keeping the original editable note", () => {
+  const heading = "Мой взгляд · Дарья Облонская: Почему я ей верю?"
+  notes = [
+    note("04", 35, `${heading}\n\nМне близка её решимость.\n\nИ всё же я сомневаюсь.`),
+    note("03", 23, "Мой взгляд · Анна Каренина: Что я думаю?\n\nОна меня удивила."),
+    note("02", 19, `${heading}\n\nТеперь замечаю её усталость.`),
+    { ...note("01", 4, `${heading}\n\nСначала было жаль.`), updatedAt: "2026-04-01T12:00:00Z" },
+    note("05", 4, "Дарья Облонская: Почему я ей верю?\n\nОбычная заметка."),
+    note("06", 4, "Кому я верю?\n\nДарья Облонская мне ближе."),
+    { ...note("07", 4, `${heading}\n\nНе показывать.`), deletedAt: "2026-04-02T12:00:00Z" },
+    { ...note("08", 4, `${heading}\n\nДругая книга.`), workId: "other" },
+  ]
+  const html = journal()
+  const story = html.match(/<section[^>]*aria-label="Я и герои"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? ""
+  expect(story).toContain("/api/media/portraits/anna-karenina/dolly.webp")
+  expect(story).toMatch(/Сначала было жаль[\s\S]*Теперь замечаю её усталость[\s\S]*Мне близка её решимость\.\n\nИ всё же я сомневаюсь/)
+  expect(story).toContain("Часть I · глава 4")
+  expect(story).toContain("Часть II · глава 1")
+  expect(story).not.toMatch(/Она меня удивила|Обычная заметка|мне ближе|Не показывать|Другая книга/)
+  expect(html).toContain(notes[0].text)
+  expect(html.match(/id="note-04"/g)).toHaveLength(1)
+  expect(html.split("Мои записи и цитаты")[0].match(/Сначала было жаль/g)).toHaveLength(1)
+})
+
+it("keeps hero replies compatible with the chapter switcher and isolates them on rewind", () => {
+  const heading = heroHeading("Анна Каренина", "Как я\n\nк ней отношусь?")
+  expect(heading).toBe("Мой взгляд · Анна Каренина: Как я к ней отношусь?")
+  notes = [note("01", 18, `${heading}\n\nСразу доверяю.`), note("02", 23, `${heading}\n\nУже не так уверена.`)]
+  toggleSaved("character:anna")
+  position = 23
+  expect(journal()).toContain("Убрать из любимых героев: Анна Каренина")
+  position = 18
+  expect(journal()).toContain("Сразу доверяю.")
+  expect(journal()).not.toContain("Уже не так уверена.")
+  position = 17
+  expect(journal()).not.toMatch(/Анна Каренина|Сразу доверяю|anna\.webp/)
+  position = 0
+  expect(journal()).not.toContain("Я и герои")
+  position = 23
+  expect(journal()).toContain("Уже не так уверена.")
+  expect(journal()).toContain("Убрать из любимых героев: Анна Каренина")
+})
+
+it("offers heroes of the current chapter alongside favorites without treating incidental mentions as opinions", () => {
+  position = 23
+  notes = [note("01", 23, "Екатерина Щербацкая\n\nНа балу была мазурка.")]
+  const story = journal().match(/<section[^>]*aria-label="Я и герои"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? ""
+  expect(story).toContain("/api/media/portraits/anna-karenina/kitty.webp")
+  expect(story).toContain("Анна Каренина")
+  expect(story).toContain("Алексей Вронский")
+  expect(story).not.toContain("На балу была мазурка.")
+  expect(story).toContain("Записать своё отношение")
+  toggleSaved("character:dolly")
+  expect(journal()).toContain("Убрать из любимых героев: Дарья Облонская")
+})
+
+it("resolves chapter illustrations independently of scenes and only at a delivered reading", () => {
+  const illustrated = { ...data, annaFocus: data.annaFocus!.map(focus => ({
+    ...focus, image: focus.chapter === 23 ? { src: "/plates/ball.webp", alt: "Бал" } : undefined,
+  })) }
+  const atBall = chapter(23)
+  expect(resolveItem("plate:23", illustrated, atBall)).toEqual({
+    kind: "plate", id: "23", chapter: 23, title: data.unlocked.confusionNodes[22].title, src: "/plates/ball.webp",
+  })
+  for (const key of ["plate:0", "plate:023", "plate:23:later", "plate:22", "plate:ball"]) {
+    expect(resolveItem(key, illustrated, atBall)).toBeUndefined()
+  }
+  expect(resolveItem("plate:23", illustrated, chapter(22))).toBeUndefined()
+  expect(resolveItem("plate:23", { ...illustrated, unlocked: { ...data.unlocked, confusionNodes: [] } }, atBall)).toBeUndefined()
+  toggleSaved("plate:23")
+  position = 22
+  toggleSaved("scene:ice")
+  expect(journal(illustrated)).not.toContain("/plates/ball.webp")
+  position = 23
+  expect(journal(illustrated)).toContain("/plates/ball.webp")
+  expect(journal(illustrated)).toContain("На катке")
 })
