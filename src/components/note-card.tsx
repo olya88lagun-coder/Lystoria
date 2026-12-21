@@ -8,7 +8,7 @@ import { getWork } from "@/lib/works"
 import { noteHref } from "@/lib/notes"
 import type { Note } from "@/lib/types"
 
-export function NoteCard({ note, showWork = false, onChange }: { note: Note; showWork?: boolean; onChange?: (message: string) => void }) {
+export function NoteCard({ note, active = true, showWork = false, onChange }: { note: Note; active?: boolean; showWork?: boolean; onChange?: (message: string) => void }) {
   const { editNote, trashNote, restoreNote } = useStore()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(note.text)
@@ -18,7 +18,8 @@ export function NoteCard({ note, showWork = false, onChange }: { note: Note; sho
     if (window.location.hash === `#note-${encodeURIComponent(note.id)}`) {
       article.current?.scrollIntoView({ block: "center" }); article.current?.focus({ preventScroll: true })
     }
-  }, [note.id])
+  }, [note.id, active])
+  if (!active) return null
   function beginEdit() { setDraft(note.text); setEditing(true); requestAnimationFrame(() => editor.current?.focus()) }
   return <article id={`note-${note.id}`} ref={article} tabIndex={-1} className="note-card">
     <p className="note-meta">{showWork && <>{getWork(note.workId)?.title ?? "Произведение"} · </>}{formatBookmark(note.bookmark)}</p>

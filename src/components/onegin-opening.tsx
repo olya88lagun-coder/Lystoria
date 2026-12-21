@@ -1,0 +1,146 @@
+"use client"
+
+import Link from "next/link"
+import { useEffect, useRef, useState } from "react"
+import { ArrowRight, Feather } from "lucide-react"
+import type { StanzaLesson } from "@/lib/classic-education"
+import type { Note } from "@/lib/types"
+import styles from "./onegin-opening.module.css"
+
+type Props = {
+  chapter: number
+  lesson?: StanzaLesson | null
+  notes: Note[]
+  onSave: (text: string) => boolean
+  onRecords: () => void
+}
+const before = [
+  ["Мне было бы стыдно", "А если вы просто устали? Что вы хотели бы знать о человеке, прежде чем его осудить?"],
+  ["Облегчение ещё ничего не говорит о дружбе", "Представьте, что друг узнал о вашей радости. Как бы вы ему объяснили, что всё ещё хотите помочь?"],
+  ["Важнее, что я сделаю потом", "А если друг так и не попросит о помощи снова? Как вы покажете ему, что вы рядом?"],
+]
+const after = [
+  ["Онегин жесток", "Какие слова вас задели? Сравните их с поступком, который вы успели представить."],
+  ["Он хотя бы честен с собой", "Согласились бы вы услышать такую честность вслух? Посмотрим, кому достались эти слова."],
+  ["Пока неясно, что он сделал", "Есть способ это проверить. Прочитайте первые две строки следующей строфы."],
+]
+const routes = ["К уроку", "Для себя"]
+
+export function OneginOpening({ chapter, lesson, notes, onSave, onRecords }: Props) {
+  const scene = chapter > 0 && lesson?.reveal ? lesson.opening : undefined
+  const choices = scene ? after : before
+  const [pick, setPick] = useState<number | null>(null)
+  const [route, setRoute] = useState<number | null>(null)
+  const [done, setDone] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const [draft, setDraft] = useState("")
+  const [temporary, setTemporary] = useState(false)
+  const title = useRef<HTMLHeadingElement>(null)
+  const key = "lystoria.onegin.opening.v1." + chapter
+  const previous = notes.find(note => note.workId === "eugene-onegin" && !note.deletedAt &&
+    note.origin === "onegin-opening" && note.bookmark.kind === "chapter" && note.bookmark.index <= chapter)
+  const question = scene ? "Вы бы осудили Онегина?" : "Можно ли судить за одну мысль?"
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(key)
+      if (!raw) return
+      const data = JSON.parse(raw)
+      if (Number.isInteger(data?.pick) && choices[data.pick] && (data.route === 0 || data.route === 1) &&
+        typeof data.draft === "string" && data.draft.trim()) {
+        setPick(data.pick)
+        setRoute(data.route)
+        setDraft(data.draft)
+      }
+    } catch { setTemporary(true) }
+  }, [choices, key])
+
+  function updateDraft(value: string, direction = route, position = pick) {
+    setFailed(false)
+    setDraft(value)
+    try {
+      if (value.trim()) localStorage.setItem(key, JSON.stringify({ draft: value, route: direction, pick: position }))
+      else localStorage.removeItem(key)
+      setTemporary(false)
+    } catch { setTemporary(true) }
+  }
+
+  function focusStep() {
+    requestAnimationFrame(() => {
+      title.current?.focus({ preventScroll: true })
+      title.current?.scrollIntoView({ block: "start" })
+    })
+  }
+
+  function finish(save: boolean) {
+    if (pick === null || done) return
+    if (save && route !== null && draft.trim()) {
+      const stored = onSave([question, "Первое впечатление — " + choices[pick][0], routes[route] + " · " +
+        (scene ? "Глава I, строфы I–II" : "До чтения"), draft.trim()].join("\n"))
+      if (!stored) { setFailed(true); return }
+      updateDraft("")
+    }
+    setSaved(save)
+    setDone(true)
+    focusStep()
+  }
+
+  const heading = done ? "Кому вы поверите на балу?" : pick === null ? question :
+    route === 0 ? "На чём держится ваша версия?" : route === 1 ? "Что вы думаете теперь?" :
+    scene ? "А где сейчас Онегин?" : "А если всё изменится?"
+  return <div className={styles.scene}>
+    <p className="school-eyebrow"><Feather size={15} aria-hidden="true" />{done ? "Другая книга · та же тема" : scene ? "Первое впечатление · глава I" : "До чтения · 2 минуты"}</p>
+    <h2 ref={title} tabIndex={-1} id="school-overview-title">{heading}</h2>
+    {previous && !done && <details className={styles.memory}>
+      <summary>Вспомнить свою запись</summary>
+      <p>{previous.text}</p>
+      <button onClick={onRecords}>Открыть мои мысли</button>
+    </details>}
+    {done ? <>
+      <p role="status">{saved ? "Мысль добавлена в ваши записи." : draft.trim() ? "Вы пропустили запись. Черновик остался в форме." : "Вы можете вернуться к вопросу в любой момент."}</p>
+      <p>В «Гордости и предубеждении» Джейн Остин познакомьтесь с мистером Дарси глазами гостей на балу. Что вы заметили сами, а что вам подсказали окружающие?</p>
+      <Link className={styles.primary} href="/work/pride-and-prejudice">Заглянуть к Джейн Остин <ArrowRight size={17} aria-hidden="true" /></Link>
+      {saved && <button onClick={onRecords}>Открыть мои мысли</button>}
+      <button onClick={() => {
+        if (!draft.trim()) { setPick(null); setRoute(null) }
+        setDone(false); focusStep()
+      }}>{draft.trim() ? "Вернуться к черновику" : "Вернуться к вопросу"}</button>
+    </> : pick === null ? <>
+      {scene ? <>
+        <blockquote>{lesson?.reveal?.lines.slice(-4).join("\n")}</blockquote>
+        <a href={scene.source} target="_blank" rel="noreferrer">Глава I, строфа I · текст Пушкина</a>
+      </> : <p>Вы обещали помочь другу в выходной. Он пишет, что справится сам. Первая мысль — «Какое счастье!» Что это говорит о вас?</p>}
+      {choices.map(([answer], index) => <button key={answer} onClick={() => {
+        setPick(index); updateDraft(draft, route, index); focusStep()
+      }}>{answer}</button>)}
+    </> : <>
+      {route === null ? <>
+        <p className={styles.reply}><b>Лис</b> · {choices[pick][1]}</p>
+        {scene ? <>
+          <blockquote>{scene.lines.join("\n")}</blockquote>
+          <a href={scene.source} target="_blank" rel="noreferrer">Глава I, строфа II · текст Пушкина</a>
+          <p>{scene.observation}</p>
+        </> : <p>Через минуту вы всё-таки звоните и спрашиваете, точно ли помощь не нужна. Изменилось ли ваше первое впечатление? В начале романа попробуйте так же разделить мысль героя и поступок.</p>}
+        {routes.map((label, index) => <button key={label} onClick={() => {
+          setRoute(index); updateDraft(draft, index); focusStep()
+        }}>{label} · {index ? "сравнить с собой" : "найти аргумент"}</button>)}
+      </> : <>
+        <p>{route === 0 ? scene?.prompt ?? "Когда начнёте читать, выпишите одну мысль героя и одно его действие. Согласуются ли они? Укажите строфу, которая помогла вам решить." :
+          "Вспомните случай, когда вы подумали одно, а сделали другое. По чему вы хотели бы, чтобы о вас судили?"}</p>
+        <label>{routes[route]} · моя мысль
+          <textarea rows={3} placeholder={route === 0 ? "Сначала кажется, что… Но одна деталь…" : "Я думаю, что…"} value={draft} onChange={event => updateDraft(event.target.value)} />
+        </label>
+        <small>{temporary ? "Черновик доступен только до закрытия страницы. Скопируйте текст." : "Черновик остаётся в этом браузере."}</small>
+        <button className={styles.primary} disabled={!draft.trim()} onClick={() => finish(true)}>Сохранить в мои мысли</button>
+        {failed && <p role="alert">Запись не сохранилась. Скопируйте текст или освободите место в браузере и попробуйте ещё раз.</p>}
+      </>}
+      <button onClick={() => finish(false)}>Продолжить без записи</button>
+      <button className={styles.back} onClick={() => {
+        if (route !== null) setRoute(null)
+        else setPick(null)
+        focusStep()
+      }}>{route !== null ? "Сменить направление" : "Изменить ответ"}</button>
+    </>}
+  </div>
+}

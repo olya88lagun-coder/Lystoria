@@ -34,6 +34,8 @@
 
 ## Где продолжать сейчас
 
+**21 декабря 2026 · «Евгений Онегин», новая версия книжного эталона.** Чат `01a29913-de79-7062-8a16-ddeba9cbe950`, ветка `codex/onegin-reading-pilot`, база `1c097ec`. В работе план для библиотеки и первый сценарий «До чтения / после первой главы», два направления, запись и знакомство с другой книгой. Восемь глав, текущие иллюстрации, метки и очередь сохранены. [Этапы](docs/superpowers/plans/2026-12-21-reading-worlds.md).
+
 **16 декабря: «Настоящий детектив» — локально готово (S1+S2), сезонная граница закрыта.** Ветка `cursor/true-detective-anthology-design-70b9`, открытый [PR #127](https://github.com/olya88lagun-coder/Lystoria/pull/127). Профиль `anthology`, каталог `partial`, в `readyWorldIds` этого id нет. Закладка другого сезона не подмешивает чужой финал в «Обсудить» и в список серий. Публикация и плашка «Мир создан» — только после установки на сайт. [Отчёт правки](.superpowers/sdd/2026-12-16-true-detective-anthology/final-fix-report.md), [приёмка](docs/qa/2026-12-16-true-detective-anthology.md), [спека](docs/superpowers/specs/2026-12-16-true-detective-anthology-design.md), [план A→I](docs/superpowers/plans/2026-12-16-true-detective-anthology.md), [маршрут SeriesShell](docs/qa/2026-12-15-series-shell-checklist.md).
 
 **16 декабря: «Чернобыль» — паритет оболочки с эталоном «Разделения».** Ветка `cursor/chernobyl-shell-parity-e552` / PR #126: credits, путь серий, карта зоны, скин B+C. Метка «Мир создан» уже была; не трогать `readyWorldIds`.

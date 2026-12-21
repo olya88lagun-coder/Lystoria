@@ -69,6 +69,7 @@ export type StanzaLesson = EducationGate & {
   sampleStanzas: { label: string; text: string; note: string }[]
   /** Optional verse for scroll/line reveal (public-domain text). */
   reveal?: { label: string; lines: string[]; note: string }
+  opening?: { lines: string[]; observation: string; source: string; prompt: string }
 }
 
 /** Interactive letter artifact (public-domain excerpt). */

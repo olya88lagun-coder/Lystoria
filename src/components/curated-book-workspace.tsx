@@ -4,6 +4,7 @@ import Link from "next/link"
 import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
 import { SchoolBookHero, SchoolOverview, SchoolReadingPath, isSchoolExemplar } from "./school-book-chrome"
 import { SchoolStudy } from "./school-study"
+import { OneginOpening } from "./onegin-opening"
 import { SchoolComposition } from "./school-composition"
 import { Fragment } from "react"
 import { getBookWorkspace } from "@/lib/book-workspaces"
@@ -41,7 +42,7 @@ import type { DiscussionTarget } from "@/lib/discussion-target"
 export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initialTab?: string }) {
   const copy = getBookWorkspace(work.id)!
   const author = getAuthorForWork(work.id)!
-  const { getProgress, setBookmark, patchProgress, addNote, ready: storeReady } = useStore()
+  const { state, getProgress, setBookmark, patchProgress, addNote, ready: storeReady } = useStore()
   const { ready, payload, error, refresh } = useWorkWorld()
   const { canAccessDepth, syncError, status: accessStatus } = useAccess()
   const progress = getProgress(work.id)
@@ -170,7 +171,11 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   }
   function continueReading() {
     choose("about", false)
-    requestAnimationFrame(() => document.getElementById(chapter ? "school-reading-path" : "about-intro")?.scrollIntoView({ block: "start" }))
+    requestAnimationFrame(() => {
+      const target = document.getElementById(chapter ? "school-reading-path" : isOnegin ? "school-overview-title" : "about-intro")
+      target?.scrollIntoView({ block: "start" })
+      if (isOnegin && !chapter) target?.focus({ preventScroll: true })
+    })
   }
   function selectReadChapter(index: number) {
     setDraft(index); setEditing(true); setSaveError(""); setSaved("")
@@ -268,8 +273,9 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         {isCrime && <p className="master-small">Шесть частей и эпилог. Выбирайте часть и главу по своему изданию; номера страниц не нужны.</p>}
         {isOrwell && <p className="master-small">Три части: 8, 10 и 6 глав. Приложение о новоязе отмечается отдельно. Выбирайте часть и главу, а не номер страницы.</p>}
         {isAlgernon && <p className="master-small">Семнадцать отчётов Чарли. Выбирайте номер отчёта по своему изданию романа 1966 года, а не страницу.</p>}
-        {isOnegin && <p className="master-small">Восемь глав романа в стихах. Кнопка «Прочитано» открывает материалы до конца, включая проверку понимания.</p>}
-        {isSchool && draft > chapter && <div className="school-progress-warning" role="status">Откроются материалы {isCrime || isAnna ? `до позиции «${readingUnitLabel(work.id, draft)}»` : draft === 33 ? "до конца романа, включая эпилог" : `глав 1–${draft}`}. Подтвердите, что прочитали до этого места. Имена и события следующих глав здесь скрыты.</div>}
+        {isSchool && draft > chapter && <div className="school-progress-warning" role="status">{isOnegin
+          ? draft === 8 ? "Откроются все восемь глав и итоговая проверка. Подтвердите, что прочитали роман целиком." : `Откроются материалы ${draft === 1 ? "первой главы" : "глав 1–" + draft}. Подтвердите, что дочитали до этого места.`
+          : <>Откроются материалы {isCrime || isAnna ? `до позиции «${readingUnitLabel(work.id, draft)}»` : draft === 33 ? "до конца романа, включая эпилог" : `глав 1–${draft}`}. Подтвердите, что прочитали до этого места. Имена и события следующих глав здесь скрыты.</>}</div>}
         {isSchool && draft < chapter && <p className="school-progress-warning">Поздние материалы снова закроются. Ваши заметки и планы сочинений сохранятся.</p>}
         <button className="master-primary" disabled={!ready || saving || !chapters.length}>{saving ? "Сохраняем…" : isSchool && draft > chapter ? "Подтвердить прочитанное" : "Сохранить прогресс"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => { setEditing(false); editorButton.current?.focus() }}>Отмена</button>
         {!ready && <p role="status">Загружаем список {isAlgernon ? "отчётов" : "глав"}…</p>}
@@ -289,7 +295,12 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         {error && <div className="master-error" role="alert"><p>{error}</p><button className="master-text-button" onClick={() => void refresh()}>Повторить загрузку материалов</button></div>}
         <section id="master-panel-about" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-about" hidden={section !== "about"}>
           {isSchool ? <>
-            <SchoolOverview workId={work.id} chapter={chapter} onBegin={() => selectReadChapter(chapter)} onWorld={() => choose("world")} onDiscuss={() => choose("discuss")} onRecords={() => choose("records")} onStudy={openStudy} />
+            <SchoolOverview workId={work.id} chapter={chapter} onBegin={() => selectReadChapter(chapter)} onWorld={() => choose("world")} onDiscuss={() => choose("discuss")} onRecords={() => choose("records")} onStudy={openStudy}
+              onFinish={() => selectReadChapter(max)}
+              opening={isOnegin && storeReady && (!chapter || education?.stanzaLesson?.opening) ?
+                <OneginOpening key={chapter} chapter={chapter} lesson={education?.stanzaLesson} notes={state.notes}
+                  onSave={text => addNote(work.id, bookmark, text, "onegin-opening")} onRecords={() => choose("records")} /> : undefined}
+            />
             <details className="school-progress-disclosure" open={pathOpen} onToggle={event => setPathOpen(event.currentTarget.open)}>
               <summary><span>Мой путь по роману</span><small>{chapter ? `Отмечено до ${isAlgernon ? "отчёта" : "главы"} ${chapter} из ${max}` : `Отметьте ${isAlgernon ? "отчёт" : "главу"}, до которой дочитали`}</small></summary>
               <SchoolReadingPath ready={storeReady && ready && !saving} workId={work.id} chapter={chapter} max={max} guides={chapters} onChoose={selectReadChapter} onExplore={() => choose("world")} />
@@ -427,7 +438,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           {isSchool && !ready && <p role="status">Открываем мастерскую до вашей главы…</p>}
           {education ? isSchool ? <SchoolComposition key={work.id} workId={work.id} education={education} onSave={text => addNote(work.id, bookmark, text)} /> : <WorkCompositionStudio education={education} onUseDraft={text => addNote(work.id, bookmark, text)} /> : null}
           <PersonalBookQuotes workId={work.id} bookmark={bookmark} />
-          <WorkDiary work={work} bookmark={bookmark} title="Мои мысли о книге" />
+          <WorkDiary work={work} bookmark={bookmark} title="Мои мысли о книге" showNotes={!isOnegin || section === "records"} />
           <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p></details>
         </section>
         {isEden && <details className="master-rating"><summary>О материалах и источниках</summary><p>Разборы основаны на романе Джона Стейнбека. Иллюстрации передают художественные образы долины и героев.</p><p><a href="https://www.steinbeckintheschools.com/east-of-eden-reading-guides/synopsis" target="_blank" rel="noreferrer">Обзор романа</a> · <a href="https://www.oprah.com/oprahsbookclub/your-guide-to-east-of-eden-chapter-summaries" target="_blank" rel="noreferrer">Справочник по главам</a></p></details>}

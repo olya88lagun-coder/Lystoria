@@ -20,7 +20,7 @@ type StoreValue = {
   getProgress: (workId: string) => WorkProgress
   setBookmark: (workId: string, bookmark: Bookmark) => void
   patchProgress: (workId: string, patch: Partial<WorkProgress>) => void
-  addNote: (workId: string, bookmark: Bookmark, text: string) => void
+  addNote: (workId: string, bookmark: Bookmark, text: string, origin?: Note["origin"]) => boolean
   editNote: (id: string, text: string) => void
   trashNote: (id: string) => void
   restoreNote: (id: string) => void
@@ -47,6 +47,7 @@ function ensureProgress(
 
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(defaultState)
+  const [storageError, setStorageError] = useState(false)
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -56,7 +57,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ready) return
-    saveState(state)
+    try {
+      saveState(state)
+      setStorageError(false)
+    } catch {
+      setStorageError(true)
+    }
   }, [ready, state])
 
   const markActive = useCallback(() => {
@@ -116,17 +122,24 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         })
         markActive()
       },
-      addNote: (workId, bookmark, text) => {
+      addNote: (workId, bookmark, text, origin) => {
         const note: Note = {
+          ...(origin ? { origin } : {}),
           id: crypto.randomUUID(),
           workId,
           bookmark,
           text: text.trim(),
           createdAt: new Date().toISOString(),
         }
-        if (!note.text) return
+        if (!note.text) return false
+        // The opening can discard its separate draft only after the note is on disk.
+        if (origin) {
+          try { saveState({ ...state, notes: [note, ...state.notes] }) }
+          catch { return false }
+        }
         setState((prev) => ({ ...prev, notes: [note, ...prev.notes] }))
         markActive()
+        return true
       },
       editNote: (id, text) => setState(prev => ({ ...prev, notes: editNote(prev.notes, id, text, new Date().toISOString()) })),
       trashNote: id => setState(prev => ({ ...prev, notes: trashNote(prev.notes, id, new Date().toISOString()) })),
@@ -147,12 +160,22 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return message
       },
       markActive,
-      resetAll: () => setState(defaultState),
+      resetAll: () => {
+        try {
+          for (let chapter = 0; chapter <= 8; chapter++) {
+            localStorage.removeItem("lystoria.onegin.opening.v1." + chapter)
+          }
+        } catch { setStorageError(true) }
+        setState(defaultState)
+      },
     }),
     [markActive, ready, state, updateProgress]
   )
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>
+  return <StoreContext.Provider value={value}>
+    {storageError && <p role="alert" className="master-error">Браузер не сохранил последние изменения. Скопируйте важные записи перед закрытием страницы.</p>}
+    {children}
+  </StoreContext.Provider>
 }
 
 export function useStore() {

@@ -154,7 +154,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   const isHarryBook = workId === "harry-potter-book"
   const isAnna = workId === "anna-karenina"
   const annaAtlas = isAnna ? payload?.unlocked.places : undefined
-  const usesServerArt = isOrwell || workId === "harry-potter-book"
+  const usesServerArt = isOnegin || isOrwell || workId === "harry-potter-book"
   const chapterCovers = isAnna
     ? (annaAtlas ?? []).flatMap(place => place.unlockedAt.kind === "chapter" && place.imageSrc
       ? [{
@@ -163,7 +163,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
         }]
       : [])
     : usesServerArt
-    ? payload?.world?.chapterIllustrations ?? []
+    ? payload?.world?.chapterIllustrations?.filter(art => !isOnegin || art.index <= chapter) ?? []
     : "chapterCovers" in edition ? edition.chapterCovers : []
   const [selectedCover, setSelectedCover] = useState<ReadingCoverPreview | null>(null)
   const coverDialog = useRef<HTMLDialogElement>(null)
@@ -215,7 +215,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
         <p className="school-eyebrow">История в образах</p>
         <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "От пустыни к колодцу" : isBeartown ? "Город вокруг арены" : isAusten ? "От первого взгляда к разговору" : isHarryBook ? "Герои и сцены романа" : "Посмотрите на мир книги"}</h3>
         <p>{isOnegin
-          ? "От петербургского света до последней встречи. Нажмите на иллюстрацию, чтобы рассмотреть её и открыть историю сцены."
+          ? "Иллюстрации появляются по мере чтения. Выберите сцену, чтобы рассмотреть её и прочитать пояснение."
           : isJaneEyre ? "От красной комнаты до Ферндина. Новые сцены появляются по мере чтения; нажмите на изображение, чтобы рассмотреть его крупно."
           : isOrwell ? "От тайного дневника до кафе после заключения. Карта сцен открывается по мере чтения, без забегания в будущие главы."
           : isAlgernon ? "От первого отчёта до поздних вопросов. Следующая сцена открывается вместе с вашей закладкой."
@@ -225,7 +225,7 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
           : isHarryBook ? "Карта пути Гарри, галерея героев и шесть ключевых сцен. Портреты открываются по ходу чтения, чтобы сохранить интригу."
           : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
       </div>
-      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin || isJaneEyre || isOrwell || isBeartown || isAusten ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isOnegin ? "из 8 глав" : isJaneEyre || isOrwell || isBeartown || isAusten ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
     </header>
     {isLittlePrince && <figure className="little-prince-map">
       <img src={mediaUrl("/places/little-prince/map.png")} alt="Карта маршрута от астероида Б-612 через планеты к Земле; отмечены пустыня, сад роз, пшеничное поле и колодец." loading="lazy" decoding="async" />
@@ -280,7 +280,8 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   </section>
 }
 
-export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy }: {
+export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, onRecords, onStudy, onFinish, opening }: {
+  onFinish?: () => void; opening?: React.ReactNode
   workId: string; chapter: number; onBegin: () => void; onWorld: () => void; onDiscuss: () => void; onRecords: () => void; onStudy: () => void
 }) {
   const edition = readingEdition(workId)
@@ -291,22 +292,28 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
   const austen = workId === "pride-and-prejudice"
   const guided = onegin || workId === "crime-and-punishment" || workId === "master-and-margarita" || workId === "jane-eyre" || isOrwell || workId === "flowers-for-algernon" || littlePrince || beartown || austen
   return <section id="about-intro" className="school-overview" aria-labelledby="school-overview-title">
-    <div className="school-intro">
+    {opening ?? <div className="school-intro">
       <p className="school-eyebrow">Читать. Замечать. Понимать.</p>
       <h2 id="school-overview-title">{edition.introTitle[0]}<br /><em>{edition.introTitle[1]}</em></h2>
       <p>{edition.intro}</p>
-    </div>
+    </div>}
     {guided ? <div className="school-first-steps">
-      <div className="school-start-copy">
+      {onegin ? <div className="school-start-copy">
+        <p className="school-eyebrow">Восемь глав романа</p>
+        <h3>{chapter === 8 ? "Весь роман открыт" : chapter ? "Вернуться к чтению" : "Уже знакомы с Онегиным?"}</h3>
+        <p>{chapter === 8 ? "Сравните письма, исследуйте сцены или соберите аргументы для сочинения." : "Отметьте последнюю прочитанную главу. Герои, места и разборы откроются до её конца."}</p>
+      </div> : <div className="school-start-copy">
         <p className="school-eyebrow">{littlePrince ? "Войти в сказку" : beartown ? "Войти в Медвежий угол" : "Войти в роман"}</p>
         <h3>{littlePrince ? "Путешествовать по главам" : "Читать можно в своём темпе"}</h3>
         <p>Укажите {workId === "flowers-for-algernon" ? "последний прочитанный отчёт" : "последнюю прочитанную главу"} — и мы подберём героев, сцены и разборы без спойлеров.</p>
-      </div>
-      <button className="school-start-primary" onClick={onBegin}>
+      </div>}
+      <button className="school-start-primary" onClick={onegin && chapter === 8 ? onStudy : onBegin}>
         <BookOpen size={20} aria-hidden="true" />
-        <span><b>{workId === "flowers-for-algernon" ? "Выбрать отчёт" : "Выбрать главу"}</b><small>Настроить страницу под своё чтение</small></span>
+        {onegin ? <span><b>{chapter === 8 ? "Исследовать роман" : chapter ? "Изменить закладку" : "Сейчас читаю"}</b><small>{chapter === 8 ? "Сцены и разные прочтения" : "Выбрать главу"}</small></span> :
+          <span><b>{workId === "flowers-for-algernon" ? "Выбрать отчёт" : "Выбрать главу"}</b><small>Настроить страницу под своё чтение</small></span>}
         <ArrowUpRight size={19} aria-hidden="true" />
       </button>
+      {onegin && chapter < 8 && onFinish && <button className="master-text-button" onClick={onFinish}>Уже прочитано · все 8 глав</button>}
       <details className="school-extra-entrances"><summary>Все возможности страницы</summary><div>
         <button onClick={onWorld}>Герои, отношения и места</button>
         <button onClick={onStudy}>{onegin ? "Словарь, строфа, эпоха и разборы" : "События, эпоха и прочтения"}</button>
