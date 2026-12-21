@@ -1,5 +1,6 @@
 import type { Bookmark, World } from "@/lib/types"
 import { masterReadingTopics } from "./master-reading-topics"
+import { withChapterTopics } from "./master-leaves"
 
 const ch = (index: number, label = `Глава ${index}`): Bookmark => ({
   kind: "chapter",
@@ -646,7 +647,7 @@ export const masterAndMargaritaWorld: World = {
       axis: "moscow", unlockedAt: ch(33),
     },
   ],
-  confusionNodes: [
+  confusionNodes: withChapterTopics([
     ...masterReadingTopics,
     {
       id: "berlioz-and-ivan-manner",
@@ -739,5 +740,5 @@ export const masterAndMargaritaWorld: World = {
         "Можно ли назвать такой выбор свободным, если человек почти потерял надежду?",
       unlockedAt: ch(19),
     },
-  ].sort((a, b) => (a.unlockedAt.kind === "chapter" ? a.unlockedAt.index : 0) - (b.unlockedAt.kind === "chapter" ? b.unlockedAt.index : 0)),
+  ]),
 }
