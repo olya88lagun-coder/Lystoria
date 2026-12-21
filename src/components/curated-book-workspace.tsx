@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation"
 import { MasterHistory, MasterPath, MasterWorld } from "./master-edition"
 import { MasterJournal } from "./master-journal"
 import { MasterReader } from "./master-reader"
+import { AnnaEdition } from "./anna-edition"
 import { openReadingView, readingRoute, ReadingScreens } from "./reading-screens"
 import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
 import { SchoolBookHero, SchoolOverview, SchoolReadingPath, isSchoolExemplar } from "./school-book-chrome"
@@ -27,8 +28,6 @@ import { WorkEducationShelves } from "./work-education-shelves"
 import { WorkActivitiesQuiz } from "./work-activities-quiz"
 import { WorkCompositionStudio } from "./work-composition-studio"
 import { annaChapters } from "@/lib/anna-chapters"
-import { isUnlocked } from "@/lib/bookmark"
-import { filterClassicEducation } from "@/lib/classic-education"
 import { edenChapterLabel } from "@/lib/eden-chapters"
 import { orwellChapterLabel } from "@/lib/orwell-chapters"
 import { crimeChapterLabel } from "@/lib/crime-chapters"
@@ -61,7 +60,9 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const bookmark = progress.bookmark
   const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
   const isMaster = work.id === "master-and-margarita"
+  const isAnna = work.id === "anna-karenina"
   const ready = worldReady && (!isMaster || !payload?.reflection || payload.reflection.chapter === chapter)
+    && (!isAnna || !payload?.depth || payload.annaFocus?.length === chapter)
   const params = useSearchParams()
   const route = readingRoute(params ? params.get("tab") ?? undefined : initialTab, params?.get("from"))
   const tool = route.detail
@@ -91,7 +92,6 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const progressBar = useRef<HTMLElement>(null)
   const chapters = ready ? payload?.chapterGuides ?? [] : []
   const max = chapters.length ? Math.max(...chapters.map(g => g.index)) : copy.chapters
-  const isAnna = work.id === "anna-karenina"
   const isEden = work.id === "east-of-eden"
   const isCrime = work.id === "crime-and-punishment"
   const isOrwell = work.id === "nineteen-eighty-four"
@@ -113,12 +113,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     isAnna ? annaChapters[index - 1]?.label ?? "Начало" : isEden ? edenChapterLabel(index) : isCrime ? crimeChapterLabel(index) : isOrwell ? orwellChapterLabel(index) : isAlgernon ? flowersForAlgernonChapterLabel(index) : work.id === "master-and-margarita" && index === 33 ? "Эпилог" : `Глава ${index}`
   const check = ready && depth && (!isSchool || mixedQuiz) ? payload?.world?.understandingCheck : undefined
   const topics = ready && depth ? payload?.unlocked.confusionNodes ?? [] : []
-  const openEducation = ready && depth ? payload?.education ?? null : null
-  // Hide later materials immediately when the bookmark moves back, including
-  // the render before the matching server response replaces the previous one.
-  const education = isAnna && openEducation
-    ? filterClassicEducation(openEducation, bookmark, { lastChapterIndex: max })
-    : openEducation
+  const education = ready && depth ? payload?.education ?? null : null
   const studyTimeline = payload?.unlocked.timeline ?? []
   const finished = chapter > 0 && chapter >= max
   const openThroughLabel = chapter > 0
@@ -242,7 +237,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       patchProgress(work.id, { status: "finished" })
     } else if (nextIndex > 0) {
       patchProgress(work.id, { status: "in_progress" })
-    } else if (isMaster) {
+    } else if (isMaster || isAnna) {
       patchProgress(work.id, { status: "want" })
     }
     setDraft(nextIndex)
@@ -255,7 +250,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           ? `Прогресс сохранён: ${readingLabel(nextIndex)}.`
           : "Прогресс сохранён: начало книги.",
     )
-    if (isMaster) window.scrollTo({ top: 0, behavior: "instant" })
+    if (isMaster || isAnna) window.scrollTo({ top: 0, behavior: "instant" })
     editorButton.current?.focus({ preventScroll: isMaster })
   }
 
@@ -303,7 +298,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         {isMaster && !finished && draft !== max && <button type="button" className="master-text-button" disabled={saving || !ready} onClick={() => void markFinished()}>Отметить весь роман</button>}
         {isSchool && draft > chapter && <div className="school-progress-warning" role="status">{isMaster
           ? draft === 33 ? "Откроется весь роман, включая эпилог." : `Откроются материалы по главу ${draft} включительно.`
-          : <>Откроются материалы {isCrime || isAnna ? `до позиции «${readingUnitLabel(work.id, draft)}»` : draft === 33 ? "до конца романа, включая эпилог" : `глав 1–${draft}`}. Подтвердите, что прочитали до этого места. Имена и события следующих глав здесь скрыты.</>}</div>}
+          : <>Откроются материалы {isCrime ? `до позиции «${readingUnitLabel(work.id, draft)}»` : draft === 33 ? "до конца романа, включая эпилог" : `глав 1–${draft}`}. Подтвердите, что прочитали до этого места. Имена и события следующих глав здесь скрыты.</>}</div>}
         {isSchool && draft < chapter && <p className="school-progress-warning">Поздние материалы снова закроются. Ваши заметки и планы сочинений сохранятся.</p>}
         <button className="master-primary" disabled={!ready || saving || !chapters.length}>{saving ? "Сохраняем…" : isSchool && draft > chapter ? "Подтвердить прочитанное" : "Сохранить прогресс"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => { setEditing(false); editorButton.current?.focus() }}>Отмена</button>
         {!ready && <p role="status">Загружаем список {isAlgernon ? "отчётов" : "глав"}…</p>}
@@ -324,22 +319,22 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(work.id === "master-and-margarita" ? { workTitle: "Мастера и Маргариты", boundaryLabel: "После эпилога", savedBoundary: "эпилогу" } : {})} {...(isOnegin ? { workTitle: "Евгения Онегина", boundaryLabel: "После восьмой главы", savedBoundary: "восьмой главе" } : {})} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
     {mode === "practice" && isSchool && education ? <><p className="school-quiz-guidance">Отдельная короткая проверка по уже прочитанным сценам. Вспомните детали и попробуйте объяснить поступки героев; результат не оценивается.</p><WorkActivitiesQuiz key={chapter} education={education} showQuiz={!mixedQuiz || Boolean(education.quiz)} /></> : mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
       {structured && topics.length > 0 && (() => {
-        const fallbackTopic = isAnna ? topics[topics.length - 1] : topics[0]
+        const fallbackTopic = topics[0]
         const topic = topics.find(t => t.id === reviewedTopic) ?? fallbackTopic
         return (
           <section className="crime-readings" aria-label="Подготовленные разборы">
             <p className="crime-readings-eyebrow">Разборы</p>
-            <h2>{isAnna ? "Разбор прочитанной главы" : "Сцена в фокусе"}</h2>
-            <p>{isAnna ? "Выберите главу. В списке только то, что вы отметили как прочитанное." : "Выберите сцену до вашей закладки."}</p>
+            <h2>Сцена в фокусе</h2>
+            <p>Выберите сцену до вашей закладки.</p>
             <div className="crime-topic-select">
-              <label htmlFor="crime-topic-picker">{isAnna ? "Глава" : "Сцена"}</label>
+              <label htmlFor="crime-topic-picker">Сцена</label>
               <select
                 id="crime-topic-picker"
                 value={topic.id}
                 onChange={event => setReviewedTopic(event.target.value)}
               >
                 {topics.map(item => (
-                  <option key={item.id} value={item.id}>{isAnna ? `${item.unlockedAt.label} — ${item.title}` : item.title}</option>
+                  <option key={item.id} value={item.id}>{item.title}</option>
                 ))}
               </select>
             </div>
@@ -357,9 +352,14 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       {education && !isSchool ? <WorkActivitiesQuiz key={chapter} education={education} /> : null}
       <WorkConfusion work={work} bookmark={bookmark} />
     </>}
-    {structured && !check && !education?.quiz && chapter < (isAnna ? max : isEden ? 55 : isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isAnna || isEden || isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
+    {structured && !check && !education?.quiz && chapter < (isEden ? 55 : isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isEden || isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
   </>
   const rating = <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p></details>
+
+  if (isAnna) return <AnnaEdition work={work} bookmark={bookmark} route={route} data={data}
+    item={params?.get("item") ?? undefined} editOnOpen={initialTab === "bookmark"}
+    notices={notices} rating={rating} ready={ready && storeReady} saving={saving}
+    onSave={saveProgress} saveError={saveError} saved={saved} />
 
   return <article ref={schoolRoot} className={`work-page master-book${isSchool ? " school-book" : ""}`} data-edition={isSchool ? work.id : undefined} onFocusCapture={event => {
     if (!isSchool || !window.matchMedia("(max-height: 500px) and (max-width: 1023px)").matches) return
@@ -439,9 +439,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
                 onToggle={event => setStudyOpen(event.currentTarget.open)}>
                 <summary><span>Исследовать роман глубже</span><small>Сцены, слова, эпоха и разные прочтения</small></summary>
                 <SchoolStudy key={chapter} workId={work.id} education={education}
-                  timeline={isAnna ? studyTimeline.filter(event => isUnlocked(event.unlockedAt, bookmark)) : studyTimeline}
-                  characters={isAnna ? payload?.unlocked.characters.filter(person => isUnlocked(person.unlockedAt, bookmark)) : undefined}
-                  places={isAnna ? payload?.unlocked.places.filter(place => isUnlocked(place.unlockedAt, bookmark)) : undefined}
+                  timeline={studyTimeline}
                   onSave={text => addNote(work.id, bookmark, text)} />
               </details>
             ) : null}

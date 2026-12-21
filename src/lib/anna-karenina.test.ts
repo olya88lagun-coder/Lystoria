@@ -14,13 +14,13 @@ it("uses numbering within each of the eight parts", () => {
   expect(readingUnitNumber("anna-karenina", 35)).toBe(1)
 })
 
-it("reveals each side of a comparison only after its chapter", () => {
+it("reveals a comparison once both sides are open", () => {
   const at = (index: number) => buildWorldPayload("anna-karenina", {
     kind: "chapter", index, label: annaChapters[index - 1]?.label ?? "Начало",
   }, guestFreeGrants()).education
   expect(at(0)?.creationStory).toHaveLength(2)
   expect(at(0)?.study?.parallels).toHaveLength(0)
-  expect(at(18)?.study?.parallels.find(entry => entry.id === "stations")?.b).toEqual({ locked: true, chapter: 220 })
+  expect(at(219)?.study?.parallels.some(entry => entry.id === "stations")).toBe(false)
   expect(JSON.stringify(at(219))).not.toContain("Последняя поездка")
   expect(at(220)?.study?.parallels.find(entry => entry.id === "stations")?.b).toMatchObject({ label: "Последняя поездка" })
   expect(at(238)?.study?.debates.some(entry => entry.id === "levin-ending")).toBe(false)
@@ -81,11 +81,11 @@ it("opens atlas places, events, illustrated scenes and psychological portraits b
   }, grants)
   expect(at(239).totals).toEqual({ characters: 16, places: 16 })
   for (const [index, places, timeline, scenes, portraits] of [
-    [20, 5, 5, 2, 0],
-    [63, 8, 8, 4, 0],
-    [149, 12, 12, 7, 4],
-    [220, 16, 16, 9, 5],
-    [239, 16, 17, 9, 6],
+    [20, 5, 5, 5, 1],
+    [63, 8, 8, 8, 2],
+    [149, 12, 12, 16, 6],
+    [220, 16, 16, 24, 9],
+    [239, 16, 17, 26, 10],
   ]) {
     const payload = at(index)
     expect(payload.unlocked.places).toHaveLength(places)
@@ -96,11 +96,13 @@ it("opens atlas places, events, illustrated scenes and psychological portraits b
 
   const complete = at(239)
   const scenes = complete.education?.study?.scenes ?? []
-  expect(scenes.filter(scene => scene.witnesses?.length)).toHaveLength(5)
+  expect(scenes.filter(scene => scene.witnesses?.length)).toHaveLength(19)
   for (const scene of scenes) {
     expect(scene.imageSrc).toBeTruthy()
     expect(existsSync(`content/media${scene.imageSrc}`)).toBe(true)
-    expect(JSON.stringify(at(scene.chapter - 1).education?.study?.scenes)).not.toContain(scene.imageSrc)
+    const earlier = at(scene.chapter - 1).education?.study?.scenes ?? []
+    expect(earlier.map(entry => entry.id)).not.toContain(scene.id)
+    expect(earlier.map(entry => entry.imageSrc)).not.toContain(scene.imageSrc)
   }
   for (const { index } of annaChapters) {
     const current = at(index)

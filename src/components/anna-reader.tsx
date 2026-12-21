@@ -1,0 +1,206 @@
+"use client"
+
+import Link from "next/link"
+import { useState } from "react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { getAuthorForWork } from "@/lib/authors"
+import { mediaUrl } from "@/lib/media-url"
+import { useStore } from "@/lib/store"
+import type { EducationGate } from "@/lib/classic-education"
+import type { Bookmark, Work } from "@/lib/types"
+import type { WorldClientPayload } from "@/lib/world-payload-types"
+import { AnnaChapter, AnnaThought, AnnaTrail, chapterLabel, chapterOf } from "./anna-path"
+import { AnnaPictures } from "./anna-pictures"
+import { BookUnderstandingCheck } from "./book-understanding-check"
+import { openReadingView as open } from "./reading-screens"
+import { WorkCompanion } from "./work-companion"
+
+const author = getAuthorForWork("anna-karenina")!
+const portrait = `/brand/authors/${author.id}.webp`
+const station = "/places/anna-karenina/header.webp"
+const latest = <T extends EducationGate>(items: T[]) => [...items].sort((a, b) =>
+  (b.requiresFinished ? Infinity : chapterOf(b.unlockedAt)) - (a.requiresFinished ? Infinity : chapterOf(a.unlockedAt)))
+
+export function AnnaWorld({ data }: { data: WorldClientPayload }) {
+  const { unlocked, education } = data
+  const focus = data.annaFocus?.at(-1)
+  const cast = unlocked.characters
+  const places = unlocked.places
+  const hero = cast.find(c => c.id === focus?.people[0])
+  const scene = education?.study?.scenes.at(-1)
+  const sceneArt = scene?.imageSrc === hero?.portrait?.imageSrc ? undefined : scene?.imageSrc
+  const other = cast.find(c => c.id === "levin" && c !== hero) ?? cast.find(c => c !== hero)
+  const place = places.find(p => p.id === focus?.place) ?? places.at(-1)
+  const images = [
+    ["scenes", "Глазами героев", sceneArt ?? (focus && (place?.imageSrc ?? station))],
+    ["cast", "Лица и судьбы", hero?.portrait?.imageSrc],
+    ["atlas", "Атлас романа", place?.imageSrc],
+    ["parallels", "Две жизни", education?.study?.parallels.length ? other?.portrait?.imageSrc : undefined],
+    ["voices", "Между строк", education?.study?.debates.length ? (cast.find(c => c.id === "anna" && c !== hero) ?? cast.at(-1))?.portrait?.imageSrc : undefined],
+    ["context", "Время Толстого", education?.glossary.length || education?.eraGuide.length ? places[1]?.imageSrc ?? station : undefined],
+    ["history", "История создания", portrait],
+    ["gallery", "Картинная галерея", focus && station],
+  ] as const
+  return <>
+    <p className="anna-kicker">{focus ? chapterLabel(focus.chapter) : "До первой главы"}</p>
+    <h2>Мир книги</h2>
+    <div className="anna-shelves">
+      {!focus && <button onClick={() => open("path")}><img src={mediaUrl(station)} alt="" /><span>Выбрать главу <ArrowRight /></span></button>}
+      {images.map(([id, title, src]) => src && <button key={id} onClick={() => open(id)}>
+        <img src={mediaUrl(src)} alt="" loading="lazy" /><span>{title} <ArrowUpRight size={20} /></span>
+      </button>)}
+    </div>
+    {focus && <div className="anna-inline">
+      <button className="anna-link" onClick={() => open("confusion")}>Разбор главы</button>
+      <button className="anna-link" onClick={() => open("form")}>Ход романа</button>
+      {!!education?.glossary.length && <button className="anna-link" onClick={() => open("words")}>Словарь</button>}
+      {!!education?.activities.length && <button className="anna-link" onClick={() => open("practice")}>Попробовать самому</button>}
+      {data.world?.understandingCheck && <button className="anna-link" onClick={() => open("quiz")}>Вспомнить роман</button>}
+      <button className="anna-link" onClick={() => open("companion")}>Обсудить с лисом <ArrowUpRight size={16} /></button>
+    </div>}
+  </>
+}
+
+function Words({ data, item }: { data: WorldClientPayload; item?: string }) {
+  const [query, setQuery] = useState("")
+  const normalize = (text: string) => text.toLowerCase().replace(/ё/g, "е")
+  const entries = latest(data.education?.glossary ?? []).filter(w =>
+    normalize(`${w.term} ${w.meaning} ${w.context ?? ""}`).includes(normalize(query.trim())))
+  return <>
+    <h2>Словарь</h2>
+    <input type="search" aria-label="Поиск в словаре" placeholder="Слово или значение…" value={query}
+      onChange={e => setQuery(e.target.value)} />
+    {!entries.length && <p role="status">В открытой части словаря ничего не нашлось.</p>}
+    {entries.sort((a, b) => Number(b.id === item) - Number(a.id === item)).map(w =>
+      <details className="anna-fold" key={w.id} open={item === w.id}>
+        <summary>{w.term}</summary><p>{w.meaning}</p><p>{w.context}</p>
+        {w.whyItMatters && <p>{w.whyItMatters}</p>}
+        {w.source && <a className="anna-link" href={w.source.url} target="_blank" rel="noreferrer">{w.source.label}</a>}
+      </details>)}
+  </>
+}
+
+export function AnnaReader({ tool, data, work, bookmark, item }: {
+  tool: string; data: WorldClientPayload; work: Work; bookmark: Bookmark; item?: string
+}) {
+  const { addNote, state } = useStore()
+  const { education, unlocked, world } = data
+  const chapter = chapterOf(bookmark)
+  if (!education || !world) return null
+  if (tool === "history") return <div className="anna-chapter">
+    <img className="anna-author" src={mediaUrl(portrait)} alt={author.name} />
+    <div className="anna-copy">
+      <p className="anna-kicker">История создания</p><h2>Восемь частей одного романа</h2>
+      {education.creationStory.map(entry => <div key={entry.id}><h3>{entry.title}</h3><p>{entry.body}</p></div>)}
+      <div className="anna-inline">
+        <Link className="anna-link" href={`/catalog/books/authors/${author.id}`}>О Толстом <ArrowRight size={16} /></Link>
+        {[18, 19].map(volume => <a key={volume} className="anna-link" target="_blank" rel="noreferrer"
+          href={`https://tolstoy.ru/online/90/${volume}/`}>Том {volume} <ArrowUpRight size={15} /></a>)}
+      </div>
+    </div>
+  </div>
+  if (!chapter) return <button className="anna-action" onClick={() => open("path")}>Указать прочитанную главу</button>
+  if (tool === "companion") {
+    const [kind, id] = item?.split(":") ?? []
+    return <section id="master-panel-discuss"><WorkCompanion work={work} bookmark={bookmark}
+      discussionTarget={id && (kind === "scene" || kind === "place" || kind === "character") ? { kind, id } : null}
+      onClearSubject={() => open("companion")} /></section>
+  }
+  if (tool === "cast" || tool === "atlas" || tool === "gallery")
+    return <AnnaPictures data={data} bookmark={bookmark} tool={tool} item={item} />
+  if (tool === "words") return <Words data={data} item={item} />
+  if (tool === "form") return <>
+    <h2>Ход романа</h2>
+    {unlocked.timeline.map(event => <button key={event.id} className="anna-row"
+      onClick={() => open("confusion", `reading-${chapterOf(event.unlockedAt)}`)}>
+      <small>{chapterLabel(chapterOf(event.unlockedAt))}</small>{event.label}<ArrowUpRight size={17} />
+    </button>)}
+  </>
+  if (tool === "context") return <>
+    <h2>Время Толстого</h2>
+    {latest(education.eraGuide).map(era => <article className="anna-era" key={era.id}>
+      {era.placeId && <button onClick={() => open("atlas", era.placeId)} aria-label="Показать на карте">
+        <img src={mediaUrl(unlocked.places.find(p => p.id === era.placeId)?.imageSrc)} alt="" /></button>}
+      <div><h3>{era.title}</h3><p>{era.body}</p>
+        {era.source && <a className="anna-link" href={era.source.url} target="_blank" rel="noreferrer">{era.source.label}</a>}
+      </div>
+    </article>)}
+    <Words data={data} />
+  </>
+  const { scenes = [], parallels = [], debates = [] } = education.study ?? {}
+  if (tool === "scenes") {
+    const current = scenes.find(s => s.id === item) ?? scenes.at(-1)
+    return <>
+      {current && <AnnaChapter chapter={current.chapter} data={data} full />}
+      <h3>Открытые сцены · {scenes.length}</h3>
+      <div className="anna-cards">{[...scenes].reverse().map(scene =>
+        <button key={scene.id} aria-pressed={current === scene} onClick={() => open("scenes", scene.id)}>
+          <img src={mediaUrl(scene.imageSrc)} alt="" loading="lazy" />
+          <small>{chapterLabel(scene.chapter)}</small>{scene.title}
+        </button>)}</div>
+    </>
+  }
+  if (tool === "parallels" && parallels.length) {
+    const sorted = [...parallels].sort((a, b) => Math.max(b.a.chapter, b.b.chapter) - Math.max(a.a.chapter, a.b.chapter))
+    const current = sorted.find(p => p.id === item) ?? sorted[0]
+    return <>
+      <p className="anna-kicker">Две жизни · Параллели</p><h2>{current.title}</h2>
+      <div className="anna-pair">{[current.a, current.b].map(side => {
+        if (side.locked) return null
+        const focus = data.annaFocus?.[side.chapter - 1]
+        const prompt = data.chapterGuides[side.chapter - 1]?.hint
+        const reply = prompt && state.notes.find(note => note.workId === work.id && !note.deletedAt &&
+          chapterOf(note.bookmark) === side.chapter && note.text.startsWith(`${prompt}\n\n`))
+        const image = scenes.find(s => s.chapter === side.chapter)?.imageSrc ??
+          unlocked.characters.find(c => c.id === focus?.people[0])?.portrait?.imageSrc
+        return <article key={side.label}>
+          {image && <img src={mediaUrl(image)} alt="" />}<h3>{side.label}</h3><p>{side.observation}</p>
+          {reply && <details className="anna-fold"><summary>Моя запись к этой главе</summary>
+            <p>{reply.text.slice(prompt.length + 2)}</p></details>}
+          <div className="anna-inline">
+            <button className="anna-link" onClick={() => open("confusion", `reading-${side.chapter}`)}>
+              {chapterLabel(side.chapter)} <ArrowUpRight size={16} /></button>
+            <a className="anna-link" target="_blank" rel="noreferrer" href={side.source.url}>К тексту <ArrowUpRight size={15} /></a>
+          </div>
+        </article>
+      })}</div>
+      <AnnaThought chapter={chapter} question={current.question} />
+      {sorted.map(pair => <button key={pair.id} className="anna-row" aria-pressed={pair === current}
+        onClick={() => open("parallels", pair.id)}>{pair.title}<ArrowUpRight size={17} /></button>)}
+    </>
+  }
+  if (tool === "voices" && debates.length) {
+    const sorted = latest(debates)
+    const debate = sorted.find(d => d.id === item) ?? sorted[0]
+    return <>
+      <p className="anna-kicker">Между строк</p><h2>{debate.question}</h2>
+      <div className="anna-pair">{debate.positions.map(position => <article key={position.label}>
+        <h3>{position.label}</h3><p>{position.argument}</p>
+      </article>)}</div>
+      <a className="anna-link" target="_blank" rel="noreferrer" href={debate.source.url}>{debate.source.label} <ArrowUpRight size={16} /></a>
+      <AnnaThought question={debate.prompt} chapter={chapter} />
+      {sorted.map(d => <button key={d.id} className="anna-row" aria-pressed={d === debate}
+        onClick={() => open("voices", d.id)}>{d.question}<ArrowUpRight size={17} /></button>)}
+      {!!education.essays.length && <h3>Эссе о прочитанном</h3>}
+      {latest(education.essays).map(essay => <details className="anna-fold" key={essay.id}>
+        <summary>{essay.title}</summary><p>{essay.body}</p><AnnaThought chapter={chapter} question={essay.readerPrompt} />
+      </details>)}
+    </>
+  }
+  if (tool === "quiz" && world.understandingCheck) return <BookUnderstandingCheck workTitle="Анны Карениной"
+    boundaryLabel="После восьмой части" savedBoundary="последней главе" questions={world.understandingCheck.questions}
+    onOpenNotes={() => open("diary")} onReview={id => open("confusion", id)}
+    onSave={text => addNote(work.id, bookmark, text)} />
+  if (tool === "practice" && education.activities.length) return <>
+    <h2>Попробовать самому</h2>
+    {latest(education.activities).map((activity, i) => <details key={activity.id} open={!i} className="anna-fold">
+      <summary>{activity.title}</summary><AnnaThought chapter={chapter} question={activity.prompt} />
+      {activity.hint && <p>{activity.hint}</p>}
+    </details>)}
+  </>
+  const topic = unlocked.confusionNodes.find(t => t.id === item)
+  return <>
+    <AnnaChapter data={data} chapter={chapterOf(topic?.unlockedAt) || chapter} full />
+    <AnnaTrail data={data} />
+  </>
+}
