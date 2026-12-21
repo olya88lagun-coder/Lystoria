@@ -11,7 +11,7 @@ const note = (id: string, index: number, text: string): Note => ({
 })
 const data = {
   workId, depth: true,
-  leaves: [{ chapter: 12, title: "В театре", placeId: "theatre", question: "Кому верить?" }],
+  leaves: [{ chapter: 12, title: "В театре", placeId: "theatre", question: "Кому верить?", pathQuestion: "Кто на сцене?" }],
   unlocked: {
     characters: [{ id: "actor", name: "Артист", unlockedAt: chapter(1), portrait: { imageSrc: "/portraits/actor.jpg" } }],
     places: [{ id: "theatre", name: "Театр", unlockedAt: chapter(12), imageSrc: "/places/theatre.jpg" }],
@@ -72,6 +72,15 @@ it("shows the personal ending only at the epilogue, keeping later notes addressa
   expect(journal()).toContain('id="note-01"')
   position = 33
   expect(journal()).toContain("Завершение истории")
+})
+
+it("keeps a past path question in the original entry but out of the reader's own impression", () => {
+  position = 13
+  notes = [note("01", 12, "Кто на сцене?\n\nЯ смотрю на зал.")]
+  const html = journal()
+  expect(html.split("</header>")[0]).toContain("Я смотрю на зал.")
+  expect(html.split("</header>")[0]).not.toContain("Кто на сцене?")
+  expect(html).toContain(notes[0].text)
 })
 
 it("features the reader's reply, not a worksheet, question or quiz, and preserves each full text in the list", () => {

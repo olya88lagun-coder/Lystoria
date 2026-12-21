@@ -12,6 +12,7 @@ it("unlocks one complete illustrated reading per chapter, with no inaccessible c
     const leaf = data.leaves?.at(-1)
     expect(data.leaves, `chapter ${index}`).toHaveLength(index)
     expect(leaf?.chapter).toBe(index)
+    expect(leaf?.pathQuestion).toBe(data.reflection?.question)
     expect(leaf?.thread).toBeLessThan(index)
     expect(leaf?.thread).toBeGreaterThanOrEqual(index === 1 ? 0 : 1)
     expect(leaf?.readings).toHaveLength(2)
@@ -37,7 +38,7 @@ it("starts at the theatre for chapter 12, never sends its contents on rewind or 
   expect(at(0).leaves).toEqual([])
   const earlier = JSON.stringify(at(11))
   for (const leaf of at(33).leaves!.slice(11)) {
-    for (const text of [leaf.observation, leaf.interpretation, leaf.question, leaf.era, leaf.echo, leaf.task]) {
+    for (const text of [leaf.observation, leaf.interpretation, leaf.question, leaf.pathQuestion, leaf.era, leaf.echo, leaf.task]) {
       expect(earlier.includes(text)).toBe(false)
     }
   }

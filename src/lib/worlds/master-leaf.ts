@@ -16,4 +16,4 @@ export type MasterLeaf = {
 }
 
 type Reading = { label: string; argument: string }
-export type OpenLeaf = MasterLeaf & { placeId: string }
+export type OpenLeaf = MasterLeaf & { placeId: string; pathQuestion: string }

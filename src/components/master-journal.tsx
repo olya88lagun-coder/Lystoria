@@ -165,8 +165,7 @@ function impression(note: Note, data?: WorldClientPayload) {
   if (split < 1) return { chapter, text: note.text }
   const heading = note.text.slice(0, split)
   const reply = heading === prompts.change || heading === ending ||
-    data?.leaves?.some(leaf => leaf.chapter === chapter && (leaf.question === heading || leaf.task === heading)) ||
-    (data?.reflection?.chapter === chapter && data.reflection.question === heading) ||
+    data?.leaves?.some(leaf => leaf.chapter === chapter && [leaf.question, leaf.task, leaf.pathQuestion].includes(heading)) ||
     (!chapter && heading === "Вы бы захотели узнать своё будущее?")
   return { chapter, text: reply ? note.text.slice(split + 2) : note.text }
 }

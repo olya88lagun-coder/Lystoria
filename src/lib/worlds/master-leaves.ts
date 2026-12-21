@@ -8,9 +8,10 @@ import { leaves2 } from "./master-leaves-2"
 import { leaves3 } from "./master-leaves-3"
 import { masterReflection } from "./master-reflections"
 
-const leaves: OpenLeaf[] = [...leaves1, ...leaves2, ...leaves3].map(leaf => ({
-  ...leaf, placeId: masterReflection(leaf.chapter)!.placeId,
-}))
+const leaves: OpenLeaf[] = [...leaves1, ...leaves2, ...leaves3].map(leaf => {
+  const { placeId, question } = masterReflection(leaf.chapter)!
+  return { ...leaf, placeId, pathQuestion: question }
+})
 
 export function openMasterLeaves(through: number) {
   return leaves.filter(leaf => leaf.chapter <= through)
