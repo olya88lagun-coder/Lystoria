@@ -19,16 +19,17 @@ import { portraitColors } from "@/lib/portraits"
 type StudyTab = "words" | "form" | "context" | "parallels" | "scenes" | "voices" | "psych" | "text"
 type ReadingTool = Exclude<StudyTab, "scenes" | "voices" | "psych" | "text">
 
-export function SchoolStudy({ workId, education, timeline, onSave, characters = [], places = [] }: {
+export function SchoolStudy({ workId, education, timeline, onSave, characters = [], places = [], initialTool }: {
   workId: string; education: ClassicEducation; timeline: TimelineEvent[]; onSave: (text: string) => void
   characters?: Character[]; places?: Place[]
+  initialTool?: "scenes" | "context" | "voices"
 }) {
   const onegin = workId === "eugene-onegin"
   const master = workId === "master-and-margarita"
   const crime = workId === "crime-and-punishment"
   const anna = workId === "anna-karenina"
   const guided = onegin || master || crime
-  const [tab, setTab] = useState<StudyTab>(guided ? "scenes" : "words")
+  const [tab, setTab] = useState<StudyTab>(initialTool ?? (guided ? "scenes" : "words"))
   const [readingTool, setReadingTool] = useState<ReadingTool>("words")
   const [query, setQuery] = useState("")
   const [wordLimit, setWordLimit] = useState(12)
