@@ -1,9 +1,22 @@
 import { crimeChapters, crimeChapterLabel } from "./crime-chapters"
 import { orwellChapterLabel, orwellChapterNumber } from "./orwell-chapters"
 import { flowersForAlgernonChapterLabel } from "./flowers-for-algernon-chapters"
+import { annaChapters, annaChapterNumber, annaParts } from "./anna-chapters"
 
 /** Public structure and editorial presentation only. Chapter-gated content stays server-only. */
 export const readingEditions = {
+  "anna-karenina": {
+    title: ["Анна", "Каренина"], meta: "Лев Толстой · 1878 · 8 частей", quizMode: "mixed",
+    lead: "Проследите, как одна встреча меняется в глазах разных людей. Сопоставьте семейные истории и вернитесь к словам, жестам и паузам, из которых Толстой строит роман.",
+    caption: "Москва. Петербург. Усадьбы.",
+    introTitle: ["У каждой сцены", "несколько свидетелей."],
+    intro: "Кити смотрит на бал иначе, чем Анна. Долли видит в чужом доме то, чего не замечают хозяева. Читайте две семейные линии рядом и проверяйте свои догадки по тексту.",
+    tools: "Исследовать роман глубже", toolsHint: "Сцены, параллели, язык и быт",
+    scope: "восемь частей и 239 глав. Внутри каждой части нумерация начинается заново.",
+    source: { label: "Академический текст · том 18", url: "https://tolstoy.ru/online/90/18/" },
+    groups: annaParts,
+    chapterCovers: [],
+  },
   "harry-potter-book": {
     title: ["Гарри Поттер", "и философский камень"], meta: "Дж. К. Роулинг · 1997 · 17 глав", quizMode: "mixed",
     lead: "Первый год в Хогвартсе. Разбирайтесь в школьных тайнах в темпе своего чтения.",
@@ -201,8 +214,10 @@ export function readingEdition(id: string) {
   return readingEditions[id]
 }
 export function readingUnitLabel(id: string, index: number) {
+  if (id === "anna-karenina") return annaChapters[index - 1]?.label ?? "Начало"
   return id === "crime-and-punishment" ? crimeChapterLabel(index) : id === "nineteen-eighty-four" ? orwellChapterLabel(index) : id === "flowers-for-algernon" ? flowersForAlgernonChapterLabel(index) : id === "master-and-margarita" && index === 33 ? "Эпилог" : "Глава " + index
 }
 export function readingUnitNumber(id: string, index: number) {
+  if (id === "anna-karenina") return annaChapterNumber(index)
   return id === "crime-and-punishment" ? crimeChapters[index - 1]?.chapter ?? index : id === "nineteen-eighty-four" ? orwellChapterNumber(index) : id === "flowers-for-algernon" ? index : id === "master-and-margarita" && index === 33 ? "Эпилог" : index
 }

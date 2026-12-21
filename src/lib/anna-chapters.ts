@@ -10,3 +10,13 @@ export const annaChapters = partLengths.flatMap((length, part) => {
 })
 
 export const annaChapterCount = annaChapters.length
+
+export const annaParts = partLengths.map((length, part) => {
+  const start = 1 + partLengths.slice(0, part).reduce((sum, count) => sum + count, 0)
+  return { label: `Часть ${partNames[part]}`, start, end: start + length - 1 }
+})
+
+export function annaChapterNumber(index: number) {
+  const part = annaParts.find(({ start, end }) => index >= start && index <= end)
+  return part ? index - part.start + 1 : index
+}

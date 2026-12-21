@@ -1,5 +1,6 @@
 import { algernonEducation, algernonStudy } from "./algernon-education"
 import { crimeEducation, crimeStudy } from "./crime-education"
+import { annaEducation } from "./anna-education"
 import { janeEducation, janeStudy } from "./jane-education"
 import { littlePrinceEducation, littlePrinceStudy } from "./little-prince-education"
 import { orwellEducation, orwellStudy } from "./orwell-education"
@@ -91,6 +92,7 @@ export function getWorld(workId: string): World | undefined {
 export function getClassicEducation(
   workId: string
 ): ClassicEducation | undefined {
+  if (workId === "anna-karenina") return annaEducation
   const loader = educationByWorkId[workId]
   return loader
     ? reviewSchoolEducation(workId, {

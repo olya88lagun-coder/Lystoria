@@ -25,9 +25,10 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   const beartown = work.id === "beartown"
   const austen = work.id === "pride-and-prejudice"
   const harryBook = work.id === "harry-potter-book"
-  const heroImage = austen ? mediaUrl("/places/pride-and-prejudice/header.png") : beartown ? mediaUrl("/places/beartown/header.png") : littlePrince ? mediaUrl("/atmospheres/little-prince.jpg") : janeEyre || orwell || algernon || harryBook ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
+  const anna = work.id === "anna-karenina"
+  const heroImage = austen ? mediaUrl("/places/pride-and-prejudice/header.png") : beartown ? mediaUrl("/places/beartown/header.png") : littlePrince ? mediaUrl("/atmospheres/little-prince.jpg") : janeEyre || orwell || algernon || harryBook || anna ? mediaUrl(`/places/${work.id}/header.webp`) : mediaUrl(`/places/${work.id}/header-1536.webp`)
   return <header className="school-hero" data-reading-edition={work.id}>
-    <img className="school-hero-art" src={heroImage} srcSet={austen || beartown || littlePrince || janeEyre || orwell || algernon || harryBook ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
+    <img className="school-hero-art" src={heroImage} srcSet={austen || beartown || littlePrince || janeEyre || orwell || algernon || harryBook || anna ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
     <nav className="school-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Библиотека</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
     <div className="school-hero-content">
@@ -36,7 +37,7 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
       <h1>{edition.title[0]}{edition.title[1] && <>{" "}<br /><em>{edition.title[1]}</em></>}</h1>
       <p className="school-hero-meta">{edition.meta}</p>
       <p className="school-hero-lead">{edition.lead}</p>
-      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell || algernon ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>Как устроена страница <ArrowDown size={16} aria-hidden="true" /></button></div>
+      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell || algernon || anna ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>Как устроена страница <ArrowDown size={16} aria-hidden="true" /></button></div>
       <p className="school-hero-footnote"><ShieldCheck size={15} aria-hidden="true" /> Материалы открываются по мере чтения</p>
     </div>
     <div className="school-hero-caption" aria-hidden="true"><span>Иллюстрированный мир</span><b>{edition.caption}</b></div>
@@ -151,8 +152,17 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   const isBeartown = workId === "beartown"
   const isAusten = workId === "pride-and-prejudice"
   const isHarryBook = workId === "harry-potter-book"
+  const isAnna = workId === "anna-karenina"
+  const annaAtlas = isAnna ? payload?.unlocked.places : undefined
   const usesServerArt = isOrwell || workId === "harry-potter-book"
-  const chapterCovers = usesServerArt
+  const chapterCovers = isAnna
+    ? (annaAtlas ?? []).flatMap(place => place.unlockedAt.kind === "chapter" && place.imageSrc
+      ? [{
+          index: place.unlockedAt.index, src: place.imageSrc.split("/").at(-1)!,
+          label: place.name, alt: place.name, description: place.note ?? "",
+        }]
+      : [])
+    : usesServerArt
     ? payload?.world?.chapterIllustrations ?? []
     : "chapterCovers" in edition ? edition.chapterCovers : []
   const [selectedCover, setSelectedCover] = useState<ReadingCoverPreview | null>(null)
@@ -166,25 +176,27 @@ function SchoolVisualGallery({ workId, chapter }: { workId: string; chapter: num
   }, [selectedCover])
 
   useEffect(() => {
-    if (!usesServerArt || !selectedCover) return
-    const stillUnlocked = payload?.world?.chapterIllustrations?.some(cover => cover.index === selectedCover.index)
+    if ((!usesServerArt && !isAnna) || !selectedCover) return
+    const stillUnlocked = isAnna
+      ? annaAtlas?.some(place => place.unlockedAt.kind === "chapter" && place.unlockedAt.index === selectedCover.index)
+      : payload?.world?.chapterIllustrations?.some(cover => cover.index === selectedCover.index)
     if (stillUnlocked) return
     setSelectedCover(null)
     if (coverDialog.current?.open) coverDialog.current.close()
-  }, [usesServerArt, selectedCover, payload?.world?.chapterIllustrations])
+  }, [usesServerArt, isAnna, annaAtlas, selectedCover, payload?.world?.chapterIllustrations])
 
   const closeCover = () => {
     setSelectedCover(null)
     if (coverDialog.current?.open) coverDialog.current.close()
   }
   const selectedDescriptionUnlocked = selectedCover
-    ? isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
+    ? isAnna || isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? selectedCover.index <= chapter : selectedCover.groupEnd <= chapter
     : false
 
   const covers = chapterCovers.map(cover => {
     const group = edition.groups.find(item => cover.index >= item.start && cover.index <= item.end) ?? edition.groups[0]
     const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
-    const read = isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index <= chapter : Boolean(group && group.end <= chapter)
+    const read = isAnna || isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index <= chapter : Boolean(group && group.end <= chapter)
     const next = isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index === chapter + 1 : Boolean(group && cover.index <= chapter + 1 && group.end > chapter)
     return {
       ...cover,
