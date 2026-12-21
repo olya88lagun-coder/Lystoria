@@ -9,6 +9,33 @@ const id = "master-and-margarita"
 const ch = (index: number) => ({ kind: "chapter" as const, index, label: `Глава ${index}` })
 const grants = { [id]: { access: "owned" as const, source: "test" } }
 
+it("only serves the reflection at the reader's exact position in this edition", () => {
+  const at = (index: number) => buildWorldPayload(id, ch(index), grants).reflection
+  expect(buildWorldPayload(id, ch(12), {}).reflection).toBeUndefined()
+  const other = "eugene-onegin"
+  expect(buildWorldPayload(other, ch(1), { [other]: grants[id] }).reflection).toBeUndefined()
+  expect(at(0)).toBeUndefined()
+  expect(at(12)?.question).toBe("Кто на самом деле на сцене?")
+  expect(at(11)?.question).not.toEqual(at(12)?.question)
+  expect(JSON.stringify(at(11))).not.toMatch(/конферансье|Варьете/)
+  expect(at(33)?.question).toContain("сне")
+  expect(at(32)?.question).not.toEqual(at(33)?.question)
+  expect(at(34)).toBeUndefined()
+})
+
+it("pairs every reading stop with a distinct question, two readings and already open artwork", () => {
+  const questions = new Set<string>()
+  for (let chapter = 1; chapter <= 33; chapter++) {
+    const { reflection, unlocked } = buildWorldPayload(id, ch(chapter), grants)
+    expect(reflection?.chapter).toBe(chapter)
+    expect(unlocked.places.find(p => p.id === reflection?.placeId)?.imageSrc, `Chapter ${chapter}`).toBeTruthy()
+    expect(new Set(reflection!.choices.map(c => c.label)).size).toBe(2)
+    expect(new Set(reflection!.choices.map(c => c.response)).size).toBe(2)
+    questions.add(reflection!.question)
+  }
+  expect(questions.size).toBe(33)
+})
+
 it("keeps merged editorial topics unique by id and question", () => {
   const topics = getWorld(id)!.confusionNodes
   expect(new Set(topics.map(topic => topic.id)).size).toBe(topics.length)
