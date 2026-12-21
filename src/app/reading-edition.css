@@ -1,0 +1,279 @@
+/* A book supplies its palette and art. Navigation and the diary stay shared. */
+.school-book[data-edition="master-and-margarita"] {
+  --school-deep: #0c231d;
+  --school-ink: #152f27;
+  --school-text: #173b31;
+  --school-paper: #f8f3e8;
+  --school-gold: #e7c78d;
+  --edition-brass: #845c26;
+  --edition-gutter: max(5vw, (100% - 1184px) / 2);
+  background: var(--school-paper);
+
+  & .school-hero {
+    min-height: 0;
+    background: var(--school-deep);
+    padding: 0 var(--edition-gutter);
+  }
+  & .school-hero-art {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-position: 65% center;
+  }
+  & .school-hero-shade {
+    background: linear-gradient(90deg, #081d18f2, #081d18b8 31%, #081d1810 71%),
+      linear-gradient(0deg, var(--school-deep), transparent 29%, transparent 80%, #07171177);
+  }
+  & .school-breadcrumb { padding: 1.6rem 0 0; font-size: .78rem; }
+  & .school-breadcrumb span:last-child { color: #e2ddcd; }
+  & .edition-title { padding-block: clamp(3rem,5vw,5rem) clamp(3rem,6vw,6rem); }
+  & .edition-title a, & .reflection-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .85rem;
+    font: 700 .73rem/1.5 var(--font-sans), sans-serif;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--school-gold);
+  }
+  & .edition-title a::before, & .reflection-label::before {
+    content: "";
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+  }
+  & .edition-title a:hover { text-decoration: underline; text-underline-offset: .4em; }
+  & .edition-title h1 {
+    color: #fff7e6;
+    margin: 1.35rem 0 1.75rem;
+    font: 500 clamp(4rem,7.9vw,7.6rem)/.91 var(--font-display), Georgia, serif;
+    letter-spacing: -.045em;
+    text-shadow: 0 2px 14px #07161073;
+  }
+  & .edition-title h1 em { color: var(--school-gold); font-size: .9em; }
+  & .edition-title p { font: 400 1rem/1.7 var(--font-reading), Georgia, serif; color: #faf0e1; }
+  & .edition-title button, & .reflection-save {
+    background: #f0d5a4;
+    color: var(--school-ink);
+    min-height: 50px;
+    padding: .9rem 1.55rem;
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+    font-size: .9rem;
+    font-weight: 700;
+    border-radius: 3px;
+    margin-top: 1.8rem;
+  }
+  & .edition-title button:hover { background: #ffedc8; }
+  & .master-progress {
+    padding: .65rem var(--edition-gutter);
+    background: var(--school-deep);
+    border-color: #d4bd873d;
+    max-height: 65dvh;
+    overflow-y: auto;
+  }
+  & .master-progress-row { flex-direction: row; align-items: center; gap: .7rem; }
+  & .master-progress-row strong { color: var(--school-paper); font-size: .88rem; }
+  & .master-progress-actions .master-secondary:first-child {
+    background: transparent;
+    color: var(--school-gold);
+    border-color: #c7ab77a6;
+    font-size: .82rem !important;
+    min-height: 44px;
+  }
+  & .master-progress-actions .master-secondary:first-child:hover {
+    color: var(--school-ink);
+    background: var(--school-gold);
+  }
+  & .master-progress-editor { background: var(--school-ink); margin-top: .7rem; }
+  & .master-progress-editor select { font-size: 1rem; background: var(--school-deep); }
+  & .master-progress-editor .master-primary {
+    background: var(--school-gold);
+    color: var(--school-deep);
+    border-color: var(--school-gold);
+  }
+  & .master-save-notice { position: absolute; clip-path: inset(50%); margin: 0; height: 1px; width: 1px; }
+  & .school-progress-line { margin-top: .5rem; }
+  & .master-body { max-width: none; padding: 0 var(--edition-gutter); }
+  & .master-tabs {
+    justify-content: center;
+    gap: clamp(1.5rem,6vw,6rem);
+    background: none;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #bca67b80;
+  }
+  & .master-tabs button {
+    color: #535b54;
+    font-size: .94rem;
+    font-weight: 600;
+    flex: none;
+    padding-inline: 0;
+    border: none;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+  }
+  & .master-tabs button[aria-selected=true], & .master-tabs button:hover:not([aria-selected=true]) {
+    color: var(--school-ink);
+    background: none;
+    border-color: var(--edition-brass);
+    box-shadow: none;
+  }
+  & .master-tabs button:focus-visible { outline-color: var(--edition-brass); outline-offset: -3px; }
+  & #about-intro, & .notes-manager { scroll-margin-top: var(--school-sticky-offset, 170px); }
+  & .school-tab-number { display: none; }
+  & .master-sheet { padding: clamp(2rem,4vw,4rem) 0; }
+  & .school-tools-disclosure > summary span, & .school-progress-disclosure > summary span {
+    color: var(--school-ink);
+    font-size: 1.45rem;
+  }
+  & .school-tools-disclosure > summary small, & .school-progress-disclosure > summary small {
+    font-size: .83rem;
+  }
+  & .master-sheet .master-subnav button[aria-pressed=true] {
+    background: var(--school-ink);
+    border-color: var(--school-ink);
+  }
+}
+
+.reading-reflection {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: clamp(2rem,6vw,6rem);
+  align-items: center;
+  padding-bottom: 2rem;
+}
+.reading-reflection figure { margin: 0; }
+.reading-reflection .reflection-art { width: 100%; overflow: hidden; }
+.reading-reflection .reflection-art img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.reading-reflection figcaption {
+  margin-top: .9rem;
+  color: #655d4c;
+  text-align: center;
+  font: italic 500 1.2rem/1.2 var(--font-display), Georgia, serif;
+}
+.reading-reflection .reflection-frontispiece {
+  width: min(82%, 370px);
+  justify-self: center;
+  margin-top: 12px;
+}
+.reflection-frontispiece .reflection-art {
+  border-radius: 50% 50% 0 0 / 44% 44% 0 0;
+  outline: 1px solid #ab894e;
+  outline-offset: 6px;
+  aspect-ratio: .9;
+}
+.reflection-frontispiece .reflection-art img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-position: center 70%;
+  transform: scale(1.13);
+}
+.reading-reflection .reflection-frontispiece figcaption { margin-top: 1.3rem; }
+.school-book .reading-reflection .reflection-label { color: var(--edition-brass); }
+.school-book .reflection-copy h2 {
+  margin: .9rem 0 1rem;
+  font-size: clamp(2.4rem,3.95vw,3.7rem);
+  line-height: 1.02;
+}
+.reflection-context, .reflection-response, .reflection-previous p {
+  font: 400 1rem/1.7 var(--font-reading), Georgia, serif;
+  color: #424e45;
+}
+.reflection-options { display: grid; gap: .6rem; margin-top: 1.5rem; }
+.reflection-options button, .reflection-saved button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: .8rem 1rem;
+  font-size: .93rem;
+  font-weight: 600;
+  min-height: 48px;
+  border: 1px solid #b7ad95;
+  border-radius: 4px;
+  text-align: left;
+}
+.reflection-options svg { flex: none; }
+.reflection-options .reflection-own, .reflection-saved button {
+  border: 0;
+  width: fit-content;
+  justify-content: flex-start;
+  gap: .6rem;
+  color: var(--edition-brass);
+  padding-inline: 0;
+}
+.reflection-options button:hover { border-color: var(--school-ink); }
+.reflection-options button:not(.reflection-own)[aria-pressed=true],
+.school-book .reading-reflection .reflection-save {
+  background: var(--school-ink);
+  border-color: var(--school-ink);
+  color: var(--school-paper);
+}
+.reflection-options .reflection-own[aria-pressed=true] { text-decoration: underline; text-underline-offset: .25em; }
+.reflection-response { margin: 1rem 0; padding-left: 1rem; border-left: 2px solid #ae8c53; }
+.reflection-draft, .reflection-saved, .reflection-previous {
+  display: block;
+  font-size: .86rem;
+  margin-top: 1rem;
+}
+.reflection-draft textarea {
+  display: block;
+  min-height: 6rem;
+  padding: .75rem;
+  margin-top: .5rem;
+  width: 100%;
+  font-size: 1rem;
+  border: 1px solid #b7ad95;
+  border-radius: 4px;
+  background: #fffcf5;
+}
+.reflection-previous summary { min-height: 44px; padding-block: .7rem; cursor: pointer; }
+.reflection-previous p { overflow-wrap: anywhere; white-space: pre-line; }
+.edition-faces { border-top: 1px solid var(--school-rule); padding: 2.2rem 0; }
+.edition-faces > div { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2vw; }
+.edition-faces button { text-align: left; align-self: start; }
+.edition-faces img { width: 100%; aspect-ratio: 1.1; object-fit: cover; object-position: 50% 24%; }
+.edition-faces span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: .7rem;
+  font: 600 clamp(1.25rem,2vw,2rem)/1.05 var(--font-display), Georgia, serif;
+}
+.edition-faces button:hover { color: var(--edition-brass); }
+
+@media (max-width: 767px) {
+  .school-book[data-edition="master-and-margarita"] {
+    & .school-hero { display: block; }
+    & .school-hero-art { height: 83%; object-position: 74% center; }
+    & .school-hero-shade {
+      background: linear-gradient(0deg, var(--school-deep) 17%, #0c231dd9 39%, transparent 74%, #071610ab);
+    }
+    & .school-breadcrumb { padding-top: 1rem; font-size: .7rem; }
+    & .edition-title { padding: clamp(9rem,39vw,13rem) 0 2rem; }
+    & .edition-title a { color: #fff1cf; font-size: .69rem; text-shadow: 0 1px 4px #08120f; }
+    & .edition-title h1 { font-size: clamp(3.1rem,14.4vw,5rem); margin: .9rem 0 1.2rem; }
+    & .edition-title p { font-size: clamp(.82rem, 4vw, .9rem); }
+    & .edition-title button { margin-top: 1.35rem; }
+    & .master-progress-row strong { font-size: .78rem; }
+    & .master-progress-actions .master-secondary:first-child { padding-inline: .75rem; font-size: .75rem !important; }
+    & .master-progress-editor { padding: .75rem; gap: .65rem; }
+    & .master-tabs { gap: .5rem; justify-content: space-between; padding-inline: 0; }
+    & .master-tabs button { font-size: clamp(.68rem,3.1vw,.85rem); min-height: 54px; }
+    & .school-progress-disclosure > summary span, & .school-tools-disclosure > summary span { font-size: 1.28rem; }
+  }
+  .reading-reflection { grid-template-columns: minmax(0,1fr); gap: 1rem; padding-bottom: 1rem; }
+  .reading-reflection .reflection-frontispiece { width: min(60%, 225px); }
+  .reflection-frontispiece .reflection-art { aspect-ratio: 1.2; }
+  .reflection-scene .reflection-art img { aspect-ratio: 2.1; }
+  .reading-reflection figcaption { font-size: 1rem; margin-top: .65rem; }
+  .school-book .reading-reflection .reflection-copy h2 { font-size: 2.25rem; margin-block: .65rem .8rem; }
+  .reflection-options { margin-top: 1rem; }
+  .reflection-context, .reflection-response { font-size: .94rem; }
+  .edition-faces img { aspect-ratio: .78; }
+  .edition-faces span { font-size: clamp(1rem,4.4vw,1.35rem); overflow-wrap: anywhere; }
+  .edition-faces svg { display: none; }
+}
