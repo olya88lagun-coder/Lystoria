@@ -67,4 +67,11 @@ describe("Onegin reading pilot", () => {
     const { notes } = normalizeAppState({ notes: [{...note, id:"1", origin:"onegin-opening"}, {...note, id:"2"}, {...note, id:"3", origin:"other"}] })
     expect(notes.map(n => n.origin)).toEqual(["onegin-opening", undefined, undefined])
   })
+  it("ships the investigation only after chapter VI, including after progress rolls back", () => {
+    for (const index of [0, 5, 6, 8, 5]) {
+      const payload = buildWorldPayload(id, chapter(index), { [id]: { access: "owned", source: "test" } })
+      const investigation = payload.education?.compositionStudio.prompts.find(p => p.reading?.investigation)?.reading?.investigation
+      expect(investigation?.evidence.length ?? 0).toBe(index >= 6 ? 4 : 0)
+    }
+  })
 })

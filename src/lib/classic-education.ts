@@ -100,6 +100,10 @@ export type CompositionPrompt = EducationGate & {
     choices: [string, string][]
     personal: string
     tool: "form" | "voices" | "scenes" | "parallels" | "context"
+    investigation?: {
+      title: string
+      evidence: { title: string; locator: string; observation: string; possibility: string; objection: string }[]
+    }
   }
   id: string
   title: string

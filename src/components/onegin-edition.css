@@ -48,6 +48,17 @@
   & .onegin-page > h2 { margin: .4rem 0 1.5rem; }
   & .onegin-page > blockquote, & .onegin-page details > blockquote { margin-block: 1rem; padding-left: 1rem; border-left: 2px solid #ab7b49; white-space: pre-line; overflow-wrap: anywhere; }
   & .reading-return { margin-bottom: 1rem; }
+  & .onegin-case { max-width: 52rem; }
+  & .onegin-case fieldset { min-width: 0; padding: 0; border: 0; margin: 1.75rem 0; }
+  & .onegin-case legend, & .onegin-case h3 { font: 500 1.45rem var(--font-display), Georgia, serif; }
+  & .onegin-case ol { list-style: none; padding: 0; display: grid; gap: .7rem; }
+  & .onegin-case li { border: 1px solid #cbb898; border-radius: 4px; background: #fffaf0; padding: .4rem 1rem .8rem; }
+  & .onegin-case li:has(input:checked) { border-color: #81522d; background: #f1e4ce; }
+  & .onegin-case li label { display: flex; align-items: center; gap: .7rem; min-height: 44px; cursor: pointer; }
+  & .onegin-case li p, & .onegin-case form p { margin: .4rem 0; }
+  & .onegin-case-version { border-top: 1px solid #cbb898; padding-top: 1rem; }
+  & .onegin-case-version form { margin-top: 1.4rem; }
+  & .onegin-case-version textarea { display: block; width: 100%; padding: .75rem; margin: .5rem 0 .8rem; border: 1px solid #a88d64; border-radius: 4px; background: #fffaf0; }
   & .reading-pages :is(button,textarea,summary,a,input,select) { scroll-margin-top: calc(var(--onegin-top) + 75px); }
   @media(max-width: 1023px) {
     --onegin-top: 70px;

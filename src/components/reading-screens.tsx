@@ -21,7 +21,7 @@ export function readingRoute(tab?: string, from?: string | null): { screen: Scre
     case "companion": case "discuss": return { screen: origin ?? "path", detail: "companion" }
     case "cast": case "atlas": case "confusion": case "practice": case "quiz":
     case "scenes": case "context": case "voices": case "history": case "gallery":
-    case "words": case "form": case "parallels":
+    case "words": case "form": case "parallels": case "investigation":
       return { screen: origin ?? "world", detail: tab }
     default: return { screen: "cover" }
   }

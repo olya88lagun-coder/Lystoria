@@ -9,6 +9,7 @@ import type { WorldClientPayload } from "@/lib/world-payload-types"
 import { getAuthorForWork } from "@/lib/authors"
 import { openReadingView as openView, ReadingScreens, readingRoute } from "./reading-screens"
 import { OneginOpening } from "./onegin-opening"
+import { OneginInvestigation } from "./onegin-investigation"
 import { SchoolBookHero, SchoolVisualGallery } from "./school-book-chrome"
 import { SchoolStudy } from "./school-study"
 import { SchoolComposition } from "./school-composition"
@@ -38,6 +39,7 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
   const tool = route.detail
   const study = tool && Object.hasOwn(tools, tool) ? tool as keyof typeof tools : undefined
   const available = !chapter || (!!edition && !!reading && chapter === prompts.length)
+  const investigation = available && chapter >= 6 ? prompts.find(p => p.reading?.investigation)?.reading : undefined
   const pending = <p role="status">{!ready ? "Открываем материалы…" : "Материалы пока недоступны. Проверьте подключение и повторите загрузку."}</p>
   const records = () => openView("diary")
   const previous = state.notes.filter(note => note.workId === work.id && note.origin === "onegin-opening" &&
@@ -64,6 +66,7 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
           onRecords={records} />
       </div>}
       <div className="onegin-actions">
+        {index === 6 && investigation?.investigation && <button onClick={() => openView("investigation")}>{investigation.investigation.title}</button>}
         {reading && <button onClick={() => openView(reading.tool)}>{tools[reading.tool]} <ArrowUpRight size={16}/></button>}
         {chapter > 0 && <button onClick={() => openView("companion")}>Обсудить с лисом</button>}
         <button onClick={() => openView("world")}>Исследовать мир книги</button>
@@ -75,6 +78,7 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
   </>
   const explore = <div className="onegin-page">
     <p className="school-eyebrow">Мир книги</p><h2>Исследовать роман</h2>
+    {investigation?.investigation && <div className="onegin-tools"><button onClick={() => openView("investigation")}>{investigation.investigation.title} <ArrowUpRight size={16}/></button></div>}
     <div className="onegin-tools">
       <a href="https://rvb.ru/pushkin/01text/04onegin/01onegin/0836.htm" rel="noreferrer" target="_blank">Текст Пушкина · РВБ ↗</a>
       {chapter && available ? <>
@@ -108,7 +112,11 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
   return <ReadingScreens route={route} title={work.title} notices={notices} item={item} pages={{
     cover: <SchoolBookHero work={work} author={getAuthorForWork(work.id)!} chapter={chapter} ready={storeReady} onBegin={() => openView("path")} onExplore={() => openView("world")} />,
     path, world: explore, diary,
-  }} detail={!chapter ? <button onClick={() => openView("path")}>Сначала отметьте прочитанную главу</button> :
+  }} detail={tool === "investigation" ? investigation?.investigation ?
+    <OneginInvestigation investigation={investigation.investigation} source={investigation.source} enabled={storeReady}
+      onSave={text => addNote(work.id, { kind: "chapter", index: 6, label: "Глава 6" }, text, "onegin-opening")}
+      onDiary={records} /> : <p>Этот материал откроется после главы VI.</p> :
+    !chapter ? <button onClick={() => openView("path")}>Сначала отметьте прочитанную главу</button> :
     !available || !edition ? pending : tool === "gallery" ? <SchoolVisualGallery workId={work.id} chapter={chapter} /> :
     tool === "cast" || tool === "atlas" ? world :
     study || tool === "history" ? <SchoolStudy key={String(tool)+chapter} workId={work.id} education={edition}
