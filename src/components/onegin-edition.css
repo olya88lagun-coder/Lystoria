@@ -3,7 +3,66 @@
   --onegin-paper: #fbf4e6;
   --onegin-edge: max(5vw, (100% - 1184px) / 2);
   --onegin-top: 82px;
-  & #reading-cover .school-hero h1 { color: #fff5df !important; }
+  & .onegin-cover {
+    isolation: isolate; position: relative; display: flex; align-items: center;
+    background: linear-gradient(110deg, #10262c, #18343c 52%, #12282e);
+    color: #f7f1e4; min-height: max(580px, calc(100svh - 150px));
+    padding: 4rem var(--onegin-edge);
+  }
+  & .onegin-cover::after {
+    content: ""; position: absolute; inset: clamp(12px, 1.65vw, 28px);
+    border: 1px solid #d4b57a77; outline: 1px solid #d4b57a40; outline-offset: 5px; pointer-events: none;
+  }
+  & .onegin-cover > img {
+    position: absolute; inset: 0 0 0 auto; height: 100%; width: 54%; z-index: -1;
+    object-fit: cover; object-position: 62% 88%;
+    mask-image: linear-gradient(90deg, transparent, #000 26%);
+  }
+  & .onegin-cover > div { width: 50%; text-align: center; }
+  & .onegin-kicker {
+    color: #f0d7a4; font-size: .84rem; letter-spacing: .28em; text-transform: uppercase; text-decoration: none;
+  }
+  & .onegin-cover h1 {
+    color: inherit; margin: clamp(1rem, 2vw, 2.1rem) 0 0;
+    font: 500 clamp(3.6rem, 7.4vw, 7.2rem)/.9 var(--font-display), Georgia, serif; letter-spacing: -.05em;
+  }
+  & .onegin-cover h1 em { display: block; font-weight: 400; font-style: italic; }
+  & .onegin-cover h1::after {
+    content: "✧"; display: block; margin: 1.6rem auto 1.05rem; width: 9rem; color: #e4c48a;
+    font: 1.4rem/1 Georgia, serif;
+    background: linear-gradient(90deg, transparent, #c4a36a 33%, transparent 33% 67%, #c4a36a 67%, transparent) center/100% 1px no-repeat;
+  }
+  & .onegin-cover p {
+    max-width: 22em; margin: 0 auto 1.8rem;
+    font: 400 clamp(1.15rem, 1.7vw, 1.55rem)/1.35 var(--font-display), Georgia, serif; text-wrap: balance;
+  }
+  & .onegin-cover-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: 1.1rem;
+    min-height: 48px; padding: .85rem 1.7rem; border: 0; border-radius: 3px;
+    background: #efd7a4; color: #173038; font-size: .95rem; font-weight: 650;
+  }
+  & .onegin-cover-action:hover { background: #fff1cc; }
+  & .onegin-cover-action:disabled { opacity: .65; }
+  & .onegin-cover span {
+    display: flex; justify-content: center; align-items: center; gap: .5rem;
+    font-size: .8rem; color: #e4d3b8; margin-top: 1.15rem;
+  }
+  @media (max-width: 767px) {
+    & .onegin-cover {
+      min-height: max(560px, calc(100svh - 192px)); flex-direction: column; justify-content: flex-start; align-items: stretch;
+      padding: 0 0 5.2rem; background: #12282e;
+    }
+    & .onegin-cover > img {
+      position: relative; inset: auto; width: 100%; height: min(38vh, 286px); z-index: 0;
+      object-fit: cover; object-position: center 82%; mask-image: none;
+    }
+    & .onegin-cover > div { width: 100%; padding: .85rem 1.4rem 0; }
+    & .onegin-kicker { font-size: .7rem; color: #ffe4b4; }
+    & .onegin-cover h1 { font-size: min(15.4vw, 4.4rem); margin-top: .55rem; }
+    & .onegin-cover h1::after { margin: .55rem auto .45rem; font-size: 1.05rem; }
+    & .onegin-cover p { font-size: 1.12rem; margin-bottom: 1rem; }
+    & .onegin-cover span { margin-top: .75rem; }
+  }
   & #reading-diary .echo-panel { background: #202e44; border-radius: 8px; }
   & #reading-diary .echo-panel-sheen { display: none; }
   & .onegin-actions .onegin-mobile-finish { display: none; }
@@ -132,5 +191,9 @@
     & .onegin-actions .onegin-mobile-finish { display: flex; }
     & .onegin-actions button { width: 100%; }
     & .reading-nav a { font-size: clamp(.7rem,3.35vw,.87rem); }
+  }
+  @media (max-width: 1200px) and (min-width: 768px) {
+    & .onegin-cover { min-height: calc(100svh - 214px); padding-bottom: 1.4rem; }
+    & .onegin-cover > img { object-position: 64% 100%; }
   }
 }
