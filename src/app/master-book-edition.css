@@ -60,17 +60,22 @@
 
   & .moon-cover {
     isolation: isolate; position: relative; display: flex; align-items: center;
-    background: linear-gradient(110deg,#0c1220,#1a2744 52%,#12182c);
+    width: 100vw; margin-inline: calc(50% - 50vw);
+    background: #10182a;
     color: #f6efe0; min-height: max(580px, calc(100svh - var(--school-sticky-offset)));
     padding: 4rem var(--gutter);
+  }
+  & .moon-cover::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(90deg, rgba(9,16,25,.96), rgba(9,16,25,.76) 36%, rgba(9,16,25,.18) 72%, rgba(9,16,25,.12));
   }
   & .moon-cover::after {
     content: ""; position: absolute; inset: clamp(12px, 1.65vw, 28px);
     border: 1px solid #c4a46a77; outline: 1px solid #c4a46a40; outline-offset: 5px; pointer-events: none;
   }
   & .moon-cover > img {
-    position: absolute; inset: 0 0 0 auto; height: 100%; width: 55%; z-index: -1;
-    object-fit: cover; object-position: 28% 46%; mask-image: linear-gradient(90deg,transparent,#000 22%);
+    position: absolute; inset: 0; height: 100%; width: 100%; z-index: -2;
+    object-fit: cover; object-position: 65% center;
   }
   & .moon-cover > div { width: 52%; text-align: center; }
   & .moon-cover .moon-kicker { color: #e4c48a; font-size: .84rem; letter-spacing: .32em; }
@@ -154,15 +159,16 @@
   & .school-map-scroll { overflow-x: hidden; }
   @media (max-width:1200px) { --site-bar: 74px; }
   @media (min-width:768px) and (max-width:899px) {
-    & .moon-cover > img { width: 62%; object-position: 78% 40%; }
+    & .moon-cover > img { object-position: 70% center; }
   }
   @media (max-width:800px) { --site-bar: 70px; }
   @media (max-width:767px) {
     & .reading-nav { justify-content: space-between; gap: .3rem; }
     & .reading-nav > span { display: none; }
     & .reading-nav a { padding-block: .95rem; font-size: .92rem; }
-    & .moon-cover { min-height: max(560px,calc(100svh - 192px)); justify-content: center; align-items: end; padding: 220px 1.15rem 5.5rem; background: #10182a; }
-    & .moon-cover > img { width: 100%; height: 58%; object-position: 38% 42%; mask-image: linear-gradient(#000 52%,transparent); }
+    & .moon-cover { min-height: calc(100svh - 192px); justify-content: center; align-items: end; padding: clamp(5.5rem,20svh,14rem) 1.15rem 1.7rem; }
+    & .moon-cover::before { background: linear-gradient(180deg, rgba(9,16,25,.08), rgba(9,16,25,.28) 29%, rgba(9,16,25,.88) 66%, #10182a 100%); }
+    & .moon-cover > img { object-position: 71% center; }
     & .moon-cover > div { width: 100%; }
     & .moon-cover .moon-kicker { font-size: .7rem; color: #f0d7a4; }
     & .moon-cover h1 { font-size: clamp(2.05rem, 9.2vw, 2.7rem); margin-top: .75rem; }

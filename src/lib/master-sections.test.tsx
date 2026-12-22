@@ -27,7 +27,7 @@ it("opens on the cover and gives the reading path its own screen, not a disclosu
     expect(visible.map(([, screen]) => screen)).toEqual([active])
   }
   expect(html).toContain("Вы бы захотели узнать своё будущее?")
-  expect(html).toContain("/brand/covers/master-and-margarita.webp")
+  expect(html).toContain("/places/master-and-margarita/header-1536.webp")
   expect(html).toContain(`/catalog/books/authors/${getAuthorForWork(work.id)!.id}`)
   expect(html).toContain("Мастер")
   expect(html).not.toMatch(/chapters\/part-0[12]\.webp|chapters\/epilogue\.webp/)

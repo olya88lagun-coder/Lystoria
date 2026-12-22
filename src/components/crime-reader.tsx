@@ -46,23 +46,28 @@ export function CrimeWorld({ data }: { data: WorldClientPayload }) {
     ["history", "История создания", pick(portrait)],
     ["gallery", "Картинная галерея", focus ? pick(station, scene?.imageSrc) : undefined],
   ] as const
+  const research = new Set(["parallels", "voices", "context", "history"])
   return <>
     <p className="crime-kicker">{focus ? chapterLabel(focus.chapter) : "До первой главы"}</p>
     <h2>Мир книги</h2>
+    <div className="book-materials" role="group" aria-label="Разборы и исследования">
+      {images.map(([id, title, src]) => src && research.has(id) &&
+        <button className="crime-link" key={id} onClick={() => open(id)}>{title}</button>)}
+      {focus && <>
+        <button className="crime-link" onClick={() => open("confusion")}>Разбор главы</button>
+        <button className="crime-link" onClick={() => open("form")}>Ход романа</button>
+        {!!education?.glossary.length && <button className="crime-link" onClick={() => open("words")}>Словарь</button>}
+        {!!education?.activities.length && <button className="crime-link" onClick={() => open("practice")}>Попробовать самому</button>}
+        {data.world?.understandingCheck && <button className="crime-link" onClick={() => open("quiz")}>Вспомнить роман</button>}
+        <button className="crime-link" onClick={() => open("companion")}>Обсудить с лисом <ArrowUpRight size={16} /></button>
+      </>}
+    </div>
     <div className="crime-shelves">
       {!focus && <button onClick={() => open("path")}><img src={mediaUrl(station)} alt="" /><span>Выбрать главу <ArrowRight /></span></button>}
-      {images.map(([id, title, src]) => src && <button key={id} onClick={() => open(id)}>
+      {images.map(([id, title, src]) => src && !research.has(id) && <button key={id} onClick={() => open(id)}>
         <img src={mediaUrl(src)} alt="" loading="lazy" /><span>{title} <ArrowUpRight size={20} /></span>
       </button>)}
     </div>
-    {focus && <div className="crime-inline">
-      <button className="crime-link" onClick={() => open("confusion")}>Разбор главы</button>
-      <button className="crime-link" onClick={() => open("form")}>Ход романа</button>
-      {!!education?.glossary.length && <button className="crime-link" onClick={() => open("words")}>Словарь</button>}
-      {!!education?.activities.length && <button className="crime-link" onClick={() => open("practice")}>Попробовать самому</button>}
-      {data.world?.understandingCheck && <button className="crime-link" onClick={() => open("quiz")}>Вспомнить роман</button>}
-      <button className="crime-link" onClick={() => open("companion")}>Обсудить с лисом <ArrowUpRight size={16} /></button>
-    </div>}
   </>
 }
 
