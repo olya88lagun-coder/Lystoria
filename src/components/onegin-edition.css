@@ -46,13 +46,32 @@
   & .onegin-tools > * { min-height: 82px; background: #fffaf0; }
   & .onegin-tools > *:hover, & .onegin-actions button:hover, & .onegin-chapters button:hover { color: #713a22; background: #efe2ce; }
   & .onegin-page > h2 { margin: .4rem 0 1.5rem; }
-  & .onegin-scene { display: grid; grid-template-columns: minmax(0,.88fr) minmax(0,1fr); gap: clamp(1.2rem,4vw,3.5rem); align-items: start; }
-  & .onegin-scene figure { margin: 0; min-width: 0; }
   & .onegin-scene .zoomable-image-trigger { display: block; width: 100%; }
-  & .onegin-scene img { width: 100%; height: clamp(280px,32vw,460px); object-fit: cover; border-radius: 3px; }
-  & .onegin-scene figcaption { text-align: center; font: italic 1.1rem var(--font-display),Georgia,serif; margin-top: .7rem; }
   & .onegin-scene blockquote, & .onegin-fold blockquote { margin: .6rem 0; padding-left: 1rem; border-left: 2px solid #ab7b49; }
   & .onegin-scene h3 { font: 500 1.45rem/1.3 var(--font-display),Georgia,serif; }
+  & .onegin-scene {
+    display: grid;
+    grid-template-columns: minmax(0,39fr) minmax(0,61fr);
+    gap: 0;
+    align-items: stretch;
+    color: #17362b;
+    background: #f8f0df;
+    border: 1px solid #d8c6a7;
+    border-radius: 9px;
+  }
+  & .onegin-scene > figure { position: relative; isolation: isolate; margin: 0; min-width: 0; min-height: clamp(320px,42vw,590px); overflow: hidden; border-radius: 8px 0 0 8px; background: #163129; }
+  & .onegin-scene > figure > .zoomable-image-trigger { position: absolute; inset: 0; height: 100%; }
+  & .onegin-scene > figure img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+  & .onegin-first-impression > figure > img { position: absolute; inset: 0; object-position: center 30%; }
+  & .onegin-scene > figure > figcaption {
+    position: absolute; inset: auto 0 0; margin: 0; padding: 4rem clamp(1rem,3vw,2rem) 1.5rem;
+    color: #fff4db; text-align: left; font: 500 clamp(1.4rem,3vw,2.25rem)/1.1 var(--font-display),Georgia,serif;
+    background: linear-gradient(transparent,rgba(13,30,23,.96)); pointer-events: none;
+  }
+  & .onegin-first-impression figcaption small { display: block; font: 500 .8rem var(--font-sans),sans-serif; margin-bottom: .5rem; }
+  & .onegin-scene > div { min-width: 0; padding: clamp(1.2rem,3.6vw,3rem); }
+  & .onegin-first-impression { margin-bottom: 1.5rem; }
+  & .onegin-choices button { width: 100%; justify-content: flex-start; }
   & .onegin-scene-nav, & .onegin-choices, & .onegin-voices, & .onegin-inline, & .onegin-heroes-cast { display: flex; flex-wrap: wrap; gap: .55rem; }
   & .onegin-scene-nav { margin-bottom: 1rem; }
   & .onegin-scene-nav button, & .onegin-choices button, & .onegin-voices button, & .onegin-action, & .onegin-link, & .onegin-shelves button {
@@ -97,7 +116,8 @@
     & #reading-path .master-progress { padding: .65rem .75rem; }
     & .onegin-path { padding-top: .9rem; }
     & .onegin-spread, & .onegin-scene, & .onegin-heroes-story { grid-template-columns: minmax(0,1fr); gap: .45rem; }
-    & .onegin-scene img { height: clamp(220px,62vw,320px); }
+    & .onegin-scene > figure { min-height: clamp(210px,58vw,320px); border-radius: 8px 8px 0 0; }
+    & .onegin-first-impression > figure > img { object-position: center 31%; }
     & .onegin-shelves { grid-template-columns: 1fr 1fr; }
     & .onegin-scene-nav button { width: 44px; }
     & .onegin-heroes-story { grid-template-columns: 72px 1fr; }
