@@ -523,13 +523,13 @@ button.school-chapter-cover { cursor: pointer; }
 .school-map-scroll { overflow-x: auto; scrollbar-width: thin; border: 1px solid #bca67b; overscroll-behavior-x: contain; }
 .school-map-board { position: relative; min-width: 600px; aspect-ratio: 10/7; background: #eee4d0; }
 .school-atlas-map[data-work-id="anna-karenina"] .school-map-board { min-width: 0; aspect-ratio: 4 / 3; }
-.school-atlas-map[data-work-id="anna-karenina"] .school-map-pin { z-index: 1; }
-.school-atlas-map[data-work-id="anna-karenina"] .school-map-pin > span { background: #fff6e5; border-color: #87613c; }
-.school-atlas-map[data-work-id="anna-karenina"] .school-map-pin[aria-pressed="true"] > span { background: #274137; border-color: #274137; }
+.school-atlas-map[data-work-id="anna-karenina"] .school-map-pin { z-index: 2; }
 @media (max-width: 520px) {
-  .school-atlas-map[data-work-id="anna-karenina"] .school-map-board { aspect-ratio: 1; }
+  .school-atlas-map[data-work-id="anna-karenina"] .school-map-board { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 359px) {
   .school-atlas-map[data-work-id="anna-karenina"] .school-map-pin { width: 36px; height: 36px; }
-  .school-atlas-map[data-work-id="anna-karenina"] .school-map-pin > span { width: 26px; height: 26px; }
+  .school-atlas-map[data-work-id="anna-karenina"] .school-map-pin > span { width: 28px; height: 28px; }
 }
 .school-map-board > svg { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
 .school-map-pin { position: absolute; width: 44px; height: 44px; transform: translate(-50%,-50%); display: grid; place-items: center; color: #213143; }
