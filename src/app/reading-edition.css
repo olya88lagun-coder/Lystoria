@@ -1,4 +1,30 @@
 /* A book supplies its palette and art. Navigation and the diary stay shared. */
+.school-book .book-materials {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  margin-block: .85rem 1.2rem;
+}
+
+.school-book .book-materials > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  min-height: 48px;
+  padding: .55rem .7rem;
+  border: 1px solid #bca987;
+  border-radius: 4px;
+  text-align: left;
+}
+
+.school-book .book-materials > button:hover { background: #efe2ce; }
+.school-book .book-materials svg { flex: none; }
+
+@media (max-width: 767px) {
+  .school-book .book-materials { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 .school-book[data-edition="master-and-margarita"] {
   --school-deep: #0c231d;
   --school-ink: #152f27;
