@@ -106,6 +106,21 @@ describe("school edition acceptance infrastructure", () => {
 })
 
 describe("school atlas safety", () => {
+  it("shows the painted Anna atlas and keeps later places behind the bookmark", () => {
+    const world = getWorld("anna-karenina")!
+    const early = buildAtlasPins(world, ch(1)).filter(pin => pin.unlocked)
+    const html = renderToStaticMarkup(<SchoolAtlasMap workId={world.workId} places={early} labels={world.layerLabels ?? {}} onSelect={() => {}} />)
+    expect(html).toContain("/places/anna-karenina/map-atlas.webp")
+    expect(html).toContain("data-literary-map=\"illustrated\"")
+    expect(html).toContain("Художественная карта")
+    expect(html).not.toContain("Литературная схема")
+    expect(html).toContain("Дом Облонских")
+    expect(html).not.toContain("Обираловка")
+    expect(existsSync("content/media/places/anna-karenina/map-atlas.webp")).toBe(true)
+    const pins = buildAtlasPins(world, ch(239)).filter(pin => pin.unlocked)
+    expect(pins).toHaveLength(16)
+  })
+
   it("keeps the Pride map visible before reading while place illustrations unlock with chapters", () => {
     const world = getWorld("pride-and-prejudice")!
     const preview = renderToStaticMarkup(<SchoolAtlasMap workId={world.workId} places={[]} labels={world.layerLabels ?? {}} onSelect={() => {}} />)
