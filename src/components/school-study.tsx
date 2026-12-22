@@ -29,8 +29,9 @@ export function SchoolStudy({ workId, education, timeline, onSave, characters = 
   const crime = workId === "crime-and-punishment"
   const anna = workId === "anna-karenina"
   const guided = onegin || master || crime
-  const [tab, setTab] = useState<StudyTab>(initialTool ?? (guided ? "scenes" : "words"))
-  const [readingTool, setReadingTool] = useState<ReadingTool>("words")
+  const directTool = initialTool && initialTool !== "voices" && initialTool !== "scenes" ? initialTool : undefined
+  const [tab, setTab] = useState<StudyTab>(onegin && directTool ? "text" : initialTool ?? (guided ? "scenes" : "words"))
+  const [readingTool, setReadingTool] = useState<ReadingTool>(directTool ?? "words")
   const [query, setQuery] = useState("")
   const [wordLimit, setWordLimit] = useState(12)
   const [layer, setLayer] = useState("moscow")

@@ -14,10 +14,12 @@ export function WorkDiary({
   work,
   bookmark,
   title = "Дневник",
+  showNotes = true,
 }: {
   work: Work
   bookmark: Bookmark
   title?: string
+  showNotes?: boolean
 }) {
   const { addNote } = useStore()
   const { payload } = useWorkWorld()
@@ -95,7 +97,7 @@ export function WorkDiary({
       </div>
 
       {notice && <p role="status" className="note-hint">{notice}</p>}
-      <NotesList workId={work.id} />
+      <NotesList workId={work.id} active={showNotes} />
     </EchoPanel>
   )
 }

@@ -69,6 +69,7 @@ export type StanzaLesson = EducationGate & {
   sampleStanzas: { label: string; text: string; note: string }[]
   /** Optional verse for scroll/line reveal (public-domain text). */
   reveal?: { label: string; lines: string[]; note: string }
+  opening?: { lines: string[]; observation: string; source: string; prompt: string }
 }
 
 /** Interactive letter artifact (public-domain excerpt). */
@@ -89,6 +90,21 @@ export type ClassicActivity = EducationGate & {
 }
 
 export type CompositionPrompt = EducationGate & {
+  reading?: {
+    chapter: number
+    placeId: string
+    locator: string
+    source: string
+    excerpt: string
+    detail: string
+    choices: [string, string][]
+    personal: string
+    tool: "form" | "voices" | "scenes" | "parallels" | "context"
+    investigation?: {
+      title: string
+      evidence: { title: string; locator: string; observation: string; possibility: string; objection: string }[]
+    }
+  }
   id: string
   title: string
   schoolQuestion: string

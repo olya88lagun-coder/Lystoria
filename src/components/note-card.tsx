@@ -8,7 +8,8 @@ import { getWork } from "@/lib/works"
 import { noteHref } from "@/lib/notes"
 import type { Note } from "@/lib/types"
 
-export function NoteCard({ note, showWork = false, onChange, children, initiallyConcealed = false }: {
+export function NoteCard({ note, active = true, showWork = false, onChange, children, initiallyConcealed = false }: {
+  active?: boolean
   note: Note
   showWork?: boolean
   onChange?: (message: string) => void
@@ -25,7 +26,8 @@ export function NoteCard({ note, showWork = false, onChange, children, initially
     if (window.location.hash === `#note-${encodeURIComponent(note.id)}`) {
       article.current?.scrollIntoView({ block: "center" }); article.current?.focus({ preventScroll: true })
     }
-  }, [note.id])
+  }, [note.id, active])
+  if (!active) return null
   function beginEdit() { setDraft(note.text); setEditing(true); requestAnimationFrame(() => editor.current?.focus()) }
   if (concealed) return <article id={`note-${note.id}`} ref={article} tabIndex={-1} className="note-card">
     <p className="note-meta">Запись к более поздней главе</p>
