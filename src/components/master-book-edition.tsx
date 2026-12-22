@@ -26,12 +26,18 @@ type EditionProps = {
 function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: boolean }) {
   const author = getAuthorForWork(work.id)!
   return <header className="moon-cover">
-    <img src={mediaUrl(work.coverSrc)} fetchPriority="high" alt="Чёрный кот над Москвой в полнолуние" />
+    <img
+      src={mediaUrl("/places/master-and-margarita/header-1536.webp")}
+      srcSet={`${mediaUrl("/places/master-and-margarita/header-768.webp")} 768w, ${mediaUrl("/places/master-and-margarita/header-1536.webp")} 1536w`}
+      sizes="100vw"
+      fetchPriority="high"
+      alt="Патриаршие пруды в сумерках"
+    />
     <div>
       <Link className="moon-kicker" href={`/catalog/books/authors/${author.id}`}>Михаил Булгаков</Link>
       <h1>Мастер <em>и Маргарита</em></h1>
       <p>Вы бы захотели узнать своё будущее?</p>
-      <button className="moon-action" onClick={() => open("path")}>
+      <button className="moon-action" disabled={!ready} onClick={() => open("path")}>
         {chapter === moonChapterCount ? "Вернуться к роману" : chapter ? "Продолжить путь" : "Начать путь"} <ArrowRight size={18} />
       </button>
       <span>{!ready ? "Открываем закладку…" : chapter ?
