@@ -1,0 +1,271 @@
+/* Shared with the open portrait, scene and atlas views. */
+.moon-edition button.moon-save {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--moon-gold);
+  border-radius: 50%;
+  color: var(--moon-wine);
+  background: var(--moon-paper);
+}
+.moon-edition .moon-save svg { position: static; filter: none; }
+.moon-edition .moon-save:hover { box-shadow: 0 0 0 3px var(--moon-rule); }
+.moon-edition .moon-save[aria-pressed="true"] {
+  background: var(--moon-wine);
+  color: var(--moon-paper);
+  border-color: var(--moon-wine);
+}
+.moon-edition .moon-save-error { color: var(--moon-wine); overflow-wrap: anywhere; }
+
+.moon-edition .moon-journal {
+  --page-gap: clamp(1.25rem, 3vw, 2.4rem);
+  min-width: 0;
+  color: var(--moon-ink);
+  overflow-wrap: anywhere;
+
+  & .moon-journal-front {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--page-gap);
+    align-items: center;
+    padding-block: .5rem var(--page-gap);
+  }
+  & h2 {
+    margin-block: .55rem 1.2rem;
+    color: var(--moon-ink);
+    font: 500 clamp(2.65rem, 5.6vw, 4.9rem)/1 var(--font-display), Georgia, serif;
+  }
+  & :is(small, figcaption, .moon-journal-hint, [role="status"]) {
+    color: var(--moon-muted);
+    font: 400 .85rem/1.55 var(--font-sans), sans-serif;
+  }
+  & .moon-journal-front > div > small { display: block; margin-top: .65rem; }
+  & .moon-journal-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.3rem; }
+  & .moon-journal-actions > button { max-width: 100%; min-height: 44px; white-space: normal; }
+  & .moon-journal-excerpt {
+    position: relative;
+    margin: 0;
+    padding: 1.2rem var(--page-gap);
+    border-inline-start: 1px solid var(--moon-gold);
+    background: linear-gradient(90deg, #1d3a2c0f, transparent);
+  }
+  & .moon-journal-excerpt::before {
+    content: "";
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    left: -4px;
+    top: calc(50% - 3px);
+    transform: rotate(45deg);
+    background: var(--moon-gold);
+  }
+  & :is(blockquote, p.moon-journal-excerpt) {
+    white-space: pre-wrap;
+    font: italic 500 clamp(1.45rem, 2.65vw, 2.25rem)/1.23 var(--font-display), Georgia, serif;
+    color: var(--moon-wine);
+  }
+  & figcaption { margin-top: .7rem; }
+  & :is(.moon-journal-excerpt blockquote, .moon-impressions-pair p) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    overflow: hidden;
+  }
+  & .moon-impressions {
+    border-top: 1px solid var(--moon-rule);
+    padding-block: var(--page-gap) 1rem;
+  }
+  & .moon-impressions h3 {
+    color: var(--moon-ink);
+    font: 500 clamp(1.8rem, 3vw, 2.5rem)/1.1 var(--font-display), Georgia, serif;
+    margin-bottom: 1rem;
+  }
+  & .moon-impressions-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 1rem var(--page-gap);
+  }
+  & .moon-impressions-pair small { color: var(--moon-wine); font-weight: 600; }
+  & .moon-impressions p:not(.moon-journal-hint), & .note-text {
+    max-width: 70ch;
+    margin-top: .4rem;
+    white-space: pre-wrap;
+    font: 400 1.08rem/1.6 var(--font-reading), Georgia, serif;
+  }
+  & .moon-journal-hint { margin-block: .9rem .15rem; }
+  & .moon-journal-editor {
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    background: #fffdf6;
+    border: 1px solid var(--moon-rule);
+    border-top-color: var(--moon-wine);
+  }
+  & .moon-journal-editor label { font: 600 1.45rem/1.2 var(--font-display), Georgia, serif; }
+  & .moon-journal-editor textarea {
+    display: block;
+    width: 100%;
+    resize: vertical;
+    margin-block: .85rem;
+    padding: .8rem;
+    font: 400 1.1rem/1.6 var(--font-reading), Georgia, serif;
+    scroll-margin-top: 10rem;
+  }
+  & > [role="status"] { color: var(--moon-wine); padding-block: .5rem 1rem; }
+
+  & .moon-journal-fold { border-top: 1px solid var(--moon-rule); }
+  & .moon-journal-fold[open] { padding-bottom: 1.2rem; }
+  & .moon-journal-fold > summary {
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    cursor: pointer;
+    list-style: none;
+    min-height: 58px;
+    padding-block: .9rem;
+    font: 600 clamp(1.3rem, 2vw, 1.55rem)/1.15 var(--font-display), Georgia, serif;
+  }
+  & .moon-journal-fold > summary::-webkit-details-marker { display: none; }
+  & .moon-journal-fold > summary :is(svg, small) { color: var(--moon-wine); }
+  & .moon-journal-fold > summary svg { flex: none; margin-left: auto; }
+  & .moon-journal-fold[open] > summary svg { transform: rotate(180deg); }
+  & .moon-journal-fold > summary:hover { color: var(--moon-wine); }
+  & .moon-journal-fold > .moon-journal-hint { margin-top: 0; }
+  & .notes-toolbar { gap: .7rem; margin-block: .5rem 1rem; }
+  & .notes-search, & .note-editor, & .school-composition label { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  & .note-card { padding: 1.1rem 0; border: 0; border-top: 1px solid var(--moon-rule); border-radius: 0; }
+  & .note-card figure { margin-top: .85rem; }
+  & .note-meta, & .note-date { display: inline-block; margin: 0 1rem .25rem 0; font-size: .83rem; color: var(--moon-wine); }
+  & .notes-views, & .note-actions { gap: .4rem; }
+  & :is(.notes-views, .note-actions) button {
+    padding: .5rem .75rem;
+    border: 1px solid var(--moon-rule);
+    border-radius: 3px;
+    color: var(--moon-wine);
+    font-size: .85rem;
+  }
+  & :is(textarea, input:not([type="file"]), select) {
+    max-width: 100%;
+    background: #fffdf8;
+    color: var(--moon-ink);
+    border: 1px solid var(--moon-rule);
+    border-radius: 3px;
+    caret-color: var(--moon-wine);
+    font-size: 1rem;
+  }
+  & :is(.notes-views, .master-status-controls) button[aria-pressed="true"], & .master-primary {
+    color: var(--moon-paper);
+    background: var(--moon-wine);
+    border-color: var(--moon-wine);
+  }
+  & .moon-heroes {
+    border-top: 1px solid var(--moon-rule);
+    padding-block: var(--page-gap) 1rem;
+  }
+  & .moon-heroes h3 {
+    color: var(--moon-ink);
+    font: 500 clamp(1.8rem, 3vw, 2.5rem)/1.1 var(--font-display), Georgia, serif;
+    margin-bottom: 1rem;
+  }
+  & .moon-heroes-cast {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-bottom: 1.1rem;
+  }
+  & .moon-heroes-cast button {
+    display: grid;
+    justify-items: center;
+    gap: .35rem;
+    min-width: 4.6rem;
+    max-width: 7.2rem;
+    min-height: 44px;
+    padding: .35rem;
+    border: 1px solid var(--moon-rule);
+    border-radius: 3px;
+    color: var(--moon-ink);
+    background: transparent;
+  }
+  & .moon-heroes-cast button[aria-pressed="true"] {
+    border-color: var(--moon-wine);
+    color: var(--moon-wine);
+  }
+  & .moon-heroes-cast img, & .moon-heroes-story > img {
+    width: 3.4rem;
+    height: 4.1rem;
+    object-fit: cover;
+    object-position: center 22%;
+  }
+  & .moon-heroes-cast span {
+    font: 600 .78rem/1.2 var(--font-sans), sans-serif;
+    text-align: center;
+  }
+  & .moon-heroes-story {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+  & .moon-heroes-story > img { width: 5.4rem; height: 6.5rem; }
+  & .moon-heroes-name {
+    margin: 0 0 .6rem;
+    font: 600 1.35rem/1.15 var(--font-display), Georgia, serif;
+  }
+  & .moon-heroes-story article { margin-bottom: .9rem; }
+  & .moon-heroes-story article p {
+    max-width: 70ch;
+    margin-top: .3rem;
+    white-space: pre-wrap;
+    font: 400 1.08rem/1.6 var(--font-reading), Georgia, serif;
+  }
+  & .moon-heroes-story .moon-link { min-height: 44px; }
+
+  & .moon-album {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+    gap: 1.5rem 1rem;
+    list-style: none;
+    padding: 0;
+    margin-block: .6rem;
+  }
+  & .moon-album li { position: relative; min-width: 0; }
+  & .moon-album .moon-save { position: absolute; right: .55rem; top: .55rem; }
+  & .moon-album-open { display: block; width: 100%; text-align: left; }
+  & .moon-album-open img { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
+  & [data-kind="character"] .moon-album-open img { aspect-ratio: 5/6; object-position: center 22%; }
+  & .moon-album-open span {
+    display: block;
+    margin-block: .7rem .15rem;
+    font: 600 1.4rem/1.12 var(--font-display), Georgia, serif;
+  }
+  & .moon-album-open svg { display: inline; vertical-align: middle; color: var(--moon-wine); }
+  & .moon-album-open:hover { color: var(--moon-wine); }
+
+  & .personal-quotes, & .master-rating { border-top: 1px solid var(--moon-rule); margin: 0; padding-block: .55rem; }
+  & .personal-quotes > button { padding-inline: 0; border: 0; color: var(--moon-wine); text-align: left; }
+  & .personal-search > div { flex-wrap: wrap; }
+  & .personal-search input { flex-basis: 10rem; }
+  & :is(.personal-file-label, .master-secondary, .master-primary, .master-status-controls > *, .school-composition) {
+    min-width: 0;
+    max-width: 100%;
+    white-space: normal;
+  }
+  & .school-composition { padding: 0; background: transparent; border: none; }
+  & .school-composition :is(select, textarea) { font-size: 1rem !important; }
+  & .master-status-controls { gap: 1rem; }
+  & .master-status-controls fieldset button { margin: 0 .15rem .3rem 0; }
+}
+
+@media (max-width: 480px) {
+  .moon-edition .moon-journal {
+    & .moon-journal-actions { gap: .25rem .8rem; }
+    & .moon-journal-editor { padding: .9rem; }
+    & .moon-journal-excerpt { padding: .85rem 1rem; }
+    & .moon-heroes-story { grid-template-columns: minmax(0, 1fr); }
+    & .moon-heroes-cast button { max-width: 5.8rem; }
+    & .notes-views button { padding-inline: .55rem; }
+    & .master-status-controls fieldset button { margin-right: 0; }
+  }
+}
