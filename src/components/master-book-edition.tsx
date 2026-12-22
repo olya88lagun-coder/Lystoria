@@ -98,9 +98,12 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
     {saved && <span className="sr-only" role="status">{saved}</span>}
     {!chapter && <a className="moon-link" target="_blank" rel="noreferrer" href="https://m-bulgakov.ru/sochineniya/master-i-margarita-okonchatelnaya-redakciya">Открыть текст романа <ArrowUpRight size={16} /></a>}
     {!!chapter && (!ready ? <p role="status">Открываем главу…</p> : !data ? <WorldAccessGate title="Мой путь" /> : <>
+      <div className="book-materials" role="group" aria-label="Материалы к главе">
+        <button className="moon-link" onClick={() => open("confusion")}>Разбор главы <ArrowUpRight size={16} /></button>
+        <button className="moon-link" onClick={() => open("world")}>Все материалы <ArrowUpRight size={16} /></button>
+      </div>
       <MoonChapter chapter={chapter} data={data} />
       <div className="moon-end">
-        <button className="moon-link" onClick={() => open("world")}>Мир книги <ArrowUpRight size={16} /></button>
         {chapter < moonChapterCount ?
           <button className="moon-action" disabled={saving} onClick={() => void onSave(chapter + 1)}>Я прочитал: {moonChapters[chapter].label} <ArrowRight size={17} /></button>
           : <button className="moon-action" onClick={() => open("diary")}>Подвести итог <Feather size={17} /></button>}
