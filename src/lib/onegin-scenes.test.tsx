@@ -9,7 +9,7 @@ import { getWork } from "./works"
 
 const id = "eugene-onegin"
 const work = getWork(id)!
-const edition = (index: number, screen: "path" | "world" | "diary", item?: string) => renderToStaticMarkup(
+const edition = (index: number, screen: "cover" | "path" | "world" | "diary", item?: string) => renderToStaticMarkup(
   <StoreProvider><WorkWorldProvider work={work} bookmark={chapter(index)} depthOpen>
     <OneginEdition work={work} bookmark={chapter(index)} item={item}
       route={{ screen }} data={payload(index)} progress={null} notices={null} rating={null}
@@ -80,5 +80,29 @@ describe("Onegin stanza scenes", () => {
     expect(world).toContain("onegin-shelves")
     const diary = edition(3, "diary")
     expect(diary).toContain("Я и герои")
+  })
+
+  it("opens a collector cover on the winter picture with one question and one action", () => {
+    const cover = edition(0, "cover")
+    expect(cover).toContain('class="onegin-cover"')
+    expect(cover).toContain("/api/media/brand/covers/eugene-onegin.webp")
+    expect(cover).toContain("Александр Пушкин")
+    expect(cover).toContain("Евгений")
+    expect(cover).toContain("Онегин")
+    expect(cover).toContain("Что говорит о человеке больше — первая мысль или то, как он поступил?")
+    expect(cover).toContain("Начать знакомство")
+    expect(cover).toContain("1833")
+    expect(cover).toContain("8 глав")
+    expect(cover).not.toContain("school-hero")
+    expect(cover).not.toContain("Классика. Своими глазами")
+    expect(cover).not.toContain("Библиотека")
+    expect(cover).not.toContain("Материалы открываются по мере чтения")
+    expect(cover).not.toContain("header-1536")
+    const started = edition(3, "cover")
+    expect(started).toContain("Продолжить")
+    expect(started).toContain("Глава 3")
+    expect(started).not.toContain("Начать знакомство")
+    expect(existsSync("content/media/brand/covers/eugene-onegin.webp")).toBe(true)
+    expect(work.coverSrc).toBe("/brand/covers/eugene-onegin.webp")
   })
 })

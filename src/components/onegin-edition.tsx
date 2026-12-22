@@ -1,7 +1,8 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { ArrowUpRight } from "lucide-react"
+import Link from "next/link"
+import { ArrowRight, ArrowUpRight, Bookmark as Ribbon } from "lucide-react"
 import { useStore } from "@/lib/store"
 import { mediaUrl } from "@/lib/media-url"
 import type { Work, Bookmark } from "@/lib/types"
@@ -12,7 +13,7 @@ import { OneginOpening } from "./onegin-opening"
 import { OneginInvestigation } from "./onegin-investigation"
 import { OneginSceneCard } from "./onegin-scene"
 import { OneginHeroes } from "./onegin-heroes"
-import { SchoolBookHero, SchoolVisualGallery } from "./school-book-chrome"
+import { SchoolVisualGallery } from "./school-book-chrome"
 import { SchoolStudy } from "./school-study"
 import { SchoolComposition } from "./school-composition"
 import { PersonalBookQuotes } from "./personal-book-quotes"
@@ -21,6 +22,22 @@ import { WorkDiary } from "./work-diary"
 import "./onegin-edition.css"
 
 const tools = {form:"Строфа и ритм", words:"Словарь", voices:"Разные прочтения", context:"Эпоха и быт", parallels:"Письма и параллели", scenes:"Ключевые сцены"}
+
+function OneginCover({ work, chapter, ready }: { work: Work; chapter: number; ready: boolean }) {
+  const author = getAuthorForWork(work.id)!
+  return <header className="onegin-cover">
+    <img src={mediaUrl(work.coverSrc)} fetchPriority="high" alt="Зимняя скамья с письмом у освещённой усадьбы" />
+    <div>
+      <Link className="onegin-kicker" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>
+      <h1>Евгений <em>Онегин</em></h1>
+      <p>Что говорит о человеке больше — первая мысль или то, как он поступил?</p>
+      <button className="onegin-cover-action" onClick={() => openView("path")} disabled={!ready}>
+        {chapter ? "Продолжить" : "Начать знакомство"} <ArrowRight size={18} />
+      </button>
+      <span>{chapter ? <><Ribbon size={14} /> Глава {chapter}</> : "1833  ·  роман в стихах  ·  8 глав"}</span>
+    </div>
+  </header>
+}
 type Props = {
   work: Work; bookmark: Bookmark; item?: string | null; route: ReturnType<typeof readingRoute>
   data?: WorldClientPayload; progress: ReactNode; notices: ReactNode; rating: ReactNode
@@ -145,7 +162,7 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
     </button>)}</div>
   </div> : null
   return <ReadingScreens route={route} title={work.title} notices={notices} item={item} pages={{
-    cover: <SchoolBookHero work={work} author={getAuthorForWork(work.id)!} chapter={chapter} ready={storeReady} onBegin={() => openView("path")} onExplore={() => openView("world")} />,
+    cover: <OneginCover work={work} chapter={chapter} ready={storeReady} />,
     path, world: explore, diary,
   }} detail={tool === "investigation" ? investigation?.investigation ?
     <OneginInvestigation investigation={investigation.investigation} source={investigation.source} enabled={storeReady}
