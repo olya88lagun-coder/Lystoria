@@ -6,3 +6,9 @@ export const crimeChapters = parts.flatMap(([part, count]) => Array.from({ lengt
 export function crimeChapterLabel(index: number): string {
   return crimeChapters.find(chapter => chapter.index === index)?.label ?? (index === 0 ? "Начало" : `Глава ${index}`)
 }
+export const crimeChapterCount = crimeChapters.length
+export const crimeParts = parts.map(([part, count], index) => {
+  const start = parts.slice(0, index).reduce((sum, [, size]) => sum + size, 0) + 1
+  return { label: part === "Эпилог" ? part : `Часть ${part}`, start, end: start + count - 1 }
+})
+export const crimeChapterUrl = (chapter: number) => `https://ilibrary.ru/text/69/p.${chapter}/index.html`
