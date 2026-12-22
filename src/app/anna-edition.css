@@ -99,6 +99,9 @@
     border: 1px solid #b7a18b; color: var(--anna-ink); border-radius: 3px; background: #fffdf8;
   }
   & .anna-thought textarea, & input[type="search"] { margin-bottom: .9rem; max-width: 46rem; }
+  & .anna-write { display: block; margin-top: .8rem; color: var(--anna-muted); font-size: .92rem; }
+  & .anna-line { margin: 0 0 1.1rem; padding-left: 1rem; border-left: 2px solid var(--anna-gold); font: italic 500 1.22rem/1.45 var(--anna-serif); color: #533941; }
+  & .zoomable-image-hint { font-size: .78rem; }
   & .anna-chapter, & .anna-pair, & .anna-era { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 4.5vw; margin-bottom: 2rem; }
   & .anna-plate { width: 100%; display: block; padding: 0; border-radius: 1px; }
   & .anna-plate img, & .anna-author { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
@@ -152,7 +155,7 @@
   @media (max-width:767px) {
     & .reading-nav { justify-content: space-between; gap: .3rem; }
     & .reading-nav > span { display: none; }
-    & .reading-nav a { padding-block: .9rem; font-size: clamp(.71rem,3.2vw,.9rem); }
+    & .reading-nav a { padding-block: .95rem; font-size: .92rem; }
     & .anna-cover { min-height: max(560px,calc(100svh - 192px)); justify-content: center; align-items: end; padding: 260px 1.6rem 2.2rem; background: #331420; }
     & .anna-cover > img { width: 100%; height: 65%; object-position: center 23%; mask-image: linear-gradient(#000 44%,transparent); }
     & .anna-cover > div { width: 100%; }
@@ -189,3 +192,4 @@
     & .anna-picker label { min-width: 110px; }
   }
 }
+body:has(.anna-edition) .story-mobile-nav a { font-size: .82rem; }

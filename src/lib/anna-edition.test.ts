@@ -11,8 +11,9 @@ it("opens the ball, its witnesses, question and writing prompt together", () => 
   const ball = at(23)
   expect(ball.annaFocus?.at(-1)).toMatchObject({ chapter: 23, place: "ballroom" })
   expect(ball.annaFocus?.at(-1)?.people[0]).toBe("kitty")
-  expect(ball.companionPrompts[0]).toBe(ball.chapterGuides[22].hint)
+  expect(ball.companionPrompts[0]).toBe(ball.annaFocus?.at(-1)?.question ?? ball.chapterGuides[22].hint)
   expect(ball.education?.compositionStudio.prompts[0].schoolQuestion).toBe(ball.chapterGuides[22].hint)
+  expect(ball.annaFocus?.at(-1)?.line).toBeTruthy()
   expect(at(22).education?.study?.scenes.some(s => s.id === "ball")).toBe(false)
 })
 

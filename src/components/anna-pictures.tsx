@@ -33,14 +33,18 @@ export function AnnaPictures({ data, bookmark, tool, item }: {
     const scenes = education?.study?.scenes.map(s => ({
       kind: "scene" as const, id: s.id, title: s.title, image: s.imageSrc, chapter: s.chapter,
     })) ?? []
-    const unique = new Map([...portraits, ...art, ...scenes].map(p => [p.image, p]))
+    const plates = (annaFocus ?? []).flatMap(page => page.image ? [{
+      kind: "plate" as const, id: String(page.chapter), title: unlocked.confusionNodes[page.chapter - 1]?.title ?? page.image.alt,
+      image: page.image.src, chapter: page.chapter,
+    }] : [])
+    const unique = new Map([...plates, ...portraits, ...art, ...scenes].map(p => [p.image, p]))
     return <>
       <p className="anna-kicker">Лица, места и сцены</p><h2>Картинная галерея</h2>
       <div className="anna-cards">{[...unique.values()].sort((a, b) => b.chapter - a.chapter).map(p =>
         <figure key={p.image}>
           <ZoomableImage className="anna-plate" src={mediaUrl(p.image)!} alt={p.title} />
           <figcaption>
-            <button className="anna-link" onClick={() => open(p.kind === "character" ? "cast" : p.kind === "place" ? "atlas" : "scenes", p.id)}>
+            <button className="anna-link" onClick={() => open(p.kind === "character" ? "cast" : p.kind === "place" ? "atlas" : p.kind === "plate" ? "confusion" : "scenes", p.kind === "plate" ? `reading-${p.id}` : p.id)}>
               {p.title} <ArrowUpRight size={15} /></button>
             <AnnaSave kind={p.kind} id={p.id} chapter={p.chapter} />
           </figcaption>
