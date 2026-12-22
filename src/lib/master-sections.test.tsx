@@ -56,16 +56,15 @@ it("shows progress on the cover and distinguishes the epilogue from the last num
   expect(render(33)).not.toMatch(/глав[аы] 33/i)
 })
 
-it("gives Crime and Punishment four sections, its existing cover and its own illustrated header", () => {
+it("gives Crime and Punishment four screens, its existing cover and no early spoilers", () => {
   for (const tab of ["cast", "atlas", "confusion", "diary", "bookmark"]) {
     const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={getWork("crime-and-punishment")!} initialTab={tab} /></AccessProvider></StoreProvider>)
-    expect(html.match(/role="tab"/g)).toHaveLength(4)
-    expect(html).toContain("crime-and-punishment/header-768.webp 768w")
-    expect(html).toContain("crime-and-punishment/header-1536.webp 1536w")
+    expect(html.match(/data-screen="/g) ?? []).toHaveLength(4)
+    expect(html).not.toMatch(/role="tablist"/)
     expect(getWork("crime-and-punishment")?.coverSrc).toBe("/brand/covers/crime-and-punishment.webp")
-    expect(html).toContain("Человек больше своей идеи.")
-    expect(html).not.toMatch(/Лазар|купюру|виновности|Б-612|Ершалаим/)
-    if (tab === "diary") expect(html).toContain('id="master-tab-records" role="tab" aria-selected="true"')
+    expect(html).toContain("/brand/covers/crime-and-punishment.webp")
+    expect(html).toContain("Что человек говорит вслух")
+    expect(html).not.toMatch(/Лазар|купюру|виновности|Б-612|Ершалаим|Человек больше своей идеи/)
   }
 })
 

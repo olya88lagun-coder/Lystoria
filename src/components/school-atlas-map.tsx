@@ -59,7 +59,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     : onegin
     ? { eyebrow: "Путеводитель по роману", title: "Где разворачивается роман", text: "Это схема мест и переходов между ними, а не точная географическая карта. Выберите точку — увидите, что уже произошло здесь и кто с этим связан." }
     : crime
-      ? { eyebrow: "Путеводитель по роману", title: "Петербург: город и комнаты", text: "Схема связывает улицы и комнаты романа. Выберите метку, чтобы увидеть, какие события и герои уже связаны с этим местом." }
+      ? { eyebrow: "Атлас романа", title: "Петербург: улицы, дворы и комнаты", text: "Художественная карта связывает каморку, лестницу, площадь и канал. На самой картине нет названий: выберите номер или место в списке — откроются иллюстрация и события до вашей закладки." }
       : master
         ? pilateUnlocked
           ? { eyebrow: "Путеводитель по роману", title: "Два времени: Москва и Ершалаим", text: "На схеме рядом живут московские главы, история Пилата и переходы между ними. Выберите метку — откроются уже прочитанные события." }
@@ -91,7 +91,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     : onegin
     ? { "petersburg-youth": { x: 17, y: 27 }, "petersburg-hall": { x: 19, y: 39 }, "larin-drawing-room": { x: 22, y: 72 }, "writing-desk": { x: 30, y: 77 }, "garden-path": { x: 41, y: 79 }, "winter-clearing": { x: 56, y: 67 }, "onegin-study": { x: 32, y: 68 } }
     : crime
-      ? { garret: { x: 17, y: 67 }, staircase: { x: 74, y: 44 }, sennaya: { x: 57, y: 60 }, bridge: { x: 86, y: 76 }, "sonya-room": { x: 40, y: 42 } }
+      ? { garret: { x: 16, y: 70 }, staircase: { x: 24, y: 54 }, tavern: { x: 34, y: 46 }, sennaya: { x: 49, y: 56 }, bridge: { x: 73, y: 78 }, "sonya-room": { x: 68, y: 42 }, office: { x: 86, y: 58 } }
       : master
         ? { "patriarch-ponds": { x: 18, y: 63 }, "moscow-day": { x: 38, y: 46 }, "herod-palace": { x: 83, y: 62 }, "pilate-layer": { x: 67, y: 45 }, griboedov: { x: 32, y: 25 }, clinic: { x: 12, y: 40 }, apartment: { x: 35, y: 70 }, "variety-theatre": { x: 44, y: 37 }, "master-basement": { x: 27, y: 79 }, "bald-mountain": { x: 74, y: 80 } }
         : {}
@@ -131,7 +131,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
         <span className="school-map-imprint" aria-hidden="true">{anna ? "МОСКВА · ДОРОГА · ПЕТЕРБУРГ" : janeEyre ? "ДЖЕЙН ЭЙР · ПУТЬ НА СЕВЕР" : onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · УЛИЦЫ И КОМНАТЫ" : master ? pilateUnlocked ? "МОСКВА · МЕЖДУ МИРАМИ · ЕРШАЛАИМ" : "МОСКВА · ПЕРВАЯ ЛИНИЯ" : orwell ? "ЛОНДОН · ЛИТЕРАТУРНАЯ СХЕМА" : algernon ? "НЬЮ-ЙОРК · ПУТЬ ЧАРЛИ" : littlePrince ? "Б-612 · ПУСТЫНЯ · КОЛОДЕЦ" : beartown ? "МЕДВЕЖИЙ УГОЛ · АРЕНА · ЛЕС" : harryBook ? "ТИСОВАЯ · ХОГВАРТС · ЛЕС" : "ЛИТЕРАТУРНАЯ СХЕМА"}</span>
       </div>
     </div>
-    <p className="school-map-caption">{anna || janeEyre || orwell || algernon || littlePrince || beartown || harryBook ? "Художественная карта произведения, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
+    <p className="school-map-caption">{anna || crime || janeEyre || orwell || algernon || littlePrince || beartown || harryBook ? "Художественная карта произведения, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
     <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, place.unlockedAt.index) : place.unlockedAt.label}</small></span></button></li>)}</ol>
   </div>
 }
