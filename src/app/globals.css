@@ -14,6 +14,8 @@
 @import "./master-journal.css";
 @import "./anna-edition.css";
 @import "./anna-journal.css";
+@import "./crime-edition.css";
+@import "./crime-journal.css";
 
 @custom-variant dark (&:is(.dark *));
 

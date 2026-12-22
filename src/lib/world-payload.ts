@@ -25,6 +25,7 @@ import { redactWorldForBookmark } from "@/lib/world-redact"
 import { masterReflection } from "@/lib/worlds/master-reflections"
 import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
 import { openAnnaFocus } from "@/lib/worlds/anna-focus"
+import { openCrimeFocus } from "@/lib/worlds/crime-focus"
 import { openOneginScenes } from "@/lib/worlds/onegin-scenes"
 
 export type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -88,6 +89,8 @@ export function buildWorldPayload(
     ? openAnnaFocus(bookmark.index) : undefined
   const oneginScenes = workId === "eugene-onegin" && bookmark.kind === "chapter"
     ? openOneginScenes(bookmark.index) : undefined
+  const crimeFocus = workId === "crime-and-punishment" && bookmark.kind === "chapter"
+    ? openCrimeFocus(bookmark.index) : undefined
   if (annaFocus && education) {
     // Even the title and the chapter number of a later parallel can give away a motif.
     if (education.study) {
@@ -133,6 +136,7 @@ export function buildWorldPayload(
     workId,
     depth: true,
     ...(annaFocus && { annaFocus }),
+    ...(crimeFocus && { crimeFocus }),
     ...(oneginScenes && { oneginScenes }),
     ...(workId === "master-and-margarita" && bookmark.kind === "chapter"
       ? { reflection: masterReflection(bookmark.index), leaves }
@@ -154,8 +158,8 @@ export function buildWorldPayload(
       characters: world.characters.length,
       places: world.places.length,
     },
-    companionPrompts: annaFocus?.at(-1)?.question
-      ? [annaFocus.at(-1)!.question!, "Какую деталь этой главы легко пропустить?", "Помоги увидеть сцену глазами другого героя"]
+    companionPrompts: (annaFocus?.at(-1)?.question ?? crimeFocus?.at(-1)?.question)
+      ? [annaFocus?.at(-1)?.question ?? crimeFocus!.at(-1)!.question, "Какую деталь этой главы легко пропустить?", "Что здесь сказано вслух, а что осталось при себе?"]
       : annaFocus && guide?.hint
         ? [guide.hint, "Какую деталь этой главы легко пропустить?", "Помоги увидеть сцену глазами другого героя"]
         : companionPrompts(work, bookmark),
