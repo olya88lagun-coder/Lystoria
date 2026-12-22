@@ -87,6 +87,11 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
           onSave={text => addNote(work.id, { kind:"chapter", index: 0, label: "Начало" }, text, "onegin-opening")}
           onRecords={records} />
       </div>) : !available || !selectedScene ? pending : <>
+        <div className="onegin-tools onegin-quick-tools" role="group" aria-label="Материалы к главе">
+          {index === 6 && investigation?.investigation && <button type="button" onClick={() => openView("investigation")}>{investigation.investigation.title} <ArrowUpRight size={16} aria-hidden="true" /></button>}
+          {reading && <button type="button" onClick={() => openView(reading.tool)}>{tools[reading.tool]} <ArrowUpRight size={16} aria-hidden="true" /></button>}
+          <button type="button" onClick={() => openView("world")}>Все материалы <ArrowUpRight size={16} aria-hidden="true" /></button>
+        </div>
         {index === 1 && !itemScene && <div className="onegin-scene onegin-first-impression">
           <figure>
             {route.screen === "path" && !tool && <img src={mediaUrl("/places/eugene-onegin/first-impression.webp")} alt="Портрет молодого Евгения Онегина" />}
@@ -113,10 +118,8 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
         </details>}
       </>}
       <div className="onegin-actions">
-        {index === 6 && investigation?.investigation && <button onClick={() => openView("investigation")}>{investigation.investigation.title}</button>}
-        {reading && <button onClick={() => openView(reading.tool)}>{tools[reading.tool]} <ArrowUpRight size={16}/></button>}
         {chapter > 0 && <button onClick={() => openView("companion")}>Обсудить с лисом</button>}
-        <button onClick={() => openView("world")}>Исследовать мир книги</button>
+        {!chapter && <button onClick={() => openView("world")}>Исследовать мир книги</button>}
         {!chapter && <button className="onegin-mobile-finish" disabled={!ready || saving} onClick={() => onChoose(8)}>Уже прочитано · все 8 глав</button>}
         {chapter < 8 && <button disabled={!ready || saving} onClick={() => onChoose(chapter + 1)}>
           {chapter ? "Отметить главу " + (chapter + 1) : "Сейчас читаю · выбрать главу"}</button>}
@@ -128,20 +131,21 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
   </button>
   const explore = <div className="onegin-page">
     <p className="school-eyebrow">Мир книги</p><h2>Исследовать роман</h2>
-    {chapter && available ? <div className="onegin-shelves">
+    {chapter && available ? <>
+    <div className="onegin-tools onegin-quick-tools" role="group" aria-label="Разборы и исследования">
+      {investigation?.investigation && <button type="button" onClick={() => openView("investigation")}>{investigation.investigation.title} <ArrowUpRight size={16} aria-hidden="true" /></button>}
+      {Object.entries(tools).map(([id,label]) => id === "scenes" ? null :
+        <button key={id} type="button" onClick={() => openView(id)}>{label} <ArrowUpRight size={16} aria-hidden="true" /></button>)}
+    </div>
+    <div className="onegin-shelves">
       {shelf("scenes", "Сцены", latestScene?.image.src)}
       {shelf("cast", "Герои", data?.unlocked.characters[0]?.portrait?.imageSrc)}
       {shelf("atlas", "Места", data?.unlocked.places.at(-1)?.imageSrc ?? "/places/eugene-onegin/map-illustration.png")}
       {shelf("gallery", "Галерея", latestScene?.image.src)}
-      {shelf("form", "Строфа", "/places/eugene-onegin/writing-desk.webp")}
-      {shelf("parallels", "Письма", "/places/eugene-onegin/writing-desk.webp")}
-      {chapter >= 6 && investigation?.investigation && shelf("investigation", investigation.investigation.title, "/places/eugene-onegin/scenes/vi-shot.webp")}
-    </div> : chapter ? pending : <button onClick={() => openView("path")}>Начать без спойлеров</button>}
+    </div></> : chapter ? pending : <button onClick={() => openView("path")}>Начать без спойлеров</button>}
     <div className="onegin-tools">
       <a href="https://rvb.ru/pushkin/01text/04onegin/01onegin/0836.htm" rel="noreferrer" target="_blank">Текст Пушкина · РВБ ↗</a>
       {chapter && available ? <>
-        {Object.entries(tools).map(([id,label]) => id === "scenes" ? null :
-          <button key={id} onClick={() => openView(id)}>{label}</button>)}
         <button onClick={() => openView("companion")}>Поговорить с лисом</button>
         <button onClick={() => openView("confusion")}>Разобрать сцену</button>
         <button onClick={() => openView("practice")}>{chapter === 8 ? "Проверить себя" : "Задания по прочитанному"}</button>

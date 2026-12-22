@@ -103,6 +103,9 @@
   & .onegin-chapters [aria-pressed=true], & .onegin-actions button:last-child { background: var(--onegin-ink); color: white; }
   & .onegin-tools { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin-block: 1.8rem; }
   & .onegin-tools > * { min-height: 82px; background: #fffaf0; }
+  & .onegin-quick-tools { margin: 0 0 1.15rem; gap: .45rem; }
+  & .onegin-quick-tools > button { min-height: 48px; padding: .6rem .75rem; }
+  & .onegin-quick-tools svg { flex: none; }
   & .onegin-tools > *:hover, & .onegin-actions button:hover, & .onegin-chapters button:hover { color: #713a22; background: #efe2ce; }
   & .onegin-page > h2 { margin: .4rem 0 1.5rem; }
   & .onegin-scene .zoomable-image-trigger { display: block; width: 100%; }
@@ -188,6 +191,7 @@
     & .onegin-spread figcaption { font-size: .95rem; margin-top: .35rem; }
     & .onegin-tools { grid-template-columns: 1fr; gap: .45rem; }
     & .onegin-tools > * { min-height: 54px; }
+    & .onegin-quick-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
     & .onegin-chapters { gap: .4rem; margin-bottom: .85rem; }
     & :is(.onegin-chapters,.onegin-scene-nav) > span { width: 100%; }
     & .onegin-chapters button { flex: 1; min-width: 30px; max-width: 44px; padding: .45rem .25rem; }
