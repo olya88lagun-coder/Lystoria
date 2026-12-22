@@ -39,7 +39,7 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
       <h1>{edition.title[0]}{edition.title[1] && <>{" "}<br /><em>{edition.title[1]}</em></>}</h1>
       <p className="school-hero-meta">{edition.meta}</p>
       <p className="school-hero-lead">{edition.lead}</p>
-      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell || algernon || anna ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>Как устроена страница <ArrowDown size={16} aria-hidden="true" /></button></div>
+      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell || algernon || anna ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>{work.id === "eugene-onegin" ? "Мир книги" : "Как устроена страница"} <ArrowDown size={16} aria-hidden="true" /></button></div>
       <p className="school-hero-footnote"><ShieldCheck size={15} aria-hidden="true" /> Материалы открываются по мере чтения</p>
     </div>
     <div className="school-hero-caption" aria-hidden="true"><span>Иллюстрированный мир</span><b>{edition.caption}</b></div>
@@ -156,7 +156,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
   const isHarryBook = workId === "harry-potter-book"
   const isAnna = workId === "anna-karenina"
   const annaAtlas = isAnna ? payload?.unlocked.places : undefined
-  const usesServerArt = isOrwell || workId === "harry-potter-book"
+  const usesServerArt = isOnegin || isOrwell || workId === "harry-potter-book"
   const chapterCovers = isAnna
     ? (annaAtlas ?? []).flatMap(place => place.unlockedAt.kind === "chapter" && place.imageSrc
       ? [{
@@ -165,7 +165,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
         }]
       : [])
     : usesServerArt
-    ? payload?.world?.chapterIllustrations ?? []
+    ? payload?.world?.chapterIllustrations?.filter(art => !isOnegin || art.index <= chapter) ?? []
     : "chapterCovers" in edition ? edition.chapterCovers : []
   const [selectedCover, setSelectedCover] = useState<ReadingCoverPreview | null>(null)
   const coverDialog = useRef<HTMLDialogElement>(null)
@@ -218,7 +218,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
         <p className="school-eyebrow">История в образах</p>
         <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "От пустыни к колодцу" : isBeartown ? "Город вокруг арены" : isAusten ? "От первого взгляда к разговору" : isHarryBook ? "Герои и сцены романа" : "Посмотрите на мир книги"}</h3>
         <p>{isOnegin
-          ? "От петербургского света до последней встречи. Нажмите на иллюстрацию, чтобы рассмотреть её и открыть историю сцены."
+          ? "Иллюстрации появляются по мере чтения. Выберите сцену, чтобы рассмотреть её и прочитать пояснение."
           : isJaneEyre ? "От красной комнаты до Ферндина. Новые сцены появляются по мере чтения; нажмите на изображение, чтобы рассмотреть его крупно."
           : isOrwell ? "От тайного дневника до кафе после заключения. Карта сцен открывается по мере чтения, без забегания в будущие главы."
           : isAlgernon ? "От первого отчёта до поздних вопросов. Следующая сцена открывается вместе с вашей закладкой."
@@ -228,7 +228,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
           : isHarryBook ? "Карта пути Гарри, галерея героев и шесть ключевых сцен. Портреты открываются по ходу чтения, чтобы сохранить интригу."
           : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
       </div>
-      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isMaster ? covers.length === 1 ? "заставка" : "заставки" : isOnegin || isJaneEyre || isOrwell || isBeartown || isAusten ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isMaster ? covers.length === 1 ? "заставка" : "заставки" : isOnegin ? "из 8 глав" : isJaneEyre || isOrwell || isBeartown || isAusten ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
     </header>
     {isLittlePrince && <figure className="little-prince-map">
       <img src={mediaUrl("/places/little-prince/map.png")} alt="Карта маршрута от астероида Б-612 через планеты к Земле; отмечены пустыня, сад роз, пшеничное поле и колодец." loading="lazy" decoding="async" />

@@ -4,7 +4,7 @@ import { readingEdition } from "@/lib/reading-editions"
 import { useEffect, useState } from "react"
 import { Download, Feather } from "lucide-react"
 import type { ClassicEducation } from "@/lib/classic-education"
-import type { Bookmark } from "@/lib/types"
+import type { Bookmark, Note } from "@/lib/types"
 import type { OpenLeaf } from "@/lib/worlds/master-leaf"
 
 type Draft = { thesis: string; evidence: string; objection: string; conclusion: string }
@@ -16,7 +16,8 @@ const fields: { id: keyof Draft; label: string; placeholder: string }[] = [
   { id: "conclusion", label: "Уточнённый вывод", placeholder: "Как изменилась мысль после проверки?" },
 ]
 
-export function SchoolComposition({ workId, education, onSave, leaves }: {
+export function SchoolComposition({ workId, education, onSave, leaves, observations }: {
+  observations?: Note[]
   workId: string; education: ClassicEducation; onSave: (text: string, position?: Bookmark) => void
   leaves?: OpenLeaf[]
 }) {
@@ -29,6 +30,8 @@ export function SchoolComposition({ workId, education, onSave, leaves }: {
   const selected = prompts.find(prompt => prompt.id === selectedId) ?? prompts[0]
   const leaf = leaves?.find(item => selected?.id === `leaf-${item.chapter}`)
   const draft = selected ? drafts[selected.id] ?? empty : empty
+  const reading = selected?.reading
+  const evidence = reading && observations?.find(n => !n.deletedAt && n.origin === "onegin-opening" && n.workId === workId && n.bookmark.kind === "chapter" && n.bookmark.index === reading.chapter)
   const quotes = (education.study?.parallels ?? []).flatMap(parallel => [parallel.a, parallel.b]).filter(side => !side.locked && side.quote).filter((side, index, all) => all.findIndex(other => !other.locked && !side.locked && other.quote?.text === side.quote?.text && other.source.url === side.source.url) === index)
   const key = `lystoria.composition.v1.${workId}`
   useEffect(() => {
@@ -70,12 +73,19 @@ export function SchoolComposition({ workId, education, onSave, leaves }: {
     {!selected ? <p className="school-empty">Темы появятся после прочитанных глав. Пока можно оставить свободную запись ниже.</p> : <>
       <label>Выберите вопрос<select value={selected.id} onChange={event => { setSelectedId(event.target.value); setNotice("") }}>{prompts.map(prompt => <option key={prompt.id} value={prompt.id}>{prompt.title}</option>)}</select></label>
       <h3>{selected.schoolQuestion}</h3><details><summary>Вопросы, которые помогут начать</summary><ol>{selected.scaffold.map(step => <li key={step}>{step}</li>)}</ol></details>
+      {reading && evidence && <details className="school-evidence-bank"><summary>Моя запись к этой главе</summary>
+        <p>{evidence.text}</p><a href={reading.source} target="_blank" rel="noreferrer">{reading.locator}</a>
+        <button type="button" className="master-secondary" disabled={!ready || draft.evidence.includes(evidence.text)}
+          onClick={() => update("evidence", [draft.evidence, evidence.text, reading.locator, reading.source].filter(Boolean).join("\n\n"))}>
+          Добавить запись и источник к аргументам
+        </button>
+      </details>}
       {leaf ? <details className="school-evidence-bank"><summary>Вспомнить сцену</summary><p>{leaf.observation}</p></details>
         : !!quotes.length && <details className="school-evidence-bank"><summary>Подобрать отрывок из открытых глав</summary><p className="master-small">Каждый отрывок добавляется с главой, ссылкой и наблюдением. Его связь с вашей мыслью сформулируйте сами.</p>{quotes.map((side, index) => !side.locked && side.quote ? <article key={index}><blockquote>{side.quote.text}</blockquote><p>{side.quote.locator}</p><button className="master-secondary" onClick={() => update("evidence", [draft.evidence, `«${side.quote!.text}»\n${side.source.label}\n${side.quote!.locator}\n${side.source.url}\nНаблюдение: ${side.observation}`].filter(Boolean).join("\n\n"))}>Добавить в опору на текст</button></article> : null)}</details>}
       {fields.map(field => <label key={field.id}>{field.label}<textarea name={`composition-${field.id}`} autoComplete="off" value={draft[field.id]} disabled={!ready} onChange={event => update(field.id, event.target.value)} rows={field.id === "evidence" ? 4 : 3} placeholder={field.placeholder} /></label>)}
       <p className="master-small">Черновик сохраняется в этом браузере отдельно для каждой темы. Добавление в записи — по вашей кнопке.</p>
       <div className="school-composition-actions"><button className="master-primary" disabled={!Object.values(draft).some(value => value.trim())} onClick={() => {
-        onSave(text(), leaf ? selected.unlockedAt : undefined)
+        onSave(text(), leaf || reading ? selected.unlockedAt : undefined)
         setNotice(leaves ? "План добавлен в дневник." : "План добавлен в «Мои мысли о книге» ниже.")
       }}>Добавить план в записи</button><button className="master-secondary" onClick={download}><Download size={15} aria-hidden="true" /> Скачать .txt</button></div>
       {notice && <p className="school-composition-status" role="status">{notice}</p>}{storageError && <p className="master-error" role="alert">{storageError}</p>}

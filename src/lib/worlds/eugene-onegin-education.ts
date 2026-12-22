@@ -1,4 +1,5 @@
 import type { ClassicEducation } from "@/lib/classic-education"
+import { oneginQuestions } from "./onegin-questions"
 
 const ch = (index: number, label = `Глава ${index}`) =>
   ({ kind: "chapter" as const, index, label })
@@ -687,6 +688,12 @@ export const eugeneOneginEducation: ClassicEducation = {
   ],
   stanzaLesson: {
     id: "onegin-stanza",
+    opening: {
+      lines: ["Так думал молодой повеса,", "Летя в пыли на почтовых,"],
+      observation: "Онегин ещё в дороге. Он только представляет, как будет ухаживать за дядей. А мы уже успели увидеть его у постели больного. Меняет ли это вашу оценку?",
+      source: "https://rvb.ru/pushkin/01text/04onegin/01onegin/0836-01.htm",
+      prompt: "Найдите в первой строфе глагол, который помог вам представить комнату. Как слово «летя» меняет картину? Что потеряет начало романа, если сразу сказать, где Онегин?",
+    },
     title: "Онегинская строфа: правило, в котором дышит свобода",
     summary:
       "14 строк ямба со схемой рифм AbAb CCdd EffE gg. Важно не зазубрить буквы, а услышать, как строфа умеет начинать сцену, пошутить и поставить точку.",
@@ -807,6 +814,7 @@ export const eugeneOneginEducation: ClassicEducation = {
     intro:
       "Мастерская не выдаёт готовое сочинение. Она помогает собрать мысль: тезис → доказательства из текста → контраргумент → вывод.",
     prompts: [
+      ...oneginQuestions,
       {
         id: "comp-onegin",
         title: "Характер Онегина",
@@ -825,7 +833,7 @@ export const eugeneOneginEducation: ClassicEducation = {
         schoolQuestion: "Почему Татьяну называют «милым идеалом» повествователя — и согласны ли вы?",
         scaffold: [
           "Тезис: в чём сила Татьяны.",
-          "Доказательства: письмо / сад / кабинет (что уже открыто).",
+          "Найдите две детали в уже прочитанных сценах с Татьяной.",
           "Контраргумент: где её можно упрекнуть.",
           "Вывод: ваш спор с повествователем.",
         ],

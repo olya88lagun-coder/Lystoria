@@ -10,6 +10,7 @@ import { openReadingView, readingRoute, ReadingScreens } from "./reading-screens
 import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
 import { SchoolBookHero, SchoolOverview, SchoolReadingPath, isSchoolExemplar } from "./school-book-chrome"
 import { SchoolStudy } from "./school-study"
+import { OneginEdition } from "./onegin-edition"
 import { SchoolComposition } from "./school-composition"
 import { Fragment } from "react"
 import { getBookWorkspace } from "@/lib/book-workspaces"
@@ -61,7 +62,9 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
   const isMaster = work.id === "master-and-margarita"
   const isAnna = work.id === "anna-karenina"
+  const isOnegin = work.id === "eugene-onegin"
   const ready = worldReady && (!isMaster || !payload?.reflection || payload.reflection.chapter === chapter)
+    && (!isOnegin || !payload?.depth || payload.world?.chapterIllustrations?.length === chapter)
     && (!isAnna || !payload?.depth || payload.annaFocus?.length === chapter)
   const params = useSearchParams()
   const route = readingRoute(params ? params.get("tab") ?? undefined : initialTab, params?.get("from"))
@@ -72,12 +75,14 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const [section, setSection] = useState<MasterSection>(() => resolveMasterSection(initialTab))
   const [pathOpen, setPathOpen] = useState(!isMaster && chapter > 0)
   const [studyOpen, setStudyOpen] = useState(false)
-  const [worldSection, setWorldSection] = useState(initialTab === "atlas" ? "atlas" : "cast")
+  const [otherWorld, setWorldSection] = useState(initialTab === "atlas" ? "atlas" : "cast")
   const [focusedCharacterId, setFocusedCharacterId] = useState<string>()
   const [focusedPlaceId, setFocusedPlaceId] = useState<string>()
   const [discussionTarget, setDiscussionTarget] = useState<DiscussionTarget | null>(null)
   const discussionPanel = useRef<HTMLElement>(null)
-  const [mode, setMode] = useState(initialTab === "confusion" ? "explain" : initialTab === "practice" ? "practice" : "talk")
+  const [otherMode, setMode] = useState(initialTab === "confusion" ? "explain" : initialTab === "practice" ? "practice" : "talk")
+  const worldSection = isOnegin ? tool === "atlas" ? "atlas" : "cast" : otherWorld
+  const mode = isOnegin ? tool === "confusion" ? "explain" : tool === "practice" || tool === "quiz" ? "practice" : "talk" : otherMode
   const [reviewedTopic, setReviewedTopic] = useState<string>()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(chapter)
@@ -96,7 +101,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const isCrime = work.id === "crime-and-punishment"
   const isOrwell = work.id === "nineteen-eighty-four"
   const isAlgernon = work.id === "flowers-for-algernon"
-  const isOnegin = work.id === "eugene-onegin"
+
   const isSchool = isSchoolExemplar(work.id)
   const sectionLabels: Record<MasterSection, string> = isOnegin
     ? { about: "Начало", world: "Герои", discuss: "Вопросы", records: "Мои мысли" }
@@ -173,7 +178,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   }
 
   function openAtlasPlace(placeId: string) {
-    if (isMaster) return openReadingView("atlas", placeId)
+    if (isMaster || isOnegin) return openReadingView("atlas", placeId)
     setFocusedPlaceId(placeId)
     setWorldSection("atlas")
     setSection("world")
@@ -181,7 +186,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   }
 
   function choose(id: MasterSection, focusPanel = true) {
-    if (isMaster) return openReadingView(id === "records" ? "diary" : id)
+    if (isMaster || isOnegin) return openReadingView(id === "records" ? "diary" : id)
     setSection(id); updateUrl(id)
     if (isSchool && focusPanel) requestAnimationFrame(() => {
       const panel = document.getElementById(`master-panel-${id}`)
@@ -205,7 +210,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   }
   function discuss(target: DiscussionTarget | null = null) {
     setDiscussionTarget(target)
-    if (isMaster) return openReadingView("companion")
+    if (isMaster || isOnegin) return openReadingView("companion")
     setMode("talk"); setSection("discuss")
     updateUrl("discuss", worldSection, "talk")
     requestAnimationFrame(() => {
@@ -215,16 +220,17 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   }
 
   function chooseWorld(view: string) {
-    if (isMaster) return openReadingView(view)
+    if (isMaster || isOnegin) return openReadingView(view)
     setWorldSection(view); updateUrl("world", view)
   }
   function openCharacter(id: string) {
-    if (isMaster) return openReadingView("cast", id)
+    if (isOnegin) setFocusedCharacterId(id)
+    if (isMaster || isOnegin) return openReadingView("cast", id)
     setFocusedCharacterId(id)
     chooseWorld("cast")
   }
   function chooseMode(next: string) {
-    if (isMaster) return openReadingView(next === "explain" ? "confusion" : next === "talk" ? "companion" : next)
+    if (isMaster || isOnegin) return openReadingView(next === "explain" ? "confusion" : next === "talk" ? "companion" : next)
     setMode(next); updateUrl("discuss", worldSection, next)
   }
 
@@ -237,7 +243,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       patchProgress(work.id, { status: "finished" })
     } else if (nextIndex > 0) {
       patchProgress(work.id, { status: "in_progress" })
-    } else if (isMaster || isAnna) {
+    } else if (isMaster || isAnna || isOnegin) {
       patchProgress(work.id, { status: "want" })
     }
     setDraft(nextIndex)
@@ -250,7 +256,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           ? `Прогресс сохранён: ${readingLabel(nextIndex)}.`
           : "Прогресс сохранён: начало книги.",
     )
-    if (isMaster || isAnna) window.scrollTo({ top: 0, behavior: "instant" })
+    if (isOnegin && params?.get("item")) openReadingView("path")
+    if (isMaster || isAnna || isOnegin) window.scrollTo({ top: 0, behavior: "instant" })
     editorButton.current?.focus({ preventScroll: isMaster })
   }
 
@@ -284,7 +291,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         </div>
         <div className="master-progress-actions">
           <button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{isOnegin ? chapter ? "Изменить главу" : "Отметить главу" : chapter ? `Изменить ${unitAccusative}` : `Указать ${unitAccusative}`}</button>
-          {!finished && !isMaster && <button type="button" className="master-secondary" disabled={!storeReady || saving || !ready || !max} onClick={() => void markFinished()}>{isOnegin ? "Отметить весь роман" : "Прочитано"}</button>}
+          {!finished && !isMaster && <button type="button" className="master-secondary" disabled={!storeReady || saving || !ready || !max || (isOnegin && !chapters.length)} onClick={() => void markFinished()}>{isOnegin ? "Отметить весь роман" : "Прочитано"}</button>}
         </div>
       </div>
       {isSchool && <div className="school-progress-line" role="progressbar" aria-label="Прочитано" aria-valuemin={0} aria-valuemax={max} aria-valuenow={chapter}><span style={{ width: `${Math.min(100, chapter / max * 100)}%` }} /></div>}
@@ -294,9 +301,10 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         {isCrime && <p className="master-small">Шесть частей и эпилог. Выбирайте часть и главу по своему изданию; номера страниц не нужны.</p>}
         {isOrwell && <p className="master-small">Три части: 8, 10 и 6 глав. Приложение о новоязе отмечается отдельно. Выбирайте часть и главу, а не номер страницы.</p>}
         {isAlgernon && <p className="master-small">Семнадцать отчётов Чарли. Выбирайте номер отчёта по своему изданию романа 1966 года, а не страницу.</p>}
-        {isOnegin && <p className="master-small">Восемь глав романа в стихах. Кнопка «Прочитано» открывает материалы до конца, включая проверку понимания.</p>}
         {isMaster && !finished && draft !== max && <button type="button" className="master-text-button" disabled={saving || !ready} onClick={() => void markFinished()}>Отметить весь роман</button>}
-        {isSchool && draft > chapter && <div className="school-progress-warning" role="status">{isMaster
+        {isSchool && draft > chapter && <div className="school-progress-warning" role="status">{isOnegin
+          ? draft === 8 ? "Откроются все восемь глав и итоговая проверка. Подтвердите, что прочитали роман целиком." : `Откроются материалы ${draft === 1 ? "первой главы" : "глав 1–" + draft}. Подтвердите, что дочитали до этого места.`
+          : isMaster
           ? draft === 33 ? "Откроется весь роман, включая эпилог." : `Откроются материалы по главу ${draft} включительно.`
           : <>Откроются материалы {isCrime ? `до позиции «${readingUnitLabel(work.id, draft)}»` : draft === 33 ? "до конца романа, включая эпилог" : `глав 1–${draft}`}. Подтвердите, что прочитали до этого места. Имена и события следующих глав здесь скрыты.</>}</div>}
         {isSchool && draft < chapter && <p className="school-progress-warning">Поздние материалы снова закроются. Ваши заметки и планы сочинений сохранятся.</p>}
@@ -370,7 +378,9 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       if (document.activeElement === field) field.scrollIntoView({ block: "center", behavior: "instant" })
     })
   }}>
-    {isMaster ? <ReadingScreens title={work.title} route={route} notices={notices}
+    {isOnegin ? <OneginEdition work={work} bookmark={bookmark} route={route} item={params?.get("item")}
+      data={data} progress={progressEditor} notices={notices} rating={rating} world={worldContent} conversation={conversation}
+      ready={ready && storeReady && chapters.length > 0} saving={saving} onChoose={selectReadChapter} /> : isMaster ? <ReadingScreens title={work.title} route={route} notices={notices}
       item={item}
       pages={{
         cover: <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady}

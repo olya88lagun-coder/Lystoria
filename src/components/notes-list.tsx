@@ -5,7 +5,8 @@ import { selectNotes } from "@/lib/notes"
 import type { Note } from "@/lib/types"
 import { NoteCard } from "./note-card"
 
-export function NotesList({ workId, compact = false, renderCard }: {
+export function NotesList({ workId, active = true, compact = false, renderCard }: {
+  active?: boolean
   workId?: string
   compact?: boolean
   renderCard?: (note: Note, onChange: (message: string) => void) => ReactNode
@@ -28,7 +29,7 @@ export function NotesList({ workId, compact = false, renderCard }: {
     {trash && <p className="note-hint">Записи в корзине остаются в этом браузере. Их можно восстановить.</p>}
     {notice && <p className="notes-notice" role="status">{notice}</p>}
     {!ready ? <p role="status">Открываем записи…</p> : notes.length ? <div className="notes-cards">{notes.map(note =>
-      renderCard ? renderCard(note, setNotice) : <NoteCard key={note.id} note={note} showWork={!workId} onChange={setNotice} />
+      renderCard ? renderCard(note, setNotice) : <NoteCard active={active} key={note.id} note={note} showWork={!workId} onChange={setNotice} />
     )}</div> :
       <p className="notes-empty">{query.trim() ? "Ничего не найдено. Попробуйте другое слово." : trash ? "В корзине пока нет записей." : "Пока нет записей. Сохраните первую мысль о произведении."}</p>}
   </section>
