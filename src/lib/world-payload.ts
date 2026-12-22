@@ -26,6 +26,7 @@ import { masterReflection } from "@/lib/worlds/master-reflections"
 import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
 import { openAnnaFocus } from "@/lib/worlds/anna-focus"
 import { openCrimeFocus } from "@/lib/worlds/crime-focus"
+import { openSoulsFocus } from "@/lib/worlds/souls-focus"
 import { openMasterFocus } from "@/lib/worlds/master-book-focus"
 import { openOneginScenes } from "@/lib/worlds/onegin-scenes"
 
@@ -92,6 +93,8 @@ export function buildWorldPayload(
     ? openOneginScenes(bookmark.index) : undefined
   const crimeFocus = workId === "crime-and-punishment" && bookmark.kind === "chapter"
     ? openCrimeFocus(bookmark.index) : undefined
+  const soulsFocus = workId === "dead-souls" && bookmark.kind === "chapter"
+    ? openSoulsFocus(bookmark.index) : undefined
   const masterFocus = workId === "master-and-margarita" && bookmark.kind === "chapter"
     ? openMasterFocus(bookmark.index) : undefined
   if (annaFocus && education) {
@@ -140,6 +143,7 @@ export function buildWorldPayload(
     depth: true,
     ...(annaFocus && { annaFocus }),
     ...(crimeFocus && { crimeFocus }),
+    ...(soulsFocus && { soulsFocus }),
     ...(masterFocus && { masterFocus }),
     ...(oneginScenes && { oneginScenes }),
     ...(workId === "master-and-margarita" && bookmark.kind === "chapter"

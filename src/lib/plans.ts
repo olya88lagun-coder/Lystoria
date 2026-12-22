@@ -60,6 +60,7 @@ export function freePersonalBetaWorldIds(): string[] {
     "friends",
     "little-prince",
     "crime-and-punishment",
+    "dead-souls",
     "nineteen-eighty-four",
     "arrival",
     "jane-eyre",

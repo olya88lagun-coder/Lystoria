@@ -44,7 +44,7 @@ export function MasterAtlas({
   const beartown = world.workId === "beartown"
   const harryBook = world.workId === "harry-potter-book"
   const anna = world.workId === "anna-karenina"
-  const school = anna || janeEyre || orwell || algernon || littlePrince || beartown || harryBook || ["eugene-onegin", "master-and-margarita", "crime-and-punishment", "pride-and-prejudice"].includes(world.workId)
+  const school = anna || janeEyre || orwell || algernon || littlePrince || beartown || harryBook || ["eugene-onegin", "master-and-margarita", "crime-and-punishment", "dead-souls", "pride-and-prejudice"].includes(world.workId)
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {

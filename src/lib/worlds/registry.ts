@@ -27,6 +27,8 @@ import { friendsWorld } from "@/lib/worlds/friends"
 import { harryWorld as harryPotterFilmWorld } from "@/lib/harry-potter-content"
 import { littlePrinceWorld } from "@/lib/worlds/little-prince"
 import { crimeWorld } from "@/lib/worlds/crime-and-punishment"
+import { soulsWorld } from "@/lib/worlds/dead-souls"
+import { soulsEducation, soulsStudy } from "@/lib/worlds/souls-education"
 import { masterAndMargaritaWorld } from "@/lib/worlds/master-and-margarita"
 import { prestigeWorld } from "@/lib/worlds/prestige"
 import { edenWorld } from "@/lib/worlds/east-of-eden"
@@ -58,6 +60,7 @@ const worldsByWorkId: Record<string, World> = {
   friends: friendsWorld,
   "little-prince": littlePrinceWorld,
   "crime-and-punishment": crimeWorld,
+  "dead-souls": soulsWorld,
   "the-prestige": prestigeWorld,
   "nineteen-eighty-four": orwellWorld,
   arrival: arrivalWorld,
@@ -73,6 +76,7 @@ const educationByWorkId: Record<string, () => ClassicEducation> = {
   "eugene-onegin": getEugeneOneginEducation,
   "master-and-margarita": () => masterEducation,
   "crime-and-punishment": () => crimeEducation,
+  "dead-souls": () => soulsEducation,
   "jane-eyre": () => janeEducation,
   "nineteen-eighty-four": () => orwellEducation,
   "flowers-for-algernon": () => algernonEducation,
@@ -100,6 +104,8 @@ export function getClassicEducation(
         study:
           workId === "crime-and-punishment"
             ? crimeStudy
+            : workId === "dead-souls"
+              ? soulsStudy
             : workId === "jane-eyre"
               ? janeStudy
               : workId === "nineteen-eighty-four"

@@ -16,6 +16,13 @@ export const works: Work[] = [
     synopsis: "История нескольких поколений в долине Салинас. Семейные связи, соперничество и свобода выбора раскрываются в судьбах Трасков и Гамильтонов.", hasWorld: true,
   },
   {
+    id: "dead-souls", kind: "book", title: "Мёртвые души", coverSrc: "/brand/covers/dead-souls.webp",
+    headerSrc: "/places/dead-souls/header.webp",
+    author: "Николай Гоголь", year: 1842, country: "Россия", genre: "Поэма",
+    coverTone: "from-[#3a2a1c] via-[#7a5a38] to-[#d2b48a]",
+    synopsis: "Чичиков приезжает в губернский город и отправляется по усадьбам. Поэма о том, что рассказчик показывает крупно и что оставляет за смехом.", hasWorld: true,
+  },
+  {
     id: "crime-and-punishment", kind: "book", title: "Преступление и наказание", coverSrc: "/brand/covers/crime-and-punishment.webp",
     author: "Фёдор Достоевский", year: 1866, country: "Россия", genre: "Психологический роман",
     coverTone: "from-[#302723] via-[#685345] to-[#bba17e]",
