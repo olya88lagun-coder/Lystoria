@@ -7,6 +7,7 @@ import { MasterJournal } from "./master-journal"
 import { MasterReader } from "./master-reader"
 import { AnnaEdition } from "./anna-edition"
 import { CrimeEdition } from "./crime-edition"
+import { MoonEdition } from "./master-book-edition"
 import { openReadingView, readingRoute, ReadingScreens } from "./reading-screens"
 import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
 import { SchoolBookHero, SchoolOverview, SchoolReadingPath, isSchoolExemplar } from "./school-book-chrome"
@@ -70,6 +71,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       && (payload.oneginScenes?.length ?? 0) === chapter * 4))
     && (!isAnna || !payload?.depth || payload.annaFocus?.length === chapter)
     && (!isCrimeEdition || !payload?.depth || payload.crimeFocus?.length === chapter)
+    && (!isMaster || !payload?.depth || payload.masterFocus?.length === chapter)
   const params = useSearchParams()
   const route = readingRoute(params ? params.get("tab") ?? undefined : initialTab, params?.get("from"))
   const tool = route.detail
@@ -374,6 +376,11 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     onSave={saveProgress} saveError={saveError} saved={saved} />
 
   if (isCrimeEdition) return <CrimeEdition work={work} bookmark={bookmark} route={route} data={data}
+    item={params?.get("item") ?? undefined} editOnOpen={initialTab === "bookmark"}
+    notices={notices} rating={rating} ready={ready && storeReady} saving={saving}
+    onSave={saveProgress} saveError={saveError} saved={saved} />
+
+  if (isMaster) return <MoonEdition work={work} bookmark={bookmark} route={route} data={data}
     item={params?.get("item") ?? undefined} editOnOpen={initialTab === "bookmark"}
     notices={notices} rating={rating} ready={ready && storeReady} saving={saving}
     onSave={saveProgress} saveError={saveError} saved={saved} />
