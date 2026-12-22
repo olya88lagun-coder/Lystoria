@@ -133,11 +133,12 @@
   & .onegin-first-impression { margin-bottom: 1.5rem; }
   & .onegin-choices button { width: 100%; justify-content: flex-start; }
   & .onegin-scene-nav, & .onegin-choices, & .onegin-voices, & .onegin-inline, & .onegin-heroes-cast { display: flex; flex-wrap: wrap; gap: .55rem; }
-  & .onegin-scene-nav { margin-bottom: 1rem; }
+  & .onegin-scene-nav { align-items: center; margin-bottom: 1rem; font-size: .87rem; }
+  & :is(.onegin-chapters,.onegin-scene-nav) > span { min-width: 3.5rem; }
   & .onegin-scene-nav button, & .onegin-choices button, & .onegin-voices button, & .onegin-action, & .onegin-link, & .onegin-shelves button {
     min-height: 44px; padding: .65rem .9rem; border: 1px solid #bca984; border-radius: 4px; background: #fffaf0; color: inherit; cursor: pointer; text-align: left;
   }
-  & .onegin-scene-nav button { justify-content: center; width: 44px; padding-inline: 0; }
+  & .onegin-scene-nav button { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; text-align: center; }
   & .onegin-scene-nav [aria-pressed=true], & .onegin-choices [aria-pressed=true], & .onegin-voices [aria-pressed=true] { background: var(--onegin-ink); color: white; }
   & .onegin-voices button img { width: 32px; height: 32px; flex: none; border-radius: 50%; object-fit: cover; object-position: center 28%; }
   & .onegin-write, & .onegin-voice-note label, & .onegin-heroes form label { display: grid; gap: .35rem; margin-top: .8rem; }
@@ -188,7 +189,7 @@
     & .onegin-tools { grid-template-columns: 1fr; gap: .45rem; }
     & .onegin-tools > * { min-height: 54px; }
     & .onegin-chapters { gap: .4rem; margin-bottom: .85rem; }
-    & .onegin-chapters span { width: 100%; }
+    & :is(.onegin-chapters,.onegin-scene-nav) > span { width: 100%; }
     & .onegin-chapters button { flex: 1; min-width: 30px; max-width: 44px; padding: .45rem .25rem; }
     & .onegin-actions .onegin-mobile-finish { display: flex; }
     & .onegin-actions button { width: 100%; }
