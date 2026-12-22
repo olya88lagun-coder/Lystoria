@@ -37,8 +37,8 @@ export function SoulsWorld({ data }: { data: WorldClientPayload }) {
     return src
   }
   const images = [
-    ["scenes", "Три голоса", pick(focus?.image?.src, scene?.imageSrc, place?.imageSrc, station)],
-    ["cast", "Лица романа", pick(hero?.portrait?.imageSrc)],
+    ["scenes", "Взгляд рассказчика", pick(focus?.image?.src, scene?.imageSrc, place?.imageSrc)],
+    ["cast", "Лица поэмы", pick(hero?.portrait?.imageSrc)],
     ["atlas", "Атлас дороги", pick(place?.imageSrc, places.find(item => item.imageSrc !== place?.imageSrc)?.imageSrc)],
     ["parallels", "Два дома", education?.study?.parallels.length ? pick(other?.portrait?.imageSrc) : undefined],
     ["voices", "Смех и жалость", education?.study?.debates.length ? pick(cast.find(c => c.id === "chichikov")?.portrait?.imageSrc, cast.at(-1)?.portrait?.imageSrc) : undefined],
@@ -50,21 +50,22 @@ export function SoulsWorld({ data }: { data: WorldClientPayload }) {
   return <>
     <p className="souls-kicker">{focus ? chapterLabel(focus.chapter) : "До первой главы"}</p>
     <h2>Мир книги</h2>
+    {!focus && <p>Герои, места и разборы появятся после первой главы.</p>}
     <div className="book-materials" role="group" aria-label="Разборы и исследования">
-      {images.map(([id, title, src]) => src && research.has(id) &&
+      {focus && images.map(([id, title, src]) => src && research.has(id) &&
         <button className="souls-link" key={id} onClick={() => open(id)}>{title}</button>)}
       {focus && <>
         <button className="souls-link" onClick={() => open("confusion")}>Разбор главы</button>
-        <button className="souls-link" onClick={() => open("form")}>Ход романа</button>
+        <button className="souls-link" onClick={() => open("form")}>Ход поэмы</button>
         {!!education?.glossary.length && <button className="souls-link" onClick={() => open("words")}>Словарь</button>}
         {!!education?.activities.length && <button className="souls-link" onClick={() => open("practice")}>Попробовать самому</button>}
-        {data.world?.understandingCheck && <button className="souls-link" onClick={() => open("quiz")}>Вспомнить роман</button>}
+        {data.world?.understandingCheck && <button className="souls-link" onClick={() => open("quiz")}>Вспомнить поэму</button>}
         <button className="souls-link" onClick={() => open("companion")}>Обсудить с лисом <ArrowUpRight size={16} /></button>
       </>}
     </div>
     <div className="souls-shelves">
       {!focus && <button onClick={() => open("path")}><img src={mediaUrl(station)} alt="" /><span>Выбрать главу <ArrowRight /></span></button>}
-      {images.map(([id, title, src]) => src && !research.has(id) && <button key={id} onClick={() => open(id)}>
+      {focus && images.map(([id, title, src]) => src && !research.has(id) && <button key={id} onClick={() => open(id)}>
         <img src={mediaUrl(src)} alt="" loading="lazy" /><span>{title} <ArrowUpRight size={20} /></span>
       </button>)}
     </div>
@@ -119,7 +120,7 @@ export function SoulsReader({ tool, data, work, bookmark, item }: {
     return <SoulsPictures data={data} bookmark={bookmark} tool={tool} item={item} />
   if (tool === "words") return <Words data={data} item={item} />
   if (tool === "form") return <>
-    <h2>Ход романа</h2>
+    <h2>Ход поэмы</h2>
     {unlocked.timeline.map(event => <button key={event.id} className="souls-row"
       onClick={() => open("confusion", String(chapterOf(event.unlockedAt)))}>
       <small>{chapterLabel(chapterOf(event.unlockedAt))}</small>{event.label}<ArrowUpRight size={17} />
@@ -182,7 +183,7 @@ export function SoulsReader({ tool, data, work, bookmark, item }: {
     const sorted = latest(debates)
     const debate = sorted.find(d => d.id === item) ?? sorted[0]
     return <>
-      <p className="souls-kicker">Спор голосов</p><h2>{debate.question}</h2>
+      <p className="souls-kicker">Два прочтения</p><h2>{debate.question}</h2>
       <div className="souls-pair">{debate.positions.map(position => <article key={position.label}>
         <h3>{position.label}</h3><p>{position.argument}</p>
       </article>)}</div>

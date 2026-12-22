@@ -96,7 +96,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     : crime
       ? { garret: { x: 16, y: 70 }, staircase: { x: 24, y: 54 }, tavern: { x: 34, y: 46 }, sennaya: { x: 49, y: 56 }, bridge: { x: 73, y: 78 }, "sonya-room": { x: 68, y: 42 }, office: { x: 86, y: 58 } }
     : souls
-      ? { town: { x: 20, y: 76 }, road: { x: 46, y: 56 }, manilov: { x: 48, y: 40 }, korobochka: { x: 56, y: 34 }, nozdrev: { x: 64, y: 28 }, sobakevich: { x: 72, y: 36 }, plyushkin: { x: 68, y: 18 }, chamber: { x: 28, y: 70 }, ball: { x: 14, y: 68 }, rumor: { x: 24, y: 84 }, officials: { x: 34, y: 74 } }
+      ? { town: { x: 20, y: 76 }, road: { x: 46, y: 56 }, manilov: { x: 54, y: 40 }, korobochka: { x: 56, y: 34 }, nozdrev: { x: 61, y: 30 }, sobakevich: { x: 52, y: 48 }, plyushkin: { x: 68, y: 18 }, chamber: { x: 28, y: 70 }, ball: { x: 14, y: 68 }, rumor: { x: 24, y: 84 }, officials: { x: 34, y: 74 } }
       : master
         ? { "patriarch-ponds": { x: 18, y: 63 }, "moscow-day": { x: 38, y: 46 }, "herod-palace": { x: 83, y: 62 }, "pilate-layer": { x: 67, y: 45 }, griboedov: { x: 32, y: 25 }, clinic: { x: 12, y: 40 }, apartment: { x: 35, y: 70 }, "variety-theatre": { x: 44, y: 37 }, "master-basement": { x: 27, y: 79 }, "bald-mountain": { x: 74, y: 80 } }
         : {}

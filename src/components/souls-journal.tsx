@@ -112,8 +112,17 @@ function Heroes({ data, bookmark, notes }: Position & { notes: Note[] }) {
     return person ? [{ note, person, text: heroReply(note.text, person.name)! }] : []
   }).sort((a, b) => a.note.createdAt.localeCompare(b.note.createdAt))
   const current = (data?.soulsFocus ?? []).filter(page => page.chapter === chapter).flatMap(page => page.people)
-  const cast = people.filter(person => current.includes(person.id) || replies.some(item => item.person.id === person.id))
-  const latest = replies.at(-1)?.person.id
+  const narratorReplies = notes.flatMap(note => {
+    if (note.deletedAt || note.bookmark.kind !== "chapter") return []
+    const text = heroReply(note.text, "Рассказчик")
+    return text ? [{ note, person: { id: "narrator", name: "Рассказчик", portrait: undefined }, text }] : []
+  })
+  const cast = [
+    ...people.filter(person => current.includes(person.id) || replies.some(item => item.person.id === person.id)),
+    ...(chapter ? [{ id: "narrator", name: "Рассказчик", portrait: undefined }] : []),
+  ]
+  const history = [...replies, ...narratorReplies].sort((a, b) => a.note.createdAt.localeCompare(b.note.createdAt))
+  const latest = history.at(-1)?.person.id
   const [picked, setPicked] = useState<string>()
   const [draft, setDraft] = useState("")
   const [writing, setWriting] = useState(false)
@@ -122,9 +131,9 @@ function Heroes({ data, bookmark, notes }: Position & { notes: Note[] }) {
     <h3>Я и герои</h3>
     <p>Герои появятся здесь после первой прочитанной главы. Потом можно вернуться к прежней записи и передумать.</p>
   </section>
-  const story = replies.filter(item => item.person.id === selected.id)
+  const story = history.filter(item => item.person.id === selected.id)
   const question = data?.soulsFocus?.flatMap(focus => focus.views ?? []).findLast(view => view.id === selected.id)?.question
-    ?? "Как я отношусь к этому герою?"
+    ?? (selected.id === "narrator" ? "Что рассказчик показывает крупно, а что оставляет неназванным?" : "Как я отношусь к этому герою?")
   return <section className="souls-heroes" aria-label="Я и герои">
     <h3>Я и герои</h3>
     <div className="souls-heroes-cast" role="group" aria-label="Герои">
@@ -258,7 +267,7 @@ export function SoulsJournal({ data, tools, bookmark }: Position & { tools: Reac
         <blockquote>{quotation(quote.text)?.words}</blockquote>
         <figcaption>Моя цитата · {chapterLabel(quote.bookmark.index)}</figcaption>
       </figure> : !first && <p className="souls-journal-excerpt">{chapter
-        ? "Чью сторону мне хочется принять в этой главе?" : "С какой мыслью я открываю роман?"}</p>}
+        ? "Чью сторону мне хочется принять в этой главе?" : "С какой мыслью я открываю поэму?"}</p>}
     </header>
 
     {first && <section className="souls-impressions">

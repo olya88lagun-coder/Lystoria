@@ -154,6 +154,7 @@
   & .cast-mobile-strip { display: flex; flex-wrap: wrap; }
   & .cast-mobile-strip button { max-width: 100%; }
   & .master-atlas { margin-block: 2rem; }
+  & .school-map-board { min-width: 0; }
   @media (max-width:1200px) { --site-bar: 74px; }
   @media (min-width:768px) and (max-width:899px) {
     & .souls-cover > img { width: 62%; object-position: 78% 40%; }

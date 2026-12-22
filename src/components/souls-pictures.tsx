@@ -87,7 +87,7 @@ export function SoulsPictures({ data, bookmark, tool, item }: {
         </div>
         {context && <div className="souls-inline">{context.characters.map(c =>
           <button className="souls-link" key={c.id} onClick={() => open("cast", c.id)}>{c.name}</button>)}</div>}
-        {!!events.length && <details className="souls-fold"><summary>События романа</summary>
+        {!!events.length && <details className="souls-fold"><summary>События поэмы</summary>
           {events.map(event => <button key={event.id} className="souls-link" onClick={() =>
             open("confusion", String(chapterOf(event.unlockedAt)))}>{event.label}<ArrowUpRight size={16} /></button>)}
         </details>}

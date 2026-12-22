@@ -111,7 +111,7 @@ function ChapterViews({ focus, data }: { focus: NonNullable<WorldClientPayload["
     </label>
     <button className="souls-action" disabled={!draft.trim() || !ready} onClick={() => {
       addNote("dead-souls", { kind: "chapter", ...soulsChapters[focus.chapter - 1] }, `${heading}\n\n${draft.trim()}`)
-      setDraft(""); setNotice("Взгляд сохранён в истории героя.")
+      setDraft(""); setNotice("Взгляд сохранён в дневнике.")
     }}>Сохранить этот взгляд</button>
     {notice && <p role="status">{notice}</p>}
   </div>
@@ -125,7 +125,7 @@ function Witnesses({ scene, data }: { scene: StudyScene; data: WorldClientPayloa
   })
   if (!views?.length) return null
   return <div className="souls-witness">
-    <p className="souls-kicker">Три голоса</p>
+    <p className="souls-kicker">Взгляд рассказчика</p>
     <div role="group" aria-label="Чей голос">
       {views.map(({ person }, i) => <button key={person.id} aria-pressed={selected === i}
         aria-label={person.name} onClick={() => setSelected(i)}>

@@ -25,6 +25,9 @@ it("splits the long chapters into scenes with a sourced line and a changing move
     expect(page.title.length).toBeGreaterThan(4)
     expect(page.observation.length).toBeGreaterThan(40)
     expect(page.choices).toHaveLength(2)
+    expect(page.choices?.[0]?.length).toBeGreaterThan(28)
+    expect(page.choices?.[1]?.length).toBeGreaterThan(28)
+    expect(page.choices?.[0]).not.toBe(page.choices?.[1])
     expect(["detail", "pause", "choice", "views", "echo"]).toContain(page.mode)
     if (index) expect(page.mode).not.toBe(pages[index - 1].mode)
     if (page.mode === "views") {
@@ -65,6 +68,10 @@ it("opens only the scenes already read and keeps later estates closed", () => {
   expect(payload(11).soulsFocus?.at(-1)?.image?.src).toContain("troika")
   expect(payload(10).education?.quiz).toBeNull()
   expect(payload(11).world?.understandingCheck).toBeTruthy()
+  expect(payload(0).education?.creationStory ?? []).toEqual([])
+  expect(soulsWorld.places.find(place => place.id === "manilov")?.map).toEqual({ x: 54, y: 40 })
+  expect(soulsWorld.places.find(place => place.id === "nozdrev")?.map).toEqual({ x: 61, y: 30 })
+  expect(soulsWorld.places.find(place => place.id === "sobakevich")?.map).toEqual({ x: 52, y: 48 })
 })
 
 it("links each scene only to people and places already open, and never repeats the previous picture", () => {

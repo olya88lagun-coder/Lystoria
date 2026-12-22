@@ -10,7 +10,7 @@ export const prompts = {
   note: "Что мне запомнилось?",
   quote: "Какие слова хочется сохранить?",
   change: "Как изменилось моё мнение?",
-  ending: "Что останется со мной после романа?",
+  ending: "Что останется со мной после поэмы?",
 }
 export type Mode = keyof typeof prompts
 const ending = "Мой итог\n\n"

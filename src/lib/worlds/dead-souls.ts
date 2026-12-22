@@ -64,10 +64,10 @@ export const soulsWorld: World = {
   places: [
     { id: "town", name: "Губернский город", note: "Гостиница, улицы и первые визиты. Художественный вид города NN, не план реального губернского центра.", layer: "town", map: { x: 20, y: 76 }, imageSrc: image("town"), unlockedAt: ch(1) },
     { id: "road", name: "Дорога", note: "Путь между городом и усадьбами. Дорога связывает встречи, но сама по себе ещё не объясняет цель поездки.", layer: "road", map: { x: 46, y: 56 }, imageSrc: image("road"), unlockedAt: ch(2) },
-    { id: "manilov", name: "Усадьба Манилова", note: "Дом, куда Чичиков приезжает с первым загородным визитом. Художественная реконструкция приятной гостиной.", layer: "estates", map: { x: 48, y: 40 }, imageSrc: image("manilov"), unlockedAt: ch(2) },
+    { id: "manilov", name: "Усадьба Манилова", note: "Дом, куда Чичиков приезжает с первым загородным визитом. Художественная реконструкция приятной гостиной.", layer: "estates", map: { x: 54, y: 40 }, imageSrc: image("manilov"), unlockedAt: ch(2) },
     { id: "korobochka", name: "Усадьба Коробочки", note: "Маленький тёмный двор, куда бричка попадает, сбившись с пути.", layer: "estates", map: { x: 56, y: 34 }, imageSrc: image("korobochka"), unlockedAt: ch(3) },
-    { id: "nozdrev", name: "Усадьба Ноздрёва", note: "Шумный дом, из которого гость уезжает в тревоге.", layer: "estates", map: { x: 64, y: 28 }, imageSrc: image("nozdrev"), unlockedAt: ch(4) },
-    { id: "sobakevich", name: "Усадьба Собакевича", note: "Крепкий дом и тяжёлый обед. Художественный образ хозяйской основательности.", layer: "estates", map: { x: 72, y: 36 }, imageSrc: image("sobakevich"), unlockedAt: ch(5) },
+    { id: "nozdrev", name: "Усадьба Ноздрёва", note: "Шумный дом, из которого гость уезжает в тревоге.", layer: "estates", map: { x: 61, y: 30 }, imageSrc: image("nozdrev"), unlockedAt: ch(4) },
+    { id: "sobakevich", name: "Усадьба Собакевича", note: "Крепкий дом и тяжёлый обед. Художественный образ хозяйской основательности.", layer: "estates", map: { x: 52, y: 48 }, imageSrc: image("sobakevich"), unlockedAt: ch(5) },
     { id: "plyushkin", name: "Усадьба Плюшкина", note: "Большое село и двор, где вещи копятся и разрушаются.", layer: "estates", map: { x: 68, y: 18 }, imageSrc: image("plyushkin"), unlockedAt: ch(6) },
     { id: "chamber", name: "Казённая палата", note: "Место, где покупки становятся оформленной бумагой.", layer: "town", map: { x: 28, y: 70 }, imageSrc: image("chamber"), unlockedAt: ch(7) },
     { id: "ball", name: "Губернский бал", note: "Зал, где город принимает Чичикова и где слух уже ходит рядом с любезностью.", layer: "town", map: { x: 14, y: 68 }, imageSrc: image("ball"), unlockedAt: ch(8) },
