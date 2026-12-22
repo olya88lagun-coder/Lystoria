@@ -98,9 +98,12 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
     {saved && <span className="sr-only" role="status">{saved}</span>}
     {!chapter && <a className="crime-link" target="_blank" rel="noreferrer" href="https://ilibrary.ru/text/69/index.html">Открыть текст романа <ArrowUpRight size={16} /></a>}
     {!!chapter && (!ready ? <p role="status">Открываем главу…</p> : !data ? <WorldAccessGate title="Мой путь" /> : <>
+      <div className="book-materials" role="group" aria-label="Материалы к главе">
+        <button className="crime-link" onClick={() => open("confusion")}>Разбор главы <ArrowUpRight size={16} /></button>
+        <button className="crime-link" onClick={() => open("world")}>Все материалы <ArrowUpRight size={16} /></button>
+      </div>
       <CrimeChapter chapter={chapter} data={data} />
       <div className="crime-end">
-        <button className="crime-link" onClick={() => open("world")}>Мир книги <ArrowUpRight size={16} /></button>
         {chapter < crimeChapterCount ?
           <button className="crime-action" disabled={saving} onClick={() => void onSave(chapter + 1)}>Я прочитал: {crimeChapters[chapter].label} <ArrowRight size={17} /></button>
           : <button className="crime-action" onClick={() => open("diary")}>Подвести итог <Feather size={17} /></button>}
