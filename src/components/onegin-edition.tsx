@@ -70,18 +70,29 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
           onSave={text => addNote(work.id, { kind:"chapter", index: 0, label: "Начало" }, text, "onegin-opening")}
           onRecords={records} />
       </div>) : !available || !selectedScene ? pending : <>
+        {index === 1 && !itemScene && <div className="onegin-scene onegin-first-impression">
+          <figure>
+            {route.screen === "path" && !tool && <img src={mediaUrl("/places/eugene-onegin/first-impression.webp")} alt="Портрет молодого Евгения Онегина" />}
+            <figcaption><small>Александр Пушкин</small>Евгений Онегин</figcaption>
+          </figure>
+          <div>
+            <OneginOpening key={index} chapter={index} prompt={selected} lesson={edition?.stanzaLesson} notes={state.notes}
+              onSave={text => addNote(work.id, { kind:"chapter", index, label:"Глава 1" }, text, "onegin-opening")}
+              onRecords={records} />
+          </div>
+        </div>}
         <div className="onegin-scene-nav" role="group" aria-label="Сцены главы">
           {chapterScenes.map((scene, sceneIndex) => <button key={scene.id} type="button"
             aria-label={scene.title} aria-pressed={scene.id === selectedScene.id}
             onClick={() => openView("path", scene.id)}>{sceneIndex + 1}</button>)}
         </div>
         <OneginSceneCard key={selectedScene.id} scene={selectedScene} data={data!} scenes={scenes} />
-        <details className="onegin-fold">
+        {(index !== 1 || itemScene) && <details className="onegin-fold">
           <summary>Вопрос главы</summary>
           <OneginOpening key={index} chapter={index} prompt={selected} lesson={edition?.stanzaLesson} notes={state.notes}
             onSave={text => addNote(work.id, { kind:"chapter", index, label: "Глава " + index }, text, "onegin-opening")}
             onRecords={records} />
-        </details>
+        </details>}
       </>}
       <div className="onegin-actions">
         {index === 6 && investigation?.investigation && <button onClick={() => openView("investigation")}>{investigation.investigation.title}</button>}
