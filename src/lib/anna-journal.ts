@@ -33,7 +33,8 @@ export function impressions(notes: Note[], data?: WorldClientPayload) {
   // Editing an early note must not turn it into the latest impression.
   const entries = notes.filter(note => !note.deletedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   const thoughts = entries.filter(({ text }) => !quotation(text) && !text.startsWith(ending) &&
-    !text.startsWith("Проверка понимания «") && !text.includes("\n\nОпора: своё издание,"))
+    !text.startsWith("Проверка понимания «") && !text.includes("\n\nОпора: своё издание,") &&
+    !text.startsWith("Мой взгляд · "))
   function reply(note?: Note) {
     if (!note || note.bookmark.kind !== "chapter") return
     const chapter = note.bookmark.index
@@ -53,7 +54,18 @@ export function impressions(notes: Note[], data?: WorldClientPayload) {
   }
 }
 
-export const views = { character: "cast", scene: "scenes", place: "atlas" } as const
+const plain = (value: string) => value.replace(/\s+/g, " ").trim()
+export const heroHeading = (name: string, question: string) => `Мой взгляд · ${plain(name)}: ${plain(question)}`
+
+export function heroReply(text: string, name: string) {
+  const mark = `Мой взгляд · ${name}:`
+  if (!text.startsWith(mark)) return
+  const split = text.indexOf("\n\n")
+  if (split < 0) return
+  return text.slice(split + 2)
+}
+
+export const views = { character: "cast", scene: "scenes", place: "atlas", plate: "confusion" } as const
 export type SaveRef = { kind: keyof typeof views; id: string; chapter: number }
 export type SavedItem = SaveRef & { title: string; src?: string }
 
@@ -73,6 +85,13 @@ export function resolveItem(key: string, data: WorldClientPayload | null | undef
     const person = data.unlocked.characters.find(item => item.id === id)
     if (person?.unlockedAt.kind === "chapter" && isUnlocked(person.unlockedAt, bookmark)) {
       return { kind, id, chapter: person.unlockedAt.index, title: person.name, src: person.portrait?.imageSrc }
+    }
+  }
+  if (kind === "plate") {
+    const page = data.annaFocus?.find(item => String(item.chapter) === id)
+    const title = data.unlocked.confusionNodes[Number(id) - 1]?.title
+    if (page?.image && title && page.chapter <= bookmark.index) {
+      return { kind, id, chapter: page.chapter, title, src: page.image.src }
     }
   }
   if (kind === "place") {
@@ -96,7 +115,7 @@ export function savedKeys(raw: string | null) {
   try { values = JSON.parse(raw) } catch { return keys }
   if (Array.isArray(values)) {
     for (const value of values) {
-      if (typeof value === "string" && /^(character|scene|place):[a-z0-9-]+$/.test(value)) keys.add(value)
+      if (typeof value === "string" && /^(character|scene|place|plate):[a-z0-9-]+$/.test(value)) keys.add(value)
     }
   }
   return keys

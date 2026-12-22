@@ -42,7 +42,7 @@ function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: b
 
 function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOpen, work }:
   Pick<EditionProps, "data" | "ready" | "saving" | "onSave" | "saveError" | "saved" | "editOnOpen" | "work"> & { chapter: number }) {
-  const [editing, setEditing] = useState(!chapter || editOnOpen)
+  const [editing, setEditing] = useState(editOnOpen)
   const [draft, setDraft] = useState(chapter || 1)
   const part = annaParts.find(part => draft >= part.start && draft <= part.end) ?? annaParts[0]
   const editor = useRef<HTMLSelectElement>(null)
@@ -64,8 +64,12 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
     </div>
     {!chapter && <div className="anna-start">
       <img src={mediaUrl(work.headerSrc)} alt="Заснеженный перрон в свете фонарей" />
-      <h2>Где вы остановились?</h2>
-      <p>Отметьте последнюю прочитанную главу. Всё, что впереди, останется за закладкой.</p>
+      <h2>С чего начнём?</h2>
+      <p>Можно открыть первую главу или сразу указать, где вы уже остановились.</p>
+      <div className="anna-inline">
+        <button className="anna-action" disabled={!ready || saving} onClick={() => void onSave(1)}>Открыть первую главу <ArrowRight size={17} /></button>
+        <button className="anna-link" onClick={() => { setEditing(true); setDraft(1) }}>Я уже читаю</button>
+      </div>
     </div>}
     {editing && <form className="anna-picker" onSubmit={event => { event.preventDefault(); void onSave(draft) }}>
       <div>
@@ -75,16 +79,16 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
         </select></label>
         <label>Глава<select aria-label="Глава" value={draft} disabled={saving}
           onChange={event => setDraft(Number(event.target.value))}>
-          {part.start === 1 && chapter > 0 && <option value={0}>К началу</option>}
+          {part.start === 1 && !!chapter && <option value={0}>К началу</option>}
           {annaChapters.slice(part.start - 1, part.end).map(({ index }) =>
             <option key={index} value={index}>Глава {index - part.start + 1}</option>)}
         </select></label>
       </div>
       {draft < chapter && <p role="status">Поздние материалы скроются. Ваши записи сохранятся.</p>}
-      {draft > chapter && !!chapter && <p role="status">Откроются материалы до отметки «{annaChapters[draft - 1].label}».</p>}
+      {draft > chapter && <p role="status">Откроется всё до главы «{annaChapters[draft - 1].label}».</p>}
       <div>
         <button className="anna-action" disabled={!ready || saving || draft === chapter}>
-          {saving ? "Сохраняем…" : draft > chapter ? "Подтвердить прочитанное" : "Сохранить прогресс"}
+          {saving ? "Сохраняем…" : chapter ? "Сохранить отметку" : "Открыть выбранную главу"}
         </button>
         {!!chapter && <button type="button" className="anna-link" disabled={saving}
           onClick={() => { setEditing(false); toggle.current?.focus() }}>Отмена</button>}
@@ -98,7 +102,7 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
       <div className="anna-end">
         <button className="anna-link" onClick={() => open("world")}>Мир книги <ArrowUpRight size={16} /></button>
         {chapter < annaChapterCount ?
-          <button className="anna-action" onClick={() => change(chapter + 1)}>Отметить: {annaChapters[chapter].label} <ArrowRight size={17} /></button>
+          <button className="anna-action" disabled={saving} onClick={() => void onSave(chapter + 1)}>Я прочитал: {annaChapters[chapter].label} <ArrowRight size={17} /></button>
           : <button className="anna-action" onClick={() => open("diary")}>Подвести итог <Feather size={17} /></button>}
       </div>
       <AnnaTrail data={data} />

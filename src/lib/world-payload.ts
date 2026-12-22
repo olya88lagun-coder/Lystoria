@@ -150,9 +150,11 @@ export function buildWorldPayload(
       characters: world.characters.length,
       places: world.places.length,
     },
-    companionPrompts: annaFocus && guide?.hint
-      ? [guide.hint, "Какую деталь этой главы легко пропустить?", "Помоги увидеть сцену глазами другого героя"]
-      : companionPrompts(work, bookmark),
+    companionPrompts: annaFocus?.at(-1)?.question
+      ? [annaFocus.at(-1)!.question!, "Какую деталь этой главы легко пропустить?", "Помоги увидеть сцену глазами другого героя"]
+      : annaFocus && guide?.hint
+        ? [guide.hint, "Какую деталь этой главы легко пропустить?", "Помоги увидеть сцену глазами другого героя"]
+        : companionPrompts(work, bookmark),
     confusionPrompts: confusionPrompts(work, bookmark),
     dossierSummary,
     education,

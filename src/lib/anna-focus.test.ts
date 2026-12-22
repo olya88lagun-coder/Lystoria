@@ -1,7 +1,45 @@
 import { expect, it } from "vitest"
+import { existsSync } from "node:fs"
 import { annaChapters } from "./anna-chapters"
 import { openAnnaFocus } from "./worlds/anna-focus"
 import { annaWorld } from "./worlds/anna-karenina"
+
+it("gives each chapter a personal prompt and its own line from the novel", () => {
+  const pages = openAnnaFocus(239)
+  expect(new Set(pages.map(p => p.question)).size).toBe(239)
+  expect(new Set(pages.map(p => p.line)).size).toBe(239)
+  expect(pages.filter(p => p.mode === "views").length).toBeGreaterThan(50)
+  for (const page of pages) {
+    expect(page.question).toMatch(/\?$/)
+    expect(page.line?.trim().length).toBeGreaterThan(10)
+    expect(["detail", "pause", "choice", "views", "echo"]).toContain(page.mode)
+    if (page.mode === "views") {
+      const views = page.views!
+      expect(new Set(views.map(v => v.id)).size).toBeGreaterThan(1)
+      expect(new Set(views.map(v => v.question)).size).toBe(views.length)
+      for (const view of views) {
+        expect(page.people).toContain(view.id)
+        expect(view.text.length).toBeGreaterThan(10)
+      }
+    }
+    if (page.mode === "echo") {
+      expect(page.echo).toBeGreaterThan(0)
+      expect(page.echo).toBeLessThan(page.chapter)
+    }
+  }
+})
+
+it("keeps the added paintings on their own pages, including the journey to the station", () => {
+  const pages = openAnnaFocus(239)
+  const plates = pages.flatMap(page => page.image ? [page.image] : [])
+  expect(plates.length).toBeGreaterThanOrEqual(64)
+  expect(new Set(plates.map(plate => plate.src)).size).toBe(plates.length)
+  expect(pages[218].image).toBeDefined()
+  for (const { src, alt } of plates) {
+    expect(existsSync(`content/media${src}`), src).toBe(true)
+    expect(alt.length).toBeGreaterThan(10)
+  }
+})
 
 it("opens exactly the readings through each bookmark, including after moving back", () => {
   const all = openAnnaFocus(239)
