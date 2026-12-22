@@ -57,7 +57,7 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
     {progress}
     <div id="about-intro" className="onegin-path">
       {chapter > 0 && available && <div className="onegin-chapters" role="group" aria-label="Прочитанные главы">
-        <span>Вернуться к главе</span>
+        <span>Глава</span>
         {prompts.map(p => <button key={p.id} aria-label={p.title} aria-pressed={viewChapter === p.reading?.chapter}
           onClick={() => openView("path", String(p.reading?.chapter))}>{p.reading?.chapter}</button>)}
       </div>}
@@ -82,6 +82,7 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
           </div>
         </div>}
         <div className="onegin-scene-nav" role="group" aria-label="Сцены главы">
+          <span>Сцена</span>
           {chapterScenes.map((scene, sceneIndex) => <button key={scene.id} type="button"
             aria-label={scene.title} aria-pressed={scene.id === selectedScene.id}
             onClick={() => openView("path", scene.id)}>{sceneIndex + 1}</button>)}
