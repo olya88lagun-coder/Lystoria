@@ -6,9 +6,9 @@ import { getStoryGuide } from "./story-guides"
 import { readingProgress } from "./reading-progress"
 
 it("contains the approved works with separate book and screen editions", () => {
-  expect(works).toHaveLength(28)
-  expect(new Set(works.map(w => w.id)).size).toBe(28)
-  expect(works.filter(w => w.kind === "book")).toHaveLength(12)
+  expect(works).toHaveLength(29)
+  expect(new Set(works.map(w => w.id)).size).toBe(29)
+  expect(works.filter(w => w.kind === "book")).toHaveLength(13)
   expect(works.filter(w => w.kind === "film")).toHaveLength(10)
   expect(works.filter(w => w.kind === "series")).toHaveLength(6)
   expect(filterCatalog(catalogEntries(), { query: "гарри поттер", kind: "book" }).map(e => e.workId)).toEqual(["harry-potter-book"])
@@ -17,7 +17,7 @@ it("contains the approved works with separate book and screen editions", () => {
 })
 
 it("offers prepared material for every work and only the explicitly curated book worlds", () => {
-  expect([...liveClosedWorldIds()].sort()).toEqual(["anna-karenina", "arrival", "beartown", "chernobyl", "crime-and-punishment", "east-of-eden", "eugene-onegin", "flowers-for-algernon", "friends", "harry-potter-book", "harry-potter-film", "jane-eyre", "little-prince", "master-and-margarita", "nineteen-eighty-four", "pride-and-prejudice", "severance", "shutter-island", "stalker", "the-prestige", "true-detective"])
+  expect([...liveClosedWorldIds()].sort()).toEqual(["anna-karenina", "arrival", "beartown", "chernobyl", "crime-and-punishment", "dead-souls", "east-of-eden", "eugene-onegin", "flowers-for-algernon", "friends", "harry-potter-book", "harry-potter-film", "jane-eyre", "little-prince", "master-and-margarita", "nineteen-eighty-four", "pride-and-prejudice", "severance", "shutter-island", "stalker", "the-prestige", "true-detective"])
   for (const work of works.filter(w => !w.hasWorld)) {
     const guide = getStoryGuide(work.id)
     expect(guide, work.id).toBeDefined()

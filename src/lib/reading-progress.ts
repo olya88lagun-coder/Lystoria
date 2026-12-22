@@ -7,6 +7,7 @@ const chapters: Record<string, number> = {
   "master-and-margarita": 33,
   "little-prince": 27,
   "crime-and-punishment": 41,
+  "dead-souls": 11,
   "nineteen-eighty-four": 25,
   "jane-eyre": 38,
   "flowers-for-algernon": 17,

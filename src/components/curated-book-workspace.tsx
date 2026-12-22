@@ -7,6 +7,7 @@ import { MasterJournal } from "./master-journal"
 import { MasterReader } from "./master-reader"
 import { AnnaEdition } from "./anna-edition"
 import { CrimeEdition } from "./crime-edition"
+import { SoulsEdition } from "./souls-edition"
 import { MoonEdition } from "./master-book-edition"
 import { openReadingView, readingRoute, ReadingScreens } from "./reading-screens"
 import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
@@ -65,12 +66,14 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const isMaster = work.id === "master-and-margarita"
   const isAnna = work.id === "anna-karenina"
   const isCrimeEdition = work.id === "crime-and-punishment"
+  const isSoulsEdition = work.id === "dead-souls"
   const isOnegin = work.id === "eugene-onegin"
   const ready = worldReady && (!isMaster || !payload?.reflection || payload.reflection.chapter === chapter)
     && (!isOnegin || !payload?.depth || (payload.world?.chapterIllustrations?.length === chapter
       && (payload.oneginScenes?.length ?? 0) === chapter * 4))
     && (!isAnna || !payload?.depth || payload.annaFocus?.length === chapter)
     && (!isCrimeEdition || !payload?.depth || payload.crimeFocus?.length === chapter)
+    && (!isSoulsEdition || !payload?.depth || payload.soulsFocus?.length === chapter)
     && (!isMaster || !payload?.depth || payload.masterFocus?.length === chapter)
   const params = useSearchParams()
   const route = readingRoute(params ? params.get("tab") ?? undefined : initialTab, params?.get("from"))
@@ -249,7 +252,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       patchProgress(work.id, { status: "finished" })
     } else if (nextIndex > 0) {
       patchProgress(work.id, { status: "in_progress" })
-    } else if (isMaster || isAnna || isOnegin || isCrimeEdition) {
+    } else if (isMaster || isAnna || isOnegin || isCrimeEdition || isSoulsEdition) {
       patchProgress(work.id, { status: "want" })
     }
     setDraft(nextIndex)
@@ -263,7 +266,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           : "Прогресс сохранён: начало книги.",
     )
     if (isOnegin && params?.get("item")) openReadingView("path")
-    if (isMaster || isAnna || isOnegin || isCrimeEdition) window.scrollTo({ top: 0, behavior: "instant" })
+    if (isMaster || isAnna || isOnegin || isCrimeEdition || isSoulsEdition) window.scrollTo({ top: 0, behavior: "instant" })
     editorButton.current?.focus({ preventScroll: isMaster })
   }
 
@@ -376,6 +379,11 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     onSave={saveProgress} saveError={saveError} saved={saved} />
 
   if (isCrimeEdition) return <CrimeEdition work={work} bookmark={bookmark} route={route} data={data}
+    item={params?.get("item") ?? undefined} editOnOpen={initialTab === "bookmark"}
+    notices={notices} rating={rating} ready={ready && storeReady} saving={saving}
+    onSave={saveProgress} saveError={saveError} saved={saved} />
+
+  if (isSoulsEdition) return <SoulsEdition work={work} bookmark={bookmark} route={route} data={data}
     item={params?.get("item") ?? undefined} editOnOpen={initialTab === "bookmark"}
     notices={notices} rating={rating} ready={ready && storeReady} saving={saving}
     onSave={saveProgress} saveError={saveError} saved={saved} />

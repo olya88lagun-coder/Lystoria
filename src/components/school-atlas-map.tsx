@@ -32,6 +32,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const id = useId().replace(/:/g, "")
   const onegin = workId === "eugene-onegin"
   const crime = workId === "crime-and-punishment"
+  const souls = workId === "dead-souls"
   const janeEyre = workId === "jane-eyre"
   const master = workId === "master-and-margarita"
   const orwell = workId === "nineteen-eighty-four"
@@ -42,7 +43,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
   const harryBook = workId === "harry-potter-book"
   const anna = workId === "anna-karenina"
   const pilateUnlocked = master && places.some(place => place.layer === "pilate")
-  const illustratedMap = anna || onegin || crime || master || janeEyre || orwell || algernon || littlePrince || pride || beartown || harryBook
+  const illustratedMap = anna || onegin || crime || souls || master || janeEyre || orwell || algernon || littlePrince || pride || beartown || harryBook
   const janeMap = janeEyre
   const mapCopy = anna
     ? { eyebrow: "Атлас романа", title: "Москва, Петербург и дороги между ними", text: "Художественная карта связывает московские дома, станции и петербургские набережные. Выберите номер или место в списке — откроются иллюстрация и события до вашей закладки." }
@@ -60,6 +61,8 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     ? { eyebrow: "Путеводитель по роману", title: "Где разворачивается роман", text: "Это схема мест и переходов между ними, а не точная географическая карта. Выберите точку — увидите, что уже произошло здесь и кто с этим связан." }
     : crime
       ? { eyebrow: "Атлас романа", title: "Петербург: улицы, дворы и комнаты", text: "Художественная карта связывает каморку, лестницу, площадь и канал. На самой картине нет названий: выберите номер или место в списке — откроются иллюстрация и события до вашей закладки." }
+    : souls
+      ? { eyebrow: "Атлас поэмы", title: "Город, дорога и усадьбы", text: "Художественная карта связывает губернский город, дорогу и усадьбы. На самой картине нет названий: выберите номер или место в списке — откроются иллюстрация и события до вашей закладки." }
       : master
         ? pilateUnlocked
           ? { eyebrow: "Атлас романа", title: "Москва и Ершалаим", text: "Художественная карта связывает пруд, городские дома и дворец прокуратора. На самой картине нет названий: выберите номер или место в списке — откроются иллюстрация и события до вашей закладки." }
@@ -92,6 +95,8 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     ? { "petersburg-youth": { x: 17, y: 27 }, "petersburg-hall": { x: 19, y: 39 }, "larin-drawing-room": { x: 22, y: 72 }, "writing-desk": { x: 30, y: 77 }, "garden-path": { x: 41, y: 79 }, "winter-clearing": { x: 56, y: 67 }, "onegin-study": { x: 32, y: 68 } }
     : crime
       ? { garret: { x: 16, y: 70 }, staircase: { x: 24, y: 54 }, tavern: { x: 34, y: 46 }, sennaya: { x: 49, y: 56 }, bridge: { x: 73, y: 78 }, "sonya-room": { x: 68, y: 42 }, office: { x: 86, y: 58 } }
+    : souls
+      ? { town: { x: 20, y: 76 }, road: { x: 46, y: 56 }, manilov: { x: 48, y: 40 }, korobochka: { x: 56, y: 34 }, nozdrev: { x: 64, y: 28 }, sobakevich: { x: 72, y: 36 }, plyushkin: { x: 68, y: 18 }, chamber: { x: 28, y: 70 }, ball: { x: 14, y: 68 }, rumor: { x: 24, y: 84 }, officials: { x: 34, y: 74 } }
       : master
         ? { "patriarch-ponds": { x: 18, y: 63 }, "moscow-day": { x: 38, y: 46 }, "herod-palace": { x: 83, y: 62 }, "pilate-layer": { x: 67, y: 45 }, griboedov: { x: 32, y: 25 }, clinic: { x: 12, y: 40 }, apartment: { x: 35, y: 70 }, "variety-theatre": { x: 44, y: 37 }, "master-basement": { x: 27, y: 79 }, "bald-mountain": { x: 74, y: 80 } }
         : {}
@@ -113,7 +118,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
             <path d="M330 0Q280 110 357 180M270 420Q290 350 250 290" fill="none" stroke="#a99770" strokeWidth="2" strokeDasharray="3 6" />
             {[65,100,140,195,235,280].map((x, i) => <g key={x} opacity=".25" transform={`translate(${x} ${40 + i % 3 * 20})`}><path d="M0 29L10 0L20 29ZM3 20L10 5L17 20Z" fill="#64745d" /><path d="M10 28V39" stroke="#64745d" /></g>)}
             <path d="M445 90V58H464V46H480V58H500V90M439 90H507M450 66H458M470 66H478M489 66H496M455 77H490" fill="none" stroke="#8f7954" opacity=".3" />
-          </> : crime ? <>
+          </> : crime || souls ? <>
             <path d="M-10 325Q130 380 290 210T620 65" fill="none" stroke="#76949c" strokeWidth="32" opacity=".25" />
             <path d="M30 0L460 420M150 0L580 420M0 100L430 420M10 140L540 20M55 270L600 150" fill="none" stroke="#8f7954" strokeWidth="2" opacity=".28" />
             {[60,160,260,360,460].map((x,i) => <path key={x} d={`M${x} ${70+i%2*70}h45v35h-45z`} fill="none" stroke="#8f7954" opacity=".25" />)}
@@ -128,10 +133,10 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
           {connections.map(({ a, b }) => <path className="school-map-connection" key={`${a.id}-${b.id}`} d={`M${a.x*6} ${a.y*4.2} Q${(a.x+b.x)*3+12} ${(a.y+b.y)*2.1-20} ${b.x*6} ${b.y*4.2}`} fill="none" stroke="#987340" strokeWidth="1.5" strokeDasharray="3 5" />)}
         </svg>
         {numbered.filter(place => layer === "all" || place.layer === layer).map(place => <button key={place.id} className="school-map-pin" style={{ left: `${illustratedMap ? mapPositions[place.id]?.x ?? place.x : place.x}%`, top: `${illustratedMap ? mapPositions[place.id]?.y ?? place.y : place.y}%` }} data-label={illustratedMap && !algernon && !littlePrince && !beartown && !harryBook ? place.name : undefined} title={place.name} aria-label={`На карте: ${place.number}. ${place.name}`} aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span></button>)}
-        <span className="school-map-imprint" aria-hidden="true">{anna ? "МОСКВА · ДОРОГА · ПЕТЕРБУРГ" : janeEyre ? "ДЖЕЙН ЭЙР · ПУТЬ НА СЕВЕР" : onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · УЛИЦЫ И КОМНАТЫ" : master ? pilateUnlocked ? "МОСКВА · МЕЖДУ МИРАМИ · ЕРШАЛАИМ" : "МОСКВА · ПЕРВАЯ ЛИНИЯ" : orwell ? "ЛОНДОН · ЛИТЕРАТУРНАЯ СХЕМА" : algernon ? "НЬЮ-ЙОРК · ПУТЬ ЧАРЛИ" : littlePrince ? "Б-612 · ПУСТЫНЯ · КОЛОДЕЦ" : beartown ? "МЕДВЕЖИЙ УГОЛ · АРЕНА · ЛЕС" : harryBook ? "ТИСОВАЯ · ХОГВАРТС · ЛЕС" : "ЛИТЕРАТУРНАЯ СХЕМА"}</span>
+        <span className="school-map-imprint" aria-hidden="true">{anna ? "МОСКВА · ДОРОГА · ПЕТЕРБУРГ" : janeEyre ? "ДЖЕЙН ЭЙР · ПУТЬ НА СЕВЕР" : onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · УЛИЦЫ И КОМНАТЫ" : souls ? "ГОРОД · ДОРОГА · УСАДЬБЫ" : master ? pilateUnlocked ? "МОСКВА · МЕЖДУ МИРАМИ · ЕРШАЛАИМ" : "МОСКВА · ПЕРВАЯ ЛИНИЯ" : orwell ? "ЛОНДОН · ЛИТЕРАТУРНАЯ СХЕМА" : algernon ? "НЬЮ-ЙОРК · ПУТЬ ЧАРЛИ" : littlePrince ? "Б-612 · ПУСТЫНЯ · КОЛОДЕЦ" : beartown ? "МЕДВЕЖИЙ УГОЛ · АРЕНА · ЛЕС" : harryBook ? "ТИСОВАЯ · ХОГВАРТС · ЛЕС" : "ЛИТЕРАТУРНАЯ СХЕМА"}</span>
       </div>
     </div>
-    <p className="school-map-caption">{anna || crime || janeEyre || orwell || algernon || littlePrince || beartown || harryBook ? "Художественная карта произведения, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
+    <p className="school-map-caption">{anna || crime || souls || janeEyre || orwell || algernon || littlePrince || beartown || harryBook ? "Художественная карта произведения, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
     <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, place.unlockedAt.index) : place.unlockedAt.label}</small></span></button></li>)}</ol>
   </div>
 }
