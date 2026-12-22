@@ -63,6 +63,7 @@
   & .onegin-scene > figure > .zoomable-image-trigger { position: absolute; inset: 0; height: 100%; }
   & .onegin-scene > figure img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
   & .onegin-first-impression > figure > img { position: absolute; inset: 0; object-position: center 30%; }
+  & .onegin-scene:not(.onegin-first-impression) > figure { align-self: start; }
   & .onegin-scene > figure > figcaption {
     position: absolute; inset: auto 0 0; margin: 0; padding: 4rem clamp(1rem,3vw,2rem) 1.5rem;
     color: #fff4db; text-align: left; font: 500 clamp(1.4rem,3vw,2.25rem)/1.1 var(--font-display),Georgia,serif;
@@ -79,6 +80,7 @@
   }
   & .onegin-scene-nav button { justify-content: center; width: 44px; padding-inline: 0; }
   & .onegin-scene-nav [aria-pressed=true], & .onegin-choices [aria-pressed=true], & .onegin-voices [aria-pressed=true] { background: var(--onegin-ink); color: white; }
+  & .onegin-voices button img { width: 32px; height: 32px; flex: none; border-radius: 50%; object-fit: cover; object-position: center 28%; }
   & .onegin-write, & .onegin-voice-note label, & .onegin-heroes form label { display: grid; gap: .35rem; margin-top: .8rem; }
   & .onegin-write textarea, & .onegin-voice-note textarea, & .onegin-heroes textarea { width: 100%; padding: .7rem; border: 1px solid #a88d64; border-radius: 4px; background: #fffaf0; }
   & .onegin-fold { margin-top: .8rem; }
