@@ -88,7 +88,7 @@
   & .souls-position progress::-webkit-progress-bar { background: var(--souls-rule); }
   & .souls-position progress::-webkit-progress-value { background: var(--souls-wine); }
   & .souls-start { max-width: 48rem; }
-  & .souls-start img { width: 100%; height: clamp(9rem,20vw,17rem); object-fit: cover; object-position: 65% 57%; margin-bottom: 1.8rem; }
+  & .souls-start img { width: 100%; height: clamp(9rem,20vw,17rem); object-fit: cover; object-position: 50% 36%; margin-bottom: 1.8rem; }
   & .souls-start h2 { margin-bottom: .8rem; }
   & .souls-picker { max-width: 35rem; margin-block: 1.5rem 2rem; }
   & .souls-picker > div { display: flex; gap: .9rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
