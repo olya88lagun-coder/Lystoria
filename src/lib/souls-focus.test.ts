@@ -1,7 +1,7 @@
 import { expect, it } from "vitest"
 import { existsSync } from "node:fs"
 import { soulsChapters } from "./souls-chapters"
-import { soulsChapterImage } from "./souls-art"
+import { soulsOpenedSceneCount, soulsSceneImage } from "./souls-art"
 import { buildWorldPayload } from "./world-payload"
 import { openSoulsFocus } from "./worlds/souls-focus"
 import { soulsWorld } from "./worlds/dead-souls"
@@ -12,15 +12,15 @@ const payload = (index: number) => buildWorldPayload("dead-souls", ch(index), {
   "dead-souls": { access: "owned", source: "test" },
 })
 
-it("gives each of the 11 chapters one personal step, a sourced line and a changing move", () => {
+it("splits the long chapters into scenes with a sourced line and a changing move", () => {
   const pages = openSoulsFocus(11)
-  expect(pages).toHaveLength(11)
-  expect(pages.map(page => page.chapter)).toEqual(soulsChapters.map(chapter => chapter.index))
-  expect(new Set(pages.map(page => page.question)).size).toBe(11)
-  expect(new Set(pages.map(page => page.line)).size).toBe(11)
+  expect(pages).toHaveLength(24)
+  expect(soulsOpenedSceneCount(11)).toBe(24)
+  expect(new Set(pages.map(page => page.id)).size).toBe(24)
+  expect(new Set(pages.map(page => page.question)).size).toBe(24)
   for (const [index, page] of pages.entries()) {
     expect(page.question).toMatch(/\?$/)
-    expect(page.line).toBe(soulsLines[page.chapter])
+    expect(page.line).toBe(soulsLines[page.id])
     expect(page.line?.trim().length).toBeGreaterThan(12)
     expect(page.title.length).toBeGreaterThan(4)
     expect(page.observation.length).toBeGreaterThan(40)
@@ -30,7 +30,7 @@ it("gives each of the 11 chapters one personal step, a sourced line and a changi
     if (page.mode === "views") {
       expect(page.views?.length).toBeGreaterThan(1)
       for (const view of page.views ?? []) {
-        expect(page.people).toContain(view.id)
+        expect(view.id === "narrator" || page.people.includes(view.id)).toBe(true)
         expect(view.question).toMatch(/\?$/)
       }
     }
@@ -41,13 +41,15 @@ it("gives each of the 11 chapters one personal step, a sourced line and a changi
   }
 })
 
-it("opens only the steps already read and keeps later estates closed", () => {
+it("opens only the scenes already read and keeps later estates closed", () => {
   const all = openSoulsFocus(11)
   expect(openSoulsFocus(0)).toEqual([])
   expect(openSoulsFocus(12)).toEqual(all)
   for (let chapter = 11; chapter >= 0; chapter--) {
-    expect(openSoulsFocus(chapter)).toEqual(all.slice(0, chapter))
-    expect(payload(chapter).soulsFocus).toEqual(all.slice(0, chapter))
+    const opened = all.filter(page => page.chapter <= chapter)
+    expect(openSoulsFocus(chapter)).toEqual(opened)
+    expect(payload(chapter).soulsFocus).toEqual(opened)
+    expect(opened).toHaveLength(soulsOpenedSceneCount(chapter))
   }
   expect(JSON.stringify(payload(0))).not.toMatch(/Коробочк|Плюшкин|Копейкин|тройка|тройк/)
   expect(JSON.stringify(payload(2))).not.toMatch(/Коробочк|Плюшкин|Копейкин|куда ж несешься/)
@@ -55,13 +57,17 @@ it("opens only the steps already read and keeps later estates closed", () => {
   expect(payload(3).unlocked.places.map(place => place.id)).toContain("korobochka")
   expect(payload(5).unlocked.characters.map(person => person.id)).not.toContain("plyushkin")
   expect(payload(6).unlocked.characters.map(person => person.id)).toContain("plyushkin")
+  expect(payload(8).unlocked.characters.map(person => person.id)).not.toContain("pleasant-lady")
+  expect(payload(9).unlocked.characters.map(person => person.id)).toContain("pleasant-lady")
+  expect(payload(9).unlocked.characters.map(person => person.id)).not.toContain("postmaster")
+  expect(payload(10).unlocked.characters.map(person => person.id)).toContain("postmaster")
   expect(payload(10).soulsFocus?.some(page => page.image?.src.includes("troika"))).toBe(false)
   expect(payload(11).soulsFocus?.at(-1)?.image?.src).toContain("troika")
   expect(payload(10).education?.quiz).toBeNull()
   expect(payload(11).world?.understandingCheck).toBeTruthy()
 })
 
-it("links each step only to people and places already open, and never repeats the previous picture", () => {
+it("links each scene only to people and places already open, and never repeats the previous picture", () => {
   const unlockedAt = (id: string, kind: "characters" | "places") => {
     const item = soulsWorld[kind].find(entry => entry.id === id)
     return item?.unlockedAt.kind === "chapter" ? item.unlockedAt.index : 99
@@ -72,8 +78,8 @@ it("links each step only to people and places already open, and never repeats th
     for (const id of page.people) expect(unlockedAt(id, "characters")).toBeLessThanOrEqual(page.chapter)
     if (page.place) expect(unlockedAt(page.place, "places")).toBeLessThanOrEqual(page.chapter)
     const data = payload(page.chapter)
-    const image = soulsChapterImage(page.chapter, data)
-    expect(image?.src, `chapter ${page.chapter}`).toBeTruthy()
+    const image = soulsSceneImage(page.id, data)
+    expect(image?.src, page.id).toBeTruthy()
     expect(image?.src).not.toBe(previous)
     expect(existsSync(`content/media${image!.src}`)).toBe(true)
     previous = image?.src
@@ -81,5 +87,8 @@ it("links each step only to people and places already open, and never repeats th
       expect(existsSync(`content/media${page.image.src}`)).toBe(true)
       expect(page.image.alt.length).toBeGreaterThan(12)
     }
+  }
+  for (const person of soulsWorld.characters) {
+    expect(existsSync(`content/media${person.portrait?.imageSrc}`)).toBe(true)
   }
 })

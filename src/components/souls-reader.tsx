@@ -156,7 +156,7 @@ export function SoulsReader({ tool, data, work, bookmark, item }: {
       <p className="souls-kicker">Два разговора · Параллели</p><h2>{current.title}</h2>
       <div className="souls-pair">{[current.a, current.b].map(side => {
         if (side.locked) return null
-        const focus = data.soulsFocus?.[side.chapter - 1]
+        const focus = data.soulsFocus?.findLast(page => page.chapter === side.chapter)
         const prompt = data.chapterGuides[side.chapter - 1]?.hint
         const reply = prompt && state.notes.find(note => note.workId === work.id && !note.deletedAt &&
           chapterOf(note.bookmark) === side.chapter && note.text.startsWith(`${prompt}\n\n`))
@@ -204,10 +204,11 @@ export function SoulsReader({ tool, data, work, bookmark, item }: {
     </details>)}
   </>
   const topic = unlocked.confusionNodes.find(t => t.id === item)
+  const scene = data.soulsFocus?.find(page => page.id === item)
   const requested = item && /^\d+$/.test(item) ? Number(item) : 0
-  const shown = requested && requested <= chapter ? requested : chapterOf(topic?.unlockedAt) || chapter
+  const shown = scene?.chapter ?? (requested && requested <= chapter ? requested : chapterOf(topic?.unlockedAt) || chapter)
   return <>
-    <SoulsChapter data={data} chapter={shown} full />
+    <SoulsChapter data={data} chapter={shown} sceneId={scene?.id} full />
     {unlocked.confusionNodes.map(node => <details className="souls-fold" key={node.id} open={node.id === item}>
       <summary>{node.title}</summary>
       <p>{node.summary}</p>

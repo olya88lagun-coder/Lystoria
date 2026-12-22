@@ -40,8 +40,8 @@ function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: b
   </header>
 }
 
-function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOpen, work }:
-  Pick<EditionProps, "data" | "ready" | "saving" | "onSave" | "saveError" | "saved" | "editOnOpen" | "work"> & { chapter: number }) {
+function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOpen, work, item }:
+  Pick<EditionProps, "data" | "ready" | "saving" | "onSave" | "saveError" | "saved" | "editOnOpen" | "work" | "item"> & { chapter: number }) {
   const [editing, setEditing] = useState(editOnOpen)
   const [draft, setDraft] = useState(chapter || 1)
   const part = soulsParts.find(part => draft >= part.start && draft <= part.end) ?? soulsParts[0]
@@ -102,7 +102,7 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
         <button className="souls-link" onClick={() => open("confusion")}>Разбор главы <ArrowUpRight size={16} /></button>
         <button className="souls-link" onClick={() => open("world")}>Все материалы <ArrowUpRight size={16} /></button>
       </div>
-      <SoulsChapter chapter={chapter} data={data} />
+      <SoulsChapter chapter={chapter} data={data} sceneId={item} />
       <div className="souls-end">
         {chapter < soulsChapterCount ?
           <button className="souls-action" disabled={saving} onClick={() => void onSave(chapter + 1)}>Я прочитал: {soulsChapters[chapter].label} <ArrowRight size={17} /></button>

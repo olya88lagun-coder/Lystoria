@@ -111,7 +111,7 @@ function Heroes({ data, bookmark, notes }: Position & { notes: Note[] }) {
     const person = people.find(item => heroReply(note.text, item.name))
     return person ? [{ note, person, text: heroReply(note.text, person.name)! }] : []
   }).sort((a, b) => a.note.createdAt.localeCompare(b.note.createdAt))
-  const current = data?.soulsFocus?.[chapter - 1]?.people ?? []
+  const current = (data?.soulsFocus ?? []).filter(page => page.chapter === chapter).flatMap(page => page.people)
   const cast = people.filter(person => current.includes(person.id) || replies.some(item => item.person.id === person.id))
   const latest = replies.at(-1)?.person.id
   const [picked, setPicked] = useState<string>()

@@ -2,25 +2,56 @@
 
 Первый том. На рисунках нет подписей. Тройка открывается только в одиннадцатой главе.
 
-Обложка: `content/media/brand/covers/dead-souls.webp` — бричка у ворот губернского города.
-Шапка пути: `content/media/places/dead-souls/header.webp` — бричка у гостиницы.
+Обложка: `content/media/brand/covers/dead-souls.webp` — бричка у ворот губернского города. Лица с дороги не читаются.
+Шапка пути: `content/media/places/dead-souls/header.webp` — Чичиков, Селифан и Петрушка у гостиницы, те же лица, что на портретах.
 Портрет автора: `content/media/brand/authors/nikolai-gogol.webp` — художественный портрет по прижизненному портрету Фёдора Моллера.
 Карта: `content/media/places/dead-souls/map-atlas.png` — город, дорога и усадьбы без названий.
 
-## Шаги чтения
+## Портреты
 
-Соседние главы не берут один файл.
+Портрет держит приметы рассказа. Если рассказчик лица не описывает, на портрете остаётся названная одежда или вещь.
 
-| Глава | Файл | Что видно | Граница |
-| --- | --- | --- | --- |
-| 1 | `places/dead-souls/town.webp` | Бричка и приезжий у города | Город открыт с главы 1 |
-| 2 | `places/dead-souls/manilov.webp` | Гостиная за чаем | Усадьба Манилова с главы 2 |
-| 3 | `places/dead-souls/korobochka.webp` | Ночной двор | Усадьба Коробочки с главы 3 |
-| 4 | `places/dead-souls/nozdrev.webp` | Шумная комната | Усадьба Ноздрёва с главы 4 |
-| 5 | `places/dead-souls/sobakevich.webp` | Тяжёлый обед | Усадьба Собакевича с главы 5 |
-| 6 | `places/dead-souls/plyushkin.webp` | Запущенный двор | Усадьба Плюшкина с главы 6 |
-| 7 | `places/dead-souls/chamber.webp` | Казённая палата | Палата с главы 7 |
-| 8 | `places/dead-souls/ball.webp` | Губернский бал | Бал с главы 8 |
-| 9 | `places/dead-souls/rumor.webp` | Две дамы за разговором | Гостиная слуха с главы 9 |
-| 10 | `places/dead-souls/officials.webp` | Чиновники над бумагами | Собрание с главы 10 |
-| 11 | `places/dead-souls/troika.webp` | Тройка на осенней дороге | Только последняя глава |
+| Герой | Файл | Что взято из текста |
+| --- | --- | --- |
+| Чичиков | `portraits/dead-souls/chichikov.webp` | Не красавец и не дурной наружности, средних лет, с полнотой; фрак брусничного цвета |
+| Селифан | `portraits/dead-souls/selifan.webp` | Кучер в тулупчике; рост низенький виден на сценах рядом с Чичиковым |
+| Петрушка | `portraits/dead-souls/petrushka.webp` | Лет тридцати, суровый, крупные губы и нос, подержанный сюртук |
+| Губернатор | `portraits/dead-souls/governor.webp` | Ни толст, ни тонок, Анна на красной ленте вокруг шеи |
+| Манилов | `portraits/dead-souls/manilov.webp` | Белокур, голубые глаза, заманчивая улыбка |
+| Коробочка | `portraits/dead-souls/korobochka.webp` | Спальный чепец, фланель на шее, голова набок |
+| Ноздрёв | `portraits/dead-souls/nozdrev.webp` | Лет тридцати, румяные щёки, белые зубы, чёрные бакенбарды |
+| Собакевич | `portraits/dead-souls/sobakevich.webp` | Цвет лица как на медном пятаке, фрак медвежьего цвета |
+| Плюшкин | `portraits/dead-souls/plyushkin.webp` | Сразу не понять, баба или мужик: колпак дворовой бабы, залоснившийся капот, тряпица на шее, щетина на подбородке |
+| Просто приятная дама | `portraits/dead-souls/pleasant-lady.webp` | Клетчатый клок, отчасти тяжеловата; лицо рассказчик не описывает |
+| Дама, приятная во всех отношениях | `portraits/dead-souls/lady-all.webp` | Прозвище без описания лица |
+| Почтмейстер | `portraits/dead-souls/postmaster.webp` | Табакерка; лицо рассказчик не описывает |
+
+## Сцены
+
+Соседние сцены не берут один файл. На картине стоят те же люди, что на портретах. Обложка, дорога и тройка оставляют лица мелкими: с дороги их не разобрать.
+
+| Сцена | Файл |
+| --- | --- |
+| Тихий въезд | `places/dead-souls/town.webp` |
+| Ни то ни другое | `places/dead-souls/appearance.webp` |
+| Первые знакомства | `places/dead-souls/party.webp` |
+| Слишком приятный дом | `places/dead-souls/manilov.webp` |
+| Просьба Манилову | `places/dead-souls/manilov-talk.webp` |
+| Сбились с дороги | `places/dead-souls/lost.webp` |
+| Торг Коробочки | `places/dead-souls/korobochka.webp` |
+| Трактир | `places/dead-souls/tavern.webp` |
+| Игра у Ноздрёва | `places/dead-souls/nozdrev.webp` |
+| Обед у Собакевича | `places/dead-souls/sobakevich.webp` |
+| Торг Собакевича | `places/dead-souls/sobakevich-talk.webp` |
+| Двор Плюшкина | `places/dead-souls/plyushkin.webp` |
+| Комната Плюшкина | `places/dead-souls/plyushkin-room.webp` |
+| Списки | `places/dead-souls/lists.webp` |
+| Палата | `places/dead-souls/chamber.webp` |
+| Слух о богатстве | `places/dead-souls/million.webp` |
+| Бал | `places/dead-souls/ball.webp` |
+| Дамы | `places/dead-souls/rumor.webp` и `places/dead-souls/ladies.webp` |
+| Чиновники | `places/dead-souls/officials.webp` |
+| Копейкин | `places/dead-souls/kopeikin.webp` |
+| Отъезд | `places/dead-souls/departure.webp` |
+| Прошлое | `places/dead-souls/past.webp` |
+| Тройка | `places/dead-souls/troika.webp` |

@@ -102,6 +102,10 @@
   & .souls-write { display: block; margin-top: .8rem; color: var(--souls-muted); font-size: .92rem; }
   & .souls-line { margin: 0 0 1.1rem; padding-left: 1rem; border-left: 2px solid var(--souls-gold); font: italic 500 1.22rem/1.45 var(--souls-serif); color: #2c3a32; }
   & .zoomable-image-hint { font-size: .78rem; }
+  & .souls-scene-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: 0 0 1rem; }
+  & .souls-scene-nav > span { min-width: 3.5rem; font-weight: 600; color: var(--souls-wine); }
+  & .souls-scene-nav button { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; }
+  & .souls-scene-nav [aria-pressed=true] { background: var(--souls-wine); color: #fff8ec; }
   & .souls-chapter, & .souls-pair, & .souls-era { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 4.5vw; margin-bottom: 2rem; }
   & .souls-plate { width: 100%; display: block; padding: 0; border-radius: 1px; }
   & .souls-plate img, & .souls-author { width: 100%; aspect-ratio: 3/2; object-fit: cover; }

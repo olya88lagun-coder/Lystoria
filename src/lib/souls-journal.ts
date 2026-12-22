@@ -88,7 +88,8 @@ export function resolveItem(key: string, data: WorldClientPayload | null | undef
     }
   }
   if (kind === "plate") {
-    const page = data.soulsFocus?.find(item => String(item.chapter) === id)
+    const page = data.soulsFocus?.find(item => item.id === id)
+      ?? data.soulsFocus?.findLast(item => String(item.chapter) === id)
     const title = page?.title
     if (page?.image && title && page.chapter <= bookmark.index) {
       return { kind, id, chapter: page.chapter, title, src: page.image.src }

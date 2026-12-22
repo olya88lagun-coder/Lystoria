@@ -34,7 +34,7 @@ export function SoulsPictures({ data, bookmark, tool, item }: {
       kind: "scene" as const, id: s.id, title: s.title, image: s.imageSrc, chapter: s.chapter,
     })) ?? []
     const plates = (soulsFocus ?? []).flatMap(page => page.image ? [{
-      kind: "plate" as const, id: String(page.chapter), title: page.title,
+      kind: "plate" as const, id: page.id, title: page.title,
       image: page.image.src, chapter: page.chapter,
     }] : [])
     const unique = new Map([...plates, ...portraits, ...art, ...scenes].map(p => [p.image, p]))
