@@ -25,6 +25,7 @@ import { redactWorldForBookmark } from "@/lib/world-redact"
 import { masterReflection } from "@/lib/worlds/master-reflections"
 import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
 import { openAnnaFocus } from "@/lib/worlds/anna-focus"
+import { openOneginScenes } from "@/lib/worlds/onegin-scenes"
 
 export type { WorldClientPayload } from "@/lib/world-payload-types"
 
@@ -85,6 +86,8 @@ export function buildWorldPayload(
     : null
   const annaFocus = workId === "anna-karenina" && bookmark.kind === "chapter"
     ? openAnnaFocus(bookmark.index) : undefined
+  const oneginScenes = workId === "eugene-onegin" && bookmark.kind === "chapter"
+    ? openOneginScenes(bookmark.index) : undefined
   if (annaFocus && education) {
     // Even the title and the chapter number of a later parallel can give away a motif.
     if (education.study) {
@@ -130,6 +133,7 @@ export function buildWorldPayload(
     workId,
     depth: true,
     ...(annaFocus && { annaFocus }),
+    ...(oneginScenes && { oneginScenes }),
     ...(workId === "master-and-margarita" && bookmark.kind === "chapter"
       ? { reflection: masterReflection(bookmark.index), leaves }
       : {}),

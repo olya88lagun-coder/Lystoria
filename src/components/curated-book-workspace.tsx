@@ -64,7 +64,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const isAnna = work.id === "anna-karenina"
   const isOnegin = work.id === "eugene-onegin"
   const ready = worldReady && (!isMaster || !payload?.reflection || payload.reflection.chapter === chapter)
-    && (!isOnegin || !payload?.depth || payload.world?.chapterIllustrations?.length === chapter)
+    && (!isOnegin || !payload?.depth || (payload.world?.chapterIllustrations?.length === chapter
+      && (payload.oneginScenes?.length ?? 0) === chapter * 4))
     && (!isAnna || !payload?.depth || payload.annaFocus?.length === chapter)
   const params = useSearchParams()
   const route = readingRoute(params ? params.get("tab") ?? undefined : initialTab, params?.get("from"))

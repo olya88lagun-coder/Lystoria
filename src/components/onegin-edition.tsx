@@ -10,12 +10,14 @@ import { getAuthorForWork } from "@/lib/authors"
 import { openReadingView as openView, ReadingScreens, readingRoute } from "./reading-screens"
 import { OneginOpening } from "./onegin-opening"
 import { OneginInvestigation } from "./onegin-investigation"
+import { OneginSceneCard } from "./onegin-scene"
+import { OneginHeroes } from "./onegin-heroes"
 import { SchoolBookHero, SchoolVisualGallery } from "./school-book-chrome"
 import { SchoolStudy } from "./school-study"
 import { SchoolComposition } from "./school-composition"
 import { PersonalBookQuotes } from "./personal-book-quotes"
 import { WorkDiary } from "./work-diary"
-import { ZoomableImage } from "./zoomable-image"
+
 import "./onegin-edition.css"
 
 const tools = {form:"Строфа и ритм", words:"Словарь", voices:"Разные прочтения", context:"Эпоха и быт", parallels:"Письма и параллели", scenes:"Ключевые сцены"}
@@ -31,14 +33,18 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
   const chapter = bookmark.kind === "chapter" ? bookmark.index : 0
   const edition = data?.education
   const prompts = edition?.compositionStudio.prompts.filter(p => p.reading) ?? []
-  const selected = prompts.find(p => String(p.reading?.chapter) === item) ?? prompts.at(-1)
+  const scenes = data?.oneginScenes ?? []
+  const itemScene = scenes.find(scene => scene.id === item)
+  const itemChapter = itemScene?.chapter ?? (item && /^[1-8]$/.test(item) ? Number(item) : 0)
+  const viewChapter = itemChapter && itemChapter <= chapter ? itemChapter : chapter
+  const chapterScenes = scenes.filter(scene => scene.chapter === viewChapter)
+  const selectedScene = itemScene && itemScene.chapter <= chapter ? itemScene : chapterScenes.at(-1)
+  const selected = prompts.find(p => p.reading?.chapter === viewChapter) ?? prompts.at(-1)
   const reading = selected?.reading
   const index = reading?.chapter ?? 0
-  const art = data?.world?.chapterIllustrations?.find(a => a.index === index)
-  const place = data?.unlocked.places.find(p => p.id === reading?.placeId)
   const tool = route.detail
   const study = tool && Object.hasOwn(tools, tool) ? tool as keyof typeof tools : undefined
-  const available = !chapter || (!!edition && !!reading && chapter === prompts.length)
+  const available = !chapter || (!!edition && !!reading && chapter === prompts.length && scenes.length === chapter * 4)
   const investigation = available && chapter >= 6 ? prompts.find(p => p.reading?.investigation)?.reading : undefined
   const pending = <p role="status">{!ready ? "Открываем материалы…" : "Материалы пока недоступны. Проверьте подключение и повторите загрузку."}</p>
   const records = () => openView("diary")
@@ -46,25 +52,37 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
     !note.deletedAt && note.bookmark.kind === "chapter" && note.bookmark.index <= chapter)
   const earliest = previous.at(-1)
   const latest = previous[0]
+  const latestScene = scenes.at(-1)
   const path = <>
     {progress}
     <div id="about-intro" className="onegin-path">
-      {chapter > 0 && available && <div className="onegin-chapters" role="group" aria-label="Вопросы прочитанных глав">
-        <span>Вернуться к вопросу</span>
-        {prompts.map(p => <button key={p.id} aria-label={p.title} aria-pressed={selected === p}
+      {chapter > 0 && available && <div className="onegin-chapters" role="group" aria-label="Прочитанные главы">
+        <span>Вернуться к главе</span>
+        {prompts.map(p => <button key={p.id} aria-label={p.title} aria-pressed={viewChapter === p.reading?.chapter}
           onClick={() => openView("path", String(p.reading?.chapter))}>{p.reading?.chapter}</button>)}
       </div>}
-      {!storeReady || !available ? pending : <div className="onegin-spread">
+      {!chapter ? (!ready ? pending : <div className="onegin-spread">
         <figure>
-          {route.screen === "path" && !tool && <ZoomableImage
-            src={mediaUrl(place?.imageSrc ?? (art ? "/places/eugene-onegin/" + art.src : "/places/eugene-onegin/header-768.webp"))!}
-            alt={place?.name ?? art?.alt ?? "Усадьба в сумерках"} loading="eager" />}
-          <figcaption>{place?.name ?? art?.alt ?? "Александр Пушкин · роман в стихах"}</figcaption>
+          {route.screen === "path" && !tool && <img src={mediaUrl("/places/eugene-onegin/header-768.webp")} alt="Усадьба в сумерках" />}
+          <figcaption>До первой главы</figcaption>
         </figure>
-        <OneginOpening key={index} chapter={index} prompt={selected} lesson={edition?.stanzaLesson} notes={state.notes}
-          onSave={text => addNote(work.id, { kind:"chapter", index, label:index ? "Глава " + index : "Начало" }, text, "onegin-opening")}
+        <OneginOpening key={0} chapter={0} lesson={edition?.stanzaLesson} notes={state.notes}
+          onSave={text => addNote(work.id, { kind:"chapter", index: 0, label: "Начало" }, text, "onegin-opening")}
           onRecords={records} />
-      </div>}
+      </div>) : !available || !selectedScene ? pending : <>
+        <div className="onegin-scene-nav" role="group" aria-label="Сцены главы">
+          {chapterScenes.map((scene, sceneIndex) => <button key={scene.id} type="button"
+            aria-label={scene.title} aria-pressed={scene.id === selectedScene.id}
+            onClick={() => openView("path", scene.id)}>{sceneIndex + 1}</button>)}
+        </div>
+        <OneginSceneCard key={selectedScene.id} scene={selectedScene} data={data!} scenes={scenes} />
+        <details className="onegin-fold">
+          <summary>Вопрос главы</summary>
+          <OneginOpening key={index} chapter={index} prompt={selected} lesson={edition?.stanzaLesson} notes={state.notes}
+            onSave={text => addNote(work.id, { kind:"chapter", index, label: "Глава " + index }, text, "onegin-opening")}
+            onRecords={records} />
+        </details>
+      </>}
       <div className="onegin-actions">
         {index === 6 && investigation?.investigation && <button onClick={() => openView("investigation")}>{investigation.investigation.title}</button>}
         {reading && <button onClick={() => openView(reading.tool)}>{tools[reading.tool]} <ArrowUpRight size={16}/></button>}
@@ -76,26 +94,35 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
       </div>
     </div>
   </>
+  const shelf = (id: string, title: string, src?: string) => src && <button key={id} type="button" onClick={() => openView(id)}>
+    <img src={mediaUrl(src)} alt="" loading="lazy" /><span>{title} <ArrowUpRight size={16}/></span>
+  </button>
   const explore = <div className="onegin-page">
     <p className="school-eyebrow">Мир книги</p><h2>Исследовать роман</h2>
-    {investigation?.investigation && <div className="onegin-tools"><button onClick={() => openView("investigation")}>{investigation.investigation.title} <ArrowUpRight size={16}/></button></div>}
+    {chapter && available ? <div className="onegin-shelves">
+      {shelf("scenes", "Сцены", latestScene?.image.src)}
+      {shelf("cast", "Герои", data?.unlocked.characters[0]?.portrait?.imageSrc)}
+      {shelf("atlas", "Места", data?.unlocked.places.at(-1)?.imageSrc ?? "/places/eugene-onegin/map-illustration.png")}
+      {shelf("gallery", "Галерея", latestScene?.image.src)}
+      {shelf("form", "Строфа", "/places/eugene-onegin/writing-desk.webp")}
+      {shelf("parallels", "Письма", "/places/eugene-onegin/writing-desk.webp")}
+      {chapter >= 6 && investigation?.investigation && shelf("investigation", investigation.investigation.title, "/places/eugene-onegin/scenes/vi-shot.webp")}
+    </div> : chapter ? pending : <button onClick={() => openView("path")}>Начать без спойлеров</button>}
     <div className="onegin-tools">
       <a href="https://rvb.ru/pushkin/01text/04onegin/01onegin/0836.htm" rel="noreferrer" target="_blank">Текст Пушкина · РВБ ↗</a>
       {chapter && available ? <>
-        <button onClick={() => openView("cast")}>Герои и связи</button>
-        <button onClick={() => openView("atlas")}>Места и события</button>
-        <button onClick={() => openView("gallery")}>Иллюстрации по главам</button>
-        {Object.entries(tools).map(([id,label]) => id === "scenes" && !edition?.study?.scenes.length ? null :
+        {Object.entries(tools).map(([id,label]) => id === "scenes" ? null :
           <button key={id} onClick={() => openView(id)}>{label}</button>)}
         <button onClick={() => openView("companion")}>Поговорить с лисом</button>
         <button onClick={() => openView("confusion")}>Разобрать сцену</button>
         <button onClick={() => openView("practice")}>{chapter === 8 ? "Проверить себя" : "Задания по прочитанному"}</button>
-      </> : chapter ? pending : <button onClick={() => openView("path")}>Начать без спойлеров</button>}
+      </> : null}
     </div>
     {!chapter && <p>Герои, иллюстрации и разборы появятся после первой прочитанной главы.</p>}
   </div>
   const diary = <div className="onegin-page">
     <p className="school-eyebrow">Сохраняется в этом браузере</p><h2>Мой дневник</h2>
+    <OneginHeroes data={data} bookmark={bookmark} notes={state.notes} />
     {earliest && latest && latest !== earliest && <details className="school-tools-disclosure">
       <summary>Как менялось моё мнение</summary>
       {[earliest,latest].map(n => <blockquote key={n.id}>{n.text}</blockquote>)}
@@ -109,6 +136,14 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
     <PersonalBookQuotes workId={work.id} bookmark={bookmark} />
     {rating}
   </div>
+  const sceneDetail = tool === "scenes" ? <div className="onegin-page">
+    <h2>Сцены</h2>
+    <div className="onegin-shelves">{[...scenes].reverse().map(scene => <button key={scene.id} type="button"
+      onClick={() => openView("path", scene.id)}>
+      <img src={mediaUrl(scene.image.src)} alt="" loading="lazy" />
+      <span>{scene.title}</span>
+    </button>)}</div>
+  </div> : null
   return <ReadingScreens route={route} title={work.title} notices={notices} item={item} pages={{
     cover: <SchoolBookHero work={work} author={getAuthorForWork(work.id)!} chapter={chapter} ready={storeReady} onBegin={() => openView("path")} onExplore={() => openView("world")} />,
     path, world: explore, diary,
@@ -116,6 +151,7 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
     <OneginInvestigation investigation={investigation.investigation} source={investigation.source} enabled={storeReady}
       onSave={text => addNote(work.id, { kind: "chapter", index: 6, label: "Глава 6" }, text, "onegin-opening")}
       onDiary={records} /> : <p>Этот материал откроется после главы VI.</p> :
+    tool === "scenes" ? sceneDetail :
     !chapter ? <button onClick={() => openView("path")}>Сначала отметьте прочитанную главу</button> :
     !available || !edition ? pending : tool === "gallery" ? <SchoolVisualGallery workId={work.id} chapter={chapter} /> :
     tool === "cast" || tool === "atlas" ? world :
