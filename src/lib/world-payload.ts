@@ -26,6 +26,7 @@ import { masterReflection } from "@/lib/worlds/master-reflections"
 import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
 import { openAnnaFocus } from "@/lib/worlds/anna-focus"
 import { openCrimeFocus } from "@/lib/worlds/crime-focus"
+import { openMasterFocus } from "@/lib/worlds/master-book-focus"
 import { openOneginScenes } from "@/lib/worlds/onegin-scenes"
 
 export type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -91,6 +92,8 @@ export function buildWorldPayload(
     ? openOneginScenes(bookmark.index) : undefined
   const crimeFocus = workId === "crime-and-punishment" && bookmark.kind === "chapter"
     ? openCrimeFocus(bookmark.index) : undefined
+  const masterFocus = workId === "master-and-margarita" && bookmark.kind === "chapter"
+    ? openMasterFocus(bookmark.index) : undefined
   if (annaFocus && education) {
     // Even the title and the chapter number of a later parallel can give away a motif.
     if (education.study) {
@@ -137,6 +140,7 @@ export function buildWorldPayload(
     depth: true,
     ...(annaFocus && { annaFocus }),
     ...(crimeFocus && { crimeFocus }),
+    ...(masterFocus && { masterFocus }),
     ...(oneginScenes && { oneginScenes }),
     ...(workId === "master-and-margarita" && bookmark.kind === "chapter"
       ? { reflection: masterReflection(bookmark.index), leaves }

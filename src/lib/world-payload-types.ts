@@ -1,6 +1,7 @@
 import type { ResolvedAccess } from "@/lib/access"
 import type { AnnaFocus } from "@/lib/anna-focus-types"
 import type { CrimeFocus } from "@/lib/crime-focus-types"
+import type { MasterFocus } from "@/lib/master-book-focus-types"
 import type { OneginScene } from "@/lib/onegin-scene-types"
 import type { ClassicEducation } from "@/lib/classic-education"
 import type { OpenLeaf } from "@/lib/worlds/master-leaf"
@@ -39,6 +40,7 @@ export type WorldClientPayload = {
   leaves?: OpenLeaf[]
   annaFocus?: AnnaFocus[]
   crimeFocus?: CrimeFocus[]
+  masterFocus?: MasterFocus[]
   oneginScenes?: OneginScene[]
   depth: boolean
   access: ResolvedAccess
