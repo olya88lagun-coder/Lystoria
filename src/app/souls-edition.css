@@ -88,7 +88,7 @@
   & .souls-position progress::-webkit-progress-bar { background: var(--souls-rule); }
   & .souls-position progress::-webkit-progress-value { background: var(--souls-wine); }
   & .souls-start { max-width: 48rem; }
-  & .souls-start img { width: 100%; height: clamp(9rem,20vw,17rem); object-fit: cover; object-position: 65% 57%; margin-bottom: 1.8rem; }
+  & .souls-start img { width: 100%; height: clamp(9rem,20vw,17rem); object-fit: cover; object-position: 50% 36%; margin-bottom: 1.8rem; }
   & .souls-start h2 { margin-bottom: .8rem; }
   & .souls-picker { max-width: 35rem; margin-block: 1.5rem 2rem; }
   & .souls-picker > div { display: flex; gap: .9rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
@@ -102,6 +102,10 @@
   & .souls-write { display: block; margin-top: .8rem; color: var(--souls-muted); font-size: .92rem; }
   & .souls-line { margin: 0 0 1.1rem; padding-left: 1rem; border-left: 2px solid var(--souls-gold); font: italic 500 1.22rem/1.45 var(--souls-serif); color: #2c3a32; }
   & .zoomable-image-hint { font-size: .78rem; }
+  & .souls-scene-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin: 0 0 1rem; }
+  & .souls-scene-nav > span { min-width: 3.5rem; font-weight: 600; color: var(--souls-wine); }
+  & .souls-scene-nav button { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; }
+  & .souls-scene-nav [aria-pressed=true] { background: var(--souls-wine); color: #fff8ec; }
   & .souls-chapter, & .souls-pair, & .souls-era { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 4.5vw; margin-bottom: 2rem; }
   & .souls-plate { width: 100%; display: block; padding: 0; border-radius: 1px; }
   & .souls-plate img, & .souls-author { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
@@ -150,6 +154,7 @@
   & .cast-mobile-strip { display: flex; flex-wrap: wrap; }
   & .cast-mobile-strip button { max-width: 100%; }
   & .master-atlas { margin-block: 2rem; }
+  & .school-map-board { min-width: 0; }
   @media (max-width:1200px) { --site-bar: 74px; }
   @media (min-width:768px) and (max-width:899px) {
     & .souls-cover > img { width: 62%; object-position: 78% 40%; }

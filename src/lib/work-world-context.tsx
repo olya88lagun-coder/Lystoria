@@ -11,6 +11,7 @@ import {
 import type { Bookmark, Work } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
+import { useStore } from "@/lib/store"
 
 type WorkWorldValue = {
   ready: boolean
@@ -66,6 +67,7 @@ export function WorkWorldProvider({
   depthOpen?: boolean
   children: ReactNode
 }) {
+  const { ready: storeReady } = useStore()
   const [payload, setPayload] = useState<WorldClientPayload | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -73,6 +75,7 @@ export function WorkWorldProvider({
 
   const refresh = useMemo(
     () => async () => {
+      if (!storeReady) return
       try {
         setError(null)
         const next = await fetchWorldPayload(work.id, bookmark)
@@ -83,10 +86,13 @@ export function WorkWorldProvider({
         setReady(true)
       }
     },
-    [work.id, bookmark]
+    [storeReady, work.id, bookmark]
   )
 
   useEffect(() => {
+    // The store starts at chapter 0 and only then reads the saved bookmark.
+    // Syncing that first zero would overwrite the reader's real place.
+    if (!storeReady) return
     let cancelled = false
     setReady(false)
     void fetchWorldPayload(work.id, bookmark)
@@ -105,7 +111,7 @@ export function WorkWorldProvider({
     return () => {
       cancelled = true
     }
-  }, [work.id, key, depthOpen, bookmark])
+  }, [storeReady, work.id, key, depthOpen, bookmark])
 
   const value = useMemo(
     () => ({ ready, error, payload, refresh }),

@@ -3,7 +3,9 @@ import type { AnnaMode, AnnaView } from "./anna-focus-types"
 export type SoulsMode = AnnaMode
 
 export type SoulsFocus = {
+  id: string
   chapter: number
+  scene: number
   title: string
   people: string[]
   place?: string

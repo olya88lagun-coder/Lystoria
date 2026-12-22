@@ -17,6 +17,7 @@ import { OneginEdition } from "./onegin-edition"
 import { SchoolComposition } from "./school-composition"
 import { Fragment } from "react"
 import { getBookWorkspace } from "@/lib/book-workspaces"
+import { soulsOpenedSceneCount } from "@/lib/souls-art"
 import { getAuthorForWork } from "@/lib/authors"
 import { useEffect, useRef, useState } from "react"
 import { BookCover } from "./book-cover"
@@ -73,7 +74,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       && (payload.oneginScenes?.length ?? 0) === chapter * 4))
     && (!isAnna || !payload?.depth || payload.annaFocus?.length === chapter)
     && (!isCrimeEdition || !payload?.depth || payload.crimeFocus?.length === chapter)
-    && (!isSoulsEdition || !payload?.depth || payload.soulsFocus?.length === chapter)
+    && (!isSoulsEdition || !payload?.depth || payload.soulsFocus?.length === soulsOpenedSceneCount(chapter))
     && (!isMaster || !payload?.depth || payload.masterFocus?.length === chapter)
   const params = useSearchParams()
   const route = readingRoute(params ? params.get("tab") ?? undefined : initialTab, params?.get("from"))
