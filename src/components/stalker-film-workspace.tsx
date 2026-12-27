@@ -2,6 +2,7 @@
 
 import { AfterCredits } from "./after-credits"
 import Link from "next/link"
+import { WorkTrail } from "./work-shelf-button"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { BookCover } from "./book-cover"
 import { WorkDiary } from "./work-diary"
@@ -195,13 +196,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
           backgroundImage: `linear-gradient(90deg,rgba(28,26,14,.94),rgba(28,26,14,.65) 55%,rgba(28,26,14,.15)),url("${mediaUrl(work.headerSrc)}")`,
         }}
       >
-        <nav className="master-breadcrumb" aria-label="Хлебные крошки">
-          <Link href="/catalog">Каталог</Link>
-          <span>/</span>
-          <Link href="/catalog/films">Фильмы</Link>
-          <span>/</span>
-          <span aria-current="page">Сталкер</span>
-        </nav>
+        <WorkTrail work={work} />
         <div className="master-hero-grid">
           <div className="master-cover">
             <BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact />
@@ -238,9 +233,9 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
             aria-expanded={editing}
             aria-controls="stalker-viewing-editor"
             disabled={saving || !storeReady}
-            onClick={editProgress}
+            onClick={() => editing ? setEditing(false) : editProgress()}
           >
-            Изменить просмотр
+            {editing ? "Свернуть" : complete || (bookmark.kind === "timecode" && bookmark.seconds > 0) ? "Изменить просмотр" : "Указать просмотр"}
           </button>
         </div>
         {editing && (

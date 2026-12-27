@@ -26,6 +26,11 @@ export function atLastChapter(work: Work, progress?: WorkProgress) {
   return total > 0 && current >= total
 }
 
+export function discussionHref(work: Work) {
+  return `/work/${work.id}?tab=companion` +
+    (work.kind === "book" && !readingScreens.has(work.id) ? "#master-panel-discuss" : "")
+}
+
 export function readerReturn(state: AppState) {
   // Preserve an active story first. If none remain, invite reflection on a completed book.
   const work = resumeWork(state) ?? personalShelf(state).find(item => {
@@ -36,8 +41,7 @@ export function readerReturn(state: AppState) {
   const progress = state.progress[work.id]
   const last = atLastChapter(work, progress)
   const path = storyHref(work, progress)
-  const discussion = `/work/${work.id}?tab=companion` +
-    (work.kind === "book" && !readingScreens.has(work.id) ? "#master-panel-discuss" : "")
+  const discussion = discussionHref(work)
   const position = readingProgress(work.id, progress.bookmark)
   const label = formatBookmark(progress.bookmark)
   return {

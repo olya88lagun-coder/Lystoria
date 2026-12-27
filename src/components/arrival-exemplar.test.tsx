@@ -7,7 +7,7 @@ import { arrivalCompletedBookmark } from "@/lib/arrival-workspace"
 
 const state = vi.hoisted(() => ({ complete: false, access: true }))
 const bookmark = () => state.complete ? arrivalCompletedBookmark() : { kind: "timecode" as const, seconds: 0, label: "Начало" }
-vi.mock("@/lib/store", () => ({ useStore: () => ({ ready: true, getProgress: () => ({ bookmark: bookmark(), status: state.complete ? "finished" : "want" }), patchProgress: vi.fn(), addNote: vi.fn() }) }))
+vi.mock("@/lib/store", () => ({ useStore: () => ({ ready: true, state: { progress: {}, notes: [], chats: [] }, getProgress: () => ({ bookmark: bookmark(), status: state.complete ? "finished" : "want" }), patchProgress: vi.fn(), addNote: vi.fn() }) }))
 vi.mock("@/lib/access-context", () => ({ useAccess: () => ({ canAccessDepth: () => state.access, syncError: null }) }))
 vi.mock("@/lib/work-world-context", () => ({ useWorkWorld: () => ({ ready: true, error: null, refresh: vi.fn(), payload: buildWorldPayload("arrival", bookmark(), state.access ? { arrival: { access: "owned", source: "test" } } : {}) }) }))
 vi.mock("./work-ai-chat", () => ({ WorkAiChat: ({ title, discussionTarget }: { title: string; discussionTarget?: { id: string } }) => <div data-topic={discussionTarget?.id}>{title}</div> }))

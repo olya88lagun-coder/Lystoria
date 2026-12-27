@@ -38,7 +38,7 @@ vi.mock("@/lib/store", () => ({
   useStore: () => ({
     ready: state.ready,
     getProgress: () => state.progress,
-    state: { notes: [], chats: [] },
+    state: { progress: { [state.progress.workId]: state.progress }, notes: [], chats: [] },
     patchProgress: vi.fn(),
     addNote: vi.fn(),
     addChat: vi.fn(),

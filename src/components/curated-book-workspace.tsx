@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { WorkTrail } from "./work-shelf-button"
 import { useSearchParams } from "next/navigation"
 import { MasterHistory, MasterPath, MasterWorld } from "./master-edition"
 import { MasterJournal } from "./master-journal"
@@ -11,6 +12,7 @@ import { SoulsEdition } from "./souls-edition"
 import { MoonEdition } from "./master-book-edition"
 import { ChapterLetter } from "./chapter-letter"
 import { readingScreens } from "@/lib/story-links"
+import { atLastChapter } from "@/lib/reader-return"
 import { trackStory } from "@/lib/story-events"
 import { openReadingView, readingRoute, ReadingScreens } from "./reading-screens"
 import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
@@ -206,9 +208,12 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       panel?.scrollIntoView({ block: "start" }); panel?.focus({ preventScroll: true })
     })
   }
+  const atEnd = atLastChapter(work, progress)
   function continueReading() {
+    if (atEnd) { choose("discuss"); return }
+    if (!chapter) { selectReadChapter(0); return }
     choose("about", false)
-    requestAnimationFrame(() => document.getElementById(chapter ? "school-reading-path" : "about-intro")?.scrollIntoView({ block: "start" }))
+    requestAnimationFrame(() => document.getElementById("school-reading-path")?.scrollIntoView({ block: "start" }))
   }
   function selectReadChapter(index: number) {
     setDraft(index); setEditing(true); setSaveError(""); setSaved("")
@@ -297,15 +302,21 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const heroFit = work.headerSrc ? "cover" : "contain"
   const nextStep = !chapter ? "32 главы и эпилог" : finished ? "Прочитано целиком"
     : chapter === 32 ? "Дальше — эпилог" : `Дальше — глава ${chapter + 1}`
+  // The hero already opens the chapter picker. Offer a separate shortcut for readers
+  // who have finished. It only fills the draft, the reader must still confirm.
+  const offerLast = isSchool && !isOnegin && !isMaster && section === "about" && chapter === 0
   const progressEditor = <section ref={isMaster ? undefined : progressBar} className="master-progress" aria-label="Мой прогресс">
       <div className="master-progress-row">
         <div>
-          <strong>{!storeReady ? "Загружаем ваш прогресс…" : isMaster ? nextStep : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : "Ещё не начали читать"}</strong>
-          {!isMaster && progressHint ? <p>{progressHint}</p> : null}
+          <strong>{!storeReady ? "Загружаем ваш прогресс…" : isMaster ? nextStep : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : offerLast ? "Закладки пока нет" : "Ещё не начали читать"}</strong>
+          {!isMaster && progressHint ? <p>{offerLast ? "Если книга уже прочитана, можно сразу выбрать финал." : progressHint}</p> : null}
         </div>
         <div className="master-progress-actions">
-          <button ref={editorButton} className="master-secondary" disabled={!storeReady || saving} onClick={editProgress} aria-expanded={editing} aria-controls="master-progress-editor">{isOnegin ? chapter ? "Изменить главу" : "Отметить главу" : chapter ? `Изменить ${unitAccusative}` : `Указать ${unitAccusative}`}</button>
-          {!finished && !isMaster && <button type="button" className="master-secondary" disabled={!storeReady || saving || !ready || !max || (isOnegin && !chapters.length)} onClick={() => void markFinished()}>{isOnegin ? "Отметить весь роман" : "Прочитано"}</button>}
+          <button ref={editorButton} className="master-secondary"
+            disabled={!storeReady || saving || (offerLast && !editing && (!ready || !max || !chapters.length))}
+            onClick={offerLast && !editing ? () => selectReadChapter(max) : editProgress}
+            aria-expanded={editing} aria-controls="master-progress-editor">{offerLast ? editing ? "Свернуть" : "Книга прочитана" : isOnegin ? chapter ? "Изменить главу" : "Отметить главу" : chapter ? `Изменить ${unitAccusative}` : `Указать ${unitAccusative}`}</button>
+          {!offerLast && !finished && !isMaster && <button type="button" className="master-secondary" disabled={!storeReady || saving || !ready || !max || (isOnegin && !chapters.length)} onClick={() => void markFinished()}>{isOnegin ? "Отметить весь роман" : "Прочитано"}</button>}
         </div>
       </div>
       {isSchool && <div className="school-progress-line" role="progressbar" aria-label="Прочитано" aria-valuemin={0} aria-valuemax={max} aria-valuenow={chapter}><span style={{ width: `${Math.min(100, chapter / max * 100)}%` }} /></div>}
@@ -466,8 +477,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         : tool && <MasterReader key={`${tool}:${chapter}:${item ?? ""}`} tool={tool} data={data}
           item={item ?? undefined} bookmark={bookmark} onDiscuss={discuss} />}
     /> : <>
-    {isSchool ? <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady} onBegin={continueReading} onExplore={() => choose("about")} /> : <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
-      <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
+    {isSchool ? <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady && !saving} atEnd={atEnd} onBegin={continueReading} onExplore={() => choose("about")} /> : <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
+      <WorkTrail work={work} />
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact zoomable /></div>
         <div>
           <Link className="master-author" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>

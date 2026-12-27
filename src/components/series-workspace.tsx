@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { WorkTrail } from "./work-shelf-button"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { BookCover } from "./book-cover"
 import { WorkDiary } from "./work-diary"
@@ -379,13 +380,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
           backgroundImage: `linear-gradient(90deg,rgba(12,22,28,.94),rgba(12,22,28,.65) 55%,rgba(12,22,28,.2)),url("${mediaUrl(heroSrc)}")`,
         }}
       >
-        <nav className="master-breadcrumb" aria-label="Хлебные крошки">
-          <Link href="/catalog">Каталог</Link>
-          <span>/</span>
-          <Link href="/catalog/series">Сериалы</Link>
-          <span>/</span>
-          <span aria-current="page">{work.title}</span>
-        </nav>
+        <WorkTrail work={work} />
         <div className="master-hero-grid">
           <div className="master-cover">
             <BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact />
@@ -409,21 +404,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             </p>
             <p className="master-lead">{shell.copy.heroLead}</p>
             <div className="series-hero-actions">
-              <button
-                type="button"
-                className="master-primary"
-                disabled={saving || !storeReady}
-                onClick={() => editProgress()}
-              >
-                {hasProgress ? "Изменить просмотр" : "Указать просмотр"}
-              </button>
-              <button
-                type="button"
-                className="master-text-button"
-                onClick={() => navigate("about")}
-              >
-                О сериале
-              </button>
+              <button type="button" className="master-primary" onClick={() => {
+                navigate(hasProgress && open ? "world" : "about")
+                requestAnimationFrame(() => document.getElementById("watch-sections")?.scrollIntoView({ block: "start" }))
+              }}>{hasProgress && open ? "Мир сериала" : "О сериале"}</button>
             </div>
           </div>
         </div>
@@ -451,9 +435,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             aria-expanded={editing}
             aria-controls={`series-viewing-editor-${work.id}`}
             disabled={saving || !storeReady}
-            onClick={() => editProgress()}
+            onClick={() => editing ? setEditing(false) : editProgress()}
           >
-            Изменить просмотр
+            {editing ? "Свернуть" : hasProgress ? "Изменить просмотр" : "Указать просмотр"}
           </button>
         </div>
         {editing && (

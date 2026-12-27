@@ -12,11 +12,11 @@ import { trackStory } from "@/lib/story-events"
 const icons = { warm: Heart, mystery: Search, reflect: Feather }
 const formats = { any: "Любой", book: "Книга", film: "Фильм", series: "Сериал" }
 
-export function FoxPicker() {
+export function FoxPicker({ initialFormat = "any" }: { initialFormat?: PickFormat } = {}) {
   const { state } = useStore()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
-  const [format, chooseFormat] = useState<PickFormat>("any")
+  const [format, chooseFormat] = useState<PickFormat>(initialFormat)
   const [deck, deal] = useState<FoxPick[]>([])
   const [index, show] = useState(0)
   const pick = deck[index]
@@ -29,6 +29,7 @@ export function FoxPicker() {
     })
   }
   function start() {
+    chooseFormat(initialFormat)
     dialog.current?.showModal()
     focusTitle()
     trackStory("pick_start")
@@ -51,7 +52,7 @@ export function FoxPicker() {
     </button>
     <dialog ref={dialog} className="fox-picker" aria-labelledby="pick-title"
       onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}
-      onClose={() => { reset(); chooseFormat("any") }}>
+      onClose={() => { reset(); chooseFormat(initialFormat) }}>
       <div className="pick-paper">
         <button type="button" className="pick-close" aria-label="Закрыть" onClick={() => dialog.current?.close()}><X size={21} aria-hidden /></button>
         <p className="pick-kicker"><Feather size={18} aria-hidden />Совет лиса</p>

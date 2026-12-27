@@ -6,7 +6,7 @@ import { harryCompletedBookmark } from "@/lib/harry-potter-workspace"
 import type { WorkProgress } from "@/lib/types"
 
 const state = vi.hoisted(() => ({ ready: true, progress: { workId: "harry-potter-film", status: "want", bookmark: { kind: "timecode", seconds: 0, label: "Начало" } } as WorkProgress }))
-vi.mock("@/lib/store", () => ({ useStore: () => ({ ready: state.ready, getProgress: () => state.progress, state: { notes: [], chats: [] }, patchProgress: vi.fn() }) }))
+vi.mock("@/lib/store", () => ({ useStore: () => ({ ready: state.ready, getProgress: () => state.progress, state: { progress: { [state.progress.workId]: state.progress }, notes: [], chats: [] }, patchProgress: vi.fn() }) }))
 vi.mock("@/lib/work-world-context", () => ({ useWorkWorld: () => ({ ready: true, payload: null }) }))
 
 it("does not render later characters, levels or answers before confirmation, including legacy links", () => {

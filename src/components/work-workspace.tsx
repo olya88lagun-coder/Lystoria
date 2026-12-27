@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useState } from "react"
 import { Bookmark as BookmarkIcon, BookOpen } from "lucide-react"
 import { BookCover } from "./book-cover"
+import { WorkShelfButton } from "./work-shelf-button"
 import { WorkAtlas } from "./work-atlas"
 import { WorkBookmark } from "./work-bookmark"
 import { WorkCast } from "./work-cast"
@@ -108,12 +109,16 @@ function WorkWorkspaceBody({
           {guide && <p className="world-guide-meta">{work.year} · {work.genre} · Бесплатный путеводитель</p>}
           <button
             className="bookmark-badge"
-            onClick={() => chooseTab("bookmark")}
+            onClick={() => {
+              chooseTab("bookmark")
+              requestAnimationFrame(() => document.getElementById("story-sections")?.scrollIntoView({ block: "start" }))
+            }}
           >
             <BookmarkIcon size={19} aria-hidden="true" />
             {watched ? "Фильм просмотрен" : formatBookmark(bookmark)}
             {!watched && work.hasWorld && <span> · Без спойлеров</span>}
           </button>
+          <WorkShelfButton work={work} />
         </div>
       </header>
       <div className="world-content paper-surface">

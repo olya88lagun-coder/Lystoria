@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
+import { WorkShelfButton } from "./work-shelf-button"
 import { ArrowRight, ArrowUpRight, Bookmark as Ribbon, Feather } from "lucide-react"
 import { moonChapters, moonChapterCount, moonParts } from "@/lib/master-book-chapters"
 import { getAuthorForWork } from "@/lib/authors"
@@ -26,6 +27,7 @@ type EditionProps = {
 function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: boolean }) {
   const author = getAuthorForWork(work.id)!
   return <header className="moon-cover">
+    <WorkShelfButton work={work} />
     <img
       src={mediaUrl("/places/master-and-margarita/header-1536.webp")}
       srcSet={`${mediaUrl("/places/master-and-margarita/header-768.webp")} 768w, ${mediaUrl("/places/master-and-margarita/header-1536.webp")} 1536w`}
