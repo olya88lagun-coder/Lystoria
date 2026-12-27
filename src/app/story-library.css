@@ -226,6 +226,9 @@ header :is(a,button).work-save:focus-visible { outline:3px solid #fcd290; outlin
 header :is(a,button).work-save:disabled { opacity:.65 }
 header > :is(a,button).work-save { position:absolute; top:clamp(1.1rem,3vw,2.2rem); right:clamp(1.5rem,4vw,3.8rem); z-index:3 }
 .world-hero-copy .work-save { margin:.6rem 0 .6rem .65rem }
+.school-hero .school-hero-content h1 { overflow-wrap:anywhere; max-width:100% }
+.school-hero .school-hero-actions .school-button { min-height:46px; font-size:.94rem !important; line-height:1.3 }
+.school-hero .school-hero-actions .school-button svg { flex:none }
 .school-hero .school-hero-meta, .school-hero .school-hero-footnote { font-size:.85rem; line-height:1.5; color:#e1d7c2 }
 .school-hero .school-hero-link { font-size:.9rem !important; padding-inline:.3rem }
 .school-hero .school-hero-lead { font-size:1rem; line-height:1.7 }
@@ -245,8 +248,16 @@ header > :is(a,button).work-save { position:absolute; top:clamp(1.1rem,3vw,2.2re
   .master-hero .master-hero-grid h1 { font-size:clamp(1.8rem,8vw,2.45rem) }
   .master-hero .master-hero-grid .master-lead { font-size:.95rem; line-height:1.6 }
   .master-hero .series-hero-actions { margin-top:1rem }
+  .master-hero .master-hero-grid .film-hero-note { margin-top:.7rem; font-size:.85rem; line-height:1.5 }
   .school-book .school-hero:has(.work-trail) { min-height:0 }
   .school-hero .school-hero-content { padding:1.45rem 1.15rem 1.75rem }
+  .school-book .school-hero:is([data-reading-edition="pride-and-prejudice"],[data-reading-edition="harry-potter-book"],[data-reading-edition="flowers-for-algernon"]) h1 {
+    font-size:clamp(1.85rem,9.2vw,3.75rem); line-height:1.04
+  }
+  .school-book .school-hero[data-reading-edition="little-prince"] h1 { font-size:clamp(2.1rem,11.2vw,3.75rem) }
+  .school-hero .school-hero-actions .school-button { font-size:.87rem !important; max-width:100%; white-space:normal }
+  .school-book .master-progress .master-progress-actions .master-secondary { font-size:.78rem !important; min-height:44px }
+  .school-book .master-progress-row > div:first-child { min-width:0; overflow-wrap:anywhere }
   .school-hero .school-hero-lead { font-size:.96rem; margin-top:1.1rem }
   .school-hero .school-hero-actions { gap:.4rem 1rem; align-items:center; margin-top:1.25rem }
   .school-hero .school-hero-footnote { font-size:.79rem; margin-top:.65rem }
@@ -257,4 +268,10 @@ header > :is(a,button).work-save { position:absolute; top:clamp(1.1rem,3vw,2.2re
 @media(max-width:360px) {
   .work-trail nav { gap:.25rem; font-size:.76rem }
   .work-trail :is(a,button).work-save { font-size:.78rem; padding-inline:.5rem }
+}
+
+@media (max-width:600px) {
+  .master-hero .master-hero-grid :is(.film-hero-note, .series-hero-actions) { width:auto; margin-left:calc(-78px - 1rem) }
+  .master-hero .master-hero-grid .master-lead { margin-left:calc(-78px - 1rem) }
+  .master-hero .master-hero-grid h1 { font-size:clamp(1.55rem,7.7vw,2.45rem) }
 }

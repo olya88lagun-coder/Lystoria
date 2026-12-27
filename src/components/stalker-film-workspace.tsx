@@ -233,7 +233,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
             aria-expanded={editing}
             aria-controls="stalker-viewing-editor"
             disabled={saving || !storeReady}
-            onClick={editProgress}
+            onClick={() => editing ? setEditing(false) : editProgress()}
           >
             {editing ? "Свернуть" : complete || (bookmark.kind === "timecode" && bookmark.seconds > 0) ? "Изменить просмотр" : "Указать просмотр"}
           </button>

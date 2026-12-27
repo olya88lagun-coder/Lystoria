@@ -435,7 +435,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             aria-expanded={editing}
             aria-controls={`series-viewing-editor-${work.id}`}
             disabled={saving || !storeReady}
-            onClick={() => editProgress()}
+            onClick={() => editing ? setEditing(false) : editProgress()}
           >
             {editing ? "Свернуть" : hasProgress ? "Изменить просмотр" : "Указать просмотр"}
           </button>

@@ -78,5 +78,9 @@ it("offers a shelf action on each public work landing without touching the reade
   for (const work of works) {
     const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={work} /></AccessProvider></StoreProvider>)
     expect(html,work.id).toContain(`aria-label="Добавить «${work.title}» на полку"`)
+    if (work.id === "jane-eyre") {
+      expect(html).toContain("Книга прочитана")
+      expect(html.match(/Указать главу/g)).toHaveLength(1)
+    }
   }
 })
