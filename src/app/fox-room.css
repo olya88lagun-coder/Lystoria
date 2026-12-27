@@ -1,0 +1,235 @@
+/* Fixed coordinates within the painting keep the light, steam and rain on their objects. */
+.fox-library.landing-hero {
+  min-height: clamp(530px, 42vw, 760px); background: #10271d;
+  background-image: radial-gradient(ellipse at 28% 48%,#1c3829 0, #10271d 56%);
+}
+.fox-library.landing-hero::after { display: none }
+.room-scene {
+  position: absolute; z-index: 0; right: max(0px, (100% - 2060px)/2); top: 0;
+  width: min(87%, 1600px); aspect-ratio: 2; pointer-events: none;
+}
+.room-painting {
+  position: absolute; inset: 0; background: url("/art/room.webp") center/100% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #0002 24%, #000 54%);
+}
+.room-painting::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg,#10271d 0%,#10271de8 6%,transparent 25%);
+}
+.room-rain { position: absolute; inset: 0 0 57% 81.9%; overflow: hidden; clip-path: polygon(0 0,100% 0,100% 66%,75% 73%,59% 100%,31% 100%,32% 75%,12% 66%,9% 54%,0 50%) }
+.room-rain i {
+  position: absolute; top: -18%; width: 1px; border-radius: 50%; opacity: 0;
+  background: linear-gradient(transparent, #d7efff); animation: room-fall linear infinite;
+}
+@keyframes room-fall {
+  0% { opacity: 0; top: -16%; transform: translateX(0) rotate(12deg) }
+  23%,72% { opacity: .58 }
+  100% { opacity: 0; top: 105%; transform: translateX(-3.3vw) rotate(12deg) }
+}
+.room-glow {
+  position: absolute; width: 25%; aspect-ratio: 1; top: 24%; left: 50%;
+  transform: translate(-50%,-50%); border-radius: 50%;
+  background: radial-gradient(ellipse, #fff2ad9e 0%,#ffb44866 14%, #f084161f 46%,transparent 70%);
+  mix-blend-mode: screen; animation: room-light 6s ease-in-out alternate infinite;
+}
+@keyframes room-light { 0%,100% {opacity:.5} 30% {opacity:.84} 45% {opacity:.62} 75% {opacity:1} }
+.room-dust { position: absolute; left: 37%; width: 22%; top: 23%; height: 23% }
+.room-dust i {
+  position: absolute; width: 2px; height: 2px; border-radius: 50%; opacity: 0;
+  background: #fff3c0; box-shadow: 0 0 5px 1px #ffa840; animation: room-dust linear infinite;
+}
+@keyframes room-dust { 0% { transform: translateY(20px); opacity:0 } 30% {opacity:.95} 62% { opacity:.6; transform:translate(14px,-9px) } 100% { opacity:0; transform:translate(-9px,-40px) } }
+.room-steam { position: absolute; left: 58.1%; top: 36%; width: 2.1%; height: 7% }
+.room-steam i { position:absolute; inset: 0 20% 0 0; border-radius: 50%; border-right: 3px solid #ffddb0; filter: blur(2px); animation: room-steam 4.6s ease-out infinite; opacity:0 }
+.room-steam i:nth-child(2) { animation-delay: -1.55s; left: 12% }
+.room-steam i:nth-child(3) { animation-delay: -3.1s; left: 32% }
+@keyframes room-steam { 0% { transform:translate(-8%,10%) scale(.4); opacity:0 } 35% {opacity:.6} 100% {transform:translate(25%,-88%) scale(1.3);opacity:0} }
+.room-scene[data-moving="false"] .room-painting * { animation-play-state: paused }
+.room-scene[data-moving="false"] .room-rain i { opacity: 0 }
+.room-controls, .fox-pick-trigger {
+  position: absolute; display: inline-flex; align-items: center; justify-content: center;
+  color: #ffedcc; border: 1px solid #e3bf7eab; border-radius: 999px; background: #10271de8;
+  backdrop-filter: blur(9px); box-shadow: 0 3px 14px #10090345; pointer-events: auto;
+}
+.room-controls { z-index: 3; top: 1.3rem; right: max(1.6rem,(100% - 1800px)/2); padding: 0 .15rem }
+.room-controls button { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-size: .8rem; gap: .4rem; cursor: pointer; border-radius: 2rem }
+.room-controls button:first-child { padding-inline: .65rem }
+.room-controls button:hover, .room-controls [aria-pressed=true] { color: #ffcd7c; background: #ffffff0d }
+.room-controls > p { position:absolute; top:105%; right:0; width:200px; font-size:.9rem; line-height:1.5; padding:.65rem; background:#163629; border-radius:.5rem }
+.fox-pick-trigger {
+  top: 63%; left: 49%; gap: .55rem; padding: .6rem 1rem; min-height: 46px; font-size: .94rem; font-weight: 600;
+  cursor: pointer; background: linear-gradient(155deg,#314735f5,#112a20f5); box-shadow: 0 0 0 3px #243225aa, 0 0 30px #f8b55347, 0 5px 14px #180f0355;
+}
+.fox-pick-trigger svg { color: #ffce7e }
+.fox-pick-trigger:hover { border-color: #fcdb93; background: #2b4632 }
+.fox-library .landing-hero-copy {
+  position:relative; z-index:1; width: min(100%,1600px); padding: 3.3rem clamp(1.5rem,5.6vw,5.8rem); pointer-events:none;
+}
+.fox-library .landing-hero-copy > div { width: min(48%, 675px); pointer-events:auto }
+.fox-library .story-eyebrow { display: flex; gap: .8rem; align-items:center; line-height:1.5; color:#edc88e; font-size:.72rem; letter-spacing:.16em }
+.fox-library .story-eyebrow::before { content:""; width:2rem; background:#d4a862; height:1px }
+.fox-library .room-welcome-copy h1 { font-size:clamp(2.8rem,4.1vw,4.8rem); line-height:1.03; margin-block:1.2rem }
+.fox-library .landing-lead { color:#f5e8d0; max-width:33rem; line-height:1.66 }
+.fox-library .landing-outside { color:#dfd3b9; line-height:1.6; font-size:.85rem }
+.fox-library .landing-actions { gap:.6rem 1.35rem; align-items:center; margin-top:1.65rem }
+.fox-library .landing-actions .copper-button { min-height:50px; font-size:1rem; background:linear-gradient(#ad602c,#843918) }
+.fox-library .landing-secondary { color:#ffebc7; font-size:.94rem }
+.resume-book { display:grid; grid-template-columns:clamp(105px,9vw,156px) minmax(0,1fr); gap:clamp(1.25rem,2.2vw,2.4rem); align-items:center; margin:1.65rem 0 1.35rem }
+.resume-cover {
+  position:relative; border-radius: 3px 7px 7px 3px; display:block; isolation:isolate; transform:rotate(-4deg);
+  box-shadow: 1px 1px #b69b69,3px 2px #eedcb2,5px 4px #92784f,6px 6px #33220f,10px 16px 23px #050d0980;
+}
+.resume-cover img { display:block; width:100%; height:auto; aspect-ratio: .72; object-fit:cover; border-radius:inherit }
+.resume-cover::before { content:""; position:absolute; inset:0; border-radius:inherit; border:1px solid #e2ba7255; background:linear-gradient(90deg,#0d100d73 0,#fffff025 4%,#0a140d99 7%,transparent 10%,#ffe6b210 32%,transparent 75%) }
+.resume-cover::after {
+  content:""; position:absolute; top:-2px; right:14%; width:14%; height:26%;
+  background:linear-gradient(90deg,#762919,#b4512b 42%,#762e19); border-inline:1px solid #dbab74;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);
+}
+.resume-author { font-size:1rem; font-weight:500; color:#ecd7b0; margin-bottom:.45rem }
+.fox-library .resume-book h1 { margin:0; font-size:clamp(2.7rem,4vw,4.65rem); line-height:.98; text-wrap:pretty; overflow-wrap:anywhere }
+.fox-library .resume-book h1[data-long=true] { font-size:clamp(2rem,3vw,3.25rem) }
+.fox-library .landing-lead.resume-line { margin-top:1rem; font-size:1rem; line-height:1.5; color:#f9dfa9; gap:.45rem }
+.resume-track { width:min(100%,280px); height:3px; margin-top:1rem; border-radius:2px; background:#fbda9f38 }
+.resume-track i { display:block; position:relative; height:100%; min-width:1px; background:#e1af66 }
+.resume-track i::after { content:""; position:absolute; width:7px; height:7px; right:-3px; top:-2px; background:#ffdd9f; transform:rotate(45deg) }
+.fox-library .landing-lead.closing-question { color:#f8eacb; font:400 clamp(1.06rem,1.31vw,1.32rem)/1.55 var(--font-reading),Georgia,serif; max-width:34rem; text-wrap:pretty; margin-top:1.45rem }
+
+/* The picker stays above the illustration and the fixed mobile navigation. */
+html:has(.fox-picker[open]) { overflow:hidden }
+dialog.fox-picker {
+  color:#202f23; background:transparent; padding:0; border:0; border-radius:18px; margin:auto; width:min(500px,94vw);
+  max-height:92dvh; overflow:auto; overscroll-behavior:contain; pointer-events:auto; box-shadow:0 28px 90px #0006;
+}
+.fox-picker::backdrop { background:#061711c9; backdrop-filter:blur(4px) }
+.pick-paper { position:relative; padding:clamp(1.1rem,4vw,2rem); background:radial-gradient(ellipse at top left,#fff9e9,#f5e4c5); border:1px solid #c8a76b; border-radius:inherit }
+.fox-picker button { cursor:pointer; min-height:44px }
+.fox-picker .pick-close { position:absolute; top:.65rem; right:.65rem; display:grid; place-items:center; width:44px; border-radius:50%; color:#2f4732 }
+.pick-kicker { display:flex; align-items:center; gap:.45rem; margin-right:2rem; font-weight:700; font-size:.75rem; letter-spacing:.14em; color:#804522; text-transform:uppercase }
+.fox-picker h2 { color:#22382a; font:650 clamp(2rem,6vw,2.6rem)/1.02 var(--font-display),Georgia,serif; text-wrap:pretty; margin:1rem 0; overflow-wrap:anywhere }
+.fox-picker h2:focus { outline:0 }
+.pick-formats { display:flex; flex-wrap:wrap; gap:.3rem; margin:1.2rem 0 1rem }
+.pick-formats button { flex:auto; padding:.5rem .6rem; color:#27422d; border:1px solid #a68d62; background:#fff9ee5e; font-size:.91rem; font-weight:550; border-radius:2rem }
+.pick-formats [aria-pressed=true] { background:#213e2c; border-color:#213e2c; color:#fff2d0 }
+.pick-moods { border-top:1px solid #97774366 }
+.pick-moods button {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:1rem;
+  text-align:left; width:100%; padding:1.1rem .12rem; color:#814522; border-bottom:1px solid #97774366;
+}
+.pick-moods button:hover, .pick-close:hover, .pick-options button:hover { background:#bc935821 }
+.pick-moods span { font-weight:650; color:#213c2a; font-size:1rem; line-height:1.4 }
+.pick-moods small { display:block; font-weight:450; color:#685638; font-size:.86rem; margin-top:.18rem }
+.pick-result { display:grid; grid-template-columns:clamp(72px,19vw,98px) minmax(0,1fr); gap:1.25rem; align-items:center; margin-block:1.75rem 1.35rem }
+.pick-result img { display:block; width:100%; height:auto; aspect-ratio:.72; object-fit:cover; border-radius:4px; transform:rotate(-3deg); box-shadow:3px 3px #c7b486,6px 9px 15px #50311738 }
+.pick-result h2 { font-size:clamp(1.55rem,6vw,2.1rem); margin:.3rem 0 }
+.pick-result p, .pick-result small { color:#755238; font-size:.88rem }
+.pick-reason { font:400 1.02rem/1.65 var(--font-reading),Georgia,serif; margin-bottom:1.4rem; text-wrap:pretty }
+.fox-picker .copper-button { width:100%; padding-inline:.55rem; min-height:48px; font-size:1rem; background:linear-gradient(#a15522,#7d3516) }
+.pick-options { display:flex; align-items:center; justify-content:space-around; gap:.3rem; flex-wrap:wrap; margin-top:.6rem }
+.pick-options button { color:#634327; font-size:.875rem; display:flex; align-items:center; gap:.4rem; text-decoration:underline; text-underline-offset:.24rem }
+
+/* Three illustrated entrances, all with the same navigation and keyboard behavior. */
+.room-formats.landing-formats { padding:clamp(2.1rem,3.5vw,3.35rem) 0 clamp(2.5rem,5vw,4.25rem) }
+.room-formats .landing-format-list { gap:clamp(.7rem,1.35vw,1.4rem); border:0; margin-top:1.7rem }
+.room-formats .landing-format {
+  position:relative; display:flex; flex-direction:column; justify-content:flex-end;
+  padding:1.35rem 1.5rem; min-height:245px; isolation:isolate; overflow:hidden;
+  border:1px solid #aa854c; border-radius:12px; background:#17271f;
+  box-shadow:0 6px 12px #36230c25; color:#fff6de;
+}
+.room-formats .shelf-backdrop { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 72%; transition:transform .45s ease }
+.room-formats .landing-format::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(100deg,#081a14da,transparent 110%),linear-gradient(0deg,#0c211bf5 1%,#0b20196b 41%,transparent 87%) }
+.room-formats .landing-format-top { display:flex; position:static; width:auto; justify-content:space-between; margin:0 0 auto; color:#ffe3b0 }
+.room-formats .landing-format > h3 { color:#fff1d6; margin:1rem 0 .3rem; font:650 2.5rem/1.05 var(--font-display),Georgia,serif }
+.room-formats .landing-format p { color:#fff5de; line-height:1.5; font-size:.93rem; max-width:27ch }
+.room-formats .landing-format > span { color:#ecc787; margin-top:.8rem; font-size:.825rem }
+.room-formats .landing-format:focus-visible { outline:3px solid #99501c; outline-offset:4px }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .room-formats .landing-format:hover .shelf-backdrop { transform:scale(1.045) }
+  .resume-cover { transition:transform .3s ease }
+  .resume-cover:hover { transform:rotate(-1deg) translateY(-3px) }
+}
+@media (min-width:2061px) { .room-painting { mask-image:linear-gradient(90deg,transparent,#0002 24%,#000 54%,#000 90%,transparent) } }
+@media (max-width:1240px) {
+  .room-scene { width:98%; right:-4% }
+  .room-painting { mask-image:linear-gradient(90deg,transparent,#0001 36%,#000 61%) }
+  .fox-library .landing-hero-copy { padding-inline:4vw }
+  .fox-pick-trigger { left:51% }
+  .fox-library .landing-actions { gap:.45rem 1rem }
+  .fox-library .landing-actions .copper-button { padding-inline:1.2rem }
+}
+@media (min-width:801px) and (max-width:1060px) {
+  .fox-library.landing-hero { min-height:490px }
+  .room-scene { width:110%; right:-9% }
+  .fox-pick-trigger { left:50.5%; top:68%; font-size:.85rem }
+  .fox-library .room-welcome-copy h1 { font-size:4.5vw }
+  .fox-library .landing-hero-copy { padding-block:2.6rem }
+  .fox-library .landing-lead { font-size:.965rem }
+  .fox-library .landing-hero-copy > div { width:49% }
+  .fox-library .landing-actions .copper-button { font-size:.93rem }
+  .fox-library .landing-secondary { font-size:.85rem }
+  .fox-library .resume-book h1 { font-size:2.25rem }
+  .fox-library .resume-book h1[data-long=true] { font-size:1.85rem }
+  .room-formats .landing-format { padding:1rem; min-height:220px }
+  .room-formats .landing-format p { font-size:.865rem }
+}
+@media (max-width:800px) {
+  .fox-library.landing-hero { min-height:0; background:#10271d }
+  .room-scene { width:122%; right:-2%; top:0 }
+  .room-painting { mask-image:linear-gradient(180deg,#000 51%,transparent 97%) }
+  .room-painting::after { background:linear-gradient(0deg,#10271d 0,#10271dea 10%,transparent 39%) }
+  .room-controls { top:.8rem; right:auto; left:1rem }
+  .room-controls button { min-width:44px }
+  .fox-pick-trigger { top:61%; left:22%; min-height:44px; font-size:.9rem }
+  .fox-library .landing-hero-copy { padding:49vw 6vw 2.35rem }
+  .fox-library .landing-hero-copy > div { width:100%; max-width:none }
+  .fox-library .room-welcome-copy h1 { font-size:clamp(2.15rem,8.8vw,3.6rem); margin:.85rem 0 }
+  .fox-library .story-eyebrow { font-size:.69rem; letter-spacing:.14em }
+  .fox-library .landing-actions { margin-top:1.15rem }
+  .fox-library .landing-outside { margin-top:.6rem; font-size:.8rem }
+  .fox-library .landing-lead { font-size:1rem; line-height:1.55 }
+  .resume-book { grid-template-columns:clamp(95px,19vw,134px) minmax(0,1fr); gap:1.25rem; margin:1.15rem 0 }
+  .fox-library .resume-book h1 { font-size:clamp(2.2rem,7vw,3.15rem) }
+  .fox-library .resume-book h1[data-long=true] { font-size:clamp(1.75rem,5.5vw,2.6rem) }
+  .fox-library .landing-lead.resume-line { font-size:.95rem; margin-top:.6rem }
+  .fox-library .landing-lead.closing-question { font-size:1.08rem; margin:1.15rem 0 }
+  .room-formats .landing-format-list { grid-template-columns:1fr; margin-top:1.2rem }
+  .room-formats .landing-format { padding:1.1rem 1.25rem; min-height:0 }
+  .room-formats .landing-format-top { position:absolute; right:1rem; top:1.2rem; gap:.35rem }
+  .room-formats .landing-format-top svg:first-child { display:none }
+  .room-formats .landing-format > h3 { margin:0 0 .3rem; font-size:2.2rem }
+  .room-formats .landing-format p { font-size:.9rem; max-width:24ch }
+  .room-formats .landing-format > span { margin-top:.5rem }
+  .room-formats .landing-format::before { background:linear-gradient(90deg,#0c211af7,#13251bcc 47%,#13251b20 94%) }
+}
+@media (max-width:520px) {
+  .room-scene { width:139%; right:-3% }
+  .room-controls { top:.65rem; left:.85rem; background:#10271dcc }
+  .room-controls button span { display:none }
+  .room-controls button:first-child { padding:0 }
+  .fox-pick-trigger { left:29%; top:59%; font-size:.83rem; padding:.48rem .8rem }
+  .fox-library .landing-hero-copy { padding:55vw 1.15rem 1.35rem }
+  .fox-library .story-eyebrow { font-size:.64rem; gap:.55rem }
+  .fox-library .story-eyebrow::before { width:1.5rem }
+  .fox-library .room-welcome-copy h1 { font-size:clamp(2rem,9.6vw,3.1rem); line-height:1.06 }
+  .fox-library .landing-actions { flex-direction:column; align-items:stretch; gap:.2rem; margin-top:1.2rem }
+  .fox-library .landing-actions .landing-secondary { justify-content:center }
+  .resume-book { grid-template-columns:clamp(72px,22vw,110px) minmax(0,1fr); gap:1.1rem }
+  .resume-author { font-size:.87rem; line-height:1.45 }
+  .fox-library .resume-book h1 { font-size:clamp(1.9rem,8.4vw,2.65rem); line-height:1.03 }
+  .fox-library .resume-book h1[data-long=true] { font-size:clamp(1.42rem,6.4vw,2rem) }
+  .fox-library .landing-lead.resume-line { font-size:.87rem }
+  .fox-library .landing-lead.closing-question { font-size:1.02rem }
+  .pick-formats button { padding:.4rem .46rem; font-size:.82rem }
+  .pick-moods button { gap:.7rem; padding:.92rem 0 }
+  .pick-moods span { font-size:.95rem }
+  .pick-moods small { font-size:.8rem }
+  .room-formats .landing-format-top { left:auto }
+}
+@media (max-width:355px) {
+  .fox-pick-trigger { top:56%; left:29%; gap:.35rem; padding:.4rem .6rem; font-size:.79rem }
+  .fox-library .landing-hero-copy { padding-inline:.95rem; padding-top:57vw }
+  .pick-formats { display:grid; grid-template-columns:1fr 1fr }
+  .fox-library .resume-book h1 { font-size:1.78rem }
+  .fox-library .resume-book h1[data-long=true] { font-size:1.37rem }
+}

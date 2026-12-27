@@ -1,6 +1,7 @@
 const counter = 114920387
 
 export type StoryEvent =
+  | "pick_start" | "pick_shown" | "pick_open" | "pick_next"
   | "demo_answer" | "catalog_open" | "catalog_add" | "catalog_empty" | "story_resume"
   | "chapter_saved" | "fox_open" | "letter_sealed" | "letter_opened" | "duo_start" | "duo_reveal" | "duo_finish"
 
