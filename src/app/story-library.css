@@ -14,9 +14,9 @@
 }
 .library-index .catalog-intro { isolation:isolate; position:relative }
 .library-index .catalog-intro::before {
-  content:""; position:absolute; z-index:-1; inset:-1.25rem 0 -.9rem auto; width:min(54%,720px);
-  background:linear-gradient(90deg,#0b1c15,#0b1c1540 45%,#0b1c1599 81%,#0b1c15),
-    linear-gradient(to top,#0b1c15,transparent 50%),url("/art/room.webp") 100% 36% / cover;
+  content:""; position:absolute; z-index:-1; inset:-1.25rem 6rem -.9rem auto; width:min(45%,560px);
+  background:linear-gradient(90deg,#0b1c15,#0b1c1540 45%,#0b1c1533 76%,#0b1c15),
+    linear-gradient(to top,#0b1c15,transparent 50%),url("/art/room.webp") 100% 4% / cover;
   pointer-events:none; opacity:.76;
 }
 .library-index .catalog-breadcrumb { margin-bottom:.35rem; font-size:.82rem }
@@ -64,7 +64,7 @@
   box-shadow:2px 2px #ebd6ad,4px 3px #9b7243,4px 8px 13px #341e0b35;
   transition:transform .2s ease;
 }
-.tile-cover img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit }
+.tile-cover img { position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit }
 .tile-cover > span { font:600 1rem/1.1 var(--display); padding:.6rem; color:var(--paper); overflow-wrap:anywhere }
 .tile-cover::after {
   content:""; position:absolute; inset:0; border-radius:inherit; border:1px solid #26170a38;
@@ -74,6 +74,7 @@
 .tile-copy { min-width:0; align-self:center }
 .tile-meta,.tile-facts { color:#695135; font-size:.84rem; line-height:1.45 }
 .tile-copy h3 { margin:.45rem 0; font:650 clamp(1.64rem,2vw,1.95rem)/1.03 var(--display); overflow-wrap:anywhere; text-wrap:pretty }
+.tile-copy h3[data-long=true] { font-size:clamp(1.36rem,1.75vw,1.66rem); line-height:1.09 }
 .tile-author { font-size:.91rem; line-height:1.42; color:#544735; overflow-wrap:anywhere }
 .tile-author a { text-decoration:underline; text-underline-offset:.22em; text-decoration-color:#9d6b3990 }
 .tile-readiness { display:flex; align-items:center; gap:.2rem; margin-top:.72rem; color:#834423; font-size:.8rem; font-weight:650; line-height:1.35 }
@@ -167,6 +168,7 @@ dialog.story-sheet {
   .tile-meta,.tile-readiness,.tile-facts { font-size:.81rem }
 }
 @media (max-width:480px) {
+  .library-index .index-title h1 span { display:none }
   .library-index.catalog-page.paper-surface { padding:.85rem .9rem 1.75rem }
   .library-index .catalog-tabs a { font-size:.91rem }
   .library-index .catalog-refine svg { display:none }
@@ -184,6 +186,7 @@ dialog.story-sheet {
   .library-index .catalog-controls .catalog-search > div { padding-inline:.5rem }
   .story-tile { padding:.9rem }
   .tile-copy h3 { font-size:1.52rem }
+  .tile-copy h3[data-long=true] { font-size:1.2rem }
   .tile-meta,.tile-author,.tile-readiness { font-size:.81rem }
   .story-tile-actions > * { font-size:.84rem; gap:.23rem }
   .story-tile-actions { gap:.48rem }

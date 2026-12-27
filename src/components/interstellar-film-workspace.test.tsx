@@ -6,7 +6,7 @@ import { interstellarCompletedBookmark } from '@/lib/interstellar-workspace'
 import type { WorkProgress } from '@/lib/types'
 
 const state=vi.hoisted(()=>({ready:true,progress:{workId:'interstellar',status:'want',bookmark:{kind:'timecode',seconds:0,label:'Начало'}} as WorkProgress}))
-vi.mock('@/lib/store',()=>({useStore:()=>({ready:state.ready,getProgress:()=>state.progress,state:{notes:[],chats:[]},patchProgress:vi.fn(),addNote:vi.fn()})}))
+vi.mock('@/lib/store',()=>({useStore:()=>({ready:state.ready,getProgress:()=>state.progress,state:{progress:{[state.progress.workId]:state.progress},notes:[],chats:[]},patchProgress:vi.fn(),addNote:vi.fn()})}))
 vi.mock('@/lib/work-world-context',()=>({useWorkWorld:()=>({ready:true,payload:null})}))
 const render=(tab?:string)=>renderToStaticMarkup(<InterstellarFilmWorkspace work={getWork('interstellar')!} initialTab={tab} />)
 

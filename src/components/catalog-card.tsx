@@ -64,7 +64,7 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd, progres
       </Link>
       <div className="tile-copy">
         <p className="tile-meta">{meta}</p>
-        <h3><Link href={`/work/${entry.workId}`} prefetch={false}>{entry.title}</Link></h3>
+        <h3 data-long={entry.title.length > 18}><Link href={`/work/${entry.workId}`} prefetch={false}>{entry.title}</Link></h3>
         {entry.author && <p className="tile-author">{author ? <Link href={`/catalog/books/authors/${author.id}`}>{entry.author}</Link> : entry.author}</p>}
         <p className="tile-readiness" data-depth={entry.worldReadiness}>{entry.worldReadiness === "ready" && <Check size={15} aria-hidden />}{catalogReadinessLabel(entry)}</p>
       </div>

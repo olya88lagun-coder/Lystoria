@@ -90,7 +90,7 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
       <header className="catalog-intro">
         <nav className="catalog-breadcrumb" aria-label="Хлебные крошки"><Link href="/">Главная</Link><span>/</span>{kind ? <><Link href="/catalog">Каталог</Link><span>/</span><span>{formats.find(format => format.kind === kind)?.label}</span></> : <span>Каталог</span>}</nav>
         <div className="index-title">
-          <h1>{kind ? formats.find(format => format.kind === kind)?.label : "Каталог историй"}</h1>
+          <h1>{kind ? formats.find(format => format.kind === kind)?.label : <>Каталог<span> историй</span></>}</h1>
           <FoxPicker initialFormat={kind} />
         </div>
       </header>

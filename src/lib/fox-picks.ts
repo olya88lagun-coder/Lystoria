@@ -2,7 +2,7 @@ import { getWork } from "./works"
 import type { AppState, Work, WorkKind } from "./types"
 
 export const moods = {
-  warm: { title: "Хочется тепла", hint: "Друзья, юмор и немного волшебства" },
+  warm: { title: "Хочется тепла", hint: "Дружба, юмор и немного волшебства" },
   mystery: { title: "Хочется разгадать тайну", hint: "Улики, совпадения и неожиданные связи" },
   reflect: { title: "Хочется поразмышлять", hint: "Истории, которые останутся с вами" },
 } as const
