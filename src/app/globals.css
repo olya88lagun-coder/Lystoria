@@ -21,6 +21,7 @@
 @import "./master-book-edition.css";
 @import "./master-book-journal.css";
 @import "./reader-journey.css";
+@import "./fox-room.css";
 
 @custom-variant dark (&:is(.dark *));
 
