@@ -1,6 +1,7 @@
 import { expect, it } from "vitest"
 import { renderToStaticMarkup as render } from "react-dom/server"
 import { getWork, works } from "@/lib/works"
+import { readerReturn } from "@/lib/reader-return"
 import { storyHref } from "@/lib/story-links"
 import { isPublicPage } from "@/lib/story-events"
 import { normalizeAppState, serializeState } from "@/lib/storage"
@@ -86,4 +87,28 @@ it("distinguishes all works in page titles and canonical links", async () => {
     titles.add(result.title)
   }
   expect(titles.size).toBe(works.length)
+})
+
+it("offers a finale conversation at Jane Eyre 38, including legacy bookmarks, without changing progress", () => {
+  const jane = (index: number, status?: string) => normalizeAppState({
+    progress: { "jane-eyre": { status, bookmark: { kind: "chapter", index, label: `Глава ${index}` } } },
+  })
+  for (const status of [undefined, "in_progress", "finished"]) {
+    const state = jane(38, status)
+    const before = serializeState(state)
+    expect(readerReturn(state)).toMatchObject({
+      position: "Глава 38 из 38", action: "Обсудить финал", last: true,
+      href: "/work/jane-eyre?tab=companion#master-panel-discuss",
+      path: "/work/jane-eyre?tab=path#reading-position",
+    })
+    expect(serializeState(state)).toBe(before)
+  }
+  expect(readerReturn(jane(37))).toMatchObject({ last: false, prompt: "", action: "Продолжить с закладки" })
+  expect(readerReturn(jane(12, "finished"))).toBeUndefined()
+  for (const work of works.filter(item => item.kind === "book")) {
+    const index = getBookWorkspace(work.id).chapters
+    const state = normalizeAppState({ progress: { [work.id]: { bookmark: { kind: "chapter", index, label: "Финал" } } } })
+    expect(readerReturn(state)?.prompt).toBeTruthy()
+    expect(readerReturn(state)?.href).toContain("tab=companion")
+  }
 })

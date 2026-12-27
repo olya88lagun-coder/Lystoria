@@ -3,22 +3,21 @@
 import Link from "next/link"
 import { ArrowUpRight, Bookmark } from "lucide-react"
 import { useStore } from "@/lib/store"
-import { resumeWork } from "@/lib/personal-shelf"
-import { formatBookmark } from "@/lib/bookmark"
-import { storyHref } from "@/lib/story-links"
+import { readerReturn } from "@/lib/reader-return"
 import { trackStory } from "@/lib/story-events"
 
 export function HomeContinue() {
   const { ready, state } = useStore()
-  const work = ready ? resumeWork(state) : undefined
-  const progress = work && state.progress[work.id]
+  const entry = ready ? readerReturn(state) : undefined
   return <div className="landing-hero-copy">
-    {work && progress ? <>
-      <p className="story-eyebrow">На вашей закладке</p>
-      <h1 id="landing-title">{work.title}</h1>
-      <p className="landing-lead resume-line"><Bookmark size={19} aria-hidden="true" />{formatBookmark(progress.bookmark)}</p>
+    {entry ? <>
+      <p className="story-eyebrow">{entry.last ? "У последней главы" : "На вашей закладке"}</p>
+      <h1 id="landing-title">{entry.work.title}</h1>
+      <p className="landing-lead resume-line"><Bookmark size={19} aria-hidden="true" />{entry.position}</p>
+      {entry.last && <p className="landing-lead closing-question">{entry.prompt}</p>}
       <div className="landing-actions">
-        <Link href={storyHref(work, progress)} className="copper-button" onClick={() => trackStory("story_resume")}>Продолжить с закладки <ArrowUpRight size={18} aria-hidden="true" /></Link>
+        <Link href={entry.href} className="copper-button" onClick={() => trackStory(entry.last ? "fox_open" : "story_resume")}>{entry.action} <ArrowUpRight size={18} aria-hidden="true" /></Link>
+        {entry.last && <Link href={entry.path} className="landing-secondary">{entry.progress.letter ? "К письму из прошлого" : "Вернуться к главе"}</Link>}
         <Link href="/room" className="landing-secondary">На мою полку</Link>
       </div>
     </> : <>
@@ -30,6 +29,6 @@ export function HomeContinue() {
         <a href="#example" className="landing-secondary">Попробовать с лисом</a>
       </div>
     </>}
-    <p className="landing-outside">Чтение и просмотр — вне сайта. Здесь можно разобраться в сюжете и сохранить свои впечатления.</p>
+    {!entry && <p className="landing-outside">Чтение и просмотр — вне сайта. Здесь можно разобраться в сюжете и сохранить свои впечатления.</p>}
   </div>
 }

@@ -6,7 +6,8 @@ import { Bookmark } from "lucide-react"
 import { BookCover } from "./book-cover"
 import { DailyWordCard } from "./daily-word-card"
 import { useStore } from "@/lib/store"
-import { personalShelf, resumeWork } from "@/lib/personal-shelf"
+import { personalShelf } from "@/lib/personal-shelf"
+import { readerReturn, atLastChapter } from "@/lib/reader-return"
 import { formatBookmark } from "@/lib/bookmark"
 import { readingProgress } from "@/lib/reading-progress"
 import type { WorkKind } from "@/lib/types"
@@ -23,7 +24,8 @@ const filters: { id: "all" | WorkKind; label: string }[] = [
 export function HomeShelf() {
   const { state, getProgress, ready } = useStore()
   const [filter, setFilter] = useState<"all" | WorkKind>("all")
-  const featured = ready ? resumeWork(state) : undefined
+  const entry = ready ? readerReturn(state) : undefined
+  const featured = entry?.work
   const shelf = ready ? personalShelf(state) : []
   const visible = shelf.filter(work => filter === "all" || work.kind === filter)
   const recentNotes = ready ? selectNotes(state.notes).slice(0, 3) : []
@@ -34,18 +36,18 @@ export function HomeShelf() {
         <div className="room-hero-content">
           <p className="story-eyebrow">Моя комната</p>
           <h1 id="room-title">{featured ? "С возвращением" : shelf.length ? "Ваши истории" : "Что откроем первым?"}</h1>
-          {featured ? (
+          {featured && entry ? (
             <div className="room-current">
               <Link href={`/work/${featured.id}`} className="room-feature-cover" aria-label={`Открыть «${featured.title}»`}>
                 <BookCover title={featured.title} coverSrc={featured.coverSrc} tone={featured.coverTone ?? ""} compact />
               </Link>
               <div className="room-invitation">
-                <p className="room-bookmark"><Bookmark size={17} aria-hidden="true" />{formatBookmark(getProgress(featured.id).bookmark)}</p>
-                <p className="fox-invitation">Вернёмся к «{featured.title}»?</p>
-                <Link href={storyHref(featured, getProgress(featured.id))} onClick={() => trackStory("story_resume")} className="copper-button">Продолжить с закладки</Link>
-                {featured.kind === "film"
-                  ? <Link href={`/work/${featured.id}?tab=diary`} className="story-text-link">К заметкам о фильме</Link>
-                  : <Link href={`/work/${featured.id}?tab=companion`} className="story-text-link">Поговорить с лисом</Link>}
+                <p className="room-bookmark"><Bookmark size={17} aria-hidden="true" />{entry.position}</p>
+                <p className="fox-invitation">{entry.last ? `Чем запомнилась история «${featured.title}»?` : `Вернёмся к «${featured.title}»?`}</p>
+                <Link href={entry.href} onClick={() => trackStory(entry.last ? "fox_open" : "story_resume")} className="copper-button">{entry.action}</Link>
+                {entry.last ? <Link href={entry.path} className="story-text-link">{entry.progress.letter ? "К письму из прошлого" : "Вернуться к главе"}</Link>
+                  : featured.kind === "film" ? <Link href={`/work/${featured.id}?tab=diary`} className="story-text-link">К заметкам о фильме</Link>
+                  : <Link href={entry.discussion} className="story-text-link">Поговорить с лисом</Link>}
               </div>
             </div>
           ) : (
@@ -73,7 +75,7 @@ export function HomeShelf() {
                   <div className="shelf-book-copy">
                     <p className="story-kicker">{work.kind === "book" ? "Книга" : work.kind === "film" ? "Фильм" : "Сериал"}</p>
                     <h3>{work.title}</h3>
-                    <p className="shelf-position">{progress.status === "finished" ? "Завершено" : progress.status === "want" ? "В планах" : formatBookmark(progress.bookmark)}</p>
+                    <p className="shelf-position">{progress.status === "finished" ? "Завершено" : atLastChapter(work, progress) ? "Последняя глава" : progress.status === "want" ? "В планах" : formatBookmark(progress.bookmark)}</p>
                     {progress.letter && <p className="shelf-letter">Письмо себе · {reading.total > 0 && reading.current >= reading.total ? "можно открыть" : "ждёт финала"}</p>}
               {reading.total > 0 && <div className="reading-meter" role="progressbar" aria-label={`Прогресс: ${work.title}`} aria-valuenow={reading.percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${reading.percent}%` }} /></div>}
                   </div>

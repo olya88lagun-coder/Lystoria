@@ -264,3 +264,12 @@
   .taste-counts dd { font-size: 2.5rem }
   .taste-next a { grid-template-columns: 52px 1fr; padding: .7rem }
 }
+
+.landing-hero .closing-question { font: 400 clamp(1.05rem,1.5vw,1.33rem)/1.55 var(--font-reading), Georgia, serif; color: #fff1d5; margin-top: 1rem; max-width: 34rem; text-wrap: pretty }
+.landing-hero .resume-line svg { flex-shrink: 0 }
+@media (max-width: 650px) {
+  .landing-actions:has(> a:nth-child(3)) { flex-direction: row; justify-content: space-around; gap: .35rem .7rem }
+  .landing-actions:has(> a:nth-child(3)) .copper-button { flex-basis: 100% }
+  .landing-actions:has(> a:nth-child(3)) .landing-secondary { padding-block: .5rem; font-size: .84rem }
+}
+#master-panel-discuss, #master-panel-world { scroll-margin-top: 92px }

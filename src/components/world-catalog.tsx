@@ -44,8 +44,14 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
     function restoreFilters() {
       setFilters(parseCatalogFilters(Object.fromEntries(new URLSearchParams(window.location.search)), kind))
     }
+    // App Router may remount the cached, unfiltered page after the back event.
+    restoreFilters()
     window.addEventListener("popstate", restoreFilters)
-    return () => window.removeEventListener("popstate", restoreFilters)
+    window.addEventListener("pageshow", restoreFilters)
+    return () => {
+      window.removeEventListener("popstate", restoreFilters)
+      window.removeEventListener("pageshow", restoreFilters)
+    }
   }, [kind])
 
   useEffect(() => {
