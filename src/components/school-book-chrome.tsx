@@ -138,7 +138,7 @@ export function SchoolReadingPath({ workId, chapter, max, guides, onChoose, onEx
         <p>{current?.hint || "Читайте в своём издании. Здесь можно вернуться к деталям, героям и своим вопросам."}</p>
       </div>
       <button className="school-inline-link" disabled={!ready} onClick={chapter ? onExplore : () => onChoose(1)}>
-        {chapter ? "К материалам" : isAlgernon ? "Указать отчёт" : "Указать главу"}<ArrowUpRight size={16} aria-hidden="true" />
+        {chapter ? "К материалам" : isAlgernon ? "Отметить первый отчёт" : "Отметить первую главу"}<ArrowUpRight size={16} aria-hidden="true" />
       </button>
     </div>
 

@@ -80,6 +80,7 @@ it("offers a shelf action on each public work landing without touching the reade
     expect(html,work.id).toContain(`aria-label="Добавить «${work.title}» на полку"`)
     if (work.id === "jane-eyre") {
       expect(html).toContain("Книга прочитана")
+      expect(html).toContain("Отметить первую главу")
       expect(html.match(/Указать главу/g)).toHaveLength(1)
     }
   }
