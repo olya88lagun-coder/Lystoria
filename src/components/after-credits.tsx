@@ -11,7 +11,7 @@ const opening: Record<string, Round> = {
   "arrival": ["Что труднее всего понять?", "Чужой язык", "Собственный выбор", "Какой момент в начале теперь звучит иначе?"],
   "interstellar": ["Что здесь сильнее времени?", "Обещание вернуться", "Желание узнать", "В какой сцене вы особенно остро почувствовали расстояние между близкими?"],
   "inception": ["Что для вас важнее в финале?", "Узнать, где явь", "Увидеть выбор героя", "Как бы вы закончили последний кадр?"],
-  "stalker": ["Вы бы вошли в Комнату?", "Да, рискнул бы", "Остался бы у порога", "Можно ли быть уверенным в том, чего на самом деле хочешь?"],
+  "stalker": ["Вы бы вошли в Комнату?", "Войти", "Остаться у порога", "Можно ли быть уверенным в том, чего на самом деле хочешь?"],
   "harry-potter-film": ["Что значит найти свой дом?", "Быть принятым", "Найти своих людей", "В какой сцене школа впервые показалась вам домом?"],
 }
 const more: Round[] = [
@@ -30,6 +30,7 @@ export function AfterCredits({ workId, onDiscuss, onWorld, onNotes }: {
   const [answers, setAnswers] = useState<number[]>([])
   const [matches, setMatches] = useState(0)
   const title = useRef<HTMLHeadingElement>(null)
+  if (!opening[workId]) return null
   const prompts = [opening[workId], ...more]
   const [question, a, b, followUp] = prompts[round]
   function go(to: typeof step) {

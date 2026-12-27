@@ -1,6 +1,7 @@
 import { expect, it } from "vitest"
 import { renderToStaticMarkup as render } from "react-dom/server"
 import { getWork, works } from "@/lib/works"
+import { readerReturn } from "@/lib/reader-return"
 import { storyHref } from "@/lib/story-links"
 import { isPublicPage } from "@/lib/story-events"
 import { normalizeAppState, serializeState } from "@/lib/storage"
@@ -8,6 +9,9 @@ import { readingProgress } from "@/lib/reading-progress"
 import { getBookWorkspace } from "@/lib/book-workspaces"
 import { ChapterLetter } from "./chapter-letter"
 import { AfterCredits } from "./after-credits"
+import { generateMetadata } from "@/app/work/[id]/page"
+import { StoreProvider } from "@/lib/store"
+import { StatsView } from "./stats-view"
 import { FoxSample } from "./fox-sample"
 
 it("keeps a first visit independent from a saved chapter", () => {
@@ -64,4 +68,47 @@ it("offers a film-specific first question with no second viewer answer exposed",
 it("keeps the personal area out of public page hits", () => {
   for (const path of ["/room", "/diary", "/diary/x", "/stats", "/journeys", "/api/access"]) expect(isPublicPage(path)).toBe(false)
   expect(isPublicPage("/catalog/books")).toBe(true)
+})
+
+it("never assigns catalog-wide taste to first-time visitors", () => {
+  const html = render(<StoreProvider><StatsView /></StoreProvider>)
+  expect(html).toContain("Мой вкус")
+  expect(html).not.toContain("taste-charts")
+  expect(html).not.toContain("стартовой полке")
+})
+
+it("distinguishes all works in page titles and canonical links", async () => {
+  const titles = new Set()
+  for (const work of works) {
+    const result = await generateMetadata({ params: Promise.resolve({ id: work.id }) })
+    expect(result.alternates?.canonical).toBe("https://lystoria.ru/work/" + work.id)
+    expect(result.description).toBeTruthy()
+    expect(result.title).toContain(work.title)
+    titles.add(result.title)
+  }
+  expect(titles.size).toBe(works.length)
+})
+
+it("offers a finale conversation at Jane Eyre 38, including legacy bookmarks, without changing progress", () => {
+  const jane = (index: number, status?: string) => normalizeAppState({
+    progress: { "jane-eyre": { status, bookmark: { kind: "chapter", index, label: `Глава ${index}` } } },
+  })
+  for (const status of [undefined, "in_progress", "finished"]) {
+    const state = jane(38, status)
+    const before = serializeState(state)
+    expect(readerReturn(state)).toMatchObject({
+      position: "Глава 38 из 38", action: "Обсудить финал", last: true,
+      href: "/work/jane-eyre?tab=companion#master-panel-discuss",
+      path: "/work/jane-eyre?tab=path#reading-position",
+    })
+    expect(serializeState(state)).toBe(before)
+  }
+  expect(readerReturn(jane(37))).toMatchObject({ last: false, prompt: "", action: "Продолжить с закладки" })
+  expect(readerReturn(jane(12, "finished"))).toBeUndefined()
+  for (const work of works.filter(item => item.kind === "book")) {
+    const index = getBookWorkspace(work.id).chapters
+    const state = normalizeAppState({ progress: { [work.id]: { bookmark: { kind: "chapter", index, label: "Финал" } } } })
+    expect(readerReturn(state)?.prompt).toBeTruthy()
+    expect(readerReturn(state)?.href).toContain("tab=companion")
+  }
 })

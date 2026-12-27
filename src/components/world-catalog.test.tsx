@@ -32,7 +32,7 @@ it("separates available works from upcoming titles and exposes honest card depth
 it("renders an empty result with a reset instead of unrelated work cards", () => {
   const html = renderCatalog("такого названия точно нет")
   expect(html).toContain("Истории не найдены")
-  expect(html).toContain("Сбросить поиск и фильтры")
+  expect(html.match(/Сбросить поиск и фильтры/g)).toHaveLength(1)
   expect(html).not.toContain('href="/work/master-and-margarita"')
 })
 
@@ -40,4 +40,12 @@ it("carries search across format links and tells series preparation coverage", (
   const html = renderCatalog("Друзья")
   expect(html).toContain("q=%D0%94%D1%80%D1%83%D0%B7%D1%8C%D1%8F")
   expect(html).toContain("Материалы по сезонам 1–4")
+})
+
+it("opens on search and a compact list with optional detail and filters", () => {
+  const html = renderCatalog()
+  expect(html).toContain('aria-controls="catalog-filter-panel"')
+  expect(html).toContain('id="catalog-filter-panel" hidden')
+  expect(html).toContain("<summary>Что внутри</summary>")
+  expect(html).toContain('class="catalog-open"')
 })

@@ -49,17 +49,18 @@
 .catalog-page .catalog-intro .catalog-intro-note { font-size: .9rem !important; margin: 0; line-height: 1.55 }
 .catalog-page .catalog-tabs { margin: 1rem 0 }
 .catalog-page .catalog-controls { grid-template-columns: minmax(0, 1fr) auto; gap: .7rem; padding-bottom: 1rem; align-items: stretch }
-.catalog-controls .catalog-search > div { margin: 0; height: 100% }
+.catalog-controls .catalog-search > div { margin: 0; height: 100%; max-width: none }
 .catalog-controls .catalog-search input { font-size: 1rem; min-height: 44px }
 .catalog-controls .catalog-search button { min-height: 44px; min-width: 32px }
 #catalog-filter-panel { grid-column: 1/-1 }
 #catalog-filter-panel[hidden] { display: none }
 #catalog-filter-panel .catalog-selects { margin: .8rem 0 }
-.catalog-page .catalog-results { margin-top: 1.25rem }
+.catalog-page .catalog-results { margin-top: 1.25rem; padding-top: 0 }
 .catalog-page .catalog-results-heading { margin-bottom: .8rem; gap: .35rem 1rem; align-items: center }
-.catalog-page .catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; align-items: start }
+.catalog-page .catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; align-items: stretch }
 .catalog-grid .catalog-card {
   display: grid; align-items: start; gap: .3rem 1.25rem;
+  grid-template-rows: auto auto 1fr auto;
   grid-template-columns: clamp(104px, 11vw, 148px) minmax(0, 1fr);
   padding: clamp(1rem, 1.7vw, 1.45rem);
   background: linear-gradient(135deg, #213c2d, #13291f 75%); border-color: #bb986053;
@@ -118,7 +119,7 @@
 .chapter-letter .letter-remove, .after-credits .duo-exit {
   color: #6c5034; border: 0; background: none; font-weight: 500; text-decoration: underline; text-underline-offset: .25em;
 }
-.shelf-letter { color: #f0c98e; font-size: .85rem; margin-top: .4rem }
+.shelf-letter { color: #703918; font-size: .85rem; margin-top: .4rem }
 .after-credits { max-width: 860px; margin-bottom: 2rem; padding-block: 1.4rem }
 .after-credits .story-eyebrow { color: #814822; font-size: .78rem; letter-spacing: .1em }
 .master-sheet .after-credits h2 { font: 650 clamp(1.75rem, 3.1vw, 2.65rem)/1.13 var(--font-display), Georgia, serif; margin: .7rem 0 1.2rem; color: #203d2a; text-wrap: pretty }
@@ -191,7 +192,15 @@
   #catalog-filter-panel .catalog-selects label { max-width: none; font-size: .84rem }
   #catalog-filter-panel select { font-size: 1rem }
   .catalog-page .catalog-results { margin-top: .7rem }
-  .catalog-page .catalog-results-heading h2 { font-size: 1.55rem }
+  .catalog-page .catalog-results-heading h2 {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .catalog-page .catalog-results-heading { margin-bottom: .55rem; justify-content: space-between }
+  .catalog-page .catalog-results-heading > span { font-size: .84rem }
+  .catalog-page .catalog-intro .catalog-intro-note { font-size: .86rem !important }
+  .catalog-page .catalog-breadcrumb { margin-bottom: .4rem }
+  .catalog-page .catalog-intro h1 { font-size: 2.2rem }
+  .catalog-page .catalog-card-copy h3 { font-size: 1.55rem }
   .catalog-grid .catalog-card { grid-template-columns: clamp(82px, 26vw, 115px) minmax(0,1fr); gap: .4rem .85rem; padding: .9rem }
   .catalog-card .catalog-card-cover { grid-row: auto }
   .catalog-card .catalog-more, .catalog-card .catalog-card-access { grid-column: 1/-1 }
@@ -206,6 +215,61 @@
   .landing-hero .landing-actions { flex-direction: column; align-items: stretch }
   .landing-actions .landing-secondary { justify-content: center }
 }
+@media (max-width: 350px), (max-height: 735px) and (max-width: 650px) {
+  .catalog-page .catalog-intro .catalog-intro-note { display: none }
+  .catalog-page .catalog-breadcrumb { margin-bottom: .25rem }
+  .catalog-page .catalog-intro h1 { font-size: 2rem }
+  .catalog-grid .catalog-card { padding: .75rem }
+  .catalog-page .catalog-card-copy h3 { font-size: 1.4rem }
+}
 @media (prefers-reduced-motion: reduce) {
   .catalog-card-cover > div, .catalog-card-actions > *, .word-game-page * { transition: none !important; animation: none !important }
 }
+
+/* Personal history */
+.taste-body { max-width: 1180px; margin: 0 auto; color: #253321 }
+.taste-body h2 { font: 650 clamp(1.7rem, 3vw, 2.35rem)/1.15 var(--font-display), Georgia, serif; margin-bottom: .7rem }
+.taste-body p:not(.story-eyebrow) { line-height: 1.65; max-width: 62ch; font-size: 1rem }
+.taste-counts, .taste-charts, .taste-next { display: grid; gap: 1rem; margin: 1.5rem 0 2rem }
+.taste-counts { grid-template-columns: repeat(4, minmax(0,1fr)); color: #ffeac8; background: #193629; border-radius: 1rem; padding: 1.3rem }
+.taste-counts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; align-items: center; text-align: center }
+.taste-counts dt { font-size: .87rem; color: #ebd7b4 }
+.taste-counts dd { font: 600 3rem/1.15 var(--font-display), Georgia, serif }
+.taste-charts, .taste-next { grid-template-columns: repeat(3, minmax(0,1fr)) }
+.taste-charts > section, .taste-next a, .taste-empty {
+  background: #fff6e570; border: 1px solid #a98b5f80; border-radius: .85rem; padding: 1.25rem;
+}
+.taste-empty .copper-button { margin-top: 1rem }
+.taste-charts li { display: grid; grid-template-columns: 1fr auto; gap: .3rem .6rem; margin: .95rem 0; line-height: 1.4; font-size: .925rem }
+.taste-charts li div { grid-column: 1/-1; background: #dbc49c; border-radius: .35rem; height: 7px; overflow: hidden }
+.taste-charts li i { display: block; height: 100%; background: #395d43 }
+.taste-next a { display: grid; gap: 1rem; grid-template-columns: 70px 1fr; align-items: center; font: 600 1.4rem/1.15 var(--font-display), Georgia, serif; overflow-wrap: anywhere }
+.taste-next a:hover, .personal-page .diary-work-links a:hover { border-color: #734123; background: #fff5dc }
+.taste-next small, .diary-work-links small { display: block; font: 500 .82rem/1.5 var(--font-sans), sans-serif; color: #744323; margin-bottom: .25rem }
+.taste-footer { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: 1.5rem; font-size: .9rem }
+.taste-footer button, .taste-footer a, .diary-toggle { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2rem; cursor: pointer }
+.taste-footer button { margin-left: auto; color: #704225 }
+.taste-reset { background: #fff2d7; margin: auto; padding: 1.5rem; border-radius: 1rem; max-width: min(93vw, 450px); color: #263a27 }
+.taste-reset::backdrop { background: #0e1f16cc }
+.taste-reset form { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .75rem }
+.taste-reset button { border: 1px solid #7b492b; padding: .65rem .95rem; min-height: 44px; color: #7b3014; border-radius: .5rem; cursor: pointer }
+.taste-reset button:first-child { color: #fff; background: #244532; border-color: #244532 }
+.diary-find { max-width: 480px; width: 100%; background: #fff4dd; color: #203b28; border-radius: .5rem; border: 1px solid #977443; padding: .75rem; margin-bottom: 1rem; font-size: 1rem }
+.personal-page .diary-work-links { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(232px,100%),1fr)); gap: .65rem }
+.personal-page .diary-work-links a { background: #fff3d95e; line-height: 1.4; color: #263620 }
+@media (max-width: 800px) {
+  .taste-counts { grid-template-columns: repeat(2,minmax(0,1fr)); padding: .9rem; gap: .75rem }
+  .taste-charts, .taste-next { grid-template-columns: 1fr }
+  .taste-body .taste-footer button { margin: 0 }
+  .taste-counts dd { font-size: 2.5rem }
+  .taste-next a { grid-template-columns: 52px 1fr; padding: .7rem }
+}
+
+.landing-hero .closing-question { font: 400 clamp(1.05rem,1.5vw,1.33rem)/1.55 var(--font-reading), Georgia, serif; color: #fff1d5; margin-top: 1rem; max-width: 34rem; text-wrap: pretty }
+.landing-hero .resume-line svg { flex-shrink: 0 }
+@media (max-width: 650px) {
+  .landing-actions:has(> a:nth-child(3)) { flex-direction: row; justify-content: space-around; gap: .35rem .7rem }
+  .landing-actions:has(> a:nth-child(3)) .copper-button { flex-basis: 100% }
+  .landing-actions:has(> a:nth-child(3)) .landing-secondary { padding-block: .5rem; font-size: .84rem }
+}
+#master-panel-discuss, #master-panel-world { scroll-margin-top: 92px }

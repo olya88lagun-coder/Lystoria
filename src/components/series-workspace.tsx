@@ -201,6 +201,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   useEffect(() => {
     if (!storeReady || editorHydrated.current) return
     editorHydrated.current = true
+    // A cold page first renders the blank bookmark, then loads local progress.
+    // Restore both the overview and the cast once, without overriding manual season changes.
+    setAboutSeason(seasonNow)
+    setPathSeason(seasonNow)
     if (initialTab === "bookmark") {
       setDraft(viewingStatus)
       setDraftSeason(seasonNow)
