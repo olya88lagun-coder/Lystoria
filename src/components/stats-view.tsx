@@ -1,9 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo } from "react"
-import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
-import { formatBookmark } from "@/lib/bookmark"
+import { useMemo, useRef } from "react"
+import { BookCover } from "./book-cover"
+import { kindName } from "@/lib/story-links"
 import { selectNotes } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 import type { WorkKind } from "@/lib/types"
@@ -47,6 +47,7 @@ function touchedProgress(
 export function StatsView() {
   const { state, ready, resetAll, getProgress } = useStore()
 
+  const resetDialog = useRef<HTMLDialogElement>(null)
   const stats = useMemo(() => {
     const touched = works.filter((work) => touchedProgress(getProgress(work.id)))
     const finished = touched.filter(
@@ -56,144 +57,83 @@ export function StatsView() {
     const countries: Record<string, number> = {}
     const kinds: Record<string, number> = {}
 
-    for (const work of touched.length ? touched : works) {
+    for (const work of touched) {
       if (work.genre) genres[work.genre] = (genres[work.genre] ?? 0) + 1
       if (work.country) countries[work.country] = (countries[work.country] ?? 0) + 1
       const kindKey = kindLabels[work.kind]
       kinds[kindKey] = (kinds[kindKey] ?? 0) + 1
     }
 
-    const blanks = works.filter((work) => !touchedProgress(getProgress(work.id)))
+    const favorites = share(genres)
+    const blanks = works.filter(work => !touchedProgress(getProgress(work.id)))
+    const suggestions = blanks.map(work => ({
+      work,
+      affinity: (work.genre ? genres[work.genre] ?? 0 : 0) * 3 + (kinds[kindLabels[work.kind]] ?? 0),
+    })).sort((a, b) => b.affinity - a.affinity).slice(0, 3).map(item => item.work)
 
     return {
       touched: touched.length,
       finished: finished.length,
       notes: selectNotes(state.notes).length,
       chats: state.chats.filter((item) => item.role === "user").length,
-      genres: share(genres),
+      genres: favorites,
       countries: share(countries),
       kinds: share(kinds),
-      blanks,
+      suggestions,
       sample: touched.length === 0,
       streak: state.streak.count,
       sparks: state.sparks,
     }
   }, [getProgress, state])
 
-  return (
-    <div className="space-y-5">
-      <EchoPanel className="space-y-3">
-        <p className="text-sm uppercase tracking-[0.22em] text-[#d4a05a]/90">
-          Книги, фильмы и сериалы
-        </p>
-        <h1 className="font-[family-name:var(--font-display)] text-4xl text-[#f4efe4] sm:text-5xl">
-          Мой вкус
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-[#d7cbb6]/85">
-          Ваши жанры, страны и форматы. Здесь видно, какие истории вы уже
-          исследовали и что ещё можно открыть.
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1">
-          <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-sm text-[#f4efe4]">
-            серия {ready ? stats.streak : "—"}
-          </span>
-          <span className="rounded-full border border-white/10 bg-black/25 px-3 py-1 text-sm text-[#f4efe4]">
-            {ready ? stats.sparks : "—"} искр
-          </span>
-          <Link
-            href="/words"
-            className="rounded-full border border-[#d4a05a]/35 bg-[#d4a05a]/10 px-3 py-1 text-sm text-[#f0d7a8] hover:bg-[#d4a05a]/20"
-          >
-            Ритуал ума →
-          </Link>
+  return <section className="personal-page taste-page paper-surface">
+    <div className="taste-body">
+      <p className="story-eyebrow">Моя комната</p>
+      <h1>Мой вкус</h1>
+      <p className="story-subtitle">Здесь собраны истории, которые вы начали или уже закончили в этом браузере.</p>
+      {!ready ? <p role="status">Собираем ваши истории…</p> : <>
+        <dl className="taste-counts">{[
+          ["Начато или завершено", stats.touched], ["Завершено", stats.finished],
+          ["Заметки", stats.notes], ["Вопросы лису", stats.chats],
+        ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+        {stats.sample ? <div className="taste-empty">
+          <h2>С какой истории начнётся ваш портрет?</h2>
+          <p>Откройте книгу, фильм или сериал и поставьте первую закладку. Здесь появятся ваши жанры, страны и форматы.</p>
+          <Link className="copper-button" href="/catalog">Выбрать историю</Link>
+        </div> : <>
+          <div className="taste-charts">
+            {([["Форматы", stats.kinds], ["Жанры", stats.genres], ["Страны", stats.countries]] as const)
+              .map(([title, rows]) => rows.length > 0 && <section key={title}>
+                <h2>{title}</h2>
+                <ul>{rows.map(row => <li key={row.label}>
+                  <span>{row.label}</span><b>{row.percent}%</b>
+                  <div aria-hidden><i style={{ width: `${row.percent}%` }} /></div>
+                </li>)}</ul>
+              </section>)}
+          </div>
+          {stats.suggestions.length > 0 && <section>
+            <h2>На следующую закладку</h2>
+            <p>Сначала показываем близкие вам жанры и форматы.</p>
+            <div className="taste-next">{stats.suggestions.map(work => <Link key={work.id} href={`/work/${work.id}`}>
+              <BookCover compact title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} />
+              <span><small>{kindName[work.kind]}</small>{work.title}</span>
+            </Link>)}</div>
+          </section>}
+        </>}
+        <div className="taste-footer">
+          <span>Дней подряд · {stats.streak}</span><span>Искры · {stats.sparks}</span>
+          <Link href="/games">Шесть слов дня →</Link>
+          <button type="button" onClick={() => resetDialog.current?.showModal()}>Сбросить данные в этом браузере</button>
         </div>
-      </EchoPanel>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          ["Открыто", stats.touched],
-          ["Закончено", stats.finished],
-          ["Заметки", stats.notes],
-          ["Разговоры", stats.chats],
-        ].map(([label, value]) => (
-          <EchoPanel key={label as string} className="!p-5">
-            <p className="text-sm text-[#d7cbb6]/75">{label}</p>
-            <p className="mt-2 font-[family-name:var(--font-display)] text-4xl text-[#f4efe4]">
-              {ready ? value : "—"}
-            </p>
-          </EchoPanel>
-        ))}
-      </div>
-
-      {stats.sample && (
-        <p className="rounded-[1.5rem] border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
-          Пока нет личной статистики — ниже образец по стартовой полке. Сдвиньте
-          закладку в закрытом мире — вкус станет вашим.
-        </p>
-      )}
-
-      <div className="grid gap-4 lg:grid-cols-3">
-        {[
-          ["Жанры", stats.genres],
-          ["Страны", stats.countries],
-          ["Форматы", stats.kinds],
-        ].map(([title, rows]) => (
-          <EchoPanel key={title as string} className="space-y-4">
-            <EchoSectionTitle title={title as string} />
-            <div className="space-y-4">
-              {(rows as { label: string; percent: number }[]).map((row) => (
-                <div key={row.label}>
-                  <div className="mb-1 flex justify-between text-sm text-[#d7cbb6]">
-                    <span>{row.label}</span>
-                    <span>{row.percent}%</span>
-                  </div>
-                  <div className="h-2 overflow-hidden rounded-full bg-black/30">
-                    <div
-                      className="h-full rounded-full bg-[#d4a05a] transition-all duration-700"
-                      style={{ width: `${row.percent}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </EchoPanel>
-        ))}
-      </div>
-
-      <EchoPanel className="space-y-4">
-        <EchoSectionTitle
-          title="Белые пятна"
-          subtitle="Произведения, к которым вы ещё не притронулись закладкой."
-        />
-        <div className="flex flex-wrap gap-2">
-          {stats.blanks.length === 0 ? (
-            <p className="text-sm text-[#d7cbb6]/70">
-              Пустых мест нет — вы коснулись всей стартовой полки.
-            </p>
-          ) : (
-            stats.blanks.map((work) => (
-              <Link
-                key={work.id}
-                href={`/work/${work.id}`}
-                className="rounded-full border border-white/10 bg-black/25 px-3 py-1.5 text-sm text-[#f4efe4] transition hover:border-[#d4a05a]/40"
-              >
-                {work.title}
-                <span className="ml-2 text-xs text-[#d7cbb6]/60">
-                  {formatBookmark(getProgress(work.id).bookmark)}
-                </span>
-              </Link>
-            ))
-          )}
-        </div>
-      </EchoPanel>
-
-      <button
-        type="button"
-        onClick={resetAll}
-        className="text-sm text-[#d7cbb6]/60 underline-offset-4 hover:text-[#f4efe4] hover:underline"
-      >
-        Сбросить локальные данные Листории
-      </button>
+        <dialog className="taste-reset" ref={resetDialog} aria-labelledby="reset-heading" aria-describedby="reset-body">
+          <h2 id="reset-heading">Удалить местные записи?</h2>
+          <p id="reset-body">Будут удалены закладки, заметки, письма, переписка и статистика в этом браузере. Отменить это действие нельзя.</p>
+          <form method="dialog">
+            <button type="submit">Оставить всё</button>
+            <button type="button" onClick={() => { resetDialog.current?.close(); resetAll() }}>Удалить данные</button>
+          </form>
+        </dialog>
+      </>}
     </div>
-  )
+  </section>
 }

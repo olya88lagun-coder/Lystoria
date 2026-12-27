@@ -76,7 +76,7 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
     <div className="catalog-page paper-surface">
       <header className="catalog-intro">
         <nav className="catalog-breadcrumb" aria-label="Хлебные крошки"><Link href="/">Главная</Link><span>/</span>{kind ? <><Link href="/catalog">Каталог</Link><span>/</span><span>{formats.find(format => format.kind === kind)?.label}</span></> : <span>Каталог</span>}</nav>
-        <h1>{kind ? formats.find(format => format.kind === kind)?.label : "Каталог историй"}</h1>
+        <h1>{kind ? formats.find(format => format.kind === kind)?.label : "Каталог"}</h1>
         <p className="catalog-intro-note">Читайте и смотрите там, где удобно. Здесь — герои, разборы и ваши заметки.</p>
       </header>
 

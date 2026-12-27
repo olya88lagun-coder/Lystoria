@@ -17,6 +17,7 @@ export function Analytics() {
   const pathname = usePathname()
 
   useEffect(() => {
+    if (!isPublicPage(pathname)) return
     if (!window.ym) {
       const ym: MetrikaFunction = (...args) => {
         ym.a?.push(args)
@@ -43,8 +44,6 @@ export function Analytics() {
         document.head.append(script)
       }
     }
-
-    if (!isPublicPage(pathname)) return
 
     const url = `${window.location.origin}${pathname}`
     window.ym(COUNTER_ID, "hit", url, { title: document.title })

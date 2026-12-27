@@ -43,7 +43,9 @@ export function HomeShelf() {
                 <p className="room-bookmark"><Bookmark size={17} aria-hidden="true" />{formatBookmark(getProgress(featured.id).bookmark)}</p>
                 <p className="fox-invitation">Вернёмся к «{featured.title}»?</p>
                 <Link href={storyHref(featured, getProgress(featured.id))} onClick={() => trackStory("story_resume")} className="copper-button">Продолжить с закладки</Link>
-                <Link href={`/work/${featured.id}?tab=companion`} className="story-text-link">Поговорить с лисом</Link>
+                {featured.kind === "film"
+                  ? <Link href={`/work/${featured.id}?tab=diary`} className="story-text-link">К заметкам о фильме</Link>
+                  : <Link href={`/work/${featured.id}?tab=companion`} className="story-text-link">Поговорить с лисом</Link>}
               </div>
             </div>
           ) : (
@@ -71,7 +73,7 @@ export function HomeShelf() {
                   <div className="shelf-book-copy">
                     <p className="story-kicker">{work.kind === "book" ? "Книга" : work.kind === "film" ? "Фильм" : "Сериал"}</p>
                     <h3>{work.title}</h3>
-                    <p className="shelf-position">{progress.status === "finished" ? "Завершено" : formatBookmark(progress.bookmark)}</p>
+                    <p className="shelf-position">{progress.status === "finished" ? "Завершено" : progress.status === "want" ? "В планах" : formatBookmark(progress.bookmark)}</p>
                     {progress.letter && <p className="shelf-letter">Письмо себе · {reading.total > 0 && reading.current >= reading.total ? "можно открыть" : "ждёт финала"}</p>}
               {reading.total > 0 && <div className="reading-meter" role="progressbar" aria-label={`Прогресс: ${work.title}`} aria-valuenow={reading.percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${reading.percent}%` }} /></div>}
                   </div>

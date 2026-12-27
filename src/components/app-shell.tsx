@@ -42,6 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/journeys" ||
     pathname === "/games" ||
     pathname === "/diary" ||
+    pathname === "/stats" ||
     pathname.startsWith("/work/")
   function active(href: string) {
     return pathname === href || pathname.startsWith(`${href}/`) ||

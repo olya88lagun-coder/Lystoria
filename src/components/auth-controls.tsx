@@ -35,6 +35,7 @@ export function AuthControls() {
   const [code, setCode] = useState("")
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [logoutError, setLogoutError] = useState(false)
   const [sessionEmail, setSessionEmail] = useState<string | null>(null)
   const [meReady, setMeReady] = useState(false)
   const [devCode, setDevCode] = useState<string | null>(null)
@@ -110,12 +111,16 @@ export function AuthControls() {
   async function logout() {
     setBusy(true)
     try {
-      await fetch("/api/auth/logout", { method: "POST" })
+      setLogoutError(false)
+      const response = await fetch("/api/auth/logout", { method: "POST" })
+      if (!response.ok) throw new Error("logout")
       setSessionEmail(null)
       setStep("idle")
       setEmail("")
       setCode("")
       await refresh()
+    } catch {
+      setLogoutError(true)
     } finally {
       setBusy(false)
     }
@@ -139,6 +144,7 @@ export function AuthControls() {
           <span className="auth-email" title={sessionEmail}>
             {sessionEmail}
           </span>
+          {logoutError && <p role="alert">Выйти не удалось. Повторите попытку.</p>}
           <button type="button" className="auth-link-btn" onClick={() => void logout()} disabled={busy}>
             Выйти
           </button>
@@ -163,7 +169,6 @@ export function AuthControls() {
           onCancel={() => setOpen(false)} onClick={event => { if (event.target === event.currentTarget) setOpen(false) }}>
           <div
             className="auth-modal"
-            role="document"
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="auth-modal-title">Вход в Листорию</h2>

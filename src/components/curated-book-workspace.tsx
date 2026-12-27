@@ -252,7 +252,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     const synced = await syncBookmarkToServer(work.id, { kind: "chapter", index: nextIndex, label: nextIndex ? readingLabel(nextIndex) : "Начало" })
     if (!synced.ok) { setSaveError(synced.error); setSaving(false); return }
     setBookmark(work.id, synced.bookmark)
-      if (nextIndex > 0) trackStory("chapter_saved")
+    if (nextIndex > 0) trackStory("chapter_saved")
     if (markFinished || (nextIndex > 0 && nextIndex >= max)) {
       patchProgress(work.id, { status: "finished" })
     } else if (nextIndex > 0) {
@@ -334,8 +334,14 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     if (tool === "companion") trackStory("fox_open")
     if (separateScreens) return openReadingView(tool)
     if (tool === "companion") return discuss()
-    choose("world")
-    chooseWorld(tool)
+    setWorldSection(tool)
+    setSection("world")
+    updateUrl("world", tool)
+    requestAnimationFrame(() => {
+      const panel = document.getElementById("master-panel-world")
+      panel?.scrollIntoView({ block: "start" })
+      panel?.focus({ preventScroll: true })
+    })
   }
 
   const notices = <>
@@ -585,7 +591,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           </div>
           </>}
         </section>
-        <section id="master-panel-world" tabIndex={isSchool ? -1 : undefined} role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
+        <section id="master-panel-world" tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
           {worldContent}
         </section>
         <section id="master-panel-discuss" ref={discussionPanel} tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>

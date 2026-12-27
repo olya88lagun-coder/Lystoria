@@ -8,6 +8,9 @@ import { readingProgress } from "@/lib/reading-progress"
 import { getBookWorkspace } from "@/lib/book-workspaces"
 import { ChapterLetter } from "./chapter-letter"
 import { AfterCredits } from "./after-credits"
+import { generateMetadata } from "@/app/work/[id]/page"
+import { StoreProvider } from "@/lib/store"
+import { StatsView } from "./stats-view"
 import { FoxSample } from "./fox-sample"
 
 it("keeps a first visit independent from a saved chapter", () => {
@@ -64,4 +67,23 @@ it("offers a film-specific first question with no second viewer answer exposed",
 it("keeps the personal area out of public page hits", () => {
   for (const path of ["/room", "/diary", "/diary/x", "/stats", "/journeys", "/api/access"]) expect(isPublicPage(path)).toBe(false)
   expect(isPublicPage("/catalog/books")).toBe(true)
+})
+
+it("never assigns catalog-wide taste to first-time visitors", () => {
+  const html = render(<StoreProvider><StatsView /></StoreProvider>)
+  expect(html).toContain("Мой вкус")
+  expect(html).not.toContain("taste-charts")
+  expect(html).not.toContain("стартовой полке")
+})
+
+it("distinguishes all works in page titles and canonical links", async () => {
+  const titles = new Set()
+  for (const work of works) {
+    const result = await generateMetadata({ params: Promise.resolve({ id: work.id }) })
+    expect(result.alternates?.canonical).toBe("https://lystoria.ru/work/" + work.id)
+    expect(result.description).toBeTruthy()
+    expect(result.title).toContain(work.title)
+    titles.add(result.title)
+  }
+  expect(titles.size).toBe(works.length)
 })

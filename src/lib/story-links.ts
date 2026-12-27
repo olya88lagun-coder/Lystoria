@@ -1,5 +1,7 @@
 import type { Work, WorkProgress } from "./types"
 
+export const kindName = { book: "Книга", film: "Фильм", series: "Сериал" } as const
+
 // These editions have dedicated screens. Other books expose the path in their overview.
 export const readingScreens = new Set([
   "master-and-margarita", "eugene-onegin", "anna-karenina", "crime-and-punishment", "dead-souls",
@@ -19,7 +21,10 @@ export function storyHref(work: Work, progress?: WorkProgress) {
   if (filmWorkspace && progress?.status === "finished") {
     return base + "#watch-sections"
   }
-  if (filmWorkspace && progress?.status === "in_progress") return base + "#watch-progress"
-  if (work.kind !== "book" && !filmWorkspace && progress?.status === "in_progress") return base + "?tab=bookmark#story-sections"
+  if (filmWorkspace && (progress?.status === "in_progress" || (mark.kind === "timecode" && mark.seconds > 0))) return base + "#watch-progress"
+  if (work.kind !== "book" && !filmWorkspace && (progress?.status === "in_progress" ||
+    (mark.kind === "timecode" && mark.seconds > 0) || (mark.kind === "episode" && mark.episode > 0))) {
+    return base + "?tab=bookmark#story-sections"
+  }
   return base
 }
