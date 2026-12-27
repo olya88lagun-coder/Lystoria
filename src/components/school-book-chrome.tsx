@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 
 import Link from "next/link"
+import { WorkTrail } from "./work-shelf-button"
 import { isReadingEdition, readingEdition, readingUnitLabel, readingUnitNumber } from "@/lib/reading-editions"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { ArrowDown, ArrowUpRight, BookOpen, Check, ChevronDown, Feather, LockKeyhole, Map, MessageCircle, ShieldCheck, X } from "lucide-react"
@@ -15,8 +16,8 @@ export function isSchoolExemplar(id: string) {
   return isReadingEdition(id)
 }
 
-export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplore }: {
-  work: Work; author: Author; chapter: number; ready: boolean; onBegin: () => void; onExplore: () => void
+export function SchoolBookHero({ work, author, chapter, ready, atEnd = false, onBegin, onExplore }: {
+  work: Work; author: Author; chapter: number; ready: boolean; atEnd?: boolean; onBegin: () => void; onExplore: () => void
 }) {
   const edition = readingEdition(work.id)
   if (work.id === "master-and-margarita") return <MasterCover chapter={chapter} ready={ready} onBegin={onBegin} />
@@ -32,14 +33,14 @@ export function SchoolBookHero({ work, author, chapter, ready, onBegin, onExplor
   return <header className="school-hero" data-reading-edition={work.id}>
     <img className="school-hero-art" src={heroImage} srcSet={austen || beartown || littlePrince || janeEyre || orwell || algernon || harryBook || anna ? undefined : `${mediaUrl(`/places/${work.id}/header-768.webp`)} 768w, ${mediaUrl(`/places/${work.id}/header-1536.webp`)} 1536w`} sizes="(max-width: 767px) 100vw, (min-width: 1500px) 68vw, 76vw" alt="" fetchPriority="high" decoding="async" />
     <div className="school-hero-shade" />
-    <nav className="school-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Библиотека</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
+    <WorkTrail work={work} school />
     <div className="school-hero-content">
       <p className="school-kicker"><span /> {littlePrince ? "Философская сказка. Своими глазами" : beartown ? "Северный роман. Своими глазами" : "Классика. Своими глазами"}</p>
       <Link className="school-author" href={`/catalog/books/authors/${author.id}`}>{author.name}<span>{author.years}</span></Link>
       <h1>{edition.title[0]}{edition.title[1] && <>{" "}<br /><em>{edition.title[1]}</em></>}</h1>
       <p className="school-hero-meta">{edition.meta}</p>
       <p className="school-hero-lead">{edition.lead}</p>
-      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{chapter ? orwell || algernon || anna ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : "Начать знакомство"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>{work.id === "eugene-onegin" ? "Мир книги" : "Как устроена страница"} <ArrowDown size={16} aria-hidden="true" /></button></div>
+      <div className="school-hero-actions"><button className="school-button" onClick={onBegin} disabled={!ready}><BookOpen size={17} aria-hidden="true" />{atEnd ? "Обсудить финал" : chapter ? orwell || algernon || anna ? "Продолжить: " + readingUnitLabel(work.id, chapter) : `Продолжить с главы ${chapter}` : algernon ? "Указать отчёт" : "Указать главу"}<ArrowUpRight size={17} aria-hidden="true" /></button><button className="school-hero-link" onClick={onExplore}>{work.id === "eugene-onegin" ? "Мир книги" : "О книге"} <ArrowDown size={16} aria-hidden="true" /></button></div>
       <p className="school-hero-footnote"><ShieldCheck size={15} aria-hidden="true" /> Материалы открываются по мере чтения</p>
     </div>
     <div className="school-hero-caption" aria-hidden="true"><span>Иллюстрированный мир</span><b>{edition.caption}</b></div>

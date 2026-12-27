@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react"
 import Link from "next/link"
+import { WorkShelfButton } from "./work-shelf-button"
 import { ArrowRight, ArrowUpRight, Bookmark as Ribbon, Feather } from "lucide-react"
 import { crimeChapters, crimeChapterCount, crimeParts } from "@/lib/crime-chapters"
 import { getAuthorForWork } from "@/lib/authors"
@@ -26,6 +27,7 @@ type EditionProps = {
 function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: boolean }) {
   const author = getAuthorForWork(work.id)!
   return <header className="crime-cover">
+    <WorkShelfButton work={work} />
     <img src={mediaUrl(work.coverSrc)} fetchPriority="high" alt="Раскольников на мосту, в окне горит свет" />
     <div>
       <Link className="crime-kicker" href={`/catalog/books/authors/${author.id}`}>Фёдор Достоевский</Link>

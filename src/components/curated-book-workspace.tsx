@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { WorkTrail } from "./work-shelf-button"
 import { useSearchParams } from "next/navigation"
 import { MasterHistory, MasterPath, MasterWorld } from "./master-edition"
 import { MasterJournal } from "./master-journal"
@@ -207,8 +208,10 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     })
   }
   function continueReading() {
+    if (finished) { choose("discuss"); return }
+    if (!chapter) { selectReadChapter(0); return }
     choose("about", false)
-    requestAnimationFrame(() => document.getElementById(chapter ? "school-reading-path" : "about-intro")?.scrollIntoView({ block: "start" }))
+    requestAnimationFrame(() => document.getElementById("school-reading-path")?.scrollIntoView({ block: "start" }))
   }
   function selectReadChapter(index: number) {
     setDraft(index); setEditing(true); setSaveError(""); setSaved("")
@@ -466,8 +469,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         : tool && <MasterReader key={`${tool}:${chapter}:${item ?? ""}`} tool={tool} data={data}
           item={item ?? undefined} bookmark={bookmark} onDiscuss={discuss} />}
     /> : <>
-    {isSchool ? <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady} onBegin={continueReading} onExplore={() => choose("about")} /> : <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
-      <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/books">Книги</Link><span>/</span><span aria-current="page">{work.title}</span></nav>
+    {isSchool ? <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady && !saving} atEnd={finished} onBegin={continueReading} onExplore={() => choose("about")} /> : <header className={`master-hero${heroFit === "contain" ? " master-hero--contain" : ""}`} style={heroSrc ? { backgroundImage: `linear-gradient(90deg,rgba(9,30,21,.9),rgba(9,30,21,.55) 45%,rgba(9,30,21,.35)),url("${heroSrc}")` } : undefined}>
+      <WorkTrail work={work} />
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact zoomable /></div>
         <div>
           <Link className="master-author" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>

@@ -1,50 +1,106 @@
-import Link from "next/link"
-import { ArrowUpRight, Check, Plus } from "lucide-react"
-import { BookCover } from "./book-cover"
-import type { CatalogEntry } from "@/lib/catalog"
-import { catalogReadinessLabel } from "@/lib/catalog"
-import { getAuthorForWork } from "@/lib/authors"
+"use client"
 
-const kindLabels = { book: "Книга", film: "Фильм", series: "Сериал" }
+import Link from "next/link"
+import { useId, useRef, useState } from "react"
+import { ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronRight, X } from "lucide-react"
+import { catalogReadinessLabel, type CatalogEntry } from "@/lib/catalog"
+import { catalogRuntime, catalogVisit, invitations } from "@/lib/catalog-story"
+import { getAuthorForWork } from "@/lib/authors"
+import { getWork } from "@/lib/works"
+import { kindName } from "@/lib/story-links"
+import { mediaUrl } from "@/lib/media-url"
+import { trackStory } from "@/lib/story-events"
+import type { WorkProgress } from "@/lib/types"
+
 export const levelLabels = { card: "Базовая карточка", guide: "Путеводитель", world: "Рисованный мир" }
 
-export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd }: {
+export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd, progress, restricted }: {
   entry: CatalogEntry
   access: string
   onShelf: boolean
   shelfReady: boolean
   onAdd: () => void
+  progress?: WorkProgress
+  restricted?: boolean
 }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+  const [showArt, setShowArt] = useState(false)
   const author = entry.kind === "book" && entry.workId ? getAuthorForWork(entry.workId) : undefined
-  return (
-    <article className="catalog-card">
-      <Link href={`/work/${entry.workId}`} className="catalog-card-cover" aria-label={`Открыть «${entry.title}»`}>
-        <BookCover title={entry.title} author={entry.author} tone={entry.coverTone} coverSrc={entry.coverSrc} compact />
+  const work = entry.workId ? getWork(entry.workId) : undefined
+  const visit = catalogVisit(entry, progress)
+  const name = `«${entry.title}»${entry.year ? ` (${entry.year})` : ""}`
+  const cover = mediaUrl(entry.coverSrc)
+  const meta = [kindName[entry.kind], entry.year, catalogRuntime(entry)].filter(Boolean).join(" · ")
+  const invite = invitations[entry.workId ?? ""] ?? entry.blurb
+  const materials = Array.from(new Set([levelLabels[entry.level], ...entry.materials]))
+  const open = () => {
+    setShowArt(true)
+    dialog.current?.showModal()
+    if (dialog.current) dialog.current.scrollTop = 0
+    trackStory("catalog_preview")
+  }
+
+  function actions(inPreview: boolean) {
+    return <div className="story-tile-actions">
+      <Link href={visit.href} prefetch={false} className="catalog-open"
+        aria-label={`${visit.action} · ${name}`}
+        onClick={event => {
+          if (inPreview && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.current?.close()
+          if (visit.action === "Продолжить") trackStory("story_resume")
+          if (visit.action === "Обсудить финал") trackStory("fox_open")
+        }}>{visit.action}<ArrowUpRight size={17} aria-hidden /></Link>
+      {onShelf ? <Link href="/room" prefetch={false} className="tile-saved" aria-label={`${name} на полке. Открыть мою полку`}
+        onClick={() => { if (inPreview) dialog.current?.close() }}><BookmarkCheck size={17} aria-hidden />На полке</Link>
+        : <button type="button" onClick={onAdd} disabled={!shelfReady} aria-label={`Добавить ${name} на полку`}><Bookmark size={17} aria-hidden />На полку</button>}
+    </div>
+  }
+
+  return <article className="story-tile" aria-label={`${kindName[entry.kind]} ${name}`}>
+    <div className="tile-intro">
+      <Link href={`/work/${entry.workId}`} prefetch={false} className="tile-cover" aria-label={`Открыть «${entry.title}»`}>
+        {cover ? <img src={cover} width={136} height={194} alt="" loading="lazy" decoding="async" /> : <span>{entry.title}</span>}
+        {onShelf && <i aria-hidden />}
       </Link>
-      <div className="catalog-card-copy">
-        <div className="catalog-identification">
-        <p className={`catalog-readiness catalog-readiness-${entry.worldReadiness ?? "guide"}`}>{entry.worldReadiness === "ready" && <Check size={14} aria-hidden="true" />}{catalogReadinessLabel(entry)}</p>
-        <p className="catalog-card-meta">{kindLabels[entry.kind]}{entry.year ? ` · ${entry.year}` : ""}{entry.genre ? ` · ${entry.genre}` : ""}</p>
-        <h3><Link href={`/work/${entry.workId}`}>{entry.title}</Link></h3>
-        {entry.author && <p className="catalog-card-author">{author ? <Link href={`/catalog/books/authors/${author.id}`}>{entry.author}</Link> : entry.author}</p>}
-        </div>
-        <details className="catalog-more">
-        <summary>Что внутри</summary>
-        <p className="catalog-card-blurb">{entry.blurb}</p>
-        {entry.coverage && <p className="catalog-coverage">{entry.coverage}</p>}
-        <div className="catalog-card-materials" aria-label={`Подготовлено для «${entry.title}»`}>
-          <span className="catalog-level">{levelLabels[entry.level]}</span>
-          {entry.materials.filter(material => material !== levelLabels[entry.level]).map(material => <span key={material}>{material}</span>)}
-        </div>
-        {entry.level === "guide" && <p className="catalog-card-note">Рисованный мир пока не создан.</p>}
-        {entry.level === "card" && <p className="catalog-card-note">Полный мир и подготовленный разбор сюжета пока не добавлены.</p>}
-        </details>
-        <p className="catalog-card-access">{access}</p>
-        <div className="catalog-card-actions">
-          <Link href={`/work/${entry.workId}`} className="catalog-open">Открыть <ArrowUpRight size={16} aria-hidden="true" /></Link>
-          {onShelf ? <Link href="/room" className="catalog-on-shelf"><Check size={15} aria-hidden="true" />На моей полке</Link> : <button type="button" onClick={onAdd} disabled={!shelfReady} aria-label={`Добавить «${entry.title}» на полку`}><Plus size={16} aria-hidden="true" />На полку</button>}
-        </div>
+      <div className="tile-copy">
+        <p className="tile-meta">{meta}</p>
+        <h3><Link href={`/work/${entry.workId}`} prefetch={false}>{entry.title}</Link></h3>
+        {entry.author && <p className="tile-author">{author ? <Link href={`/catalog/books/authors/${author.id}`}>{entry.author}</Link> : entry.author}</p>}
+        <p className="tile-readiness" data-depth={entry.worldReadiness}>{entry.worldReadiness === "ready" && <Check size={15} aria-hidden />}{catalogReadinessLabel(entry)}</p>
       </div>
-    </article>
-  )
+    </div>
+    {visit.position ? <div className="tile-position">
+      <p><Bookmark size={15} aria-hidden />{visit.position}</p>
+      {visit.percent !== null && <progress max={100} value={visit.percent} aria-label="Путь по истории" />}
+    </div> : <p className="tile-question">{invite}</p>}
+    {restricted && <p className="tile-limits">Закладка и заметки доступны. Для мира нужен отдельный доступ.</p>}
+    <div className="tile-facts">
+      <span>{entry.genre}</span>
+      <button type="button" aria-label={`Что внутри ${name}`} aria-haspopup="dialog" onClick={open}>Что внутри<ChevronRight size={16} aria-hidden /></button>
+    </div>
+    {actions(false)}
+    <dialog ref={dialog} className="story-sheet" aria-labelledby={titleId} onClose={() => setShowArt(false)}
+      onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
+      <div className="story-sheet-paper">
+        <header>
+          {showArt && <img alt="" src={mediaUrl(work?.headerSrc ?? entry.coverSrc)} />}
+          <button type="button" className="sheet-close" aria-label="Закрыть" onClick={() => dialog.current?.close()}><X size={22} aria-hidden /></button>
+          <p>{meta}</p>
+          <h2 id={titleId}>{entry.title}</h2>
+          <p>{[entry.author, entry.genre].filter(Boolean).join(" · ")}</p>
+        </header>
+        <div className="sheet-text">
+          <p className="sheet-intro">{entry.blurb}</p>
+          {entry.coverage && <p className="sheet-coverage">{entry.coverage}</p>}
+          <h3>Что внутри</h3>
+          <ul>{materials.map(material => <li key={material}><Check size={15} aria-hidden />{material}</li>)}</ul>
+          {entry.level === "guide" && <p>Рисованный мир пока не создан.</p>}
+          {entry.level === "card" && <p>Полный мир и разбор сюжета пока не добавлены.</p>}
+          <p className="sheet-access">{access}</p>
+          {visit.position && <p className="sheet-progress">{visit.position}</p>}
+        </div>
+        {actions(true)}
+      </div>
+    </dialog>
+  </article>
 }

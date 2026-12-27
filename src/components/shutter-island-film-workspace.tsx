@@ -2,6 +2,7 @@
 
 import { AfterCredits } from "./after-credits"
 import Link from "next/link"
+import { WorkTrail } from "./work-shelf-button"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { BookCover } from "./book-cover"
 import { WorkDiary } from "./work-diary"
@@ -91,11 +92,11 @@ export function ShutterIslandFilmWorkspace({ work, initialTab }: { work: Work; i
 
   return <article className="work-page master-book inception-film prestige-exemplar">
     <header className="master-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(8,30,21,.94),rgba(8,30,21,.65) 55%,rgba(8,30,21,.15)),url("${mediaUrl(work.headerSrc)}")` }}>
-      <nav className="master-breadcrumb" aria-label="Хлебные крошки"><Link href="/catalog">Каталог</Link><span>/</span><Link href="/catalog/films">Фильмы</Link><span>/</span><span aria-current="page">Остров проклятых</span></nav>
+      <WorkTrail work={work} />
       <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact /></div><div><p className="master-author">Фильм Мартина Скорсезе</p><h1>Остров проклятых</h1><p className="master-meta">2010 · 2 ч 18 мин · Психологический триллер</p><p className="master-lead">Смотрите фильм там, где вам удобно. Здесь — расследование на острове, доверие к уликам и граница между фактом и рассказом. Вводная часть до просмотра, полный разбор после.</p></div></div>
     </header>
     <section id="watch-progress" className="master-progress film-viewing" aria-label="Мой просмотр">
-      <div className="film-viewing-summary"><div><strong>{!storeReady ? "Загружаем просмотр…" : complete ? "Посмотрел(а) полностью" : bookmark.kind === "timecode" && bookmark.seconds ? `Смотрю · ${formatBookmark(bookmark)}` : "Ещё не смотрел(а)"}</strong><p>Таймкод сохраняет место. Разбор открывается после подтверждения полного просмотра.</p></div><button ref={progressButton} className="master-secondary" aria-expanded={editing} aria-controls="si-viewing-editor" disabled={saving || !storeReady} onClick={editProgress}>Изменить просмотр</button></div>
+      <div className="film-viewing-summary"><div><strong>{!storeReady ? "Загружаем просмотр…" : complete ? "Посмотрел(а) полностью" : bookmark.kind === "timecode" && bookmark.seconds ? `Смотрю · ${formatBookmark(bookmark)}` : "Ещё не смотрел(а)"}</strong><p>Таймкод сохраняет место. Разбор открывается после подтверждения полного просмотра.</p></div><button ref={progressButton} className="master-secondary" aria-expanded={editing} aria-controls="si-viewing-editor" disabled={saving || !storeReady} onClick={editProgress}>{editing ? "Свернуть" : complete || (bookmark.kind === "timecode" && bookmark.seconds > 0) ? "Изменить просмотр" : "Указать просмотр"}</button></div>
       {editing && <form id="si-viewing-editor" className="film-progress-editor" onSubmit={saveProgress}>
         <label>Мой просмотр<select ref={statusSelect} value={draft} disabled={saving} onChange={event => setDraft(event.target.value)}><option value="new">Ещё не смотрел(а)</option><option value="watching">Смотрю — сохранить место</option><option value="finished">Посмотрел(а) полностью</option></select></label>
         {draft === "watching" && <div className="film-time-inputs"><label>Часы<input name="hours" type="number" inputMode="numeric" min="0" max="8" step="1" required defaultValue={bookmark.kind === "timecode" ? Math.floor(bookmark.seconds / 3600) : 0} /></label><label>Минуты<input name="minutes" type="number" inputMode="numeric" min="0" max="59" step="1" required defaultValue={bookmark.kind === "timecode" ? Math.floor(bookmark.seconds % 3600 / 60) : 0} /></label></div>}

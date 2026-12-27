@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
+import { WorkShelfButton } from "./work-shelf-button"
 import { ArrowRight, ArrowUpRight, Bookmark as Ribbon } from "lucide-react"
 import { useStore } from "@/lib/store"
 import { mediaUrl } from "@/lib/media-url"
@@ -26,6 +27,7 @@ const tools = {form:"Строфа и ритм", words:"Словарь", voices:"
 function OneginCover({ work, chapter, ready }: { work: Work; chapter: number; ready: boolean }) {
   const author = getAuthorForWork(work.id)!
   return <header className="onegin-cover">
+    <WorkShelfButton work={work} />
     <img src={mediaUrl(work.coverSrc)} fetchPriority="high" alt="Зимняя скамья с письмом у освещённой усадьбы" />
     <div>
       <Link className="onegin-kicker" href={`/catalog/books/authors/${author.id}`}>{author.name}</Link>
