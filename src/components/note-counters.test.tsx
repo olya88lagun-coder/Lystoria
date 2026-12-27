@@ -28,8 +28,12 @@ it("excludes trashed notes from taste and dossier counters and last-note text", 
     text: "This note is in the trash", createdAt: "2026-12-01T10:00:00Z",
     deletedAt: "2026-12-04T10:00:00Z",
   }]
-  for (const html of [renderToStaticMarkup(<StatsView />), renderToStaticMarkup(<WorkDossier work={work} bookmark={bookmark} />)]) {
-    expect(html).toMatch(/Заметки<\/p><p[^>]*>0<\/p>/)
-    expect(html).not.toContain("This note is in the trash")
-  }
+  const taste = renderToStaticMarkup(<StatsView />)
+  const dossier = renderToStaticMarkup(<WorkDossier work={work} bookmark={bookmark} />)
+  expect(taste).toContain("<dt>Заметки</dt><dd>0</dd>")
+  expect(dossier).toMatch(/Заметки<\/p><p[^>]*>0<\/p>/)
+  for (const html of [taste, dossier]) expect(html).not.toContain("This note is in the trash")
+
+  fixture.notes.push({ id: "active", workId: work.id, bookmark, text: "Visible note", createdAt: "2026-12-05T10:00:00Z" })
+  expect(renderToStaticMarkup(<StatsView />)).toContain("<dt>Заметки</dt><dd>1</dd>")
 })
