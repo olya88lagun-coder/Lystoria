@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import { usePathname } from "next/navigation"
+import { isPublicPage, STORY_COUNTER as COUNTER_ID } from "@/lib/story-events"
 
 type MetrikaFunction = ((...args: unknown[]) => void) & { a?: unknown[][] }
 
@@ -11,9 +12,6 @@ declare global {
     __lystoriaMetrikaInitialized?: boolean
   }
 }
-
-const COUNTER_ID = 114920387
-const PRIVATE_PREFIXES = ["/api/", "/room/", "/diary/", "/stats/", "/plans/"]
 
 export function Analytics() {
   const pathname = usePathname()
@@ -30,6 +28,7 @@ export function Analytics() {
     if (!window.__lystoriaMetrikaInitialized) {
       window.__lystoriaMetrikaInitialized = true
       window.ym(COUNTER_ID, "init", {
+        defer: true,
         clickmap: false,
         trackLinks: true,
         accurateTrackBounce: true,
@@ -45,7 +44,7 @@ export function Analytics() {
       }
     }
 
-    if (PRIVATE_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return
+    if (!isPublicPage(pathname)) return
 
     const url = `${window.location.origin}${pathname}`
     window.ym(COUNTER_ID, "hit", url, { title: document.title })

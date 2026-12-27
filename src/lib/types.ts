@@ -210,6 +210,7 @@ export type WorkProgress = {
   workId: string
   bookmark: Bookmark
   status?: WorkProgressStatus
+  letter?: { chapter: number; text: string }
   rating?: number | null
   liked?: boolean
   lastActiveAt?: string | null

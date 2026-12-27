@@ -85,7 +85,12 @@ function normalizeProgress(
       status === "in_progress" || status === "finished" || status === "want"
         ? status
         : undefined
+    const letter = item.letter as { chapter?: unknown; text?: unknown } | undefined
+    const validLetter = typeof letter?.chapter === "number" && Number.isSafeInteger(letter.chapter)
+      && letter.chapter > 0 && typeof letter.text === "string" && letter.text.trim() && letter.text.length <= 1200
+      ? { chapter: letter.chapter, text: letter.text.trim() } : null
     out[workId] = {
+      ...(validLetter ? { letter: validLetter } : {}),
       workId,
       bookmark,
       status: normalizedStatus,

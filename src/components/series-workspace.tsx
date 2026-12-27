@@ -425,7 +425,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
         </div>
       </header>
 
-      <section className="master-progress film-viewing" aria-label="Мой просмотр">
+      <section id="watch-progress" className="master-progress film-viewing" aria-label="Мой просмотр">
         <div className="film-viewing-summary">
           <div>
             <strong>
@@ -594,7 +594,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
 
       <div className="master-body">
         <div
-          className="master-tabs"
+          id="watch-sections" className="master-tabs"
           role="tablist"
           aria-label="Разделы сериала"
           onKeyDown={(event) => {

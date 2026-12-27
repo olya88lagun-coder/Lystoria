@@ -321,7 +321,7 @@ export function JourneysView() {
         {expanded ? <Minimize2 size={19} /> : <Maximize2 size={19} />}
         <span>{expanded ? "Свернуть · Esc" : "На весь экран"}</span>
       </button>
-      <span className="map-help">Тяни карту · колёсико меняет масштаб</span>
+      <span className="map-help">Перемещайте карту · для масштаба нажмите + или −</span>
       <div className="map-zoom">
         <button
           aria-label="Приблизить карту"
@@ -413,7 +413,7 @@ export function JourneysView() {
             <Compass size={17} aria-hidden="true" />
             Мои путешествия
           </p>
-          <h1>Миры, в которых я побывала</h1>
+          <h1>Мои путешествия по историям</h1>
           <p className="story-subtitle">Места и эпохи из моих историй</p>
         </div>
         <div className="story-toggle" aria-label="Вид атласа">

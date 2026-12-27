@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import { useAccess } from "@/lib/access-context"
 
 type Step = "idle" | "email" | "code" | "done"
@@ -8,6 +8,28 @@ type Step = "idle" | "email" | "code" | "done"
 export function AuthControls() {
   const { refresh } = useAccess()
   const [open, setOpen] = useState(false)
+  const account = useRef<HTMLDetailsElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    if (!open || !dialog.current) return
+    const current = dialog.current
+    current.showModal()
+    return () => current.close()
+  }, [open])
+  useEffect(() => {
+    function outside(event: Event) {
+      if (account.current?.open && event.target instanceof Node && !account.current.contains(event.target)) {
+        account.current.open = false
+      }
+    }
+    document.addEventListener("pointerdown", outside)
+    document.addEventListener("focusin", outside)
+    return () => {
+      document.removeEventListener("pointerdown", outside)
+      document.removeEventListener("focusin", outside)
+    }
+  }, [])
   const [step, setStep] = useState<Step>("idle")
   const [email, setEmail] = useState("")
   const [code, setCode] = useState("")
@@ -106,14 +128,22 @@ export function AuthControls() {
           …
         </span>
       ) : sessionEmail ? (
-        <div className="auth-session">
+        <details className="account-panel" ref={account} onKeyDown={event => {
+          if (event.key === "Escape") {
+            event.currentTarget.open = false
+            event.currentTarget.querySelector("summary")?.focus()
+          }
+        }}>
+          <summary>Профиль</summary>
+          <div className="auth-session">
           <span className="auth-email" title={sessionEmail}>
             {sessionEmail}
           </span>
           <button type="button" className="auth-link-btn" onClick={() => void logout()} disabled={busy}>
             Выйти
           </button>
-        </div>
+          </div>
+        </details>
       ) : (
         <button
           type="button"
@@ -129,12 +159,11 @@ export function AuthControls() {
       )}
 
       {open && (
-        <div className="auth-modal-backdrop" role="presentation" onClick={() => setOpen(false)}>
+        <dialog ref={dialog} className="signin-modal" aria-labelledby="auth-modal-title"
+          onCancel={() => setOpen(false)} onClick={event => { if (event.target === event.currentTarget) setOpen(false) }}>
           <div
             className="auth-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="auth-modal-title"
+            role="document"
             onClick={(event) => event.stopPropagation()}
           >
             <h2 id="auth-modal-title">Вход в Листорию</h2>
@@ -205,7 +234,7 @@ export function AuthControls() {
               </form>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   )
