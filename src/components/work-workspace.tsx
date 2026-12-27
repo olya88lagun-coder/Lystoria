@@ -112,7 +112,7 @@ function WorkWorkspaceBody({
             onClick={() => {
               chooseTab("bookmark")
               requestAnimationFrame(() => document.getElementById("story-sections")?.scrollIntoView({ block: "start" }))
-            }
+            }}
           >
             <BookmarkIcon size={19} aria-hidden="true" />
             {watched ? "Фильм просмотрен" : formatBookmark(bookmark)}
