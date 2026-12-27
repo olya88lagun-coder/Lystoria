@@ -23,9 +23,21 @@ it("has a unique set of suggestions for every mood and format", () => {
       const deck = foxDeck(mood, format, {})
       expect(deck.length).toBeGreaterThan(0)
       expect(new Set(deck.map(pick => pick.work.id)).size).toBe(deck.length)
+      if (format === "any") expect(new Set(deck.map(pick => pick.work.title)).size).toBe(deck.length)
       expect(deck.every(item => item.mood === mood && (format === "any" || item.work.kind === format))).toBe(true)
     }
   }
+})
+
+it("keeps both adaptations available through format filters and ranks before deduplicating", () => {
+  const book = "harry-potter-book"
+  const film = "harry-potter-film"
+  const seen = { [book]: { ...defaultWorkProgress(book), status: "finished" as const } }
+  const ids = (format: PickFormat) => foxDeck("warm", format, seen, () => .5).map(item => item.work.id)
+  expect(ids("any")).toContain(film)
+  expect(ids("any")).not.toContain(book)
+  expect(ids("book")).toContain(book)
+  expect(ids("film")).toContain(film)
 })
 
 it("moves active and finished stories behind fresh suggestions, without writing to the shelf", () => {

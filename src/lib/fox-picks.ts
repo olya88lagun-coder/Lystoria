@@ -50,7 +50,7 @@ export const foxPicks = notes.flatMap<FoxPick>(([mood, id, reason]) => {
 
 export function foxDeck(mood: Mood, format: PickFormat, progress: AppState["progress"], random = Math.random) {
   // Shuffle within each priority. Exhaust the deck before showing the same work again.
-  return foxPicks.filter(item => item.mood === mood && (format === "any" || item.work.kind === format))
+  const ranked = foxPicks.filter(item => item.mood === mood && (format === "any" || item.work.kind === format))
     .map(item => {
       const saved = progress[item.work.id]
       const priority = !saved || saved.status === "want" ? 0 : saved.status === "finished" ? 2 : 1
@@ -58,4 +58,12 @@ export function foxDeck(mood: Mood, format: PickFormat, progress: AppState["prog
     })
     .sort((a, b) => a.priority - b.priority || a.order - b.order)
     .map(row => row.item)
+  if (format !== "any") return ranked
+  // A book and its film adaptation can share a title. Keep the better-ranked one.
+  const seen = new Set<string>()
+  return ranked.filter(({ work }) => {
+    if (seen.has(work.title)) return false
+    seen.add(work.title)
+    return true
+  })
 }
