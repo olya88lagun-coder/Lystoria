@@ -122,7 +122,7 @@ function WorkWorkspaceBody({
             {syncError}
           </p>
         )}
-        <nav className="world-tabs" aria-label="Разделы произведения">
+        <nav id="story-sections" className="world-tabs" aria-label="Разделы произведения">
           {availableTabs.map((item) => (
             <button
               key={item.id}

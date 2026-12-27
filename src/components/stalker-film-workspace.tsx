@@ -1,5 +1,6 @@
 "use client"
 
+import { AfterCredits } from "./after-credits"
 import Link from "next/link"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { BookCover } from "./book-cover"
@@ -217,7 +218,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
         </div>
       </header>
 
-      <section className="master-progress film-viewing" aria-label="Мой просмотр">
+      <section id="watch-progress" className="master-progress film-viewing" aria-label="Мой просмотр">
         <div className="film-viewing-summary">
           <div>
             <strong>
@@ -313,7 +314,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
 
       <div className="master-body">
         <div
-          className="master-tabs"
+          id="watch-sections" className="master-tabs"
           role="tablist"
           aria-label="Разделы фильма"
           onKeyDown={event => {
@@ -346,10 +347,12 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
         <div className="master-sheet paper-surface">
           {syncError && <p role="status">{syncError}</p>}
           <section ref={panel} id={`stalker-panel-${section}`} role="tabpanel" aria-labelledby={`stalker-tab-${section}`} tabIndex={-1}>
-            {section === "about" && (
+            {section === "about" && complete && open && <AfterCredits workId={work.id} onDiscuss={() => discuss()}
+            onWorld={() => { setWorldView("cast"); navigate("world", "cast") }} onNotes={() => navigate("records")} />}
+          {section === "about" && (
               <div className="master-overview">
                 <div>
-                  <p className="film-eyebrow">Перед первым просмотром</p>
+                  <p className="film-eyebrow">{complete ? "При повторном просмотре" : "Перед первым просмотром"}</p>
                   <h2>Сначала понять вопрос</h2>
                   <p>
                     Сталкер ведёт Писателя и Профессора в Зону, где привычные правила вызывают сомнение. Медленный ритм

@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
+import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
+import { mediaUrl } from "@/lib/media-url"
 import { formatBookmark } from "@/lib/bookmark"
 import { useStore } from "@/lib/store"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
@@ -178,14 +180,12 @@ export function WorkAiChat({
     <>
       {showNoWorldBanner && (
         <p className="work-ai-status rounded-2xl border border-[#d4a05a]/30 bg-[#d4a05a]/10 px-4 py-3 text-sm text-[#f0d7a8]">
-          У этого произведения нет курируемого мира Листории. Ответы опираются
-          на общие знания и вашу закладку — возможны спойлеры вперёд.
+          Для этой истории пока нет разбора по сценам. В ответе могут встретиться спойлеры.
         </p>
       )}
       {mode === "yandex" ? (
         <p className="work-ai-status rounded-2xl border border-[#d4a05a]/25 bg-[#d4a05a]/10 px-4 py-3 text-xs leading-5 text-[#f0d7a8]">
-          Сейчас Yandex AI: текст сообщений и краткая история уходят в Yandex
-          Cloud, чтобы получить ответ.
+          Для ответа Yandex AI сообщение и недавняя переписка передаются в Yandex Cloud.
         </p>
       ) : (
         <p className="work-ai-status rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-xs leading-5 text-[#d7cbb6]/80">
@@ -197,9 +197,9 @@ export function WorkAiChat({
             ? fallbackReason === "provider_unavailable"
               ? `${providerIssue ? providerIssueText[providerIssue] : "Не удалось получить ответ Yandex AI."} Сейчас ответ взят из подготовленного разбора.`
               : fallbackReason === "not_configured"
-                ? "Сервер этой версии приложения не видит настройки Yandex AI. Сейчас доступны подготовленные разборы."
-                : "Сейчас ответ взят из подготовленных материалов. Статус подключения Yandex AI не определён."
-            : "Если подключён Yandex AI — сообщения уйдут в Yandex Cloud. Иначе Листория ответит локально по открытому слою мира."}
+                ? "Сейчас доступны подготовленные разборы Листории."
+                : "Этот ответ взят из подготовленных материалов."
+            : "При подключённом Yandex AI ваше сообщение и недавняя переписка передаются в Yandex Cloud. В остальных случаях лис отвечает по готовым материалам."}
         </p>
       )}
     </>
@@ -209,6 +209,7 @@ export function WorkAiChat({
     <EchoPanel className={["space-y-4", className].filter(Boolean).join(" ")}>
       {!afterTitle ? statusNotice : null}
 
+      {feature === "companion" && <img className="chat-fox" src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} width={50} height={50} alt="" />}
       <EchoSectionTitle
         title={master && feature === "companion" ? "Обсудить с лисом" : title}
         subtitle={master && bookmark.kind === "chapter"
@@ -228,7 +229,7 @@ export function WorkAiChat({
         <p className="work-ai-prompts-label text-[11px] uppercase tracking-[0.16em] text-[#d7cbb6]/55">
           {promptsLabel}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="fox-suggestions flex flex-wrap gap-2">
           {(suggestedPrompts.length ? suggestedPrompts : prompts).map((prompt) => (
             <button
               key={prompt}

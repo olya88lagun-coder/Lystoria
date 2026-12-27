@@ -1,0 +1,67 @@
+import { expect, it } from "vitest"
+import { renderToStaticMarkup as render } from "react-dom/server"
+import { getWork, works } from "@/lib/works"
+import { storyHref } from "@/lib/story-links"
+import { isPublicPage } from "@/lib/story-events"
+import { normalizeAppState, serializeState } from "@/lib/storage"
+import { readingProgress } from "@/lib/reading-progress"
+import { getBookWorkspace } from "@/lib/book-workspaces"
+import { ChapterLetter } from "./chapter-letter"
+import { AfterCredits } from "./after-credits"
+import { FoxSample } from "./fox-sample"
+
+it("keeps a first visit independent from a saved chapter", () => {
+  const sample = render(<FoxSample />)
+  expect(sample.match(/aria-pressed="false"/g)).toHaveLength(3)
+  expect(sample).toContain("/work/master-and-margarita?tab=path")
+  expect(sample).not.toContain("textarea")
+  for (const work of works) expect(storyHref(work)).toBe("/work/" + work.id)
+})
+
+it("restores the right workspace without passing private positions in URLs", () => {
+  const bookmark = { kind: "chapter" as const, index: 2, label: "private" }
+  for (const workId of ["anna-karenina", "eugene-onegin", "jane-eyre", "the-prestige", "severance", "friends", "inception"]) {
+    const work = getWork(workId)!
+    const mark = work.kind === "book" ? bookmark : work.kind === "series"
+      ? { kind: "episode" as const, season: 1, episode: 2, label: "private" }
+      : { kind: "timecode" as const, seconds: 180, label: "private" }
+    const link = storyHref(work, { workId, bookmark: mark, status: "in_progress" })
+    expect(link).not.toContain("private")
+    expect(link).toContain(work.kind === "book" ? "?tab=path" : work.kind === "film"
+      ? "#watch-progress" : workId === "friends" ? "#story-sections" : "#watch-sections")
+    expect(storyHref(work, { workId, bookmark: mark, status: "want" })).toBe("/work/" + workId)
+  }
+  for (const work of works.filter(item => item.kind === "book")) {
+    expect(readingProgress(work.id, bookmark).total).toBe(getBookWorkspace(work.id)?.chapters)
+  }
+})
+
+it("does not render sealed contents even on the last chapter without an explicit reveal", () => {
+  const letter = { chapter: 2, text: "личное предсказание" }
+  const load = (value: unknown) => normalizeAppState({ progress: { test: { letter: value } } })
+  expect(normalizeAppState(JSON.parse(serializeState(load(letter)))).progress.test.letter).toEqual(letter)
+  expect(load({ chapter: 0, text: "bad" }).progress.test.letter).toBeUndefined()
+  expect(load({ chapter: 1, text: "a".repeat(1201) }).progress.test.letter).toBeUndefined()
+  for (const finished of [false, true]) {
+    const html = render(<ChapterLetter chapter={finished ? 8 : 3} finished={finished} letter={letter} save={() => {}} />)
+    expect(html).not.toContain(letter.text)
+    expect(html.includes("Распечатать письмо")).toBe(finished)
+  }
+})
+
+it("offers a film-specific first question with no second viewer answer exposed", () => {
+  const skip = () => {}
+  const questions = new Set<string>()
+  for (const workId of ["the-prestige", "shutter-island", "arrival", "inception", "interstellar", "stalker", "harry-potter-film"]) {
+    const html = render(<AfterCredits workId={workId} onDiscuss={skip} onWorld={skip} onNotes={skip} />)
+    expect(html).toContain("Обсудить вдвоём")
+    expect(html).not.toContain("Зритель 2")
+    questions.add(html)
+  }
+  expect(questions.size).toBe(7)
+})
+
+it("keeps the personal area out of public page hits", () => {
+  for (const path of ["/room", "/diary", "/diary/x", "/stats", "/journeys", "/api/access"]) expect(isPublicPage(path)).toBe(false)
+  expect(isPublicPage("/catalog/books")).toBe(true)
+})

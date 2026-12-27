@@ -10,6 +10,8 @@ const chapters: Record<string, number> = {
   "dead-souls": 11,
   "nineteen-eighty-four": 25,
   "jane-eyre": 38,
+  "harry-potter-book": 17,
+  "pride-and-prejudice": 61,
   "flowers-for-algernon": 17,
   "eugene-onegin": 8,
   beartown: 24,
@@ -17,6 +19,8 @@ const chapters: Record<string, number> = {
 const seasons: Record<string, number[]> = {
   friends: [24, 24, 25, 24],
   chernobyl: [5],
+  severance: [9, 10],
+  "true-detective": [8, 8],
 }
 
 /** Public structural metadata; story guides remain on the server. */

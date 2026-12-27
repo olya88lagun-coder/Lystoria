@@ -74,7 +74,7 @@ function QuizCard({
         Слово {index + 1} из {total}
       </p>
       <h2 className="word-head">{word.word}</h2>
-      <p>Как ты думаешь, что это значит?</p>
+      <p>Как вы думаете, что это значит?</p>
       <div className="word-options">
         {options.map((option) => (
           <button
@@ -170,8 +170,7 @@ export function WordGame() {
       </p>
       <h1>Шесть слов дня</h1>
       <p className="story-subtitle">
-        Каждый день — новая шестёрка. Угадай значения и вернись завтра за
-        следующей.
+        Угадайте шесть значений. Завтра вас ждут новые слова.
       </p>
 
       <div className="word-mode-tabs" role="tablist" aria-label="Режим игры">
@@ -254,7 +253,7 @@ export function WordGame() {
         <div
           className="word-game-fox"
           role="img"
-          aria-label="Лис ждёт твоего ответа"
+          aria-label="Лис ждёт вашего ответа"
         >
           {burst && <div className="word-spark-burst" aria-hidden="true" />}
         </div>
@@ -272,7 +271,7 @@ export function WordGame() {
             </p>
             {(progress.streak ?? 0) > 0 && (
               <p className="daily-finish-streak">
-                Серия сохранится, если вернёшься после полуночи (UTC).
+                Серия сохранится, если вернётесь после полуночи (UTC).
               </p>
             )}
             <div className="daily-finish-actions">

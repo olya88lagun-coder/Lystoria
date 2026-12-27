@@ -11,6 +11,8 @@ import { formatBookmark } from "@/lib/bookmark"
 import { readingProgress } from "@/lib/reading-progress"
 import type { WorkKind } from "@/lib/types"
 import { selectNotes, noteHref } from "@/lib/notes"
+import { storyHref } from "@/lib/story-links"
+import { trackStory } from "@/lib/story-events"
 import { getWork } from "@/lib/works"
 
 const filters: { id: "all" | WorkKind; label: string }[] = [
@@ -31,7 +33,7 @@ export function HomeShelf() {
         <div className="room-hero-art" aria-hidden="true" />
         <div className="room-hero-content">
           <p className="story-eyebrow">Моя комната</p>
-          <h1 id="room-title">Место для ваших<br />историй</h1>
+          <h1 id="room-title">{featured ? "С возвращением" : shelf.length ? "Ваши истории" : "Что откроем первым?"}</h1>
           {featured ? (
             <div className="room-current">
               <Link href={`/work/${featured.id}`} className="room-feature-cover" aria-label={`Открыть «${featured.title}»`}>
@@ -40,13 +42,13 @@ export function HomeShelf() {
               <div className="room-invitation">
                 <p className="room-bookmark"><Bookmark size={17} aria-hidden="true" />{formatBookmark(getProgress(featured.id).bookmark)}</p>
                 <p className="fox-invitation">Вернёмся к «{featured.title}»?</p>
-                <Link href={`/work/${featured.id}`} className="copper-button">Продолжить с закладки</Link>
+                <Link href={storyHref(featured, getProgress(featured.id))} onClick={() => trackStory("story_resume")} className="copper-button">Продолжить с закладки</Link>
                 <Link href={`/work/${featured.id}?tab=companion`} className="story-text-link">Поговорить с лисом</Link>
               </div>
             </div>
           ) : (
             <div className="room-welcome">
-              <p>{ready ? "Здесь будут ваши закладки, заметки и впечатления о книгах, фильмах и сериалах." : "Загружаем ваши истории…"}</p>
+              <p>{ready ? "Здесь собираются ваши закладки и мысли о прочитанном и увиденном." : "Загружаем ваши истории…"}</p>
               <Link href="/catalog" className="copper-button">Выбрать историю в каталоге</Link>
             </div>
           )}
@@ -64,13 +66,14 @@ export function HomeShelf() {
               const progress = getProgress(work.id)
               const reading = readingProgress(work.id, progress.bookmark)
               return (
-                <Link href={`/work/${work.id}`} className="shelf-book" key={work.id}>
+                <Link href={storyHref(work, progress)} className="shelf-book" key={work.id}>
                   <BookCover title={work.title} author={work.author} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact />
                   <div className="shelf-book-copy">
                     <p className="story-kicker">{work.kind === "book" ? "Книга" : work.kind === "film" ? "Фильм" : "Сериал"}</p>
                     <h3>{work.title}</h3>
                     <p className="shelf-position">{progress.status === "finished" ? "Завершено" : formatBookmark(progress.bookmark)}</p>
-                    {reading.total > 0 && <div className="reading-meter" role="progressbar" aria-label={`Прогресс: ${work.title}`} aria-valuenow={reading.percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${reading.percent}%` }} /></div>}
+                    {progress.letter && <p className="shelf-letter">Письмо себе · {reading.total > 0 && reading.current >= reading.total ? "можно открыть" : "ждёт финала"}</p>}
+              {reading.total > 0 && <div className="reading-meter" role="progressbar" aria-label={`Прогресс: ${work.title}`} aria-valuenow={reading.percent} aria-valuemin={0} aria-valuemax={100}><span style={{ width: `${reading.percent}%` }} /></div>}
                   </div>
                 </Link>
               )

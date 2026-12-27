@@ -9,6 +9,9 @@ import { AnnaEdition } from "./anna-edition"
 import { CrimeEdition } from "./crime-edition"
 import { SoulsEdition } from "./souls-edition"
 import { MoonEdition } from "./master-book-edition"
+import { ChapterLetter } from "./chapter-letter"
+import { readingScreens } from "@/lib/story-links"
+import { trackStory } from "@/lib/story-events"
 import { openReadingView, readingRoute, ReadingScreens } from "./reading-screens"
 import { readingEdition, readingUnitLabel } from "@/lib/reading-editions"
 import { SchoolBookHero, SchoolOverview, SchoolReadingPath, isSchoolExemplar } from "./school-book-chrome"
@@ -83,7 +86,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const data = ready && depth && payload?.depth ? payload : undefined
   const item = isMaster ? params?.get("item") : null
   const [section, setSection] = useState<MasterSection>(() => resolveMasterSection(initialTab))
-  const [pathOpen, setPathOpen] = useState(!isMaster && chapter > 0)
+  const [pathOpen, setPathOpen] = useState(initialTab === "path" || (!isMaster && chapter > 0))
   const [studyOpen, setStudyOpen] = useState(false)
   const [otherWorld, setWorldSection] = useState(initialTab === "atlas" ? "atlas" : "cast")
   const [focusedCharacterId, setFocusedCharacterId] = useState<string>()
@@ -249,6 +252,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     const synced = await syncBookmarkToServer(work.id, { kind: "chapter", index: nextIndex, label: nextIndex ? readingLabel(nextIndex) : "Начало" })
     if (!synced.ok) { setSaveError(synced.error); setSaving(false); return }
     setBookmark(work.id, synced.bookmark)
+      if (nextIndex > 0) trackStory("chapter_saved")
     if (markFinished || (nextIndex > 0 && nextIndex >= max)) {
       patchProgress(work.id, { status: "finished" })
     } else if (nextIndex > 0) {
@@ -324,7 +328,27 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       </form>}
       {saveError && <p role="alert" className="master-error">{saveError}</p>}{saved && <p className="master-save-notice" role="status">{saved}</p>}
     </section>
+  const separateScreens = readingScreens.has(work.id)
+  const onPath = separateScreens ? route.screen === "path" && !route.detail : section === "about"
+  function openTool(tool: "companion" | "cast" | "atlas") {
+    if (tool === "companion") trackStory("fox_open")
+    if (separateScreens) return openReadingView(tool)
+    if (tool === "companion") return discuss()
+    choose("world")
+    chooseWorld(tool)
+  }
+
   const notices = <>
+    {!separateScreens && onPath && <div id="reading-position" />}
+    {storeReady && ready && chapter > 0 && onPath && max > 0 && <div className="chapter-tools">
+      {depth && <div className="chapter-links" role="group" aria-label="По вашей закладке">
+        <button type="button" onClick={() => openTool("companion")}>Спросить лиса</button>
+        <button type="button" onClick={() => openTool("cast")}>Герои</button>
+        <button type="button" onClick={() => openTool("atlas")}>Карта</button>
+      </div>}
+      <ChapterLetter key={work.id} chapter={chapter} finished={finished} letter={progress.letter}
+        save={letter => patchProgress(work.id, { letter })} />
+    </div>}
     {syncError && <p className="master-error" role="status">{syncError}</p>}
     {error && <div className="master-error" role="alert"><p>{error}</p><button className="master-text-button" onClick={() => void refresh()}>Повторить загрузку материалов</button></div>}
   </>

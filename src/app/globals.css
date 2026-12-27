@@ -20,6 +20,7 @@
 @import "./souls-journal.css";
 @import "./master-book-edition.css";
 @import "./master-book-journal.css";
+@import "./reader-journey.css";
 
 @custom-variant dark (&:is(.dark *));
 
