@@ -5,7 +5,7 @@ import {
   redactChapterGuides,
   redactEpisodeGuides,
 } from "@/lib/guide-redact"
-import { selectSeriesUnderstandingCheck } from "@/lib/series-shell"
+import { getSeriesShell, selectSeriesUnderstandingCheck } from "@/lib/series-shell"
 import type { Bookmark, Character, Place, TimelineEvent, World } from "@/lib/types"
 
 /** Locked cast node — silhouette only, no spoiler identity. */
@@ -99,7 +99,7 @@ export function redactWorldForBookmark(
             }),
         }
       : {}),
-    episodeGuides: redactEpisodeGuides(world.episodeGuides, bookmark),
+    episodeGuides: redactEpisodeGuides(world.episodeGuides, bookmark, getSeriesShell(world.workId)?.episodeScenes),
     characters,
     relations: world.relations.filter(
       (relation) =>

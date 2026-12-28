@@ -11,7 +11,6 @@ import type { Bookmark } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 import {
   redactChapterGuides,
-  redactEpisodeGuides,
 } from "@/lib/guide-redact"
 import { filterClassicEducation } from "@/lib/classic-education"
 import { getWork } from "@/lib/works"
@@ -69,7 +68,7 @@ export function buildWorldPayload(
   const unlocked = getUnlockedWorld(workId, bookmark)
   const clientWorld = redactWorldForBookmark(world, bookmark)
   const chapterGuides = redactChapterGuides(world.chapterGuides, bookmark)
-  const episodeGuides = redactEpisodeGuides(world.episodeGuides, bookmark)
+  const episodeGuides = clientWorld.episodeGuides ?? []
   const guide =
     bookmark.kind === "chapter"
       ? chapterGuides.find((g) => g.index === bookmark.index)

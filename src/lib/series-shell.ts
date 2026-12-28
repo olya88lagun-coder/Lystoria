@@ -85,6 +85,8 @@ export type SeriesBeatSheet = {
 export type SeriesShellConfig = {
   workId: string
   progressProfile: SeriesProgressProfile
+  /** One scene, event and discussion per episode, sharing a release boundary. */
+  episodeScenes?: boolean
   quizGate: SeriesQuizGate
   seasons: readonly SeriesSeasonSpec[]
   worldAxes: readonly SeriesWorldAxis[]
@@ -383,6 +385,7 @@ const chernobylShell: SeriesShellConfig = {
 
 const severanceShell: SeriesShellConfig = {
   workId: "severance",
+  episodeScenes: true,
   progressProfile: "longRunning",
   quizGate: "endOfSeason",
   seasons: [
@@ -415,23 +418,23 @@ const severanceShell: SeriesShellConfig = {
     sources: severanceSources,
   },
   copy: {
-    boundaryNote: "Граница — по сезонам и сериям Apple TV+ «Severance», не поминутная защита от спойлеров.",
+    boundaryNote: "Отметьте последнюю просмотренную серию. Лис не выдаст, что будет дальше.",
     completedStatusLabel: "Сезон просмотрен",
     markCompletedLabel: "Отметить: сезон просмотрен",
     quizLockedTitle: "Сначала досмотрите сезон",
     quizLockedBody:
-      "Вопросы сезона откроются после закладки на его финальную серию или кнопки «сезон просмотрен».",
+      "Когда досмотрите последнюю серию, отметьте её здесь. Лис уже приготовил шесть вопросов.",
     worldAsideOpen:
-      "Герои, места по осям этаж / снаружи / компания, разборы и разговор — до сохранённой серии. Тест — после финала сезона.",
+      "Выберите серию и разберите её с лисом. После финала сезона можно проверить себя.",
     worldAsideClosed:
-      "До первой серии здесь нет спойлеров финалов. Отметьте прогресс и откройте мир при наличии доступа.",
+      "Отметьте просмотренную серию. Тогда можно будет познакомиться с героями и обсудить первые догадки.",
     heroLead:
-      "Смотрите сериал там, где вам удобно. Здесь — закладка по сезонам, этаж Lumon и жизнь снаружи, разборы с границей наблюдения и проверка понимания после финала сезона.",
-    sequencesLead: "Три упрощённых ориентира: этаж, снаружи и компания. Это не поминутная карта серии.",
+      "Вечером Марк заходит в лифт. Двери открываются, и ему снова пора на работу. Куда делась целая ночь?",
+    sequencesLead: "Выберите точку на карте, чтобы перейти к месту и связанным с ним событиям.",
     sourcesDisclaimer:
-      "Основной источник — сериал Apple TV+ «Severance» (с 2022). Ниже — официальные материалы о проекте; фанатские теории не подменяют кадр.",
-    castHeading: "Люди этажа, снаружи и компании",
-    placesHeading: "Места: этаж · снаружи · компания",
+      "В основе путеводителя — два сезона «Разделения». В каждой серии мы выбрали одну сцену. Под заголовком «Версия лиса» делимся своей трактовкой.",
+    castHeading: "Люди по обе стороны лифта",
+    placesHeading: "Карта этажа и города",
   },
 }
 
