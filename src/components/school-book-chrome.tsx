@@ -207,7 +207,9 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
       label,
       groupLabel: group?.label ?? "Иллюстрированный мир",
       groupEnd: group?.end ?? cover.index,
-      status: isBeartown && !read ? "Знакомство с городом" : isMaster ? read ? "Прочитано" : "Сейчас читаю" : read ? "Вы уже здесь" : next ? "Следующий шаг" : "Дальше по роману",
+      status: isBeartown
+        ? !read ? "Знакомство с городом" : cover.index === chapter ? "Ваша закладка" : "Прочитано"
+        : isMaster ? read ? "Прочитано" : "Сейчас читаю" : read ? "Вы уже здесь" : next ? "Следующий шаг" : "Дальше по роману",
     }
   })
 
@@ -251,7 +253,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
       {covers.filter(cover => isBeartown ? cover.index === 2 || cover.index <= chapter : isAlgernon || isLittlePrince || isAusten ? cover.index <= chapter + 1 : !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
         key={cover.index}
         type="button"
-        className={"school-visual-card" + (cover.status === "Вы уже здесь" ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
+        className={"school-visual-card" + (cover.status === "Вы уже здесь" || (isBeartown && cover.index <= chapter) ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
         aria-label={cover.status + ": " + cover.label + ". Рассмотреть иллюстрацию"}
         onClick={() => setSelectedCover(cover)}
       >
