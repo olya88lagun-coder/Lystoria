@@ -51,6 +51,9 @@ function testStore() {
 
 it("keeps test checkout private even when the request claims the allowed email", async () => {
   testStore()
+  mock.owner.mockReturnValue(false)
+  expect(await call(tester)).toEqual({ state: "offline" })
+  expect(await call(tester, "buy", undefined, true)).toEqual({ state: "offline" })
   for (const other of [viewer, { ...viewer, email: "another@example.org" }, { ...tester, stage: "preview" }]) {
     expect(await call(other)).toEqual({ state: "offline" })
     expect(await call(other, "buy", undefined, true)).toEqual({ state: "offline" })
@@ -63,6 +66,7 @@ it("keeps test checkout private even when the request claims the allowed email",
 
 it("requires an explicit test purchase and labels the verified return without trusting the client", async () => {
   testStore()
+  mock.owner.mockReturnValue(true)
   expect(await call(tester, "buy")).toEqual({ state: "offline" })
   expect(await call(tester, "buy", "https://example.org", true)).toEqual({ state: "offline" })
   expect(mock.buy).not.toHaveBeenCalled()

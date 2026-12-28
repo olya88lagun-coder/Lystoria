@@ -21,10 +21,11 @@ export async function POST(request: Request) {
     if (!mark || !canOpenPrestigeAnalysis(mark)) return send({ state: "unfinished" })
     const test = process.env.LYSTORIA_DUO_MODE === "test"
     const tester = process.env.LYSTORIA_DUO_TEST_EMAIL?.trim().toLowerCase()
-    const testing = test && identity.stage === "production" && !!tester &&
+    const owner = isLibraryOwner(identity.email)
+    const testing = test && owner && identity.stage === "production" && !!tester &&
       identity.email?.trim().toLowerCase() === tester
-    // Only an explicitly enrolled tester takes the test checkout path.
-    if (!testing && isLibraryOwner(identity.email)) return send({ state: "open", rounds: prestigeRounds })
+    // Only an explicitly enrolled owner takes the test checkout path.
+    if (!testing && owner) return send({ state: "open", rounds: prestigeRounds })
     if (identity.stage !== "production" || (test && !testing)) return send({ state: "offline" })
     if (body.action === "buy" && (request.headers.get("origin") !== "https://lystoria.ru" ||
         body.test !== test)) {

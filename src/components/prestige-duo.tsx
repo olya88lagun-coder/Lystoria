@@ -106,6 +106,7 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
   const last = pairs[index]
   const progress = ["first", "pass", "second", "reveal"].includes(step)
   const opened = access?.state === "open"
+  const pending = access?.state === "pending"
   function start(rounds: DuoRound[]) {
     setDeck(rounds)
     setPairs([])
@@ -139,7 +140,7 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
     } else setStep("first")
   }
   const result = step === "finish" ? duoResult(deck, pairs) : null
-  const headline = leaving ? "Закончить вечер?" : step === "intro" ? "Один фильм. Два взгляда."
+  const headline = leaving ? "Закончить вечер?" : pending && (step === "intro" || step === "offer") ? "Ожидаем подтверждения" : step === "intro" ? "Один фильм. Два взгляда."
     : step === "offer" ? "Ещё семь сцен для двоих"
     : step === "pass" ? "Передайте устройство второму зрителю"
     : result ? result.title : step === "reveal" ? last[0] === last[1] ? "Вы выбрали одно и то же" : "Вы увидели сцену по-разному"
@@ -165,11 +166,11 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
         <button className="pd-primary" onClick={() => setLeaving(false)}>Продолжить</button>
         <button className="pd-quiet" onClick={close}>Выйти и очистить ответы</button>
       </> : step === "intro" || step === "offer" ? <>
-        {step === "intro" ? <>
+        {pending ? null : step === "intro" ? <>
           <p>Сначала один из вас выбирает ответ и передаёт экран. Второй отвечает, не видя первого выбора. Потом лис покажет оба ответа и предложит тему для разговора.</p>
           <p className="pd-note">Одно устройство · без таймера · после выхода ответы исчезнут</p>
         </> : <p>От узла Джулии до последнего поклона. За каждым выбором — реплика лиса и вопрос для двоих. В конце вас ждёт открытка на память.</p>}
-        {!opened && !buying && step === "intro" && <button className="pd-primary" onClick={() => start([trial])}>Попробовать бесплатно <ArrowRight size={18} /></button>}
+        {!opened && !pending && !buying && step === "intro" && <button className="pd-primary" onClick={() => start([trial])}>Попробовать бесплатно <ArrowRight size={18} /></button>}
         <div className="pd-access" aria-live="polite">
           {loading ? <p>{buying ? "Переходим к оплате…" : "Проверяем доступ…"}</p> : error ? <p>Не удалось проверить доступ. Если вы уже заплатили, повторите проверку.</p>
             : access?.state === "open" ? <>
@@ -183,16 +184,19 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
               {access?.state === "guest" && <p>Для полной версии войдите по почте через «Профиль» и отметьте фильм просмотренным.</p>}
               {access?.state === "unfinished" && <button className="pd-quiet" onClick={onMark}>Указать мой просмотр</button>}
               {access?.state === "offline" && <p>Продажи пока не открыты. Пробный раунд доступен бесплатно.</p>}
-              {access?.state === "pending" && <p>Платёж ещё не подтверждён. После оплаты нажмите «Проверить доступ».</p>}
+              {pending && <>
+                <p>Платёж ещё не подтверждён. Если вы уже оплатили, проверьте доступ.</p>
+                <button className="pd-primary" onClick={() => void check()}>Проверить доступ</button>
+              </>}
               {access?.state === "canceled" && <p>Платёж отменён. Можно попробовать ещё раз.</p>}
               {access && ["available", "pending", "canceled"].includes(access.state) &&
-                <button className="pd-primary" onClick={() => { if (!access.test) trackStory("duo_checkout"); void check(true, access.test) }}>
-                  {access.test ? "Тестовая оплата · " + duoPrice + " ₽" : access.state === "pending" ? "Вернуться к оплате" : "Оплатить " + duoPrice + " ₽ через ЮKassa"}
+                <button className={pending ? "pd-quiet" : "pd-primary"} onClick={() => { if (!access.test) trackStory("duo_checkout"); void check(true, access.test) }}>
+                  {pending ? (access.test ? "Вернуться к тестовой оплате" : "Вернуться к оплате") : access.test ? "Тестовая оплата · " + duoPrice + " ₽" : "Оплатить " + duoPrice + " ₽ через ЮKassa"}
                 </button>}
             </>}
-          {!loading && (error || access?.state === "pending") && <button className="pd-quiet" onClick={() => void check()}>Проверить доступ</button>}
+          {!loading && error && <button className="pd-quiet" onClick={() => void check()}>Проверить доступ</button>}
         </div>
-        {!buying && (opened || step === "offer") && <button className="pd-quiet" onClick={() => start([trial])}>{step === "offer" ? "Повторить пробный раунд" : "Сначала пробный раунд"}</button>}
+        {!buying && (opened || pending || step === "offer") && <button className="pd-quiet" onClick={() => start([trial])}>{step === "offer" ? "Повторить пробный раунд" : "Сначала пробный раунд"}</button>}
       </> : step === "pass" ? <>
         <p>Первый ответ скрыт. Теперь ход второго зрителя.</p>
         <button className="pd-primary" onClick={() => setStep("second")}>Я второй зритель</button>
