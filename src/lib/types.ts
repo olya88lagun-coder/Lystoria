@@ -182,7 +182,7 @@ export type ConfusionNode = {
 }
 
 export type Note = {
-  origin?: "onegin-opening"
+  origin?: "onegin-opening" | "room"
   id: string
   workId: string
   bookmark: Bookmark

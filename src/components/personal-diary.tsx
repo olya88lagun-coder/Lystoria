@@ -21,7 +21,7 @@ export function PersonalDiary() {
     <h1>Мой дневник</h1>
     <p className="story-subtitle">Мысли, которые хочется сохранить. Записи хранятся в этом браузере.</p>
     <NotesList />
-    <h2 className="diary-choose-title">О какой истории напишем?</h2>
+    <h2 id="choose-story" className="diary-choose-title">О какой истории напишем?</h2>
     <input type="search" className="diary-find" aria-label="Найти историю для новой записи" placeholder="Название, автор или формат" value={query} onChange={event => search(event.target.value)} />
     <div className="diary-work-links">{visible.map(work =>
       <Link href={`/work/${work.id}?tab=${work.id === "master-and-margarita" ? "records" : "diary"}`} key={work.id}><small>{kindName[work.kind]}</small>{work.title}</Link>
