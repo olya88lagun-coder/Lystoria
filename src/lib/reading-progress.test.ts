@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest"
 import { readingProgress } from "./reading-progress"
 
 describe("readingProgress", () => {
-  it("reaches the end of the available Beartown chapter path", () => {
+  it("keeps chapter 24 as a bookmark and ends Beartown at 50", () => {
     expect(
       readingProgress("beartown", { kind: "chapter", index: 24, label: "" })
         .percent
-    ).toBe(100)
+    ).toBe(48)
+    expect(readingProgress("beartown", { kind: "chapter", index: 50, label: "" }))
+      .toEqual({ current: 50, total: 50, percent: 100 })
   })
   it("does not invent progress for an unopened book", () => {
     expect(

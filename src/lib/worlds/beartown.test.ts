@@ -17,23 +17,42 @@ describe("Beartown closed world", () => {
     expect(work?.title).toBe("Медвежий угол")
     expect(work?.kind).toBe("book")
     expect(work?.hasWorld).toBe(true)
-    expect(world?.chapterGuides?.length).toBeGreaterThanOrEqual(16)
+    expect(world?.chapterGuides?.length).toBe(50)
     expect(world?.timeline.length).toBeGreaterThanOrEqual(12)
     expect(world?.confusionNodes.length).toBeGreaterThanOrEqual(6)
     expect(world?.placeFogSrc).toMatch(/atmospheres\/beartown/)
   })
 
   it("unlocks club pressure before the night fracture", () => {
-    const early = getUnlockedWorld("beartown", ch(2))
+    const early = getUnlockedWorld("beartown", ch(3))
     expect(early.confusionNodes.some((n) => n.id === "why-hockey")).toBe(true)
     expect(early.confusionNodes.some((n) => n.id === "what-happened-night")).toBe(
       false
     )
-    const mid = getUnlockedWorld("beartown", ch(12))
+    const before = payload(21).unlocked
+    expect(before.timeline.some((t) => t.id === "fracture")).toBe(false)
+    expect(before.confusionNodes.some((n) => n.id === "what-happened-night")).toBe(false)
+    const mid = getUnlockedWorld("beartown", ch(22))
     expect(mid.confusionNodes.some((n) => n.id === "what-happened-night")).toBe(
       true
     )
     expect(mid.timeline.some((t) => t.id === "fracture")).toBe(true)
+  })
+
+  it("reveals one guide per chapter and hides both quizzes before the end", () => {
+    const guides = getWorld(id)!.chapterGuides!
+    expect(guides.map((g) => g.index)).toEqual(
+      Array.from({ length: 50 }, (_, i) => i + 1)
+    )
+    for (let n = 0; n <= 50; n++) {
+      const data = payload(n)
+      expect(data.chapterGuides.filter((g) => g.hint)).toHaveLength(n)
+      if (n < 50) {
+        expect(data.chapterGuides[n].label).toBe(`Глава ${n + 1}`)
+      }
+      expect(Boolean(data.world?.understandingCheck)).toBe(n === 50)
+      expect(Boolean(data.education?.quiz)).toBe(n === 50)
+    }
   })
 
   it("serves Beartown companion chips by chapter", () => {
@@ -68,7 +87,7 @@ describe("Beartown closed world", () => {
     )
     expect(world.characters.every((c) => c.portrait?.imageSrc)).toBe(true)
     expect(world.characters.find((c) => c.id === "benji")?.portrait?.description).toMatch(
-      /красив/i
+      /кудри/i
     )
     expect(world.characters.find((c) => c.id === "ana")?.name).toBe("Ана")
     expect(world.places.every((p) => p.imageSrc)).toBe(true)
@@ -77,18 +96,18 @@ describe("Beartown closed world", () => {
 
   it("opens mixed understanding and school education only at the finale", () => {
     expect(readingEdition(id).quizMode).toBe("mixed")
-    expect(payload(23).world?.understandingCheck).toBeUndefined()
-    expect(payload(24).world?.understandingCheck?.questions).toHaveLength(6)
-    const questions = payload(24).world!.understandingCheck!.questions
+    expect(payload(49).world?.understandingCheck).toBeUndefined()
+    expect(payload(50).world?.understandingCheck?.questions).toHaveLength(6)
+    const questions = payload(50).world!.understandingCheck!.questions
     expect(questions.filter((q) => q.kind === "observation")).toHaveLength(4)
     expect(questions.filter((q) => q.kind === "reflection")).toHaveLength(2)
     for (const q of questions) {
-      expect(payload(24).unlocked.confusionNodes.some((n) => n.id === q.topicId)).toBe(true)
+      expect(payload(50).unlocked.confusionNodes.some((n) => n.id === q.topicId)).toBe(true)
     }
     const edu = getClassicEducation(id)!
     expect(edu.glossary.length).toBeGreaterThanOrEqual(12)
     expect(edu.quiz?.questions).toHaveLength(8)
-    expect(payload(24).education?.quiz?.questions).toHaveLength(8)
+    expect(payload(50).education?.quiz?.questions).toHaveLength(8)
     expect(payload(1).education?.quiz).toBeNull()
     const byId = Object.fromEntries(getWorld(id)!.places.map((p) => [p.id, p.map]))
     expect(byId.rink).toEqual({ x: 38, y: 22 })

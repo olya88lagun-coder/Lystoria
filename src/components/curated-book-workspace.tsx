@@ -115,6 +115,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const max = chapters.length ? Math.max(...chapters.map(g => g.index)) : copy.chapters
   const isEden = work.id === "east-of-eden"
   const isCrime = work.id === "crime-and-punishment"
+  const isBeartown = work.id === "beartown"
   const isOrwell = work.id === "nineteen-eighty-four"
   const isAlgernon = work.id === "flowers-for-algernon"
 
@@ -309,7 +310,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   const progressEditor = <section ref={isMaster ? undefined : progressBar} className="master-progress" aria-label="Мой прогресс">
       <div className="master-progress-row">
         <div>
-          <strong>{!storeReady ? "Загружаем ваш прогресс…" : isMaster ? nextStep : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : offerLast ? "Закладки пока нет" : "Ещё не начали читать"}</strong>
+          <strong>{!storeReady ? "Загружаем ваш прогресс…" : isMaster ? nextStep : isBeartown && chapter ? finished ? "Книга прочитана" : `Прочитано глав · ${chapter} из ${max}` : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : offerLast ? "Закладки пока нет" : "Ещё не начали читать"}</strong>
           {!isMaster && progressHint ? <p>{offerLast ? "Если книга уже прочитана, можно сразу выбрать финал." : progressHint}</p> : null}
         </div>
         <div className="master-progress-actions">
@@ -330,6 +331,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         {isMaster && !finished && draft !== max && <button type="button" className="master-text-button" disabled={saving || !ready} onClick={() => void markFinished()}>Отметить весь роман</button>}
         {isSchool && draft > chapter && <div className="school-progress-warning" role="status">{isOnegin
           ? draft === 8 ? "Откроются все восемь глав и итоговая проверка. Подтвердите, что прочитали роман целиком." : `Откроются материалы ${draft === 1 ? "первой главы" : "глав 1–" + draft}. Подтвердите, что дочитали до этого места.`
+          : isBeartown
+          ? draft === max ? "Откроются все главы и оба теста. Подтвердите, что дочитали роман." : draft === 1 ? "Откроются материалы первой главы." : `Откроются материалы по главу ${draft} включительно.`
           : isMaster
           ? draft === 33 ? "Откроется весь роман, включая эпилог." : `Откроются материалы по главу ${draft} включительно.`
           : <>Откроются материалы {isCrime ? `до позиции «${readingUnitLabel(work.id, draft)}»` : draft === 33 ? "до конца романа, включая эпилог" : `глав 1–${draft}`}. Подтвердите, что прочитали до этого места. Имена и события следующих глав здесь скрыты.</>}</div>}
@@ -384,8 +387,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   </>
   const conversation = <>
     {isSchool && <h2 className="school-discussion-title">{isOnegin ? "Обсудить и проверить себя" : "Обсудить книгу"}</h2>}<div className="master-subnav" role="group" aria-label="Материалы для обсуждения"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>{isOnegin ? "Поговорить с лисом" : "Поговорить"}</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>{isOnegin ? "Разобрать сцену" : "Объяснить сцену"}</button>{isSchool && education && <button aria-pressed={mode === "practice"} onClick={() => chooseMode("practice")}>Тест и задания</button>}{check && <button aria-pressed={mode === "quiz"} onClick={() => { if (isMaster) chooseMode("quiz"); else { setMode("quiz"); setSection("discuss") } }}>{isOnegin ? "Проверка по всему роману" : "Проверить понимание"}</button>}</div>
-    {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(work.id === "master-and-margarita" ? { workTitle: "Мастера и Маргариты", boundaryLabel: "После эпилога", savedBoundary: "эпилогу" } : {})} {...(isOnegin ? { workTitle: "Евгения Онегина", boundaryLabel: "После восьмой главы", savedBoundary: "восьмой главе" } : {})} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
-    {mode === "practice" && isSchool && education ? <><p className="school-quiz-guidance">Отдельная короткая проверка по уже прочитанным сценам. Вспомните детали и попробуйте объяснить поступки героев; результат не оценивается.</p><WorkActivitiesQuiz key={chapter} education={education} showQuiz={!mixedQuiz || Boolean(education.quiz)} /></> : mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
+    {check && <div hidden={mode !== "quiz"}><BookUnderstandingCheck key={chapter} {...(work.id === "master-and-margarita" ? { workTitle: "Мастера и Маргариты", boundaryLabel: "После эпилога", savedBoundary: "эпилогу" } : {})} {...(isOnegin ? { workTitle: "Евгения Онегина", boundaryLabel: "После восьмой главы", savedBoundary: "восьмой главе" } : {})} {...(isOrwell ? { workTitle: "1984", boundaryLabel: "После финальной главы", savedBoundary: "вашей закладке" } : {})} {...(isBeartown ? { workTitle: "Медвежьего угла", boundaryLabel: "После 50-й главы", savedBoundary: "50-й главе" } : {})} questions={check.questions} onSave={text => addNote(work.id, bookmark, text)} onOpenNotes={() => choose("records")} onReview={id => { setReviewedTopic(id); chooseMode("explain"); requestAnimationFrame(() => discussionPanel.current?.focus()) }} /></div>}
+    {mode === "practice" && isSchool && education ? <><p className="school-quiz-guidance">{isBeartown ? education.quiz ? "Вспомните детали романа в викторине или выберите задание для самостоятельной работы." : "Задания открываются по мере чтения. Викторина появится после последней главы." : "Отдельная короткая проверка по уже прочитанным сценам. Вспомните детали и попробуйте объяснить поступки героев; результат не оценивается."}</p><WorkActivitiesQuiz key={chapter} education={education} showQuiz={!mixedQuiz || Boolean(education.quiz)} /></> : mode === "talk" ? <WorkCompanion work={work} bookmark={bookmark} discussionTarget={discussionTarget} onClearSubject={() => discuss()} /> : mode === "quiz" && check ? null : !depth ? <WorldAccessGate title="Объяснить сцену" /> : <>
       {structured && topics.length > 0 && (() => {
         const fallbackTopic = topics[0]
         const topic = topics.find(t => t.id === reviewedTopic) ?? fallbackTopic
@@ -420,7 +423,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       {education && !isSchool ? <WorkActivitiesQuiz key={chapter} education={education} /> : null}
       <WorkConfusion work={work} bookmark={bookmark} />
     </>}
-    {structured && !check && !education?.quiz && chapter < (isEden ? 55 : isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isOnegin ? "После 8-й главы" : isEden || isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</p>}
+    {structured && !check && !education?.quiz && chapter < (isEden ? 55 : isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isBeartown ? "После 50-й главы можно будет проверить, какие детали вы запомнили, и поделиться своим прочтением романа." : <>{isOnegin ? "После 8-й главы" : isEden || isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</>}</p>}
   </>
   const rating = <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p></details>
 

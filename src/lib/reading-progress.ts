@@ -14,7 +14,7 @@ const chapters: Record<string, number> = {
   "pride-and-prejudice": 61,
   "flowers-for-algernon": 17,
   "eugene-onegin": 8,
-  beartown: 24,
+  beartown: 50,
 }
 const seasons: Record<string, number[]> = {
   friends: [24, 24, 25, 24],

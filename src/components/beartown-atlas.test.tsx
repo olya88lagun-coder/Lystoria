@@ -22,11 +22,12 @@ it("uses SchoolAtlasMap pins on the town map art", () => {
   expect(early).toContain("master-atlas")
   expect(early).toContain("school-atlas-map")
   expect(early).toContain("/places/beartown/town-map.png")
-  expect(early).toContain("Медвежий угол: арена, улица, лес")
+  expect(early).toContain("От катка до лесной дороги")
   expect(early).not.toMatch(/bear-bar\.jpg|forest-road\.jpg/)
-  expect(render(8)).toContain("bear-bar.jpg")
-  expect(render(11)).not.toContain("forest-road.jpg")
-  expect(render(12)).toContain("forest-road.jpg")
+  expect(render(13)).not.toContain("bear-bar.jpg")
+  expect(render(14)).toContain("bear-bar.jpg")
+  expect(render(21)).not.toContain("forest-road.jpg")
+  expect(render(22)).toContain("forest-road.jpg")
 })
 
 it("keeps every existing character and place image available on disk", () => {
