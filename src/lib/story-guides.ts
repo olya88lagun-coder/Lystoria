@@ -2,12 +2,13 @@ import { nextStoryGuides } from "./story-guides-next"
 
 /** Public, free editorial introductions. No later plot events belong here. */
 export type StoryGuide = {
+  heading?: string
   intro: string
   coverage: string
   mood: string
   bookSection?: { inputLabel: string; prefix: string }
   characters: { name: string; role: string }[]
-  themes: { title: string; text: string }[]
+  themes: { title: string; text: string; image?: { src: string; alt: string } }[]
   questions: string[]
   sources: { label: string; url: string }[]
 }

@@ -1,3 +1,4 @@
+import { darkBookmark } from "@/lib/dark-guide"
 import { sql } from "@/lib/db"
 import type { Bookmark } from "@/lib/types"
 import { getWork } from "@/lib/works"
@@ -53,6 +54,7 @@ export function normalizeBookmarkForWork(
 
   if (work.kind === "series") {
     if (bookmark.kind !== "episode") return null
+    if (workId === "dark") return darkBookmark(bookmark.season, bookmark.episode)
     if (bookmark.season < 1 || bookmark.season > 50) return null
     if (bookmark.episode < 0 || bookmark.episode > 100) return null
     const world = getWorld(workId)

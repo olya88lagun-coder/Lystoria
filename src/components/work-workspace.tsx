@@ -12,6 +12,7 @@ import { WorkCompanion } from "./work-companion"
 import { WorkConfusion } from "./work-confusion"
 import { WorkDiary } from "./work-diary"
 import { WorkDossier } from "./work-dossier"
+import { DarkPath } from "./dark-guide"
 import { WorkGuide } from "./work-guide"
 import { getStoryGuide } from "@/lib/story-guides"
 import { getAuthorForWork } from "@/lib/authors"
@@ -54,7 +55,7 @@ function WorkWorkspaceBody({
   initialTab?: string
 }) {
   const { getProgress } = useStore()
-  const { canAccessDepth, status, syncError } = useAccess()
+  const { canAccessDepth, status, syncError, guest } = useAccess()
   const { ready, error, payload, refresh } = useWorkWorld()
   const progress = getProgress(work.id)
   const bookmark = progress.bookmark
@@ -73,14 +74,16 @@ function WorkWorkspaceBody({
   const background = mediaUrl(heroPath)
   const heroContain = Boolean(background) && !work.headerSrc
   const openTab = availableTabs.find((t) => t.id === tab)!
+  const winden = work.id === "dark"
   function chooseTab(id: string) {
     setTab(id)
+    if (winden) requestAnimationFrame(() => document.getElementById("story-sections")?.scrollIntoView({ block: "start" }))
     const url = new URL(window.location.href)
     url.searchParams.set("tab", id)
     window.history.replaceState(null, "", url.toString())
   }
   return (
-    <article className="work-page">
+    <article className={winden ? "work-page winden" : "work-page"}>
       <header
         className={`world-hero${heroContain ? " world-hero--contain" : ""}`}
         style={
@@ -106,16 +109,16 @@ function WorkWorkspaceBody({
             {author ? <Link href={`/catalog/books/authors/${author.id}`}>{work.author}</Link> : work.author}
           </p>
           <h1>{work.title}</h1>
-          {guide && <p className="world-guide-meta">{work.year} · {work.genre} · Бесплатный путеводитель</p>}
+          {guide && <p className="world-guide-meta">{winden ? "2017–2020 · 3 сезона · 26 серий" : work.year} · {work.genre} · Бесплатный путеводитель</p>}
           <button
             className="bookmark-badge"
             onClick={() => {
               chooseTab("bookmark")
-              requestAnimationFrame(() => document.getElementById("story-sections")?.scrollIntoView({ block: "start" }))
+              if (!winden) requestAnimationFrame(() => document.getElementById("story-sections")?.scrollIntoView({ block: "start" }))
             }}
           >
             <BookmarkIcon size={19} aria-hidden="true" />
-            {watched ? "Фильм просмотрен" : formatBookmark(bookmark)}
+            {winden && bookmark.kind === "episode" && !bookmark.episode ? "Указать просмотр" : watched ? "Фильм просмотрен" : formatBookmark(bookmark)}
             {!watched && work.hasWorld && <span> · Без спойлеров</span>}
           </button>
           <WorkShelfButton work={work} />
@@ -160,11 +163,30 @@ function WorkWorkspaceBody({
             <WorldAccessGate title={openTab.label} />
           ) : (
             <>
-              {tab === "guide" && guide && <WorkGuide guide={guide} onWrite={() => chooseTab("diary")} />}
-              {tab === "bookmark" && <WorkBookmark work={work} />}
-              {tab === "companion" && (
-                <WorkCompanion work={work} bookmark={bookmark} />
+              {tab === "guide" && guide && (
+                <WorkGuide guide={guide} onWrite={() => chooseTab("diary")} series={winden && (
+                  <DarkPath
+                    key={formatBookmark(bookmark)}
+                    bookmark={bookmark}
+                    ready={ready}
+                    scenes={ready ? payload?.darkScenes : undefined}
+                    onEdit={() => chooseTab("bookmark")}
+                    onDiscuss={() => chooseTab("companion")}
+                  />
+                )} />
               )}
+              {tab === "bookmark" && <WorkBookmark work={work} onSaved={winden ? () => chooseTab("guide") : undefined} />}
+              {tab === "companion" && <>
+                {winden && guest ? (
+                  <div className="winden-path">
+                    <p>Для разговора с лисом войдите в аккаунт. Сцены и разборы в путеводителе доступны без входа.</p>
+                    <button type="button" className="winden-link" onClick={() => chooseTab("guide")}>К путеводителю</button>
+                  </div>
+                ) : <WorkCompanion work={work} bookmark={bookmark} />}
+                {winden && bookmark.kind === "episode" && !bookmark.episode && (
+                  <button className="winden-action" onClick={() => chooseTab("bookmark")}>Выбрать серию</button>
+                )}
+              </>}
               {tab === "cast" && (
                 <WorkCast
                   work={work}
