@@ -22,11 +22,11 @@ it("reuses the same payment, isolates viewers, restores the purchase and retires
         const body = JSON.parse(String(init.body))
         metadata = body.metadata
         expect(metadata.order).toBe(new Headers(init.headers).get("Idempotence-Key"))
-        expect(body.amount).toEqual({ value:"290.00", currency:"RUB" })
+        expect(body.amount).toEqual({ value:"99.00", currency:"RUB" })
       }
       return Response.json({ id:"one", status: paid ? "succeeded" : "pending", paid, test:false,
-        amount:{ value:"290.00", currency:"RUB" }, metadata, confirmation:{confirmation_url:"https://yoomoney.ru/pay"},
-        refunded_amount: refund ? {value:"290.00"} : undefined })
+        amount:{ value:"99.00", currency:"RUB" }, metadata, confirmation:{confirmation_url:"https://yoomoney.ru/pay"},
+        refunded_amount: refund ? {value:"99.00"} : undefined })
     })
     vi.stubGlobal("fetch", provider)
     expect(await duoPurchase("a",false)).toEqual({ state:"available" })

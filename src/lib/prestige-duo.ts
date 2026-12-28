@@ -1,4 +1,4 @@
-export const duoPrice = 290
+export const duoPrice = 99
 export const duoArt = "/places/the-prestige/header.webp"
 
 export type DuoRound = {
