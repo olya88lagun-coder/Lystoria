@@ -9,9 +9,24 @@ export const prestigeFilmSections = [
 
 export type PrestigeFilmSection = (typeof prestigeFilmSections)[number]["id"]
 
+export const prestigeViews = {
+  world: "Мир фильма",
+  cast: "Герои и связи",
+  timeline: "Хронология",
+  atlas: "Места фильма",
+} as const
+
+export type PrestigeView = keyof typeof prestigeViews
+
+export function prestigeView(tab?: string): PrestigeView {
+  if (tab === "artwork" || tab === "atlas") return "atlas"
+  if (tab === "cast" || tab === "timeline") return tab
+  return "world"
+}
+
 export function resolvePrestigeFilmSection(tab?: string): PrestigeFilmSection {
-  if (["world", "cast", "atlas", "artwork"].includes(tab ?? "")) return "world"
-  if (["discuss", "companion", "confusion", "analysis", "quiz"].includes(tab ?? "")) return "discuss"
+  if ([...Object.keys(prestigeViews), "artwork"].includes(tab ?? "")) return "world"
+  if (["discuss", "companion", "confusion", "analysis", "ending", "quiz"].includes(tab ?? "")) return "discuss"
   if (["records", "diary", "dossier"].includes(tab ?? "")) return "records"
   return "about"
 }

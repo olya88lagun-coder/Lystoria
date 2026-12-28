@@ -16,11 +16,11 @@ const render = (tab?: string) => renderToStaticMarkup(<PrestigeFilmWorkspace wor
 beforeEach(() => { state.complete = false; state.access = true })
 
 it("keeps viewing progress and four accessible tabs above every legacy section", () => {
-  for (const tab of ["guide", "cast", "atlas", "companion", "confusion", "quiz", "diary"]) {
+  for (const tab of ["guide", "world", "cast", "timeline", "atlas", "artwork", "companion", "confusion", "ending", "quiz", "diary"]) {
     const html = render(tab)
     expect(html).toContain('aria-label="Мой просмотр"')
     expect(html.match(/role="tab"/g)).toHaveLength(4)
-    expect(html).not.toMatch(/angier.webp|water-tank.webp|Близнец|близнец/)
+    expect(html).not.toMatch(/angier.webp|water-tank.webp|Близнец|близнец|двумя братьями|Дневники и воспоминания|первые выступления/i)
   }
 })
 it("distinguishes unavailable access from an unfinished film", () => {
@@ -30,7 +30,16 @@ it("distinguishes unavailable access from an unfinished film", () => {
 })
 it("opens contextual actions for every known person and place", () => {
   state.complete = true
-  expect(render("cast").match(/Обсудить героя/g)).toHaveLength(10)
+  const cast = render("cast")
+  const payload = buildWorldPayload("the-prestige", bookmark(), { "the-prestige": { access: "owned", source: "test" } })
+  expect(payload.world!.characters).toHaveLength(10)
+  for (const person of payload.world!.characters) {
+    expect(cast).toContain(`<option value="${person.id}"`)
+    expect(cast).toContain(`aria-label="${person.name}"`)
+  }
+  expect(cast).toContain("Обсудить героя с лисом")
+  expect(cast).toContain("Роберт Энжиер и Альфред Борден")
+  expect(cast).toContain(payload.world!.relations[0].relation)
   expect(render("atlas").match(/Обсудить место/g)).toHaveLength(4)
 })
 it("shows prepared explanations and six real questions after full viewing", () => {
@@ -45,4 +54,26 @@ it("shows prepared explanations and six real questions after full viewing", () =
 it("prefills the legacy bookmark editor from the saved viewing state", () => {
   state.complete = true
   expect(render("bookmark")).toContain('<option value="finished" selected="">')
+})
+
+it("links directly to cast, chronology and ending only after completion", () => {
+  state.complete = true
+  const hub = render("world")
+  for (const name of ["Герои и связи", "Хронология", "Разбор финала", "Места фильма", "Спросить лиса", "Проверить себя"]) {
+    expect(hub).toContain(name)
+  }
+  expect(hub).not.toContain("water-tank.webp")
+  const timeline = render("timeline")
+  expect(timeline).toContain("По времени")
+  expect(timeline).toContain("В фильме")
+  expect(timeline).toContain("Ученичество")
+  expect(timeline).toContain("Театральная сцена")
+  expect(render("ending")).toContain("между двумя братьями")
+  expect(render("artwork")).toContain("Лаборатория Теслы")
+  state.access = false
+  for (const tab of ["world", "timeline", "ending", "quiz"]) {
+    const locked = render(tab)
+    expect(locked).toContain("Нужен доступ к миру")
+    expect(locked).not.toMatch(/между двумя братьями|angier.webp|tesla-lab.webp|Ученичество/)
+  }
 })
