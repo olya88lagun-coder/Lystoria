@@ -65,7 +65,11 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const depth = canAccessDepth(work.id)
   const snapshot = ready && depth && hasProgress ? payload?.world : null
   // While a shorter bookmark is syncing, never paint scenes from the previous payload.
-  const stale = shell.episodeScenes && snapshot?.confusionNodes.some(n => !isUnlocked(n.unlockedAt, bookmark))
+  const stale = shell.episodeScenes && snapshot?.confusionNodes.some(n =>
+    !isUnlocked(n.unlockedAt, bookmark) ||
+    (shell.progressProfile === "anthology" && bookmark.kind === "episode" &&
+      !isSeriesSeasonBoundary(n.unlockedAt, bookmark.season))
+  )
   const world = stale ? null : snapshot
   /** Redacted locked nodes keep empty names — show only unlocked story content. */
   const openCharactersAll = world?.characters.filter((person) => person.name) ?? []
@@ -171,7 +175,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const draftSeasonSpec =
     shell.seasons.find((item) => item.season === draftSeason) ?? shell.seasons[0]!
   const maxEpisode = draftSeasonSpec.episodeCount
-  const selectedGuide = work.id === "friends" && editing && draft === "watching"
+  const shortEpisodeLabel = work.id === "friends" || shell.progressProfile === "anthology"
+  const selectedGuide = shortEpisodeLabel && editing && draft === "watching"
     ? guides.find(g => g.season === draftSeason && g.episode === draftEpisode && g.hint)
     : undefined
   const totalEpisodes = shell.seasons.reduce((sum, item) => sum + item.episodeCount, 0)
@@ -225,6 +230,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     if (pathSeason !== season) {
       setPathEpisode(null)
       setSelectedPlaceId(null)
+      setTarget(null)
     }
     setAboutSeason(season)
     setPathSeason(season)
@@ -407,7 +413,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
       <header
         className="master-hero"
         style={{
-          backgroundImage: `linear-gradient(90deg,rgba(12,22,28,.94),rgba(12,22,28,.65) 55%,rgba(12,22,28,.2)),url("${mediaUrl(heroSrc)}")`,
+          backgroundImage: `var(--series-hero-shade, linear-gradient(90deg,rgba(12,22,28,.94),rgba(12,22,28,.65) 55%,rgba(12,22,28,.2))),url("${mediaUrl(heroSrc)}")`,
         }}
       >
         <WorkTrail work={work} />
@@ -432,7 +438,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <p className="master-lead">{shell.copy.heroLead}</p>
+            <p className="master-lead">{resolveSeriesSeasonSpec(shell, liveSeason).heroLead ?? shell.copy.heroLead}</p>
             <div className="series-hero-actions">
               <button type="button" className="master-primary" onClick={() => {
                 navigate(hasProgress && open ? "world" : "about")
@@ -452,7 +458,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 : quizOpen
                   ? bookmarkSeasonLabel
                   : hasProgress
-                    ? seasonScoped && bookmark.kind === "episode"
+                    ? shell.progressProfile === "anthology" && bookmark.kind === "episode"
+                      ? `Смотрю · сезон ${bookmark.season} · серия ${bookmark.episode}`
+                      : seasonScoped && bookmark.kind === "episode" && !/^Сезон \d+/i.test(formatBookmark(bookmark))
                       ? `Смотрю · сезон ${bookmark.season} · ${formatBookmark(bookmark)}`
                       : `Смотрю · ${formatBookmark(bookmark)}`
                     : "Ещё не смотрел(а)"}
@@ -572,7 +580,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     const fallback = seriesEpisodeBookmark(shell, episode, draftSeason).label
                     return (
                       <option key={episode} value={episode}>
-                        {work.id === "friends" ? `Серия ${episode}` : guide?.label ?? fallback}
+                        {shortEpisodeLabel ? `Серия ${episode}` : guide?.label ?? fallback}
                       </option>
                     )
                   })}
@@ -701,7 +709,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                                 key={chapter.season}
                                 type="button"
                                 aria-pressed={aboutSeason === chapter.season}
-                                onClick={() => selectSeason(chapter.season)}
+                                onClick={() => shell.progressProfile === "anthology" ? setAboutSeason(chapter.season) : selectSeason(chapter.season)}
                               >
                                 {chapter.title}
                                 {year ? ` · ${year}` : ""}
@@ -732,7 +740,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                             <SeriesEpisodePath
                               seasons={shell.seasons}
                               guides={visibleGuides}
-                              bookmark={bookmark}
+                              bookmark={shell.progressProfile === "anthology" && seasonNow !== aboutSeason
+                                ? { kind: "episode", season: aboutSeason, episode: 0, label: "" }
+                                : bookmark}
                               selectedSeason={aboutSeason}
                               onSelectSeason={selectSeason}
                               variant="compact"
@@ -875,6 +885,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                       places={openPlaces}
                       quizAvailable={quizOpen && seasonNow === pathSeason && Boolean(quizQuestions?.length)}
                       onSeason={selectSeason}
+                      hasMap={Boolean(seasonFloorPlanSrc)}
                       onEpisode={setPathEpisode}
                       onScene={id => discuss({ kind: "scene", id })}
                       onPerson={id => showMaterial("cast", `series-person-${id}`)}
@@ -892,7 +903,12 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         navigate("records")
                         requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "start" }))
                       }}
-                      onProgress={() => editProgress()}
+                      onProgress={() => {
+                        editProgress()
+                        setDraftSeason(pathSeason)
+                        setDraft("watching")
+                        setDraftEpisode(1)
+                      }}
                     />
                   ) : (
                     <section className="series-world-path" aria-label="Путь по сезону">
@@ -988,6 +1004,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                       {seasonFloorPlanSrc && (
                         <SeriesFloorMap
                           key={pathSeason}
+                          title={shell.progressProfile === "anthology" ? (pathSeason === 1 ? "Луизиана" : "Южная Калифорния") : undefined}
                           lead={shell.episodeScenes ? "Выберите точку или название, чтобы рассмотреть место и обсудить его с лисом." : undefined}
                           boardSrc={seasonFloorPlanSrc}
                           places={openPlaces}
@@ -1223,7 +1240,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           subject?.prompts ??
                           (mode === "explain" && topic
                             ? [topic.title]
-                            : (work.id === "friends" ? seasonConfusion.slice(-3).reverse() : seasonConfusion).map((node) => node.title))
+                            : (shortEpisodeLabel ? seasonConfusion.slice(-3).reverse() : seasonConfusion).map((node) => node.title))
                         }
                         promptsLabel="Можно начать с вопроса"
                         emptyHint="Выберите вопрос или напишите, что вас задело в этой сцене."

@@ -166,3 +166,45 @@
   .friends-series .case-numbers { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .friends-series .case-heading div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+
+.friends-series.has-scene-art .master-hero {
+  --series-hero-shade: linear-gradient(90deg, #05171552, #061819bf 28%, #081919bf 50%, transparent 72%);
+  background-position: center, 50% 43%;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+@media (max-width: 1100px) {
+  .friends-series.has-scene-art .master-hero {
+    --series-hero-shade: linear-gradient(90deg, #061619dd 12%, #061619b8 48%, #0616190a 78%);
+    background-position: center, right 44%;
+  }
+}
+@media (max-width: 760px) {
+  .friends-series.has-scene-art .master-hero {
+    --series-hero-shade: linear-gradient(180deg, #05141636, transparent 19%, #081b19 40%);
+    background-color: #081b19;
+    background-position: center, right top;
+    background-size: cover, auto clamp(208px, 50vw, 274px);
+  }
+  .friends-series.has-scene-art .master-hero-grid { margin-top: clamp(102px, 29vw, 168px); }
+}
+
+.true-detective-series :is(#series-map, .case-file, .film-character-card, .film-prepared, [role="tabpanel"]) {
+  scroll-margin-top: 8rem;
+}
+.true-detective-series .series-cases {
+  --pine: var(--td-primary, #263d34);
+  --line: #bdb69c;
+}
+.true-detective-series .series-ai-chat {
+  padding: clamp(1rem,3vw,2rem);
+  overflow-wrap: anywhere;
+}
+.true-detective-series .series-floor-map-board { min-width: 0; aspect-ratio: 16 / 9; }
+@media (max-width: 640px) {
+  .true-detective-series .case-numbers { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .true-detective-series .case-heading div { display: grid; grid-template-columns: 1fr 1fr; }
+  .true-detective-series .series-floor-map-board { aspect-ratio: 5 / 4; }
+  .true-detective-series .series-floor-map-art { object-fit: cover; }
+  .true-detective-series .series-floor-map-pin { width: 36px; height: 36px; }
+}

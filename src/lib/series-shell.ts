@@ -57,6 +57,7 @@ export type SeriesAboutModule = {
 }
 
 export type SeriesSeasonSpec = {
+  heroLead?: string
   season: number
   episodeCount: number
   title?: string
@@ -444,6 +445,12 @@ const severanceShell: SeriesShellConfig = {
 
 const trueDetectiveShell: SeriesShellConfig = {
   workId: "true-detective",
+  partialSeries: true,
+  episodeScenes: true,
+  finalePrompts: [
+    "Вспомните первую поездку Раста и Марти. Что они сказали бы тогда о своём последнем разговоре у больницы?",
+    "Если бы вы получили материалы Ани, о ком написали бы в первую очередь?",
+  ],
   progressProfile: "anthology",
   quizGate: "endOfSeason",
   seasons: [
@@ -453,6 +460,7 @@ const trueDetectiveShell: SeriesShellConfig = {
       title: "Сезон 1",
       year: 2014,
       skinClass: "true-detective-s1",
+      heroLead: "Январь 1995 года. В тростниковом поле у дороги находят убитую женщину. Семнадцать лет спустя двоим детективам придётся объяснить, что они увидели в то утро.",
       worldAxes: [
         { id: "coast", label: "Побережье" },
         { id: "case", label: "Дело" },
@@ -467,10 +475,11 @@ const trueDetectiveShell: SeriesShellConfig = {
       title: "Сезон 2",
       year: 2015,
       skinClass: "true-detective-s2",
+      heroLead: "В разгар переговоров о крупной сделке из Винчи исчезает городской управляющий. Первым на его след выходит патрульный, который в ту ночь даже не был на службе.",
       worldAxes: [
         { id: "city", label: "Город" },
         { id: "corridor", label: "Коридоры власти" },
-        { id: "land", label: "Земля / сделка" },
+        { id: "land", label: "Земельная сделка" },
       ],
       floorPlanSrc: "/places/true-detective/s2-map.jpg",
       heroFallbackSrc: "/atmospheres/true-detective-s2-hero.jpg",
@@ -497,25 +506,18 @@ const trueDetectiveShell: SeriesShellConfig = {
     sources: trueDetectiveSources,
   },
   copy: {
-    boundaryNote:
-      "Граница — по сезонам и сериям HBO «True Detective» («Настоящий детектив»), не поминутная защита от спойлеров.",
+    boundaryNote: "Отметьте последнюю просмотренную серию. Мы откроем улики и разборы только из выбранного сезона.",
     completedStatusLabel: "Сезон просмотрен",
-    markCompletedLabel: "Отметить: сезон просмотрен",
-    quizLockedTitle: "Сначала досмотрите сезон",
-    quizLockedBody:
-      "Вопросы сезона откроются после закладки на его восьмую серию или кнопки «сезон просмотрен».",
-    worldAsideOpen:
-      "Герои и места этого сезона, разборы и разговор — до сохранённой серии. Тест — после финала сезона. Соседний сезон — другая история.",
-    worldAsideClosed:
-      "До первой серии здесь нет спойлеров финалов. Отметьте прогресс и откройте мир при наличии доступа.",
-    heroLead:
-      "Сериал смотрите там, где вам удобно. Здесь — закладка по сезонам, мир выбранной истории, разборы до вашей серии и проверка понимания после финала сезона.",
-    sequencesLead:
-      "Три оси выбранного сезона: побережье, дело и время рассказа — или город, коридоры власти и земля. Это ориентиры, а не поминутная карта серии.",
-    sourcesDisclaimer:
-      "Основной источник — антология HBO «True Detective» (сезоны 1–2, 2014–2015). Ниже — официальные материалы о проекте; каждый сезон — отдельная история.",
-    castHeading: "Люди этого сезона",
-    placesHeading: "Места выбранного сезона",
+    markCompletedLabel: "Отметить сезон целиком",
+    quizLockedTitle: "Шесть вопросов после финала",
+    quizLockedBody: "Вопросы о расследовании и его развязке откроются после восьмой серии этого сезона.",
+    worldAsideOpen: "Вспомните, где появилась новая улика, узнайте, как связаны герои, или обсудите свою версию с лисом.",
+    worldAsideClosed: "Можно начать с любого из двух сезонов. Выберите серию, которую уже посмотрели.",
+    heroLead: "В поле среди тростника находят тело женщины. На обочине калифорнийского шоссе в темноте сидит человек. Две истории, которые можно смотреть в любом порядке.",
+    sequencesLead: "Выберите событие, чтобы увидеть, кто в нём участвовал и где всё произошло.",
+    sourcesDisclaimer: "В путеводителе собраны первые два сезона сериала HBO. Версии лиса — одно из возможных прочтений сцен. На страницах источников могут встретиться спойлеры.",
+    castHeading: "Действующие лица",
+    placesHeading: "Карта расследования",
   },
 }
 
@@ -528,6 +530,23 @@ const shells: Record<string, SeriesShellConfig> = {
 
 export function getSeriesShell(workId: string): SeriesShellConfig | undefined {
   return shells[workId]
+}
+
+/** An anthology bookmark says nothing about episodes watched in other seasons. */
+export function scopeAnthologyWorld(world: World, bookmark: Bookmark): World {
+  if (getSeriesShell(world.workId)?.progressProfile !== "anthology" || bookmark.kind !== "episode") return world
+  const here = (item: { unlockedAt: Bookmark }) =>
+    isSeriesSeasonBoundary(item.unlockedAt, bookmark.season)
+  return {
+    ...world,
+    characters: world.characters.filter(here),
+    places: world.places.filter(here),
+    relations: world.relations.filter(here),
+    timeline: world.timeline.filter(here),
+    confusionNodes: world.confusionNodes.filter(here),
+    episodeGuides: world.episodeGuides?.filter(g => g.season === bookmark.season),
+    understandingChecks: world.understandingChecks?.filter(c => c.season === bookmark.season),
+  }
 }
 
 export function listSeriesShellWorkIds(): string[] {

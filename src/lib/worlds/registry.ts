@@ -10,6 +10,7 @@ import { reviewSchoolEducation } from "./school-education-review"
 import { masterEducation, schoolStudies } from "./school-literature"
 import "server-only"
 
+import { scopeAnthologyWorld } from "@/lib/series-shell"
 import { isUnlocked } from "@/lib/bookmark"
 import { getWork } from "@/lib/works"
 import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
@@ -149,8 +150,9 @@ export function getUnlockedWorld(
   workId: string,
   bookmark: Bookmark
 ): UnlockedWorldView {
-  const world = getWorld(workId)
-  if (!world) return emptyUnlockedWorld()
+  const source = getWorld(workId)
+  if (!source) return emptyUnlockedWorld()
+  const world = scopeAnthologyWorld(source, bookmark)
 
   const chapterGuides =
     world.chapterGuides?.filter((guide) =>

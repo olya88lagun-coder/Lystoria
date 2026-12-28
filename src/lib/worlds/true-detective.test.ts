@@ -252,7 +252,7 @@ describe("true detective anthology world", () => {
     expect(entry?.worldReadiness).toBe("partial")
     expect(entry?.worldReadiness).not.toBe("ready")
     expect(entry?.coverage).toBe(
-      "Сезоны 1–2 · материалы до серии · тест после финала сезона"
+      "Сезоны 1–2 · 16 серий · два теста"
     )
     expect(entry?.materials).toEqual(
       expect.arrayContaining(["Идея и создание", "Проверка понимания"])
@@ -304,6 +304,42 @@ describe("true detective anthology world", () => {
     ]
     for (const phrase of namedAhead) {
       expect(visible, phrase).not.toContain(phrase)
+    }
+  })
+
+  it("isolates both seasons at every bookmark, including chat and finale topics", () => {
+    const grant = { "true-detective": { access: "owned" as const, source: "test" as const } }
+    for (const season of [1, 2]) {
+      for (let episode = 0; episode <= 8; episode++) {
+        const data = buildWorldPayload("true-detective", ep(season, episode), grant)
+        const w = data.world!
+        expect(data.episodeGuides.filter(g => g.hint)).toHaveLength(episode)
+        expect(data.unlocked.episodeGuides).toHaveLength(episode)
+        for (const guide of data.episodeGuides) {
+          expect(guide.season).toBe(season)
+          if (guide.episode > episode) expect(guide.label).toMatch(/^S0[12]E0[1-8]$/)
+        }
+        for (const item of [...w.characters, ...w.places, ...w.relations, ...w.timeline,
+          ...w.confusionNodes, ...data.unlocked.confusionNodes]) {
+          expect(item.unlockedAt).toMatchObject({ season })
+        }
+        if (season === 1 && episode < 8) {
+          expect(w.characters.some(c => c.name?.includes("Чилдресс"))).toBe(false)
+        }
+        if (episode > 0) {
+          const event = w.timeline.find(t => t.unlockedAt.kind === "episode" && t.unlockedAt.episode === episode)!
+          expect(event.label).toBeTruthy()
+          const scene = w.confusionNodes.find(n => n.unlockedAt.kind === "episode" && n.unlockedAt.episode === episode)!
+          expect(scene.imageSrc).toBeTruthy()
+          expect(data.companionPrompts).toContain(w.confusionNodes.at(-1)!.title)
+        }
+        if (episode < 8) expect(w.understandingCheck).toBeUndefined()
+        else for (const q of w.understandingCheck!.questions) {
+          expect(w.confusionNodes.some(n => n.id === q.topicId)).toBe(true)
+          expect(q.options.every(opt => opt.feedback.trim())).toBe(true)
+          if (q.kind === "observation") expect(q.options.filter(o => o.id === q.correctId)).toHaveLength(1)
+        }
+      }
     }
   })
 

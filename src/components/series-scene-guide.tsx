@@ -4,6 +4,7 @@ import type { Character, ConfusionNode, EpisodeGuide, Place, TimelineEvent } fro
 import "./series-scene-guide.css"
 
 type Props = {
+  hasMap: boolean
   finalePrompt?: string
   seasons: readonly SeriesSeasonSpec[]
   season: number
@@ -25,7 +26,7 @@ type Props = {
 }
 
 export function SeriesSceneGuide({
-  finalePrompt, seasons, season, episode, guides, events, topics, cast, places, quizAvailable,
+  hasMap, finalePrompt, seasons, season, episode, guides, events, topics, cast, places, quizAvailable,
   onSeason, onEpisode, onScene, onPerson, onMap, onQuiz, onDiary, onProgress,
 }: Props) {
   const count = seasons.find(s => s.season === season)?.episodeCount ?? 0
@@ -84,7 +85,7 @@ export function SeriesSceneGuide({
             <p className="case-question">{scene.discussionQuestion}</p>
             <div className="case-actions">
               <button type="button" onClick={() => onScene(scene.id)}>Обсудить с лисом <span aria-hidden="true">↗</span></button>
-              {place && <button type="button" onClick={() => onMap(place.id)}>{finalePrompt ? "Место" : "На карте"} · {place.name}</button>}
+              {place && <button type="button" onClick={() => onMap(place.id)}>{hasMap ? "На карте" : "Место"} · {place.name}</button>}
             </div>
             <div className="case-cast">
               <span>Герои</span>
