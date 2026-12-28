@@ -414,10 +414,9 @@
     & .edition-history { grid-template-columns: 1fr; }
     & .edition-history img { max-width: 45%; }
     & .notes-toolbar { gap: .65rem; }
-    & .notes-search { flex: 1; min-width: 0; }
+    & .notes-search { flex-basis: 100%; min-width: 0; }
     & .notes-search input { width: 100%; font-size: 1rem; padding: .65rem; }
-    & .notes-views { flex-wrap: nowrap; }
-    & .notes-views button { padding: .45rem; font-size: .78rem; white-space: nowrap; }
+    & .notes-views button { padding: .45rem; font-size: .78rem; white-space: normal; }
     & .note-text { font-size: 1rem; }
     & .edition-title h1 { font-size: clamp(3.1rem,14.4vw,5rem); margin: .9rem 0 1.2rem; }
     & .edition-title p { font-size: clamp(.82rem, 4vw, .9rem); }
