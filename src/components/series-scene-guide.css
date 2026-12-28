@@ -156,6 +156,22 @@
 .friends-series.severance-series .master-sheet.paper-surface { background: #fbf3e6; }
 .friends-series .series-cases { --pine: #492a26; --line: #ceae8a; }
 .friends-series :is(.case-empty, .case-finale) { background: #f2e1ca; }
+.prestige-exemplar .master-body .prestige-sequences button.master-secondary[aria-pressed="true"] {
+  background: #244936;
+  color: #fff6e5;
+  border-color: #244936;
+  font-weight: 600;
+}
+.friends-series .prestige-sequences :is(section, button) { scroll-margin-top: 6rem; }
+.prestige-sequences .master-secondary:focus-visible {
+  outline: 3px solid #975634;
+  outline-offset: 3px;
+}
+.friends-series .film-quiz-option:has(input:checked) {
+  color: #291e1d;
+  background: #f5e2ca;
+  border-color: #753b2f;
+}
 .friends-series .series-place-card { scroll-margin-top: 9rem; }
 .friends-series .case-heading button { white-space: nowrap; }
 .friends-series .case-numbers { grid-template-columns: repeat(12,minmax(0,1fr)); }

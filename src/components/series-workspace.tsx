@@ -1054,7 +1054,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         Выберите событие и перейдите к герою или месту.
                       </p>
                       <div className="prestige-sequences">
-                        {seasonAxes.map((axis) => (
+                        {seasonAxes.filter((axis) => openTimeline.some((event) => event.axis === axis.id)).map((axis) => (
                           <section key={axis.id}>
                             <h3>{layerLabels[axis.id] ?? axis.label}</h3>
                             <ol>

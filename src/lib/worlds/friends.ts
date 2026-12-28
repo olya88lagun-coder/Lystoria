@@ -284,7 +284,7 @@ export const friendsWorld: World = {
   places: [
     {
       id: "central-perk", name: "Central Perk",
-      note: "В кофейне у окна стоит оранжевый диван. Стоит кому-нибудь из шестерых занять на нём место, как рано или поздно здесь соберутся остальные.",
+      note: "На оранжевом диване у окна редко удаётся выпить кофе в одиночестве. Не успеешь сделать первый глоток, как кто-нибудь из друзей уже садится рядом.",
       unlockedAt: ep(1, 1), seasons: [1, 2, 3, 4],
       layer: "coffee", map: { x: 29, y: 67 }, imageSrc: placeImage("central-perk"),
     },
@@ -292,13 +292,13 @@ export const friendsWorld: World = {
       id: "monica-apt", name: "Квартира Моники",
       note: "Фиолетовые стены, жёлтая рамка вокруг дверного глазка и кухня, на которой к завтраку почти всегда оказывается больше людей, чем ночевало в квартире.",
       unlockedAt: ep(1, 1), seasons: [1, 2, 3, 4],
-      layer: "home", map: { x: 29, y: 24 }, imageSrc: placeImage("monica-apt"),
+      layer: "home", map: { x: 29, y: 24 }, imageSrc: placeImage("monica-kitchen"),
     },
     {
       id: "guys-apt", name: "Квартира Джоуи и Чендлера",
-      note: "До кухни Моники отсюда несколько шагов по коридору. Джоуи и Чендлер проделывают этот путь так часто, что порой забывают постучать.",
+      note: "За столом Джоуи и Чендлер играют в футбол. А ужинают в креслах перед телевизором.",
       unlockedAt: ep(1, 1), seasons: [1, 2, 3, 4],
-      layer: "home", map: { x: 72, y: 24 }, imageSrc: placeImage("guys-apt"),
+      layer: "home", map: { x: 72, y: 24 }, imageSrc: placeImage("joey-chandler-recliners"),
     },
     {
       id: "museum", name: "Музей",
