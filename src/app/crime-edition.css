@@ -14,6 +14,7 @@
   --moon-wine: var(--crime-wine);
   --moon-ink: var(--crime-ink);
   --moon-paper: var(--crime-paper);
+  --moon-muted: var(--crime-muted);
   --moon-rule: var(--crime-rule);
   --moon-serif: var(--crime-serif);
   --moon-gold: var(--crime-gold);
@@ -147,11 +148,14 @@
   & .crime-intro [role=group] { display: flex; gap: 1.25rem; }
   & .crime-intro [aria-pressed] { min-height: 44px; font-weight: 600; color: var(--crime-muted); border-bottom: 2px solid transparent; }
   & .crime-intro [aria-pressed]:is(:hover,[aria-pressed=true]) { color: var(--crime-wine); border-color: var(--crime-gold); }
-  & .crime-person-picker, & .crime-map-heading {
+  & .crime-person-picker {
     display: flex; align-items: center; justify-content: space-between; gap: .65rem; margin: 0 0 1.5rem;
   }
-  & .school-atlas-map .crime-chapter { margin-top: 1.5rem; }
-  & .crime-map-heading h2 { margin: 0; }
+  & .moon-map[data-enlarged=false] .school-map-board { min-width: 0; }
+  & .moon-map .crime-chapter { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
+  & .moon-map .crime-chapter h2 { font-size: clamp(2rem,3vw,3.2rem); margin-bottom: .8rem; }
+  & .moon-map .crime-plate img { aspect-ratio: 2/1; }
+  & .moon-map .moon-location { scroll-margin-bottom: 1rem; }
   & .crime-person-picker label { display: flex; align-items: center; gap: 1rem; font-weight: 600; }
   & .crime-person-picker select { min-width: 0; width: min(24rem,38vw); }
   & .crime-voices-label { display: block; margin-top: .4rem; color: var(--crime-muted); font: 500 .85rem/1.4 var(--font-sans),sans-serif; }
@@ -187,7 +191,7 @@
     & .crime-intro p { font-size: 1rem; }
     & .crime-intro [role=group] { gap: clamp(.6rem,4vw,1.25rem); font-size: .91rem; }
     & .crime-intro .crime-inline { gap: .25rem 1rem; }
-    & .crime-person-picker, & .crime-map-heading, & .crime-person-picker label { flex-direction: column; align-items: stretch; }
+    & .crime-person-picker, & .crime-person-picker label { flex-direction: column; align-items: stretch; }
     & .crime-person-picker label { gap: .35rem; }
     & .crime-person-picker select { width: 100%; }
     & .reading-nav { justify-content: space-between; gap: .3rem; }

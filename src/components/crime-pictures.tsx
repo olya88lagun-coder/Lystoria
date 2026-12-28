@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { ArrowUpRight } from "lucide-react"
 import { buildAtlasPins, getPlaceContext } from "@/lib/atlas"
 import { buildCastGraph } from "@/lib/cast-graph"
@@ -18,7 +18,9 @@ import { ZoomableImage } from "./zoomable-image"
 export function CrimePictures({ data, bookmark, tool, item }: {
   data: WorldClientPayload; bookmark: Bookmark; tool: "cast" | "gallery" | "atlas"; item?: string
 }) {
-  const [layerPlace, setLayerPlace] = useState<string>()
+  const [mapPlace, setMapPlace] = useState<string>()
+  const [enlarged, setEnlarged] = useState(false)
+  const location = useRef<HTMLDivElement>(null)
   const [edge, setEdge] = useState<string | null>(null)
   const { unlocked, world, education, crimeFocus } = data
   const focus = crimeFocus?.at(-1)
@@ -55,7 +57,7 @@ export function CrimePictures({ data, bookmark, tool, item }: {
   }
   const cast = tool === "cast"
   const pictures = cast ? portraits : art
-  const current = pictures.find(p => p.id === (item ?? layerPlace) || (cast && `psych:${p.id}` === item)) ??
+  const current = pictures.find(p => p.id === (mapPlace ?? item) || (cast && `psych:${p.id}` === item)) ??
     pictures.find(p => p.id === (cast ? focus.people[0] : focus.place)) ?? pictures.at(-1)
   if (!current) return null
   const { id, title, image } = current
@@ -102,17 +104,25 @@ export function CrimePictures({ data, bookmark, tool, item }: {
       <button className="crime-link" onClick={() => open("atlas")}>К карте <ArrowUpRight size={16} /></button>
       {detail}
     </>
-    return <>
-      <div className="crime-map-heading">
+    function showPlace(placeId: string) {
+      setMapPlace(placeId)
+      requestAnimationFrame(() => {
+        location.current?.focus({ preventScroll: true })
+        location.current?.scrollIntoView({ block: "nearest" })
+      })
+    }
+    return <div className="master-atlas moon-map" data-enlarged={enlarged}>
+      <div className="moon-map-heading">
         <h2>Атлас Петербурга</h2>
-        <p>Выберите место на карте или в списке.</p>
+        <button className="crime-link" aria-pressed={enlarged} onClick={() => setEnlarged(!enlarged)}>
+          {enlarged ? "Показать целиком" : "Увеличить карту"} <ArrowUpRight size={16} />
+        </button>
       </div>
-      <div className="master-atlas">
-        <SchoolAtlasMap workId={data.workId} places={places} labels={world.layerLabels ?? {}}
-          selectedId={id} onSelect={placeId => open("atlas", placeId)}
-          onLayerSelect={setLayerPlace} detail={detail} />
-      </div>
-    </>
+      <p>{enlarged ? "Прокрутите карту в сторону или выберите место в списке." : "Выберите место на карте или в списке."}</p>
+      <SchoolAtlasMap workId={data.workId} places={places} labels={world.layerLabels ?? {}}
+        selectedId={id} onSelect={showPlace} onLayerSelect={setMapPlace}
+        detail={<div className="moon-location" ref={location} tabIndex={-1} key={id}>{detail}</div>} />
+    </div>
   }
   return <>
     <div className="crime-person-picker">

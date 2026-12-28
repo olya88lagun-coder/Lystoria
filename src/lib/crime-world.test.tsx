@@ -14,13 +14,28 @@ const ch = (index: number) => ({ kind: "chapter" as const, index, label: crimeCh
 const payload = (index: number) => buildWorldPayload(id, ch(index), { [id]: { access: "owned", source: "test" } })
 const scene = (chapter: number) => ({ kind: "scene" as const, id: crimeSceneId(chapter) })
 
-function scenes(index: number, item?: string) {
+function reader(tool: string, index: number, item?: string) {
   return renderToStaticMarkup(<StoreProvider>
     <WorkWorldProvider work={getWork(id)!} bookmark={ch(index)}>
-      <CrimeReader tool="scenes" data={payload(index)} bookmark={ch(index)} work={getWork(id)!} item={item} />
+      <CrimeReader tool={tool} data={payload(index)} bookmark={ch(index)} work={getWork(id)!} item={item} />
     </WorkWorldProvider>
   </StoreProvider>)
 }
+
+const scenes = (index: number, item?: string) => reader("scenes", index, item)
+
+it("puts the map before the place and preserves links to individual locations", () => {
+  const atlas = reader("atlas", 1)
+  expect(atlas).toContain("Увеличить карту")
+  expect(atlas).toContain('id="master-place-detail"')
+  expect(atlas.indexOf("school-map-board")).toBeGreaterThan(0)
+  expect(atlas.indexOf("school-map-board")).toBeLessThan(atlas.indexOf('id="master-place-detail"'))
+  expect(atlas).not.toContain("sonya-room")
+  const place = reader("atlas", 1, "staircase")
+  expect(place).toContain("К карте")
+  expect(place).toContain("Лестница дома процентщицы")
+  expect(place).toContain('aria-haspopup="dialog"')
+})
 
 it("offers a spoiler-free introduction at both entry points before a bookmark", () => {
   for (const html of [renderToStaticMarkup(<CrimeWorld data={payload(0)} />), scenes(0, "renewal")]) {
@@ -56,9 +71,7 @@ it("groups all 41 scenes, resolves the old study links and ignores unopened item
 })
 
 it("opens a comparison only when both conversations have been read", () => {
-  const pairs = (n: number) => renderToStaticMarkup(<StoreProvider>
-    <CrimeReader tool="parallels" data={payload(n)} bookmark={ch(n)} work={getWork(id)!} />
-  </StoreProvider>)
+  const pairs = (n: number) => reader("parallels", n)
   expect(pairs(23)).not.toContain("Два разговора")
   expect(pairs(24)).toContain("Две комнаты — два разговора")
   expect(pairs(24)).not.toContain("Изложение идеи и разговор о поступке")
