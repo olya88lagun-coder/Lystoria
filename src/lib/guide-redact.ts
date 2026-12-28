@@ -22,7 +22,8 @@ export function redactChapterGuides(
 
 export function redactEpisodeGuides(
   guides: EpisodeGuide[] | undefined,
-  bookmark: Bookmark
+  bookmark: Bookmark,
+  hideFutureTitles = false
 ): EpisodeGuide[] {
   if (!guides?.length) return []
   return guides.map((guide) => {
@@ -35,6 +36,13 @@ export function redactEpisodeGuides(
       },
       bookmark
     )
-    return open ? guide : { ...guide, hint: "" }
+    if (!hideFutureTitles) return open ? guide : { ...guide, hint: "" }
+    // Keep the episode code for navigation without revealing a future title.
+    return open ? guide : {
+      season: guide.season,
+      episode: guide.episode,
+      label: `S${String(guide.season).padStart(2, "0")}E${String(guide.episode).padStart(2, "0")}`,
+      hint: "",
+    }
   })
 }

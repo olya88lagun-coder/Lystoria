@@ -5,12 +5,14 @@ import { ZoomableImage } from "./zoomable-image"
 
 /** Illustrated character card: enlarge portrait, discuss separately. */
 export function IllustratedCharacterCard({
+  anchorId,
   name,
   role,
   imageSrc,
   onDiscuss,
   children,
 }: {
+  anchorId?: string
   name: string
   role?: string
   imageSrc?: string
@@ -19,7 +21,7 @@ export function IllustratedCharacterCard({
 }) {
   const src = mediaUrl(imageSrc)
   return (
-    <article className="film-character-card">
+    <article id={anchorId} tabIndex={anchorId ? -1 : undefined} className="film-character-card">
       {src ? (
         <ZoomableImage
           src={src}
