@@ -171,6 +171,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const draftSeasonSpec =
     shell.seasons.find((item) => item.season === draftSeason) ?? shell.seasons[0]!
   const maxEpisode = draftSeasonSpec.episodeCount
+  const selectedGuide = work.id === "friends" && editing && draft === "watching"
+    ? guides.find(g => g.season === draftSeason && g.episode === draftEpisode && g.hint)
+    : undefined
   const totalEpisodes = shell.seasons.reduce((sum, item) => sum + item.episodeCount, 0)
   const quizCheck =
     world && selectSeriesUnderstandingCheck(world, bookmark)
@@ -569,11 +572,12 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     const fallback = seriesEpisodeBookmark(shell, episode, draftSeason).label
                     return (
                       <option key={episode} value={episode}>
-                        {guide?.label ?? fallback}
+                        {work.id === "friends" ? `Серия ${episode}` : guide?.label ?? fallback}
                       </option>
                     )
                   })}
                 </select>
+                {selectedGuide && <small>{selectedGuide.label}</small>}
               </label>
             )}
 
