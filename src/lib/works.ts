@@ -156,10 +156,10 @@ export const works: Work[] = [
     synopsis: "Задание в мире сновидений, где чужая идея может стать собственной уверенностью.", hasWorld: false,
   },
   {
-    id: "sherlock", kind: "series", title: "Шерлок", coverSrc: "/brand/covers/sherlock.webp",
+    id: "sherlock", kind: "series", title: "Шерлок", coverSrc: "/brand/covers/sherlock.webp", headerSrc: "/places/sherlock/baker.webp",
     author: "Стивен Моффат, Марк Гэтисс", year: 2010, country: "Великобритания", genre: "Детектив",
     coverTone: "from-[#202c29] via-[#48534b] to-[#ad9266]",
-    synopsis: "Сериал BBC: Холмс и Ватсон в современном Лондоне. Наблюдения, версии и дружба двух непохожих людей.", hasWorld: false,
+    synopsis: "Джону Ватсону нужен сосед, чтобы делить плату за квартиру. Шерлоку Холмсу нужен телефон. Через пару минут Шерлок уже знает, где служил Джон, и приглашает его посмотреть квартиру на Бейкер-стрит.", hasWorld: false,
   },
   {
     id: "harry-potter-film",

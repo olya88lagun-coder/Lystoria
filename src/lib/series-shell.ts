@@ -1,3 +1,4 @@
+import { freeSeries } from "./free-series"
 import { isUnlocked } from "@/lib/bookmark"
 import type { Bookmark, Relation, UnderstandingCheck, World } from "@/lib/types"
 import { chernobylAbout, chernobylSources } from "@/lib/chernobyl-content"
@@ -522,6 +523,7 @@ const trueDetectiveShell: SeriesShellConfig = {
 }
 
 const shells: Record<string, SeriesShellConfig> = {
+  ...freeSeries,
   chernobyl: chernobylShell,
   severance: severanceShell,
   friends: friendsShell,
