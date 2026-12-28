@@ -207,7 +207,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
       label,
       groupLabel: group?.label ?? "Иллюстрированный мир",
       groupEnd: group?.end ?? cover.index,
-      status: isMaster ? read ? "Прочитано" : "Сейчас читаю" : read ? "Вы уже здесь" : next ? "Следующий шаг" : "Дальше по роману",
+      status: isBeartown && !read ? "Знакомство с городом" : isMaster ? read ? "Прочитано" : "Сейчас читаю" : read ? "Вы уже здесь" : next ? "Следующий шаг" : "Дальше по роману",
     }
   })
 
@@ -248,7 +248,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
       <figcaption><strong>Карта мест романа</strong><span>Художественный маршрут Элизабет, а не географический план Англии. Названия служат ориентиром для чтения.</span><ul><li>Лонгборн</li><li>Меритон</li><li>Незерфилд</li><li>Розингс</li><li>Пемберли</li></ul></figcaption>
     </figure>}
     <div className="school-visual-gallery-grid">
-      {covers.filter(cover => isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index <= chapter + 1 : !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
+      {covers.filter(cover => isBeartown ? cover.index === 2 || cover.index <= chapter : isAlgernon || isLittlePrince || isAusten ? cover.index <= chapter + 1 : !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
         key={cover.index}
         type="button"
         className={"school-visual-card" + (cover.status === "Вы уже здесь" ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}

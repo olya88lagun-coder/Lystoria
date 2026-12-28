@@ -73,6 +73,7 @@ it("renders the Beartown school-style hero, custom art, map and scene gallery", 
   )
   expect(html).toContain('class="school-hero"')
   expect(html).toContain(mediaUrl("/places/beartown/header.png")!)
-  expect(html).toContain("Карта Медвежьего угла")
+  expect(html).toContain("Карта Бьорнстада")
   expect(html).toContain("/api/media/places/beartown/chapters/chapter-01.png")
+  expect(html).not.toMatch(/chapters\/chapter-(05|12|24)\.png/)
 })

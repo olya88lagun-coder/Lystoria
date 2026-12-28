@@ -93,7 +93,7 @@ it("gives Beartown the shared book navigation, hero and spoiler-safe map", () =>
   const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={getWork("beartown")!} /></AccessProvider></StoreProvider>)
   expect(html.match(/role="tab"/g)).toHaveLength(4)
   expect(html).toContain('class="school-hero"')
-  expect(html).toContain("Карта Медвежьего угла")
+  expect(html).toContain("Карта Бьорнстада")
   expect(html).toContain("Путь по книге")
   expect(html).not.toContain(">Закладка</button>")
 })
