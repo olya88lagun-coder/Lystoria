@@ -15,6 +15,7 @@ import {
   isSeriesSeasonBoundary,
 } from "@/lib/series-shell"
 import type { UsageEvent } from "@/lib/types"
+import { openOneginScenes } from "@/lib/worlds/onegin-scenes"
 import { resolveDiscussionTarget } from "@/lib/discussion-target"
 import { getWorld } from "@/lib/worlds"
 import { inceptionWorld } from "@/lib/inception-content"
@@ -85,7 +86,9 @@ function buildContext(
   return {
     workTitle: work?.title ?? workId,
     bookmarkLabel,
-    discussion: resolveDiscussionTarget(filmWorld ?? getWorld(workId), bookmark, discussionTarget),
+    discussion: resolveDiscussionTarget(filmWorld ?? getWorld(workId), bookmark, discussionTarget,
+      workId === "eugene-onegin" && discussionTarget?.kind === "scene" && bookmark.kind === "chapter"
+        ? openOneginScenes(bookmark.index) : undefined),
     characters: world.characters.map((c) => ({
       name: c.name,
       role: c.role,
@@ -196,8 +199,14 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
   }
   let system = buildSystemPrompt(input.feature, ctx, input.workId) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
 
-  if (input.workId === "master-and-margarita" && input.feature === "companion") {
-    system += "\nКогда читатель спрашивает о впечатлении от сцены, выбери одну деталь из открытой главы. Объясни, чего читатель мог ожидать и как эта деталь меняет ожидание. Избегай общих фраз об атмосфере и повторов. Возможный смысл детали предложи как своё прочтение."
+  if ((input.workId === "master-and-margarita" || input.workId === "eugene-onegin") && input.feature === "companion") {
+    system += "\nКогда читатель спрашивает о впечатлении от сцены, выбери одну деталь из открытой главы. Объясни, чего читатель мог ожидать и как эта деталь меняет ожидание. Избегай общих фраз об атмосфере и повторов. Возможный смысл детали предложи как своё прочтение. Если читатель повторил вопрос, предложи новое наблюдение без пересказа прошлого ответа."
+    const subject = ctx.discussion
+    if (subject) {
+      const detail = subject.kind === "scene" ? subject.facts
+        : subject.prompts.map(title => ctx.confusionNodes.find(node => node.title === title)?.summary).find(Boolean)
+      if (detail) system += `\nДеталь выбранной темы «${subject.label}». Если она относится к последнему вопросу, начни с конкретного действия, предмета или слова из этого фрагмента.\n${detail}`
+    }
   }
   if (input.workId === "harry-potter-film") system += "\nОбсуждается только фильм Гарри Поттер и философский камень (2001), не роман и не продолжения. Не приписывай фильму книжную загадку зелий и сцены поздних частей. Артур Уизли в первом фильме не появляется. Отличай магическое правило защиты Лили от психологической трактовки. Не раскрывай будущую историю Снейпа. Обсуждение всего первого фильма разрешено явной отметкой просмотра."
   if (input.workId === "interstellar") system += "\nОбсуждается весь фильм Интерстеллар (2014), не научный документальный фильм и не книга Кипа Торна. Различай показанные события, научный принцип, модель фильма и интерпретацию. Соотношение час/семь лет относится к Миллер, не ко всем участкам полёта. Тессеракт и передача данных через прошлое — научно-фантастические допущения. Любовь не представлена как экспериментально измеренная физическая сила. Мёрф сама распознаёт сообщение и завершает работу; не своди её к пассивному ожиданию. Не утверждай, что в кадре показана последующая встреча Купера с Амелией. Не придумывай точный возраст или универсальный калькулятор времени."

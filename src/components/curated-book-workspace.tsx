@@ -9,7 +9,7 @@ import { MasterReader } from "./master-reader"
 import { AnnaEdition } from "./anna-edition"
 import { CrimeEdition } from "./crime-edition"
 import { SoulsEdition } from "./souls-edition"
-import { MoonAsk } from "./master-book-ask"
+import { MoonAsk, MoonDesk } from "./master-book-ask"
 import { MoonEdition } from "./master-book-edition"
 import { ChapterLetter } from "./chapter-letter"
 import { readingScreens } from "@/lib/story-links"
@@ -356,11 +356,17 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     })
   }
 
+  const sceneId = isOnegin && onPath ? params?.get("item") : null
+  const viewedScene = sceneId ? data?.oneginScenes?.find(s => s.id === sceneId)
+    ?? data?.oneginScenes?.filter(s => String(s.chapter) === sceneId).at(-1) : undefined
   const notices = <>
     {!separateScreens && onPath && <div id="reading-position" />}
     {storeReady && ready && chapter > 0 && onPath && max > 0 && <div className="chapter-tools">
       {depth && <div className="chapter-links" role="group" aria-label="По вашей закладке">
-        {isMaster ? <><MoonAsk>Спросить лиса</MoonAsk><MoonAsk recap>Напомни, что было</MoonAsk></> :
+        {isMaster || isOnegin ? <>
+          <MoonAsk target={viewedScene && { kind: "scene", id: viewedScene.id }}>Спросить лиса</MoonAsk>
+          <MoonAsk recap>Напомни, что было</MoonAsk>
+        </> :
           <button type="button" onClick={() => openTool("companion")}>Спросить лиса</button>}
         <button type="button" onClick={() => openTool("cast")}>Герои</button>
         <button type="button" onClick={() => openTool("atlas")}>Карта</button>
@@ -371,9 +377,9 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     {syncError && <p className="master-error" role="status">{syncError}</p>}
     {error && <div className="master-error" role="alert"><p>{error}</p><button className="master-text-button" onClick={() => void refresh()}>Повторить загрузку материалов</button></div>}
   </>
-  const worldContent = <>
+  const worldContent = (openDiscussion = discuss) => <>
     <div className="master-subnav" role="group" aria-label="Материалы мира"><button aria-pressed={worldSection === "cast"} onClick={() => chooseWorld("cast")}>Герои и связи</button><button aria-pressed={worldSection === "atlas"} onClick={() => chooseWorld("atlas")}>Места и события</button></div>
-    {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast key={isMaster ? `cast:${chapter}:${focusedCharacterId ?? ""}` : `cast:${chapter}`} work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={id => discuss(id ? { kind: "character", id } : null)} /> : <WorkAtlas key={`atlas:${chapter}:${focusedPlaceId ?? ""}`} work={work} bookmark={bookmark} initialPlaceId={focusedPlaceId} onCharacter={openCharacter} onDiscuss={id => discuss({ kind: "place", id })} />}
+    {!depth ? <WorldAccessGate title="Мир книги" /> : !ready ? <p role="status">Открываем материалы до вашей главы…</p> : worldSection === "cast" ? <WorkCast key={isMaster ? `cast:${chapter}:${focusedCharacterId ?? ""}` : `cast:${chapter}`} work={work} bookmark={bookmark} initialCharacterId={focusedCharacterId} onDiscuss={id => openDiscussion(id ? { kind: "character", id } : null)} /> : <WorkAtlas key={`atlas:${chapter}:${focusedPlaceId ?? ""}`} work={work} bookmark={bookmark} initialPlaceId={focusedPlaceId} onCharacter={openCharacter} onDiscuss={id => openDiscussion({ kind: "place", id })} />}
   </>
   const conversation = <>
     {isSchool && <h2 className="school-discussion-title">{isOnegin ? "Обсудить и проверить себя" : "Обсудить книгу"}</h2>}<div className="master-subnav" role="group" aria-label="Материалы для обсуждения"><button aria-pressed={mode === "talk"} onClick={() => chooseMode("talk")}>{isOnegin ? "Поговорить с лисом" : "Поговорить"}</button><button aria-pressed={mode === "explain"} onClick={() => chooseMode("explain")}>{isOnegin ? "Разобрать сцену" : "Объяснить сцену"}</button>{isSchool && education && <button aria-pressed={mode === "practice"} onClick={() => chooseMode("practice")}>Тест и задания</button>}{check && <button aria-pressed={mode === "quiz"} onClick={() => { if (isMaster) chooseMode("quiz"); else { setMode("quiz"); setSection("discuss") } }}>{isOnegin ? "Проверка по всему роману" : "Проверить понимание"}</button>}</div>
@@ -446,9 +452,11 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       if (document.activeElement === field) field.scrollIntoView({ block: "center", behavior: "instant" })
     })
   }}>
-    {isOnegin ? <OneginEdition work={work} bookmark={bookmark} route={route} item={params?.get("item")}
-      data={data} progress={progressEditor} notices={notices} rating={rating} world={worldContent} conversation={conversation}
-      ready={ready && storeReady && chapters.length > 0} saving={saving} onChoose={selectReadChapter} /> : isMaster ? <ReadingScreens title={work.title} route={route} notices={notices}
+    {isOnegin ? <MoonDesk work={work} bookmark={bookmark}>{openDiscussion =>
+      <OneginEdition work={work} bookmark={bookmark} route={route} item={params?.get("item")}
+      data={data} progress={progressEditor} notices={notices} rating={rating} world={worldContent(openDiscussion)} conversation={conversation}
+      ready={ready && storeReady && chapters.length > 0} saving={saving} onChoose={selectReadChapter} />}
+    </MoonDesk> : isMaster ? <ReadingScreens title={work.title} route={route} notices={notices}
       item={item}
       pages={{
         cover: <SchoolBookHero work={work} author={author} chapter={chapter} ready={storeReady}
@@ -605,7 +613,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
           </>}
         </section>
         <section id="master-panel-world" tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-world" hidden={section !== "world"}>
-          {worldContent}
+          {worldContent()}
         </section>
         <section id="master-panel-discuss" ref={discussionPanel} tabIndex={-1} role="tabpanel" aria-labelledby="master-tab-discuss" hidden={section !== "discuss"}>
           {conversation}

@@ -48,10 +48,12 @@ export function MasterAtlas({
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {
+    const trigger = document.activeElement
     setSelectedId(id)
     requestAnimationFrame(() => {
       const detail = detailRef.current
-      if (!detail) return
+      // A delayed frame must not take focus back from the reader's next action.
+      if (!detail || (document.activeElement !== trigger && document.activeElement !== document.body)) return
       detail.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "start",
@@ -76,11 +78,14 @@ export function MasterAtlas({
       </div>
 
   return <section className="master-atlas" aria-label="Места и события книги">
-    <header className="master-atlas-heading">
+    {world.workId === "eugene-onegin" ? <header className="master-atlas-heading">
+      <h2>Карта романа</h2>
+      <p>Выберите место на карте или в списке, чтобы вспомнить сцену и обсудить её с лисом.</p>
+    </header> : <header className="master-atlas-heading">
       <p className="story-eyebrow">География истории</p>
       <h2>{orwell ? "Лондон: места под надзором" : algernon ? "Нью-Йорк Чарли: места повседневной жизни" : littlePrince ? "От Б-612 к колодцу" : beartown ? "Медвежий угол: арена, улица, лес" : harryBook ? "От Тисовой улицы к Хогвартсу" : "Места, где всё происходит"}</h2>
       <p>{orwell ? "Художественная карта романа и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : littlePrince ? "Художественная карта сказки и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : beartown ? "Художественная карта города и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : harryBook ? "Художественная карта пути и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : "Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано."}</p>
-    </header>
+    </header>}
     {school && <SchoolAtlasMap workId={world.workId} places={open} selectedId={selected?.id} labels={world.layerLabels ?? {}} onSelect={selectPlace} />}
     {!selected ? <div className="master-atlas-empty">
       <MapPin size={30} aria-hidden="true" />

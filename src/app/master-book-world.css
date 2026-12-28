@@ -1,5 +1,5 @@
-/* Only the moon edition. The paper, ink and type belong to the book. */
-.school-book.moon-edition {
+/* Two illustrated editions share the world index and the companion drawer. */
+.school-book:is(.moon-edition,[data-edition="eugene-onegin"]) {
   & :is(.moon-world header, .moon-map-heading) {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem;
   }
@@ -42,12 +42,12 @@
   & .moon-invitation h3, & .moon-index h3 { margin: 0; }
   & .moon-invitation .moon-link { text-decoration: underline; text-underline-offset: .3em; }
   & .moon-index { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 6vw; margin-top: 2rem; }
-  & .moon-index button, & .moon-bonds button, & .moon-questions button {
+  & .moon-index :is(button,a), & .moon-bonds button, & .moon-questions button {
     display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left;
     padding-block: .85rem; border-bottom: 1px solid var(--moon-rule); font-size: .98rem; line-height: 1.5; min-height: 44px;
   }
-  & :is(.moon-index,.moon-bonds) button svg:last-child { margin-left: auto; color: #866431; }
-  & :is(.moon-index,.moon-bonds,.moon-questions) button:hover { background: #b8904614; }
+  & :is(.moon-index,.moon-bonds) :is(button,a) svg:last-child { margin-left: auto; color: #866431; }
+  & :is(.moon-index,.moon-bonds,.moon-questions) :is(button,a):hover { background: #b8904614; }
   & .moon-cast-picker {
     display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; font-weight: 600;
   }
@@ -124,7 +124,7 @@
 }
 
 html:has(dialog.moon-drawer[open]) { overflow: hidden; }
-.school-book.moon-edition {
+.school-book:is(.moon-edition,[data-edition="eugene-onegin"]) {
   & .moon-drawer {
     background: var(--moon-paper); color: var(--moon-ink);
     position: fixed; inset: 0 0 0 auto; margin: 0;

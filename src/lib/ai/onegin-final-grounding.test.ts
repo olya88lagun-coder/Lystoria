@@ -7,6 +7,25 @@ function provider(answer="Ответ"){
   const mock=vi.fn().mockResolvedValue({ok:true,json:async()=>({choices:[{message:{content:answer}}]})})
   vi.stubGlobal("fetch",mock);return mock
 }
+test("the selected Onegin stanza reaches the provider only at the saved chapter", async () => {
+  const mock = provider()
+  for (const index of [2, 3]) {
+    await runAi({
+      feature: "companion", workId: "eugene-onegin",
+      bookmark: { kind: "chapter", index, label: "Глава " + index },
+      discussionTarget: { kind: "scene", id: "iii-letter" },
+      message: "Что меняется в голосе рассказчика?",
+    })
+  }
+  const [early, open] = mock.mock.calls.map(call => JSON.parse(call[1].body).messages[0].content)
+  expect(early).not.toContain("Выбранная тема разговора: Письмо.")
+  expect(early).not.toContain("Я к вам пишу")
+  expect(open).toContain("Выбранная тема разговора: Письмо.")
+  expect(open).toContain("Я к вам пишу — чего же боле?")
+  expect(open).toContain("Перед письмом рассказчик называет себя переводчиком")
+  expect(open).not.toContain("Но я другому отдана")
+})
+
 test("final oral reply is grounded at chapter eight and hidden before it",async()=>{
   const mock=provider()
   for(const index of [7,8])await runAi({feature:"companion",workId:"eugene-onegin",bookmark:{kind:"chapter",index,label:`Глава ${index}`},message:question,history:[{role:"assistant",content:"Финальный ответ Татьяны дан в письме."}]})

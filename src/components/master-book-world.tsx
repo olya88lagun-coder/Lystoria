@@ -1,12 +1,11 @@
 "use client"
 
-import { ArrowRight, ArrowUpRight, BookOpen, Images, MapPin, UsersRound } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import { moonChapterLabel } from "@/lib/master-book-chapters"
 import { mediaUrl } from "@/lib/media-url"
-import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
+import { BookWorld } from "./book-world"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 import { openReadingView as open } from "./reading-screens"
-import { MoonAsk } from "./master-book-ask"
 
 const ponds = "/places/master-and-margarita/header.webp"
 
@@ -30,13 +29,6 @@ export function MoonWorld({ data }: { data: WorldClientPayload }) {
   // Some chapter plates are the lead's portrait. Keep the three entrances distinct.
   const scene = (focus.image?.src !== lead?.portrait?.imageSrc && focus.image?.src) || place?.imageSrc
   const map = place?.imageSrc === scene ? ponds : place?.imageSrc
-  const doors = [
-    { id: "cast", label: "Герои", detail: "Портреты и связи", icon: UsersRound, src: lead?.portrait?.imageSrc },
-    { id: "atlas", label: "Карта", detail: places.some(p => p.layer === "pilate") ? "Москва и Ершалаим" : "Москва", icon: MapPin,
-      src: map },
-    { id: "scenes", label: "Сцены", detail: "По главам", icon: BookOpen,
-      src: scene },
-  ]
   const reading = [
     { id: "confusion", label: "Разбор главы" },
     { id: "form", label: "Ход романа" },
@@ -51,36 +43,8 @@ export function MoonWorld({ data }: { data: WorldClientPayload }) {
     { id: "history", label: "История создания" },
     { id: "gallery", label: "Картинная галерея" },
   ]
-  return <div className="moon-world">
-    <header>
-      <div><p className="moon-kicker">Мастер и Маргарита</p><h2>Мир книги</h2></div>
-      <button className="moon-link" onClick={() => open("path")}>
-        {moonChapterLabel(focus.chapter)} <ArrowUpRight size={16} />
-      </button>
-    </header>
-    <div className="moon-doors" role="group" aria-label="Исследовать роман">
-      {doors.map(({ id, label, detail, icon: Icon, src }) =>
-        <button key={id} onClick={() => open(id)}>
-          <img src={mediaUrl(src ?? ponds)} alt="" loading="lazy" />
-          <Icon size={21} aria-hidden="true" />
-          <span>{label}<small>{detail}</small></span>
-          <ArrowUpRight size={21} aria-hidden="true" />
-        </button>)}
-    </div>
-    <aside className="moon-invitation">
-      <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} alt="" width={74} height={74} />
-      <div><p className="moon-kicker">У вашей закладки</p><h3>{focus.title}</h3></div>
-      <MoonAsk recap className="moon-link">Напомни, что было</MoonAsk>
-      <MoonAsk className="moon-action">Спросить лиса <ArrowRight size={16} /></MoonAsk>
-    </aside>
-    <div className="moon-index">
-      {[reading, reference].map((items, index) => <section key={index}>
-        <h3>{index === 0 ? "Разбираем роман" : "Справочник"}</h3>
-        {items.filter(item => item.show !== false).map(({ id, label }) =>
-          <button key={id} onClick={() => open(id)}>
-            {id === "gallery" && <Images size={17} />}{label}<ArrowUpRight size={16} />
-          </button>)}
-      </section>)}
-    </div>
-  </div>
+  return <BookWorld title="Мастер и Маргарита" chapter={moonChapterLabel(focus.chapter)}
+    sceneTitle={focus.title} portrait={lead?.portrait?.imageSrc} map={map} scene={scene} fallback={ponds}
+    mapLabel={places.some(p => p.layer === "pilate") ? "Москва и Ершалаим" : "Москва"}
+    reading={reading} reference={reference} />
 }

@@ -329,9 +329,19 @@ const edenTopics: Record<string, string[]> = {
   "place:connecticut": ["father","letters"], "place:sanchez": ["eden","names","timshel"],
   "place:salinas": ["truth","lettuce","gift"], "place:kitchen": ["names","ending"],
 }
-export function resolveDiscussionTarget(world: World | null | undefined, bookmark: Bookmark, target?: DiscussionTarget | null): DiscussionSubject | null {
+export function resolveDiscussionTarget(
+  world: World | null | undefined, bookmark: Bookmark, target?: DiscussionTarget | null,
+  scenes?: readonly import("./onegin-scene-types").OneginScene[],
+): DiscussionSubject | null {
   if (!world || !target) return null
   if (target.kind === "scene") {
+    if (world.workId === "eugene-onegin" && bookmark.kind === "chapter") {
+      const selected = scenes?.find(s => s.id === target.id && s.chapter <= bookmark.index)
+      if (selected) return {
+        kind: "scene", id: selected.id, key: `scene:${selected.id}`, label: selected.title,
+        facts: `${selected.locator}. «${selected.line}» ${selected.observation}`, prompts: [selected.question],
+      }
+    }
     const scene = world.confusionNodes.find(node => node.id === target.id && isUnlocked(node.unlockedAt, bookmark))
     if (!scene) return null
     return { ...target, key: `scene:${scene.id}`, label: scene.title, facts: scene.summary ?? scene.title, prompts: [scene.title, ...(scene.discussionQuestion ? [scene.discussionQuestion] : [])] }

@@ -1,9 +1,13 @@
 import type { DiscussionSubject } from "./discussion-target"
 import type { WorldClientPayload } from "./world-payload-types"
 
+export function latestBookScene(data: WorldClientPayload) {
+  return data.workId === "eugene-onegin" ? data.oneginScenes?.at(-1) : data.masterFocus?.at(-1)
+}
+
 // Use only the reader's filtered payload. Never import the full chapter catalogue here.
 export function moonTopics(data: WorldClientPayload, subject: DiscussionSubject | null) {
-  const page = data.masterFocus?.at(-1)
+  const page = latestBookScene(data)
   if (!page) return []
   const recap = data.chapterGuides
     .filter(g => g.index <= page.chapter && g.hint?.trim())
@@ -17,6 +21,15 @@ export function moonTopics(data: WorldClientPayload, subject: DiscussionSubject 
   const options = related.slice(0, 2).map(t => ({
     id: t.id, title: t.title, text: t.summary!, question: t.discussionQuestion,
   }))
+  const selected = subject?.kind === "scene" && data.oneginScenes?.find(s => s.id === subject.id && s.chapter <= page.chapter)
+  if (selected) {
+    options.unshift({
+      id: "line", title: "На какую строку обратить внимание?",
+      text: `«${selected.line}»\n\n${selected.observation}`, question: selected.question,
+    })
+    const voice = selected.views?.[0]
+    if (voice) options.push({ id: "voice", title: `Другой взгляд · ${voice.name}`, text: voice.text, question: voice.question })
+  }
   if (subject && subject.kind !== "scene") {
     const hasEvent = subject.kind === "place" && data.unlocked.timeline.some(event =>
       event.placeIds?.includes(subject.id) && event.unlockedAt.kind === "chapter" && event.unlockedAt.index <= page.chapter)
