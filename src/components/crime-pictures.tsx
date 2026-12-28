@@ -18,6 +18,7 @@ import { ZoomableImage } from "./zoomable-image"
 export function CrimePictures({ data, bookmark, tool, item }: {
   data: WorldClientPayload; bookmark: Bookmark; tool: "cast" | "gallery" | "atlas"; item?: string
 }) {
+  const [layerPlace, setLayerPlace] = useState<string>()
   const [edge, setEdge] = useState<string | null>(null)
   const { unlocked, world, education, crimeFocus } = data
   const focus = crimeFocus?.at(-1)
@@ -54,7 +55,7 @@ export function CrimePictures({ data, bookmark, tool, item }: {
   }
   const cast = tool === "cast"
   const pictures = cast ? portraits : art
-  const current = pictures.find(p => p.id === item || (cast && `psych:${p.id}` === item)) ??
+  const current = pictures.find(p => p.id === (item ?? layerPlace) || (cast && `psych:${p.id}` === item)) ??
     pictures.find(p => p.id === (cast ? focus.people[0] : focus.place)) ?? pictures.at(-1)
   if (!current) return null
   const { id, title, image } = current
@@ -108,7 +109,8 @@ export function CrimePictures({ data, bookmark, tool, item }: {
       </div>
       <div className="master-atlas">
         <SchoolAtlasMap workId={data.workId} places={places} labels={world.layerLabels ?? {}}
-          selectedId={id} onSelect={placeId => open("atlas", placeId)} detail={detail} />
+          selectedId={id} onSelect={placeId => open("atlas", placeId)}
+          onLayerSelect={setLayerPlace} detail={detail} />
       </div>
     </>
   }

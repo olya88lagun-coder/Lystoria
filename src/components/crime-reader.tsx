@@ -63,7 +63,7 @@ export function CrimeWorld({ data }: { data: WorldClientPayload }) {
   const scene = [focus.image?.src, place?.imageSrc, ...unlocked.places.map(p => p.imageSrc)]
     .find(src => src && src !== portraitSrc && src !== station)
   return <BookWorld title="Преступление и наказание" chapter={crimeChapterLabel(focus.chapter)}
-    sceneTitle={focus.title} sceneDetail="Три голоса" target={{ kind: "scene", id: crimeSceneId(focus.chapter) }}
+    sceneTitle={focus.title} sceneDetail={data.crimeFocus?.some(p => p.views?.length) ? "Три голоса" : "По главам"} target={{ kind: "scene", id: crimeSceneId(focus.chapter) }}
     portrait={portraitSrc} map={station} mapLabel="Петербург" scene={scene} fallback={station}
     reading={[
       { id: "confusion", label: "Разбор главы" },
@@ -176,9 +176,11 @@ export function CrimeReader({ tool, data, work, bookmark, item }: {
     </article>)}
     <Words data={data} />
   </>
-  const { scenes = [], parallels = [], debates = [] } = education.study ?? {}
+  const { scenes = [], debates = [] } = education.study ?? {}
+  const parallels = education.study?.parallels.filter(p => !p.a.locked && !p.b.locked) ?? []
   if (tool === "scenes") return <CrimeScenes data={data} item={item} />
-  if (tool === "parallels" && parallels.length) {
+  if (tool === "parallels" && !parallels.length) return <CrimeWorld data={data} />
+  if (tool === "parallels") {
     const sorted = [...parallels].sort((a, b) => Math.max(b.a.chapter, b.b.chapter) - Math.max(a.a.chapter, a.b.chapter))
     const current = sorted.find(p => p.id === item) ?? sorted[0]
     return <>

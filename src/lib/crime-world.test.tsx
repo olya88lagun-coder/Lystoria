@@ -5,6 +5,7 @@ import { crimeChapterLabel, crimeSceneId } from "./crime-chapters"
 import { resolveDiscussionTarget } from "./discussion-target"
 import { moonTopics } from "./moon-conversation"
 import { StoreProvider } from "./store"
+import { WorkWorldProvider } from "./work-world-context"
 import { getWork } from "./works"
 import { buildWorldPayload } from "./world-payload"
 
@@ -15,7 +16,9 @@ const scene = (chapter: number) => ({ kind: "scene" as const, id: crimeSceneId(c
 
 function scenes(index: number, item?: string) {
   return renderToStaticMarkup(<StoreProvider>
-    <CrimeReader tool="scenes" data={payload(index)} bookmark={ch(index)} work={getWork(id)!} item={item} />
+    <WorkWorldProvider work={getWork(id)!} bookmark={ch(index)}>
+      <CrimeReader tool="scenes" data={payload(index)} bookmark={ch(index)} work={getWork(id)!} item={item} />
+    </WorkWorldProvider>
   </StoreProvider>)
 }
 
@@ -50,6 +53,16 @@ it("groups all 41 scenes, resolves the old study links and ignores unopened item
     expect(html).toContain("Выход из каморки")
     expect(html).not.toMatch(/Эпилог|Начало, не итог|Чужой рассказ/)
   }
+})
+
+it("opens a comparison only when both conversations have been read", () => {
+  const pairs = (n: number) => renderToStaticMarkup(<StoreProvider>
+    <CrimeReader tool="parallels" data={payload(n)} bookmark={ch(n)} work={getWork(id)!} />
+  </StoreProvider>)
+  expect(pairs(23)).not.toContain("Два разговора")
+  expect(pairs(24)).toContain("Две комнаты — два разговора")
+  expect(pairs(24)).not.toContain("Изложение идеи и разговор о поступке")
+  expect(pairs(30)).toContain("Изложение идеи и разговор о поступке")
 })
 
 it("keeps the selected line, question, recap and existing conversation thread together", () => {
