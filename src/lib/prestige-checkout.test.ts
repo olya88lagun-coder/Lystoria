@@ -13,7 +13,7 @@ it("reuses the same payment, isolates viewers, restores the purchase and retires
     db.sql.mockImplementation(async (s: string, args: unknown[]) => (await pg.query(s,args)).rows)
     vi.stubEnv("DATABASE_URL","test-db")
     vi.stubEnv("LYSTORIA_DUO_MODE","live")
-    vi.stubEnv("LYSTORIA_DUO_SECRET","example")
+    vi.stubEnv("LYSTORIA_DUO_SECRET","live_example")
     vi.stubEnv("LYSTORIA_DUO_SHOP_ID","example")
     let metadata: Record<string,string> = {}
     let paid = false, refund = false
@@ -39,8 +39,10 @@ it("reuses the same payment, isolates viewers, restores the purchase and retires
     expect((await duoPurchase("a",true)).state).toBe("open")
     expect(provider.mock.calls.filter(([,init]) => init.method === "POST")).toHaveLength(1)
     vi.stubEnv("LYSTORIA_DUO_MODE","test")
+    vi.stubEnv("LYSTORIA_DUO_SECRET","test_example")
     expect((await duoPurchase("a",false)).state).toBe("available")
     vi.stubEnv("LYSTORIA_DUO_MODE","live")
+    vi.stubEnv("LYSTORIA_DUO_SECRET","live_example")
     refund = true
     expect((await duoPurchase("a",false)).state).toBe("canceled")
     expect((await duoPurchase("a",false)).state).toBe("available")
@@ -50,3 +52,26 @@ it("reuses the same payment, isolates viewers, restores the purchase and retires
     await pg.close()
   }
 },30000)
+
+it.each([
+  ["test", "live_example"],
+  ["live", "test_example"],
+  ["test", "unknown"],
+  ["off", "test_example"],
+])("blocks an unsafe store configuration in %s before creating an order", async (mode, secret) => {
+  const provider = vi.fn()
+  try {
+    db.sql.mockClear()
+    vi.stubGlobal("fetch", provider)
+    vi.stubEnv("DATABASE_URL", "test-db")
+    vi.stubEnv("LYSTORIA_DUO_MODE", mode)
+    vi.stubEnv("LYSTORIA_DUO_SECRET", secret)
+    vi.stubEnv("LYSTORIA_DUO_SHOP_ID", "example")
+    expect(await duoPurchase("a", true)).toEqual({ state: "offline" })
+    expect(db.sql).not.toHaveBeenCalled()
+    expect(provider).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  }
+})
