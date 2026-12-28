@@ -1,7 +1,5 @@
 import { existsSync } from "node:fs"
-import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { DarkPath } from "@/components/dark-guide"
 import { runAi } from "./ai/gateway"
 import { catalogEntries } from "./catalog"
 import { darkBookmark, darkSeasonLengths } from "./dark-guide"
@@ -26,7 +24,7 @@ describe("Dark illustrated guide", () => {
 
   it("normalizes progress and fails closed on impossible episodes", () => {
     const start = darkBookmark(1, 0)!
-    expect(buildWorldPayload("dark", start, {}).darkScenes).toEqual([])
+    expect(buildWorldPayload("dark", start, {}).guideWorld?.episodeGuides).toEqual([])
     expect(buildWorldPayload("dark", start, {}).companionPrompts).toEqual([])
     for (const [season, episode] of [[0,1],[1,11],[2,9],[3,9],[4,1],[1,0.5],[1,-1]]) {
       const invalid = { ...start, season, episode }
@@ -47,7 +45,7 @@ describe("Dark illustrated guide", () => {
         const data = buildWorldPayload("dark", bookmark, {})
         const scene = all[count++]
         expect(data.world).toBeNull()
-        expect(data.darkScenes).toEqual(all.slice(0, count))
+        expect(data.guideWorld?.episodeGuides?.map(s => s.hint)).toEqual(all.slice(0, count).map(s => s.hint))
         expect(data.companionPrompts).toEqual(all.slice(0, count).slice(-3).reverse().map(s => s.question))
         if (count < all.length) expect(JSON.stringify(data)).not.toContain(all[count].hint)
         const result = await runAi({ workId: "dark", bookmark, feature: "companion", message: scene.question, preparedOnly: true })
@@ -57,11 +55,12 @@ describe("Dark illustrated guide", () => {
     }
   })
 
-  it("hides later scenes even if a previous response is still in memory", () => {
-    const html = renderToStaticMarkup(<DarkPath ready scenes={all} bookmark={darkBookmark(1, 4)!}
-      onEdit={() => {}} onDiscuss={() => {}} />)
-    expect(html).toContain(all[3].question)
-    expect(html).not.toContain(all[4].label)
-    expect(html).not.toContain(all[25].label)
+  it("removes late scenes when moving backwards across seasons", () => {
+    const last = buildWorldPayload("dark", darkBookmark(3, 8)!, {})
+    expect(last.guideWorld?.confusionNodes).toHaveLength(26)
+    const early = buildWorldPayload("dark", darkBookmark(1, 4)!, {})
+    expect(early.guideWorld?.confusionNodes).toHaveLength(4)
+    expect(JSON.stringify(early)).not.toContain(all[4].reading)
+    expect(early.guideWorld?.understandingCheck).toBeUndefined()
   })
 })

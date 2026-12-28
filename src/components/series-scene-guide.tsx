@@ -74,7 +74,7 @@ export function SeriesSceneGuide({
           </div>
           <div className="case-text">
             <div aria-live="polite" aria-atomic="true">
-              <p className="case-code">{guide.label}</p>
+              <p className="case-code">{guide.label === `Серия ${guide.episode} · ${event.label}` ? `Серия ${guide.episode}` : guide.label}</p>
               <h3 id="case-title">{event.label}</h3>
               <p>{guide.hint}</p>
             </div>
@@ -82,7 +82,7 @@ export function SeriesSceneGuide({
               <summary>{scene.title}</summary>
               <p><strong>Версия лиса</strong> {scene.summary}</p>
             </details>
-            <p className="case-question">{scene.discussionQuestion}</p>
+            {scene.discussionQuestion && <p className="case-question">{scene.discussionQuestion}</p>}
             <div className="case-actions">
               <button type="button" onClick={() => onScene(scene.id)}>Обсудить с лисом <span aria-hidden="true">↗</span></button>
               {place && <button type="button" onClick={() => onMap(place.id)}>{hasMap ? "На карте" : "Место"} · {place.name}</button>}

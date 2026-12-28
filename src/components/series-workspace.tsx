@@ -58,12 +58,13 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const about = shell.about
   const { ready: storeReady, getProgress, patchProgress, addNote } = useStore()
   const { ready, payload, error, refresh } = useWorkWorld()
-  const { canAccessDepth, syncError } = useAccess()
+  const { canAccessDepth, syncError, guest } = useAccess()
   const bookmark = getProgress(work.id).bookmark
   const hasProgress = storeReady && hasSeriesEpisodeProgress(shell, bookmark)
   const quizOpen = storeReady && canOpenSeriesQuiz(shell, bookmark)
-  const depth = canAccessDepth(work.id)
-  const snapshot = ready && depth && hasProgress ? payload?.world : null
+  const free = work.id === "dark" || work.id === "sherlock"
+  const depth = free || canAccessDepth(work.id)
+  const snapshot = ready && depth && hasProgress ? (free ? payload?.guideWorld : payload?.world) : null
   // While a shorter bookmark is syncing, never paint scenes from the previous payload.
   const stale = shell.episodeScenes && snapshot?.confusionNodes.some(n =>
     !isUnlocked(n.unlockedAt, bookmark) ||
@@ -175,7 +176,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const draftSeasonSpec =
     shell.seasons.find((item) => item.season === draftSeason) ?? shell.seasons[0]!
   const maxEpisode = draftSeasonSpec.episodeCount
-  const shortEpisodeLabel = work.id === "friends" || shell.progressProfile === "anthology"
+  const shortEpisodeLabel = free || work.id === "friends" || shell.progressProfile === "anthology"
   const selectedGuide = shortEpisodeLabel && editing && draft === "watching"
     ? guides.find(g => g.season === draftSeason && g.episode === draftEpisode && g.hint)
     : undefined
@@ -402,7 +403,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     // Reuse the long-running series layout. Each show supplies its own artwork.
     shell.workId === "friends" ? "severance-series" : "",
     shell.skinClass,
-    shell.episodeScenes && depth ? "has-scene-art" : "",
+    shell.episodeScenes && depth && !free ? "has-scene-art" : "",
     seasonSkinClass !== shell.skinClass ? seasonSkinClass : "",
   ]
     .filter(Boolean)
@@ -805,7 +806,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                             <dd>{aboutCredits.years}</dd>
                           </div>
                           <div>
-                            <dt>{work.id === "friends" ? "Создатели" : "Создатель"}</dt>
+                            <dt>{free || work.id === "friends" ? "Создатели" : "Создатель"}</dt>
                             <dd>{aboutCredits.creator}</dd>
                           </div>
                           <div>
@@ -1229,7 +1230,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           </button>
                         </div>
                       )}
-                      <WorkAiChat
+                      {free && guest ? <p role="status">Для разговора с лисом войдите в аккаунт. Разборы сцен и вопросы после финала доступны без входа.</p> : <WorkAiChat
                         key={`${mode}:${subject?.key ?? (mode === "explain" ? topic?.id : "all")}`}
                         work={work}
                         bookmark={bookmark}
@@ -1260,7 +1261,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           subject?.key ??
                           (mode === "explain" && topic ? `scene:${topic.id}` : undefined)
                         }
-                      />
+                      />}
                     </>
                   )}
                 </>

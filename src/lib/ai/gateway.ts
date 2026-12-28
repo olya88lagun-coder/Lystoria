@@ -1,4 +1,4 @@
-import { openDarkScenes } from "@/lib/dark-scenes"
+import { openGuideWorld } from "@/lib/free-series-world"
 import { localAiReply, preparedTopicReply } from "@/lib/ai/local"
 import type { AiContext, AiRequest, AiResponse } from "@/lib/ai/types"
 import {
@@ -55,18 +55,9 @@ function buildContext(
     }
   }
 
-  if (workId === "dark") {
-    const scenes = openDarkScenes(bookmark)
-    return {
-      workTitle: work?.title ?? workId, bookmarkLabel,
-      characters: [], places: [],
-      chapterGuides: scenes.map(s => ({ label: `S${s.season}E${s.episode} · ${s.label}`, hint: s.hint })),
-      confusionNodes: scenes.slice().reverse().map(s => ({ title: s.question, summary: s.reading })),
-    }
-  }
-
+  const guideWorld = openGuideWorld(workId, bookmark)
   const filmWorld = workId === "inception" && canOpenInceptionAnalysis(bookmark) ? inceptionWorld : workId === "harry-potter-film" && canOpenHarryAnalysis(bookmark) ? harryWorld : workId === "interstellar" && canOpenInterstellarAnalysis(bookmark) ? interstellarWorld : undefined
-  const unlocked = filmWorld ?? getUnlockedWorld(workId, bookmark)
+  const unlocked = guideWorld ?? filmWorld ?? getUnlockedWorld(workId, bookmark)
   const shell = getSeriesShell(workId)
   const bookmarkSeason = bookmark.kind === "episode" ? bookmark.season : 0
   const world =
@@ -98,7 +89,7 @@ function buildContext(
   return {
     workTitle: work?.title ?? workId,
     bookmarkLabel,
-    discussion: resolveDiscussionTarget(filmWorld ?? getWorld(workId), bookmark, discussionTarget,
+    discussion: resolveDiscussionTarget(guideWorld ?? filmWorld ?? getWorld(workId), bookmark, discussionTarget,
       workId === "eugene-onegin" && discussionTarget?.kind === "scene" && bookmark.kind === "chapter"
         ? openOneginScenes(bookmark.index) : undefined,
       workId === "crime-and-punishment" && discussionTarget?.kind === "scene" && bookmark.kind === "chapter"
@@ -119,7 +110,7 @@ function buildContext(
         hint: g.hint,
       })),
     ],
-    confusionNodes: world.confusionNodes.map((n) => ({
+    confusionNodes: (guideWorld ? [...world.confusionNodes].reverse() : world.confusionNodes).map((n) => ({
       title: n.title,
       summary: n.summary,
       discussionQuestion: n.discussionQuestion,
@@ -163,7 +154,7 @@ function buildSystemPrompt(
 
 Произведение: «${ctx.workTitle}»
 Закладка читателя: ${ctx.bookmarkLabel}
-Выбранная тема разговора: ${ctx.discussion ? `${ctx.discussion.label}. Факты до закладки: ${ctx.discussion.facts}. Если вопрос краткий или содержит «он», «она», «здесь», учитывай эту тему. Новый явно названный вопрос имеет приоритет.` : workId === "dark" ? "просмотренные серии" : "вся книга до закладки"}
+Выбранная тема разговора: ${ctx.discussion ? `${ctx.discussion.label}. Факты до закладки: ${ctx.discussion.facts}. Если вопрос краткий или содержит «он», «она», «здесь», учитывай эту тему. Новый явно названный вопрос имеет приоритет.` : workId === "dark" || workId === "sherlock" ? "просмотренные серии" : "вся книга до закладки"}
 Строго запрещено спойлерить события после этой закладки. Опирайся только на факты ниже.
 
 Персонажи (уже открыты):
@@ -213,6 +204,9 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
   }
   let system = buildSystemPrompt(input.feature, ctx, input.workId) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
 
+  if (input.workId === "sherlock") {
+    system += "\nОбсуждаем сериал BBC «Шерлок». Опирайся на открытые сцены. Не выдавай развязки будущих дел, событий спецвыпусков и книжных прототипов. Отличай наблюдения сыщика от его предположений."
+  }
   if (input.workId === "dark") {
     system += "\nРечь о сериале «Тьма». Следуй порядку показа серий, даже если события происходят в более раннем году. Не достраивай родословные и не раскрывай личности по сведениям вне открытых сцен. Чтение сцены предлагай как версию."
   }
@@ -263,7 +257,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
 
   if (providerIssue === "content_refused") {
     const prepared = preparedTopicReply(input.feature, input.message, ctx, input.history)
-    const boundaryLabel = getWork(input.workId)?.kind === "film" ? "по фильму" : input.workId === "dark" ? "до вашей серии" : "до вашей главы"
+    const boundaryLabel = getWork(input.workId)?.kind === "film" ? "по фильму" : input.workId === "dark" || input.workId === "sherlock" ? "до вашей серии" : "до вашей главы"
     return {
       reply: prepared ? `Из подготовленного разбора ${boundaryLabel}:\n\n${prepared}` : `Yandex AI не смог ответить на этот вопрос. Подходящего подготовленного разбора ${boundaryLabel} пока нет. Можно уточнить сцену или выбрать один из доступных вопросов.`,
       mode: "local", fallbackReason: "provider_refused", providerIssue,
