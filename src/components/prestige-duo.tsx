@@ -173,19 +173,21 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
         <div className="pd-access" aria-live="polite">
           {loading ? <p>{buying ? "Переходим к оплате…" : "Проверяем доступ…"}</p> : error ? <p>Не удалось проверить доступ. Если вы уже заплатили, повторите проверку.</p>
             : access?.state === "open" ? <>
-              <p>Вам доступны все семь раундов со спойлерами и итоговая открытка.</p>
+              <p>{access.test ? "Тестовая оплата подтверждена. Открыты семь раундов и открытка. Деньги не списаны." : "Вам доступны все семь раундов со спойлерами и итоговая открытка."}</p>
               <button className="pd-primary" onClick={() => start(access.rounds)}>Начать семь раундов <ArrowRight size={18} /></button>
             </> : <>
               <p><strong>7 раундов · {duoPrice} ₽ за двоих</strong></p>
-              <p className="pd-note">Разовая покупка для этого аккаунта. Можно пройти снова. Покупка открывает только «После титров».</p>
+              <p className="pd-note">{access?.test
+                ? "Проверка ЮKassa без списания денег. Используйте тестовую карту или тестовый кошелёк."
+                : "Разовая покупка для этого аккаунта. Можно пройти снова. Покупка открывает только «После титров»."}</p>
               {access?.state === "guest" && <p>Для полной версии войдите по почте через «Профиль» и отметьте фильм просмотренным.</p>}
               {access?.state === "unfinished" && <button className="pd-quiet" onClick={onMark}>Указать мой просмотр</button>}
               {access?.state === "offline" && <p>Продажи пока не открыты. Пробный раунд доступен бесплатно.</p>}
               {access?.state === "pending" && <p>Платёж ещё не подтверждён. После оплаты нажмите «Проверить доступ».</p>}
               {access?.state === "canceled" && <p>Платёж отменён. Можно попробовать ещё раз.</p>}
               {access && ["available", "pending", "canceled"].includes(access.state) &&
-                <button className="pd-primary" onClick={() => { trackStory("duo_checkout"); void check(true, access.test) }}>
-                  {access.test ? "Тестовая оплата" : access.state === "pending" ? "Вернуться к оплате" : "Оплатить " + duoPrice + " ₽ через ЮKassa"}
+                <button className="pd-primary" onClick={() => { if (!access.test) trackStory("duo_checkout"); void check(true, access.test) }}>
+                  {access.test ? "Тестовая оплата · " + duoPrice + " ₽" : access.state === "pending" ? "Вернуться к оплате" : "Оплатить " + duoPrice + " ₽ через ЮKassa"}
                 </button>}
             </>}
           {!loading && (error || access?.state === "pending") && <button className="pd-quiet" onClick={() => void check()}>Проверить доступ</button>}

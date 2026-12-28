@@ -48,6 +48,10 @@ export async function duoPurchase(sub: string, buy: boolean): Promise<Result> {
   // Do not reuse the site's demo checkout, test payments, or a club/world grant.
   if (!process.env.DATABASE_URL?.trim() || !["live","test","paused"].includes(mode ?? "")) return { state: "offline" }
   const test = mode === "test"
+  // Refuse mismatched credentials before sending even a single payment request.
+  if ((test && !secret?.startsWith("test_")) || (mode === "live" && secret?.startsWith("test_"))) {
+    return { state: "offline" }
+  }
   const key = test ? "test" : "live"
   const select = `SELECT order_id, payment_id, paid_at, created_at < NOW() - INTERVAL '23 hours' AS stale
     FROM prestige_duo_orders WHERE viewer_sub = $1 AND mode = $2 AND closed_at IS NULL`
