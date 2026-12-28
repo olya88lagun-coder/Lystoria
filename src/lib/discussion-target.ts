@@ -1,3 +1,4 @@
+import { crimeChapterLabel, crimeSceneId } from "./crime-chapters"
 import { isUnlocked } from "./bookmark"
 import type { Bookmark, ChatMessage, World } from "./types"
 
@@ -332,6 +333,7 @@ const edenTopics: Record<string, string[]> = {
 export function resolveDiscussionTarget(
   world: World | null | undefined, bookmark: Bookmark, target?: DiscussionTarget | null,
   scenes?: readonly import("./onegin-scene-types").OneginScene[],
+  crimeFocus?: readonly import("./crime-focus-types").CrimeFocus[],
 ): DiscussionSubject | null {
   if (!world || !target) return null
   if (target.kind === "scene") {
@@ -340,6 +342,19 @@ export function resolveDiscussionTarget(
       if (selected) return {
         kind: "scene", id: selected.id, key: `scene:${selected.id}`, label: selected.title,
         facts: `${selected.locator}. «${selected.line}» ${selected.observation}`, prompts: [selected.question],
+      }
+    }
+    if (world.workId === "crime-and-punishment" && bookmark.kind === "chapter") {
+      const page = crimeFocus?.find(s => crimeSceneId(s.chapter) === target.id && s.chapter <= bookmark.index)
+      if (page) {
+        // Keep the thread opened by earlier editions for this chapter.
+        const previous = world.confusionNodes.find(node =>
+          node.unlockedAt.kind === "chapter" && node.unlockedAt.index === page.chapter)
+        return {
+          ...target, key: `scene:${previous?.id ?? target.id}`, label: page.title,
+          facts: [crimeChapterLabel(page.chapter), page.line && `«${page.line}»`, page.observation].filter(Boolean).join("\n"),
+          prompts: [page.question],
+        }
       }
     }
     const scene = world.confusionNodes.find(node => node.id === target.id && isUnlocked(node.unlockedAt, bookmark))

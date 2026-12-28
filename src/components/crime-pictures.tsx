@@ -7,6 +7,7 @@ import { buildCastGraph } from "@/lib/cast-graph"
 import { mediaUrl } from "@/lib/media-url"
 import type { Bookmark } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
+import { MoonAsk } from "./master-book-ask"
 import { CrimeSave } from "./crime-journal"
 import { chapterLabel, chapterOf } from "./crime-path"
 import { CastRelationGraph } from "./cast-relation-graph"
@@ -44,7 +45,7 @@ export function CrimePictures({ data, bookmark, tool, item }: {
         <figure key={p.image}>
           <ZoomableImage className="crime-plate" src={mediaUrl(p.image)!} alt={p.title} />
           <figcaption>
-            <button className="crime-link" onClick={() => open(p.kind === "character" ? "cast" : p.kind === "place" ? "atlas" : p.kind === "plate" ? "confusion" : "scenes", p.id)}>
+            <button className="crime-link" onClick={() => open(p.kind === "character" ? "cast" : p.kind === "place" ? "atlas" : "scenes", p.id)}>
               {p.title} <ArrowUpRight size={15} /></button>
             <CrimeSave kind={p.kind} id={p.id} chapter={p.chapter} />
           </figcaption>
@@ -62,7 +63,7 @@ export function CrimePictures({ data, bookmark, tool, item }: {
   const events = context ? context.events : unlocked.timeline.filter(event => event.characterIds?.includes(id))
   const graph = cast && buildCastGraph(world, bookmark, 900)
   const featured = crimeFocus?.findLast(f => cast ? f.people.includes(id) : f.place === id)
-  return <>
+  const detail = (
     <article className="crime-chapter" id={cast ? `cast-detail-${data.workId}` : "master-place-detail"}
       aria-label={`${cast ? "Герой" : "Место"}: ${title}`}>
       {image && <ZoomableImage className="crime-plate" imgClassName={cast ? "crime-portrait" : undefined}
@@ -83,7 +84,7 @@ export function CrimePictures({ data, bookmark, tool, item }: {
           </details>)}
         <div className="crime-inline">
           <CrimeSave kind={current.kind} id={id} chapter={current.chapter} />
-          <button className="crime-link" onClick={() => open("companion", `${current.kind}:${id}`)}>Обсудить с лисом <ArrowUpRight size={16} /></button>
+          <MoonAsk className="crime-link" target={{ kind: current.kind, id }}>Обсудить с лисом <ArrowUpRight size={16} /></MoonAsk>
         </div>
         {context && <div className="crime-inline">{context.characters.map(c =>
           <button className="crime-link" key={c.id} onClick={() => open("cast", c.id)}>{c.name}</button>)}</div>}
@@ -93,26 +94,49 @@ export function CrimePictures({ data, bookmark, tool, item }: {
         </details>}
       </div>
     </article>
-    {graph ? <>
-      <div className="crime-related">{portraits.map(p => <button key={p.id} aria-pressed={p.id === id}
-        onClick={() => open("cast", p.id)}><img src={mediaUrl(p.image)} alt="" />{p.title}</button>)}</div>
-      {!!education?.psychPortraits.length && <details className="crime-fold">
-        <summary>Психологические портреты · {education.psychPortraits.length}</summary>
-        {education.psychPortraits.map(p => <button key={p.id} className="crime-row"
-          onClick={() => open("cast", `psych:${p.characterId}`)}>{p.title}<ArrowUpRight size={16} /></button>)}
-      </details>}
-      <details className="crime-fold"><summary>Связи героев</summary>
-        {graph.edges.filter(e => e.to === id || e.from === id).map(e => {
-          const other = portraits.find(p => p.id === (e.to === id ? e.from : e.to))
-          return other && <button key={e.id} className="crime-row" onClick={() => open("cast", other.id)}>
-            {other.title} · {e.relation}<ArrowUpRight size={16} /></button>
-        })}
-        <CastRelationGraph graph={graph} selectedId={id} selectedEdgeId={edge}
-          onSelectNode={personId => open("cast", personId)} onSelectEdge={e => setEdge(e.id)} />
-      </details>
-    </> : <div className="master-atlas">
-      <SchoolAtlasMap workId={data.workId} places={places} labels={world.layerLabels ?? {}}
-        selectedId={id} onSelect={placeId => open("atlas", placeId)} />
-    </div>}
+  )
+  if (!graph) {
+    const direct = places.some(p => p.id === item)
+    if (direct) return <>
+      <button className="crime-link" onClick={() => open("atlas")}>К карте <ArrowUpRight size={16} /></button>
+      {detail}
+    </>
+    return <>
+      <div className="crime-map-heading">
+        <h2>Атлас Петербурга</h2>
+        <p>Выберите место на карте или в списке.</p>
+      </div>
+      <div className="master-atlas">
+        <SchoolAtlasMap workId={data.workId} places={places} labels={world.layerLabels ?? {}}
+          selectedId={id} onSelect={placeId => open("atlas", placeId)} detail={detail} />
+      </div>
+    </>
+  }
+  return <>
+    <div className="crime-person-picker">
+      <label>Герои · {portraits.length}
+        <select aria-label="Выбрать героя" value={id} onChange={e => open("cast", e.target.value)}>
+          {portraits.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
+        </select>
+      </label>
+      <MoonAsk className="crime-action" target={{ kind: "character", id }}>Спросить лиса <ArrowUpRight size={16} /></MoonAsk>
+    </div>
+    {detail}
+    <div className="crime-related">{portraits.map(p => <button key={p.id} aria-pressed={p.id === id}
+      onClick={() => open("cast", p.id)}><img src={mediaUrl(p.image)} alt="" />{p.title}</button>)}</div>
+    {!!education?.psychPortraits.length && <details className="crime-fold">
+      <summary>Психологические портреты · {education.psychPortraits.length}</summary>
+      {education.psychPortraits.map(p => <button key={p.id} className="crime-row"
+        onClick={() => open("cast", `psych:${p.characterId}`)}>{p.title}<ArrowUpRight size={16} /></button>)}
+    </details>}
+    <details className="crime-fold"><summary>Связи героев</summary>
+      {graph.edges.filter(e => e.to === id || e.from === id).map(e => {
+        const other = portraits.find(p => p.id === (e.to === id ? e.from : e.to))
+        return other && <button key={e.id} className="crime-row" onClick={() => open("cast", other.id)}>
+          {other.title} · {e.relation}<ArrowUpRight size={16} /></button>
+      })}
+      <CastRelationGraph graph={graph} selectedId={id} selectedEdgeId={edge}
+        onSelectNode={personId => open("cast", personId)} onSelectEdge={e => setEdge(e.id)} />
+    </details>
   </>
 }

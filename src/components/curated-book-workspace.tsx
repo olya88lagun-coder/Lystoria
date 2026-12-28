@@ -41,7 +41,7 @@ import { WorkCompositionStudio } from "./work-composition-studio"
 import { annaChapters } from "@/lib/anna-chapters"
 import { edenChapterLabel } from "@/lib/eden-chapters"
 import { orwellChapterLabel } from "@/lib/orwell-chapters"
-import { crimeChapterLabel } from "@/lib/crime-chapters"
+import { crimeChapterLabel, crimeSceneId } from "@/lib/crime-chapters"
 import { flowersForAlgernonChapterLabel } from "@/lib/flowers-for-algernon-chapters"
 import { WorldAccessGate } from "./world-access-gate"
 import { useStore } from "@/lib/store"
@@ -363,8 +363,9 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     {!separateScreens && onPath && <div id="reading-position" />}
     {storeReady && ready && chapter > 0 && onPath && max > 0 && <div className="chapter-tools">
       {depth && <div className="chapter-links" role="group" aria-label="По вашей закладке">
-        {isMaster || isOnegin ? <>
-          <MoonAsk target={viewedScene && { kind: "scene", id: viewedScene.id }}>Спросить лиса</MoonAsk>
+        {isMaster || isOnegin || isCrimeEdition ? <>
+          <MoonAsk target={isCrimeEdition ? { kind: "scene", id: crimeSceneId(chapter) }
+            : viewedScene && { kind: "scene", id: viewedScene.id }}>Спросить лиса</MoonAsk>
           <MoonAsk recap>Напомни, что было</MoonAsk>
         </> :
           <button type="button" onClick={() => openTool("companion")}>Спросить лиса</button>}

@@ -5,6 +5,7 @@ import { ChevronDown } from "lucide-react"
 import { useAccess } from "@/lib/access-context"
 import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import type { DiscussionSubject } from "@/lib/discussion-target"
+import { crimeChapterLabel, crimeSceneId } from "@/lib/crime-chapters"
 import { moonChapterLabel } from "@/lib/master-book-chapters"
 import { mediaUrl } from "@/lib/media-url"
 import { latestBookScene, moonTopics } from "@/lib/moon-conversation"
@@ -22,12 +23,16 @@ export function MoonConversation({ data, subject, recap, clear, children }: {
   const scene = subject?.kind === "scene" ? data.unlocked.confusionNodes.find(t => t.id === subject.id) : null
   const sceneChapter = scene?.unlockedAt.kind === "chapter" ? scene.unlockedAt.index : undefined
   const stanza = subject?.kind === "scene" ? data.oneginScenes?.find(s => s.id === subject.id) : undefined
-  const heading = stanza ? `Глава ${stanza.chapter} · ${stanza.title}`
+  const crime = subject?.kind === "scene" && data.crimeFocus?.find(s => crimeSceneId(s.chapter) === subject.id)
+  const position = data.workId === "crime-and-punishment" ? crimeChapterLabel(page.chapter)
+    : data.workId === "eugene-onegin" ? `Глава ${page.chapter}` : undefined
+  const heading = crime ? `${crimeChapterLabel(crime.chapter)} · ${crime.title}`
+    : stanza ? `Глава ${stanza.chapter} · ${stanza.title}`
     : sceneChapter && data.masterFocus?.find(p => p.chapter === sceneChapter)?.title
   return <div className="moon-conversation">
     <header>
       <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} width={72} height={72} alt="" />
-      <div><p>{data.workId === "eugene-onegin" ? `Закладка · Глава ${page.chapter}` : moonChapterLabel(page.chapter)}</p><h2>Беседа с лисом</h2></div>
+      <div><p>{position ? `Закладка · ${position}` : moonChapterLabel(page.chapter)}</p><h2>Беседа с лисом</h2></div>
     </header>
     <div className="moon-dialogue">
       {subject ? <div className="moon-subject">

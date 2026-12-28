@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowRight, ArrowUpRight, BookOpen, Images, MapPin, UsersRound } from "lucide-react"
+import type { DiscussionTarget } from "@/lib/discussion-target"
 import { mediaUrl } from "@/lib/media-url"
 import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import { openReadingView as open } from "./reading-screens"
@@ -8,15 +9,15 @@ import { MoonAsk } from "./master-book-ask"
 
 type Entry = { id: string; label: string; show?: boolean; href?: string }
 
-export function BookWorld({ title, chapter, sceneTitle, portrait, map, mapLabel, scene, fallback, reading, reference }: {
-  title: string; chapter: string; sceneTitle: string
+export function BookWorld({ title, chapter, sceneTitle, sceneDetail = "По главам", target, portrait, map, mapLabel, scene, fallback, reading, reference }: {
+  title: string; chapter: string; sceneTitle: string; sceneDetail?: string; target?: DiscussionTarget
   portrait?: string; map?: string; mapLabel: string; scene?: string; fallback: string
   reading: Entry[]; reference: Entry[]
 }) {
   const doors = [
     { id: "cast", label: "Герои", detail: "Портреты и связи", icon: UsersRound, src: portrait },
     { id: "atlas", label: "Карта", detail: mapLabel, icon: MapPin, src: map },
-    { id: "scenes", label: "Сцены", detail: "По главам", icon: BookOpen, src: scene },
+    { id: "scenes", label: "Сцены", detail: sceneDetail, icon: BookOpen, src: scene },
   ]
   return <div className="moon-world">
     <header>
@@ -38,7 +39,7 @@ export function BookWorld({ title, chapter, sceneTitle, portrait, map, mapLabel,
       <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} alt="" width={74} height={74} />
       <div><p className="moon-kicker">У вашей закладки</p><h3>{sceneTitle}</h3></div>
       <MoonAsk recap className="moon-link">Напомни, что было</MoonAsk>
-      <MoonAsk className="moon-action">Спросить лиса <ArrowRight size={16} /></MoonAsk>
+      <MoonAsk target={target} className="moon-action">Спросить лиса <ArrowRight size={16} /></MoonAsk>
     </aside>
     <div className="moon-index">
       {[reading, reference].map((items, index) => <section key={index}>

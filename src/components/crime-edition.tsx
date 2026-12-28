@@ -10,6 +10,7 @@ import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
+import { MoonDesk } from "./master-book-ask"
 import { CrimeJournal } from "./crime-journal"
 import { CrimeChapter, CrimeTrail } from "./crime-path"
 import { CrimeReader, CrimeWorld } from "./crime-reader"
@@ -64,16 +65,17 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
       {chapter > 0 && <button className="crime-link" ref={toggle} aria-expanded={editing}
         disabled={saving} onClick={() => editing ? setEditing(false) : change(chapter)}>Изменить главу</button>}
     </div>
-    {!chapter && <div className="crime-start">
+    {!chapter && !editing && <div className="crime-start">
       <img src={mediaUrl(work.headerSrc)} alt="Жаркий петербургский двор и лестница" />
       <h2>С чего начнём?</h2>
       <p>Можно открыть первую главу или сразу указать, где вы уже остановились.</p>
       <div className="crime-inline">
         <button className="crime-action" disabled={!ready || saving} onClick={() => void onSave(1)}>Открыть первую главу <ArrowRight size={17} /></button>
-        <button className="crime-link" onClick={() => { setEditing(true); setDraft(1) }}>Я уже читаю</button>
+        <button className="crime-link" onClick={() => change(1)}>Я уже читаю</button>
       </div>
     </div>}
     {editing && <form className="crime-picker" onSubmit={event => { event.preventDefault(); void onSave(draft) }}>
+      {!chapter && <h2>Где вы остановились?</h2>}
       <div>
         <label>Часть<select aria-label="Часть" ref={editor} value={part.start} disabled={saving}
           onChange={event => setDraft(Number(event.target.value))}>
@@ -87,13 +89,13 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
         </select></label>
       </div>
       {draft < chapter && <p role="status">Поздние материалы скроются. Ваши записи сохранятся.</p>}
-      {draft > chapter && <p role="status">Откроется всё до главы «{crimeChapters[draft - 1].label}».</p>}
+      {draft > chapter && <p role="status">Откроются материалы по эту главу включительно.</p>}
       <div>
         <button className="crime-action" disabled={!ready || saving || draft === chapter}>
           {saving ? "Сохраняем…" : chapter ? "Сохранить отметку" : "Открыть выбранную главу"}
         </button>
-        {!!chapter && <button type="button" className="crime-link" disabled={saving}
-          onClick={() => { setEditing(false); toggle.current?.focus() }}>Отмена</button>}
+        <button type="button" className="crime-link" disabled={saving}
+          onClick={() => { setEditing(false); toggle.current?.focus() }}>Отмена</button>
       </div>
       {saveError && <p role="alert">{saveError}</p>}
     </form>}
@@ -123,20 +125,23 @@ export function CrimeEdition(props: EditionProps) {
   const waiting = !ready ? <p role="status">Открываем материалы…</p> :
     !data ? <WorldAccessGate title="Мир книги" /> : null
   return <article className="work-page master-book school-book crime-edition" data-edition={work.id}>
-    <ReadingScreens title={work.title} route={route} item={item} notices={notices} pages={{
-      cover: <Cover work={work} chapter={chapter} ready={ready} />,
-      path: <Path {...props} chapter={chapter} key={chapter} editOnOpen={editOnOpen}
-        onSave={index => { setEditOnOpen(false); return props.onSave(index) }} />,
-      world: waiting ?? (data && <CrimeWorld data={data} />),
-      diary: <CrimeJournal data={data} bookmark={bookmark} tools={<>
-        {data?.education && !!chapter && <details className="crime-fold">
-          <summary>Мастерская сочинения</summary>
-          <SchoolComposition key={chapter} workId={work.id} education={data.education}
-            onSave={text => addNote(work.id, bookmark, text)} />
-        </details>}
-        {rating}
-      </>} />,
-    }} detail={waiting ?? (route.detail && data && <CrimeReader key={`${route.detail}:${item}:${chapter}`}
-      tool={route.detail} item={item} data={data} work={work} bookmark={bookmark} />)} />
+    <MoonDesk work={work} bookmark={bookmark}>
+      <ReadingScreens title={work.title} route={route} item={item} notices={notices} pages={{
+        cover: <Cover work={work} chapter={chapter} ready={ready} />,
+        path: <Path {...props} chapter={chapter} key={`${chapter}:${!chapter && item === "choose"}`}
+          editOnOpen={editOnOpen || (!chapter && item === "choose")}
+          onSave={index => { setEditOnOpen(false); return props.onSave(index) }} />,
+        world: waiting ?? (data && <CrimeWorld data={data} />),
+        diary: <CrimeJournal data={data} bookmark={bookmark} tools={<>
+          {data?.education && !!chapter && <details className="crime-fold">
+            <summary>Мастерская сочинения</summary>
+            <SchoolComposition key={chapter} workId={work.id} education={data.education}
+              onSave={text => addNote(work.id, bookmark, text)} />
+          </details>}
+          {rating}
+        </>} />,
+      }} detail={waiting ?? (route.detail && data && <CrimeReader key={`${route.detail}:${item}:${chapter}`}
+        tool={route.detail} item={item} data={data} work={work} bookmark={bookmark} />)} />
+    </MoonDesk>
   </article>
 }
