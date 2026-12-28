@@ -9,6 +9,7 @@ import { MasterReader } from "./master-reader"
 import { AnnaEdition } from "./anna-edition"
 import { CrimeEdition } from "./crime-edition"
 import { SoulsEdition } from "./souls-edition"
+import { MoonAsk } from "./master-book-ask"
 import { MoonEdition } from "./master-book-edition"
 import { ChapterLetter } from "./chapter-letter"
 import { readingScreens } from "@/lib/story-links"
@@ -359,7 +360,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     {!separateScreens && onPath && <div id="reading-position" />}
     {storeReady && ready && chapter > 0 && onPath && max > 0 && <div className="chapter-tools">
       {depth && <div className="chapter-links" role="group" aria-label="По вашей закладке">
-        <button type="button" onClick={() => openTool("companion")}>Спросить лиса</button>
+        {isMaster ? <><MoonAsk>Спросить лиса</MoonAsk><MoonAsk recap>Напомни, что было</MoonAsk></> :
+          <button type="button" onClick={() => openTool("companion")}>Спросить лиса</button>}
         <button type="button" onClick={() => openTool("cast")}>Герои</button>
         <button type="button" onClick={() => openTool("atlas")}>Карта</button>
       </div>}

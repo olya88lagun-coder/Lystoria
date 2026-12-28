@@ -10,6 +10,7 @@ import { useStore } from "@/lib/store"
 import type { Bookmark } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 import type { StudyScene } from "@/lib/literary-study"
+import { MoonAsk } from "./master-book-ask"
 import { MoonSave } from "./master-book-journal"
 import { openReadingView as open } from "./reading-screens"
 import { ZoomableImage } from "./zoomable-image"
@@ -174,7 +175,9 @@ export function MoonChapter({ chapter, data, full = false }: {
         </details>}
         <div className="moon-inline">
           {scene && <MoonSave kind="scene" chapter={chapter} id={scene.id} />}
-          <button className="moon-link" onClick={() => open("companion", topic ? `scene:${topic.id}` : undefined)}>Обсудить с лисом <ArrowUpRight size={16} /></button>
+          <MoonAsk className="moon-link" target={topic ? { kind: "scene", id: topic.id } : undefined}>
+            Обсудить с лисом <ArrowUpRight size={16} />
+          </MoonAsk>
         </div>
       </div>
     </article>

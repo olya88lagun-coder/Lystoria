@@ -49,6 +49,11 @@ describe("syncWorldAccess", () => {
     expect(snapshot.grants["little-prince"]?.access).toBe("owned")
   })
 
+  it("keeps guest mode distinct from signed-in access to the same free world", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ guest: true, grants: {} })))
+    expect(await syncWorldAccess()).toMatchObject({ status: "ok", guest: true })
+  })
+
   it("locks worlds when the access request fails", async () => {
     vi.stubGlobal(
       "fetch",

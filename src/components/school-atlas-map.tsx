@@ -1,7 +1,7 @@
 "use client"
 
 import { readingUnitLabel } from "@/lib/reading-editions"
-import { useId, useState } from "react"
+import { useId, useState, type ReactNode } from "react"
 import { mediaUrl } from "@/lib/media-url"
 import type { AtlasPlacePin } from "@/lib/atlas"
 
@@ -25,7 +25,8 @@ const annaMapPositions: Record<string, { x: number; y: number }> = {
 }
 
 /** A literary diagram, deliberately not a claim about geographical distances. */
-export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }: {
+export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect, detail }: {
+  detail?: ReactNode
   workId: string; places: AtlasPlacePin[]; selectedId?: string; labels: Record<string, string>; onSelect: (id: string) => void
 }) {
   const [layer, setLayer] = useState("all")
@@ -97,6 +98,8 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
       ? { garret: { x: 16, y: 70 }, staircase: { x: 24, y: 54 }, tavern: { x: 34, y: 46 }, sennaya: { x: 49, y: 56 }, bridge: { x: 73, y: 78 }, "sonya-room": { x: 68, y: 42 }, office: { x: 86, y: 58 } }
     : souls
       ? { town: { x: 20, y: 76 }, road: { x: 46, y: 56 }, manilov: { x: 54, y: 40 }, korobochka: { x: 56, y: 34 }, nozdrev: { x: 61, y: 30 }, sobakevich: { x: 52, y: 48 }, plyushkin: { x: 68, y: 18 }, chamber: { x: 28, y: 70 }, ball: { x: 14, y: 68 }, rumor: { x: 24, y: 84 }, officials: { x: 34, y: 74 } }
+      : master && detail && !pilateUnlocked
+        ? { "patriarch-ponds": { x: 36, y: 76 }, "moscow-day": { x: 76, y: 42 } }
       : master
         ? { "patriarch-ponds": { x: 18, y: 63 }, "moscow-day": { x: 38, y: 46 }, "herod-palace": { x: 83, y: 62 }, "pilate-layer": { x: 67, y: 45 }, griboedov: { x: 32, y: 25 }, clinic: { x: 12, y: 40 }, apartment: { x: 35, y: 70 }, "variety-theatre": { x: 44, y: 37 }, "master-basement": { x: 27, y: 79 }, "bald-mountain": { x: 74, y: 80 } }
         : {}
@@ -105,10 +108,16 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
     return group.slice(1).map((place, index) => ({ a: group[index], b: place }))
   })
   return <div className="school-atlas-map" data-work-id={workId} data-literary-map={illustratedMap ? "illustrated" : undefined} data-jane-map={janeMap ? "drawn" : undefined}>
-    {mapCopy && <header className="school-map-intro"><span>{mapCopy.eyebrow}</span><h3>{mapCopy.title}</h3><p>{mapCopy.text}</p></header>}
-    {places.length > 0 && !anna && <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => setLayer(axis)}>{labels[axis] ?? axis}</button>)}</div>}
+    {mapCopy && !detail && <header className="school-map-intro"><span>{mapCopy.eyebrow}</span><h3>{mapCopy.title}</h3><p>{mapCopy.text}</p></header>}
+    {places.length > 0 && !anna && (!detail || layers.length > 1) && <div className="school-map-toolbar" role="group" aria-label="Пространства на карте"><button aria-pressed={layer === "all"} onClick={() => setLayer("all")}>Все места</button>{layers.map(axis => <button key={axis} aria-pressed={layer === axis} onClick={() => {
+      setLayer(axis)
+      if (detail && !places.some(p => p.layer === axis && p.id === selectedId)) {
+        const first = places.find(p => p.layer === axis)
+        if (first) onSelect(first.id)
+      }
+    }}>{labels[axis] ?? axis}</button>)}</div>}
     <div className="school-map-scroll" role="region" tabIndex={0} aria-label={onegin ? "Схема пути по роману. Выберите отмеченное место или воспользуйтесь списком ниже." : "Схема мест произведения. Выберите отмеченное место или воспользуйтесь списком ниже."}>
-      <div className={master && !pilateUnlocked ? "school-map-board school-map-board--moscow-preview" : "school-map-board"}>{illustratedMap && <img className={`school-map-art${master && !pilateUnlocked ? " school-map-art--moscow-preview" : ""}`} src={mediaUrl(anna ? "/places/anna-karenina/map-atlas.webp" : onegin ? "/places/eugene-onegin/map-illustration.png" : orwell ? "/places/nineteen-eighty-four/map-atlas.webp" : algernon ? "/places/flowers-for-algernon/literary-map.png" : littlePrince ? "/places/little-prince/map.png" : pride ? "/places/pride-and-prejudice/map.png" : beartown ? "/places/beartown/town-map.png" : harryBook ? "/places/harry-potter-book/map.webp" : `/places/${workId}/map-atlas.png`)} alt="" aria-hidden="true" /> }{master && !pilateUnlocked && <span className="school-map-progress-hint">Новые места откроются дальше</span>}
+      <div className={master && !pilateUnlocked ? "school-map-board school-map-board--moscow-preview" : "school-map-board"}>{illustratedMap && <img className={`school-map-art${master && !pilateUnlocked ? " school-map-art--moscow-preview" : ""}`} src={mediaUrl(anna ? "/places/anna-karenina/map-atlas.webp" : onegin ? "/places/eugene-onegin/map-illustration.png" : orwell ? "/places/nineteen-eighty-four/map-atlas.webp" : algernon ? "/places/flowers-for-algernon/literary-map.png" : littlePrince ? "/places/little-prince/map.png" : pride ? "/places/pride-and-prejudice/map.png" : beartown ? "/places/beartown/town-map.png" : harryBook ? "/places/harry-potter-book/map.webp" : `/places/${workId}/map-atlas.png`)} alt="" aria-hidden="true" /> }{master && !pilateUnlocked && !detail && <span className="school-map-progress-hint">Новые места откроются дальше</span>}
         <svg viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
           <defs><pattern id={`${id}-lines`} width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#a79e86" strokeWidth=".5" opacity=".2" /></pattern></defs>
           {!janeEyre && <><rect width="600" height="420" fill="#eee4d0" /><rect width="600" height="420" fill={`url(#${id}-lines)`} /></>}
@@ -136,7 +145,8 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect }:
         <span className="school-map-imprint" aria-hidden="true">{anna ? "МОСКВА · ДОРОГА · ПЕТЕРБУРГ" : janeEyre ? "ДЖЕЙН ЭЙР · ПУТЬ НА СЕВЕР" : onegin ? "ПРОСТРАНСТВО РОМАНА В СТИХАХ" : crime ? "ПЕТЕРБУРГ · УЛИЦЫ И КОМНАТЫ" : souls ? "ГОРОД · ДОРОГА · УСАДЬБЫ" : master ? pilateUnlocked ? "МОСКВА · МЕЖДУ МИРАМИ · ЕРШАЛАИМ" : "МОСКВА · ПЕРВАЯ ЛИНИЯ" : orwell ? "ЛОНДОН · ЛИТЕРАТУРНАЯ СХЕМА" : algernon ? "НЬЮ-ЙОРК · ПУТЬ ЧАРЛИ" : littlePrince ? "Б-612 · ПУСТЫНЯ · КОЛОДЕЦ" : beartown ? "МЕДВЕЖИЙ УГОЛ · АРЕНА · ЛЕС" : harryBook ? "ТИСОВАЯ · ХОГВАРТС · ЛЕС" : "ЛИТЕРАТУРНАЯ СХЕМА"}</span>
       </div>
     </div>
-    <p className="school-map-caption">{anna || crime || souls || janeEyre || orwell || algernon || littlePrince || beartown || harryBook ? "Художественная карта произведения, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
+    {detail}
+    <p className="school-map-caption">{detail ? "Расстояния на карте условны. Номера мест указаны в списке." : anna || crime || souls || janeEyre || orwell || algernon || littlePrince || beartown || harryBook ? "Художественная карта произведения, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
     <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, place.unlockedAt.index) : place.unlockedAt.label}</small></span></button></li>)}</ol>
   </div>
 }

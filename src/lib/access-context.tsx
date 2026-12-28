@@ -24,6 +24,7 @@ import {
 } from "@/lib/sync-access"
 
 type AccessValue = {
+  guest: boolean
   ready: boolean
   status: AccessSyncStatus | "loading"
   syncError: string | null
@@ -42,6 +43,7 @@ type AccessValue = {
 const AccessContext = createContext<AccessValue | null>(null)
 
 export function AccessProvider({ children }: { children: ReactNode }) {
+  const [guest, setGuest] = useState(false)
   const [grants, setGrants] = useState<Record<string, ClientGrant>>({})
   const [plans, setPlans] = useState<ClientPlan[]>([])
   const [waitlist, setWaitlist] = useState<string[]>([])
@@ -51,6 +53,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
 
   const applySnapshot = useCallback(
     (next: Awaited<ReturnType<typeof syncWorldAccess>>) => {
+      setGuest(next.guest === true)
       setGrants(next.grants)
       setPlans(next.plans)
       setWaitlist(next.waitlist)
@@ -103,6 +106,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AccessValue>(
     () => ({
       ready,
+      guest,
       status,
       syncError,
       grants,
@@ -119,6 +123,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       buyPlan,
       followSoon,
       grants,
+      guest,
       plans,
       ready,
       refresh,

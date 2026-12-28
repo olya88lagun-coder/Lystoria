@@ -1,0 +1,192 @@
+/* Only the moon edition. The paper, ink and type belong to the book. */
+.school-book.moon-edition {
+  & :is(.moon-world header, .moon-map-heading) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem;
+  }
+  & .moon-world header h2, & .moon-map-heading h2 { margin: 0; }
+  & :is(.moon-world, .moon-profile, .moon-location) .moon-kicker { color: #795725; margin: 0 0 .4rem; }
+  & :is(.moon-world header, .moon-map-heading) .moon-link { text-decoration: underline; text-decoration-color: #b99f74; text-underline-offset: .35em; }
+  & .moon-doors {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.65rem,1.6vw,1.6rem);
+    margin-block: clamp(1rem,2vw,1.65rem);
+  }
+  & .moon-doors button {
+    position: relative; isolation: isolate; text-align: left; overflow: hidden;
+    display: grid; grid-template-columns: 1fr auto; align-items: end; align-content: end;
+    min-height: clamp(16rem,26vw,22rem); gap: .55rem; padding: clamp(1rem,2vw,1.85rem);
+    color: #fffae9; background: var(--moon-wine); border-radius: 4px;
+    box-shadow: 0 5px 12px #22233918;
+  }
+  & .moon-doors img, & .moon-doors button::before {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
+  }
+  & .moon-doors button::before {
+    content: ""; z-index: -1; background: linear-gradient(#0e142000 15%,#0c152446 39%,#0b1426ed 95%);
+  }
+  & .moon-doors button:first-child img { object-position: center 23%; }
+  & .moon-doors svg:first-of-type { grid-column: 1/-1; color: #f4d699; }
+  & .moon-doors svg:last-child { align-self: center; }
+  & .moon-doors span { font: 600 clamp(2rem,3.2vw,3rem)/1.05 var(--moon-serif); }
+  & .moon-doors small { display: block; margin-top: .45rem; font: 500 .9rem/1.45 var(--font-sans),sans-serif; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    & .moon-doors img { transition: transform .45s; }
+    & .moon-doors button:hover img { transform: scale(1.045); }
+  }
+  & .moon-invitation {
+    display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) auto auto;
+    gap: 1rem 1.35rem; padding-block: 1.25rem; border-block: 1px solid var(--moon-rule);
+  }
+  & .moon-invitation img, & .moon-conversation header img {
+    border-radius: 50%; object-fit: cover; aspect-ratio: 1; border: 1px solid #bd9457;
+  }
+  & .moon-invitation h3, & .moon-index h3 { margin: 0; }
+  & .moon-invitation .moon-link { text-decoration: underline; text-underline-offset: .3em; }
+  & .moon-index { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 6vw; margin-top: 2rem; }
+  & .moon-index button, & .moon-bonds button, & .moon-questions button {
+    display: flex; align-items: center; gap: .75rem; width: 100%; text-align: left;
+    padding-block: .85rem; border-bottom: 1px solid var(--moon-rule); font-size: .98rem; line-height: 1.5; min-height: 44px;
+  }
+  & :is(.moon-index,.moon-bonds) button svg:last-child { margin-left: auto; color: #866431; }
+  & :is(.moon-index,.moon-bonds,.moon-questions) button:hover { background: #b8904614; }
+  & .moon-cast-picker {
+    display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; font-weight: 600;
+  }
+  & .moon-cast-picker select {
+    max-width: 100%; min-width: 0; min-height: 46px; padding: .55rem .85rem;
+    border: 1px solid #ad9667; background: #fffaf1; border-radius: 4px; font-size: 1rem;
+  }
+  & .moon-profile .moon-plate img { aspect-ratio: 4/5; object-position: 50% 20%; }
+  & .moon-bonds img { width: 46px; height: 46px; object-fit: cover; object-position: 50% 25%; border-radius: 50%; flex: none; }
+  & .moon-bonds small { display: block; font-size: .8rem; color: var(--moon-muted); margin-top: .18rem; }
+  & .moon-bonds button:last-child { border: 0; }
+  & .moon-scenes { margin-bottom: 1.25rem; }
+  & .moon-scenes > summary { text-decoration: underline; text-decoration-color: var(--moon-gold); text-underline-offset: .22em; }
+  & .master-atlas.moon-map { margin: 0; }
+  & .moon-map-heading h2 { font-size: clamp(2rem,3.3vw,3.25rem); }
+  & .moon-map > p { margin: .6rem 0 1rem; color: var(--moon-muted); font-size: .94rem; }
+  /* Frame the left half of the painting until chapter two. */
+  & .moon-map .school-map-board--moscow-preview { overflow: hidden; }
+  & .moon-map .school-map-art--moscow-preview { transform: scale(2); transform-origin: left center; }
+  & .moon-map .school-map-imprint { display: none; }
+  & .moon-map .school-atlas-map {
+    display: grid; grid-template-columns: minmax(0,1.45fr) minmax(0,1fr);
+    grid-template-rows: auto auto auto 1fr; column-gap: clamp(1.5rem,3.5vw,3rem); align-items: start;
+  }
+  & .moon-map :is(.school-map-toolbar,.school-map-caption,.school-map-scroll,.school-map-key) { grid-column: 1; }
+  & .moon-map .school-map-key { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .5rem; margin-block: .75rem; }
+  & .moon-map .school-map-key button { font-size: 1.08rem; }
+  & .moon-map .school-map-key button small { font-size: .75rem; }
+  & .moon-map .school-map-scroll { overflow-x: auto; }
+  & .moon-map[data-enlarged=true] .school-map-board { min-width: max(150%, 45rem); }
+  & .moon-map .moon-location {
+    grid-column: 2; grid-row: 1/-1; min-width: 0; scroll-margin-top: calc(var(--school-sticky-offset) + 12px);
+  }
+  & .moon-location .moon-plate img { aspect-ratio: 2/1; }
+  & .moon-location .moon-copy { padding-block: 1rem; }
+  & .moon-location .moon-copy h2 { font-size: clamp(1.8rem,2.75vw,2.7rem); margin-bottom: .65rem; }
+  & .moon-location .moon-inline { margin-block: .4rem; }
+  & .moon-location .moon-fold .moon-link { padding-block: .5rem; justify-content: space-between; width: 100%; }
+  & .moon-location .moon-related { gap: .45rem 1rem; }
+  & .moon-location .moon-related button { font-size: .87rem; }
+  & :is(.moon-drawer,.moon-world,.moon-map,.moon-profile,.moon-scenes) :focus-visible {
+    outline: 3px solid #90611f; outline-offset: 3px;
+  }
+  @media (max-width: 930px) {
+    & .moon-invitation { grid-template-columns: auto 1fr; gap: .7rem 1rem; }
+    & .moon-invitation img { width: 54px; }
+    & .moon-invitation .moon-link { grid-column: 1/-1; grid-row: 3; }
+    & .moon-invitation .moon-action { grid-column: 1/-1; grid-row: 2; }
+    & .moon-map .school-atlas-map { display: flex; flex-direction: column; align-items: stretch; }
+    & .moon-map .moon-location { margin-top: 1.25rem; }
+    & .moon-map .moon-location .moon-plate img { max-height: 17rem; }
+  }
+  @media (max-width: 767px) {
+    & .moon-doors { grid-template-columns: 1fr; gap: .7rem; margin-block: .4rem 1rem; }
+    & .moon-doors button {
+      min-height: clamp(6.6rem,28vw,9.5rem); align-content: center; align-items: center;
+      grid-template-columns: auto minmax(0,1fr) auto; gap: .8rem; padding: 1rem;
+    }
+    & .moon-doors button:first-child img { width: 56%; left: auto; object-position: 50% 27%; mask-image: linear-gradient(90deg,transparent,#000 38%); }
+    & .moon-doors svg:first-of-type { grid-column: auto; }
+    & .moon-doors span { font-size: 1.85rem; }
+    & .moon-doors small { font-size: .82rem; margin-top: .25rem; }
+    & .moon-index { grid-template-columns: 1fr; }
+    & .moon-invitation { gap: .45rem .9rem; padding-block: .85rem .4rem; }
+    & .moon-invitation .moon-action { margin-top: .4rem; }
+    & .moon-profile .moon-plate img { aspect-ratio: 3/2; max-height: 18rem; object-position: 50% 24%; }
+    & .moon-map .school-map-pin::after { display: none; }
+    & .moon-doors button::before { background: linear-gradient(90deg,#0b1426f5,#0b1426b3 54%,#0b142624 80%,#0b14269e); }
+  }
+  @media (max-width: 440px) {
+    & .moon-map .school-map-key { grid-template-columns: minmax(0,1fr); }
+    & .moon-map .school-map-pin > span { width: 26px; height: 26px; font-size: .77rem; }
+  }
+}
+
+html:has(dialog.moon-drawer[open]) { overflow: hidden; }
+.school-book.moon-edition {
+  & .moon-drawer {
+    background: var(--moon-paper); color: var(--moon-ink);
+    position: fixed; inset: 0 0 0 auto; margin: 0;
+    padding: 0; width: min(31rem, 100vw); height: 100dvh; max-width: none; max-height: none;
+    overscroll-behavior: contain; overflow-y: auto; box-shadow: -20px 0 70px #080f1b45;
+    --school-sticky-offset: 60px;
+  }
+  & .moon-drawer::backdrop { background: #08102061; }
+  & .moon-drawer > div { min-height: 100%; }
+  & .moon-drawer-bar {
+    position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between;
+    background: #14223c; color: #f8ebcd; padding: .3rem 1rem .3rem 1.45rem; border-bottom: 1px solid var(--moon-gold);
+  }
+  & .moon-drawer-bar span { font: italic 600 1.25rem/1.2 var(--moon-serif); }
+  & .moon-drawer-bar button { display: grid; place-items: center; width: 44px; height: 44px; }
+  & .moon-drawer-bar button:focus-visible { outline-color: #e1b373; outline-offset: -1px; }
+  & .moon-conversation { max-width: 46rem; margin-inline: auto; overflow-wrap: anywhere; }
+  & .moon-conversation header {
+    display: flex; gap: 1rem; align-items: center; color: #fdf2d9; background: linear-gradient(115deg, #14223c, #263a57);
+    padding: 1.45rem; border-bottom: 2px solid #c1a16d;
+  }
+  & .moon-conversation header p { font-size: .81rem; color: #f5d59b; }
+  & .moon-conversation header h2 { margin: .35rem 0 0; font: 600 2rem/1.08 var(--moon-serif); }
+  & .moon-dialogue { padding: 1.3rem 1.5rem calc(1.6rem + env(safe-area-inset-bottom)); }
+  & .reading-tool .moon-dialogue { padding-inline: 0; }
+  & .moon-dialogue > p, & .moon-subject strong {
+    font: 500 1.37rem/1.35 var(--moon-serif); color: var(--moon-ink);
+  }
+  & .moon-subject button { display: block; min-height: 44px; color: #694717; font-size: .92rem; text-decoration: underline; }
+  & .moon-questions { margin-block: 1.1rem; border-top: 1px solid var(--moon-rule); }
+  & .moon-questions button { justify-content: space-between; font-weight: 600; }
+  & .moon-questions button[aria-expanded=true] svg { transform: rotate(180deg); }
+  & .moon-reply {
+    padding: 1rem; background: #fffaf0; border-left: 3px solid #b18a4a; white-space: pre-line;
+    line-height: 1.6; font-size: 1rem;
+  }
+  & .moon-reply p + p { margin-top: .7rem; }
+  & .moon-dialogue .echo-panel { background: transparent; box-shadow: none; border: 0; padding: 0; border-radius: 0; color: inherit; overflow: visible; }
+  & .moon-dialogue .echo-panel-sheen { display: none; }
+  & .moon-dialogue .work-ai-status, & .moon-dialogue .moon-signin {
+    font: 400 .85rem/1.5 var(--font-sans), sans-serif; color: #574d3e; margin-bottom: .75rem;
+  }
+  & .moon-dialogue .work-ai-status + div { background: transparent; border: 0; padding: 0; margin-top: 0; }
+  & .moon-dialogue textarea {
+    width: 100%; min-height: 6rem; padding: .85rem 1rem; font-size: 1rem; color: var(--moon-ink);
+    line-height: 1.5; background: #fffdf7; border: 1px solid #ac966d; border-radius: 5px;
+  }
+  & .moon-dialogue textarea::placeholder { color: #6e6657; }
+  & .moon-dialogue .work-ai-send {
+    width: 100%; background: var(--moon-wine); color: #fff5db; font-size: 1rem; min-height: 46px; border-radius: 4px;
+  }
+  & .moon-dialogue .work-ai-history { max-height: 40dvh; padding: .75rem; background: #122234; color: #fdf6e5; border-radius: 5px; margin-bottom: 1rem; }
+  & .moon-dialogue .work-ai-history[hidden] { display: none; }
+  & .moon-dialogue .work-ai-history > div { border-radius: 8px; margin-inline: 0; }
+  & .moon-dialogue .work-ai-history p { overflow-wrap: anywhere; line-height: 1.6; }
+  @media (max-width: 767px) {
+    & .moon-drawer { inset: auto 0 0; height: min(92dvh, 52rem); width: 100%; border-radius: 18px 18px 0 0; }
+    & .moon-conversation header { gap: .8rem; padding: 1rem; }
+    & .moon-conversation header img { width: 55px; height: 55px; }
+    & .moon-conversation header h2 { font-size: 1.62rem; }
+    & .moon-dialogue { padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); }
+    & .moon-dialogue > p { font-size: 1.2rem; }
+    & .moon-questions button { font-size: .94rem; padding-block: .7rem; }
+  }
+}

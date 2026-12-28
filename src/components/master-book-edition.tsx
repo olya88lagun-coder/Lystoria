@@ -12,7 +12,9 @@ import type { Bookmark, Work } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 import { MoonJournal } from "./master-book-journal"
 import { MoonChapter, MoonTrail } from "./master-book-path"
-import { MoonReader, MoonWorld } from "./master-book-reader"
+import { MoonReader } from "./master-book-reader"
+import { MoonWorld } from "./master-book-world"
+import { MoonDesk } from "./master-book-ask"
 import { openReadingView as open, readingRoute, ReadingScreens } from "./reading-screens"
 import { SchoolComposition } from "./school-composition"
 import { WorldAccessGate } from "./world-access-gate"
@@ -129,6 +131,7 @@ export function MoonEdition(props: EditionProps) {
   const waiting = !ready ? <p role="status">Открываем материалы…</p> :
     !data ? <WorldAccessGate title="Мир книги" /> : null
   return <article className="work-page master-book school-book moon-edition" data-edition={work.id}>
+    <MoonDesk work={work} bookmark={bookmark}>
     <ReadingScreens title={work.title} route={route} item={item} notices={notices} pages={{
       cover: <Cover work={work} chapter={chapter} ready={ready} />,
       path: <Path {...props} chapter={chapter} key={chapter} editOnOpen={editOnOpen}
@@ -144,5 +147,6 @@ export function MoonEdition(props: EditionProps) {
       </>} />,
     }} detail={waiting ?? (route.detail && data && <MoonReader key={`${route.detail}:${item}:${chapter}`}
       tool={route.detail} item={item} data={data} work={work} bookmark={bookmark} />)} />
+    </MoonDesk>
   </article>
 }

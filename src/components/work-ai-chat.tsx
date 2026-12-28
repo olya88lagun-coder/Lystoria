@@ -15,6 +15,7 @@ import type { Bookmark, Work } from "@/lib/types"
 import { discussionMessages, type DiscussionTarget } from "@/lib/discussion-target"
 
 type Props = {
+  embedded?: boolean
   discussionTarget?: DiscussionTarget
   discussionKey?: string
   work: Work
@@ -54,6 +55,7 @@ export function WorkAiChat({
   noBookmarkHint,
   showNoWorldBanner,
   statusAfterTitle = false,
+  embedded = false,
   className,
   discussionTarget,
   discussionKey,
@@ -78,6 +80,12 @@ export function WorkAiChat({
       discussionMessages(state.chats, work.id, feature, bookmark, discussionKey),
     [work.id, state.chats, feature, bookmark, discussionKey]
   )
+
+  const historyBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const log = historyBox.current
+    if (embedded && log) log.scrollTop = log.scrollHeight
+  }, [embedded, messages.length, pending])
 
   async function send(text: string) {
     const trimmed = text.trim()
@@ -207,6 +215,7 @@ export function WorkAiChat({
 
   return (
     <EchoPanel className={["space-y-4", className].filter(Boolean).join(" ")}>
+      {!embedded && <>
       {!afterTitle ? statusNotice : null}
 
       {feature === "companion" && <img className="chat-fox" src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} width={50} height={50} alt="" />}
@@ -244,7 +253,8 @@ export function WorkAiChat({
         </div>
       </div>
 
-      <div role="log" hidden={master && !messages.length && !pending} aria-label={`История: ${title}`} aria-live="polite" aria-relevant="additions text" tabIndex={0} className="work-ai-history max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
+      </>}
+      <div ref={historyBox} role="log" hidden={master && !messages.length && !pending} aria-label={`История: ${title}`} aria-live="polite" aria-relevant="additions text" tabIndex={0} className="work-ai-history max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
         {messages.length === 0 && (
           <p className="text-sm text-[#d7cbb6]/70">{emptyHint}</p>
         )}
@@ -262,7 +272,7 @@ export function WorkAiChat({
                 ? "Вы"
                 : feature === "explain"
                   ? "Листория · разбор"
-                  : "Листория · разговор"}{" "}
+                  : embedded ? "Лис" : "Листория · разговор"}{" "}
               · {formatBookmark(item.bookmark)}
             </p>
             <p className="whitespace-pre-wrap text-sm leading-6">
@@ -272,14 +282,16 @@ export function WorkAiChat({
         ))}
         {pending && (
           <p className="animate-pulse text-sm text-[#d7cbb6]/70">
-            Листория думает…
+            {embedded ? "Лис обдумывает ответ…" : "Листория думает…"}
           </p>
         )}
       </div>
 
+      {embedded && statusNotice}
       <div className="space-y-3 rounded-[1.35rem] border border-white/10 bg-black/25 p-3">
         <Textarea
           aria-label="Ваш вопрос лису"
+          maxLength={embedded ? 2000 : undefined}
           disabled={pending}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
