@@ -1,4 +1,5 @@
 import "server-only"
+import { openDarkScenes } from "./dark-scenes"
 
 import { canUseClosedDepth, resolveWorldAccess } from "@/lib/access"
 import type { StoredGrant } from "@/lib/access-server"
@@ -42,6 +43,7 @@ export function buildWorldPayload(
   const world = getWorld(workId)
 
   if (!work || !world || !depth) {
+    const scenes = workId === "dark" ? openDarkScenes(bookmark) : undefined
     const thin =
       work && !work.hasWorld
         ? companionPrompts(work, bookmark)
@@ -52,13 +54,14 @@ export function buildWorldPayload(
       access,
       atmosphere: null,
       chapterGuides: [],
+      ...(scenes && { darkScenes: scenes }),
       episodeGuides: [],
       world: null,
       unlocked: emptyUnlockedWorld(),
       totals: { characters: 0, places: 0 },
-      companionPrompts: thin,
+      companionPrompts: scenes ? scenes.slice(-3).reverse().map(scene => scene.question) : thin,
       confusionPrompts: [],
-      dossierSummary: work?.hasWorld
+      dossierSummary: scenes ? "В путеводителе по «Тьме» подсказки открываются по мере просмотра." : work?.hasWorld
         ? "Курируемый мир закрыт доступом — откройте его в каталоге или на странице планов."
         : "Тонкий слой: закладка и заметки есть, курируемого мира пока нет.",
       education: null,

@@ -1,3 +1,4 @@
+import { openDarkScenes } from "@/lib/dark-scenes"
 import { localAiReply, preparedTopicReply } from "@/lib/ai/local"
 import type { AiContext, AiRequest, AiResponse } from "@/lib/ai/types"
 import {
@@ -51,6 +52,16 @@ function buildContext(
       places: [],
       chapterGuides: [],
       confusionNodes: [],
+    }
+  }
+
+  if (workId === "dark") {
+    const scenes = openDarkScenes(bookmark)
+    return {
+      workTitle: work?.title ?? workId, bookmarkLabel,
+      characters: [], places: [],
+      chapterGuides: scenes.map(s => ({ label: `S${s.season}E${s.episode} · ${s.label}`, hint: s.hint })),
+      confusionNodes: scenes.slice().reverse().map(s => ({ title: s.question, summary: s.reading })),
     }
   }
 
@@ -152,7 +163,7 @@ function buildSystemPrompt(
 
 Произведение: «${ctx.workTitle}»
 Закладка читателя: ${ctx.bookmarkLabel}
-Выбранная тема разговора: ${ctx.discussion ? `${ctx.discussion.label}. Факты до закладки: ${ctx.discussion.facts}. Если вопрос краткий или содержит «он», «она», «здесь», учитывай эту тему. Новый явно названный вопрос имеет приоритет.` : "вся книга до закладки"}
+Выбранная тема разговора: ${ctx.discussion ? `${ctx.discussion.label}. Факты до закладки: ${ctx.discussion.facts}. Если вопрос краткий или содержит «он», «она», «здесь», учитывай эту тему. Новый явно названный вопрос имеет приоритет.` : workId === "dark" ? "просмотренные серии" : "вся книга до закладки"}
 Строго запрещено спойлерить события после этой закладки. Опирайся только на факты ниже.
 
 Персонажи (уже открыты):
@@ -202,6 +213,9 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
   }
   let system = buildSystemPrompt(input.feature, ctx, input.workId) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
 
+  if (input.workId === "dark") {
+    system += "\nРечь о сериале «Тьма». Следуй порядку показа серий, даже если события происходят в более раннем году. Не достраивай родословные и не раскрывай личности по сведениям вне открытых сцен. Чтение сцены предлагай как версию."
+  }
   if ((input.workId === "master-and-margarita" || input.workId === "eugene-onegin" || input.workId === "crime-and-punishment") && input.feature === "companion") {
     if (input.workId === "crime-and-punishment") {
       system += "\nРазличай слова, сказанные вслух, внутреннюю речь и голос рассказчика. Если предлагаешь мотив героя, поясни, какая деталь подсказала это прочтение."
@@ -249,7 +263,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
 
   if (providerIssue === "content_refused") {
     const prepared = preparedTopicReply(input.feature, input.message, ctx, input.history)
-    const boundaryLabel = getWork(input.workId)?.kind === "film" ? "по фильму" : "до вашей главы"
+    const boundaryLabel = getWork(input.workId)?.kind === "film" ? "по фильму" : input.workId === "dark" ? "до вашей серии" : "до вашей главы"
     return {
       reply: prepared ? `Из подготовленного разбора ${boundaryLabel}:\n\n${prepared}` : `Yandex AI не смог ответить на этот вопрос. Подходящего подготовленного разбора ${boundaryLabel} пока нет. Можно уточнить сцену или выбрать один из доступных вопросов.`,
       mode: "local", fallbackReason: "provider_refused", providerIssue,

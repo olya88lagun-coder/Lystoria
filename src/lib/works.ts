@@ -124,10 +124,10 @@ export const works: Work[] = [
     hasWorld: true,
   },
   {
-    id: "dark", kind: "series", title: "Тьма", coverSrc: "/brand/covers/dark.webp",
-    author: "Баран бо Одар, Янтье Фризе", year: 2017, country: "Германия", genre: "Мистический триллер",
+    id: "dark", kind: "series", title: "Тьма", coverSrc: "/brand/covers/dark.webp", headerSrc: "/places/dark/winden.webp",
+    author: "Баран Бо Одар, Янтье Фризе", year: 2017, country: "Германия", genre: "Мистический триллер",
     coverTone: "from-[#1c3028] via-[#4a6250] to-[#b2a562]",
-    synopsis: "Исчезновение ребёнка нарушает спокойствие Виндена. Тайны нескольких семей требуют внимания к именам, датам и деталям.", hasWorld: false,
+    synopsis: "В Виндене уже две недели ищут пропавшего школьника. Вечером у лесной пещеры собираются те, кто знает, где он прятал свои вещи.", hasWorld: false,
   },
   {
     id: "pride-and-prejudice", kind: "book", title: "Гордость и предубеждение", coverSrc: "/brand/covers/pride-and-prejudice.webp",

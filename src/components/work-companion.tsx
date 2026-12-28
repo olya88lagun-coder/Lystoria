@@ -21,6 +21,7 @@ export function WorkCompanion({
   onClearSubject?: () => void
   recap?: boolean
 }) {
+  const winden = work.id === "dark"
   const { ready, payload } = useWorkWorld()
   const subject = resolveDiscussionTarget(payload?.world, bookmark, discussionTarget, payload?.oneginScenes, payload?.crimeFocus)
   const prompts = subject?.prompts ?? payload?.companionPrompts ?? []
@@ -37,6 +38,7 @@ export function WorkCompanion({
     || (work.id === "crime-and-punishment" && !!payload?.crimeFocus?.length)
     || (work.id === "eugene-onegin" && !!payload?.oneginScenes?.length)
   const chat = <WorkAiChat
+      className={winden ? "winden-chat" : undefined}
       embedded={illustrated}
       key={`${subject?.key ?? "general"}:${JSON.stringify(bookmark)}`}
       discussionTarget={subject ? { kind: subject.kind, id: subject.id } : undefined}
@@ -45,13 +47,13 @@ export function WorkCompanion({
       bookmark={bookmark}
       feature="companion"
       title="Собеседник"
-      subtitle={work.id === "beartown" ? "Обсудим «Медвежий угол» до вашей закладки" : work.hasWorld ? `Живой разговор о «${work.title}» — впечатления, споры, вопросы. Только до закладки` : `Разговор о «${work.title}» по общим знаниям. Возможны спойлеры.`}
+      subtitle={winden ? "Обсудим «Тьму» до вашей закладки. В свободном разговоре возможны спойлеры" : work.id === "beartown" ? "Обсудим «Медвежий угол» до вашей закладки" : work.hasWorld ? `Живой разговор о «${work.title}» — впечатления, споры, вопросы. Только до закладки` : `Разговор о «${work.title}» по общим знаниям. Возможны спойлеры.`}
       prompts={prompts}
       promptsLabel="Темы для разговора"
-      emptyHint={work.id === "beartown" ? "Какая сцена вам запомнилась? Выберите вопрос или расскажите, о чём задумались за чтением." : work.hasWorld ? "Собеседник — про чувство сцены и героев. Можно поспорить, попросить вопросы или разобрать мотив — без спойлеров вперёд." : "Подробный разбор по вашей закладке пока не подготовлен. Для знакомства без раскрытия дальнейшего сюжета используйте путеводитель, если он доступен."}
-      placeholder={work.id === "beartown" ? "Задайте вопрос о романе…" : "О чём поговорим? Например: почему герой так поступает…"}
-      noBookmarkHint={Boolean(getBookWorkspace(work.id)) ? "Укажите прочитанную главу в блоке «Мой прогресс» над разделами — тогда лис сможет говорить до неё, без спойлеров." : work.hasWorld ? "Поставьте закладку на вкладке «Закладка» — тогда Листория сможет говорить строго до неё, без спойлеров." : "Поставьте закладку на вкладке «Закладка», чтобы начать разговор. Собеседник использует общие знания; строгая защита от спойлеров пока недоступна."}
-      showNoWorldBanner={!work.hasWorld}
+      emptyHint={winden ? "Выберите вопрос к просмотренной сцене или расскажите, какая деталь показалась вам странной." : work.id === "beartown" ? "Какая сцена вам запомнилась? Выберите вопрос или расскажите, о чём задумались за чтением." : work.hasWorld ? "Собеседник — про чувство сцены и героев. Можно поспорить, попросить вопросы или разобрать мотив — без спойлеров вперёд." : "Подробный разбор по вашей закладке пока не подготовлен. Для знакомства без раскрытия дальнейшего сюжета используйте путеводитель, если он доступен."}
+      placeholder={winden ? "Задайте вопрос о Виндене…" : work.id === "beartown" ? "Задайте вопрос о романе…" : "О чём поговорим? Например: почему герой так поступает…"}
+      noBookmarkHint={winden ? "Отметьте последнюю просмотренную серию, чтобы появились вопросы к ней." : Boolean(getBookWorkspace(work.id)) ? "Укажите прочитанную главу в блоке «Мой прогресс» над разделами — тогда лис сможет говорить до неё, без спойлеров." : work.hasWorld ? "Поставьте закладку на вкладке «Закладка» — тогда Листория сможет говорить строго до неё, без спойлеров." : "Поставьте закладку на вкладке «Закладка», чтобы начать разговор. Собеседник использует общие знания; строгая защита от спойлеров пока недоступна."}
+      showNoWorldBanner={!work.hasWorld && !winden}
     />
   if (illustrated && payload) return <MoonConversation key={`${subject?.key}:${JSON.stringify(bookmark)}`}
     data={payload} subject={subject} recap={recap} clear={onClearSubject}>{chat}</MoonConversation>

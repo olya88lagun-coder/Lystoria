@@ -8,6 +8,7 @@ import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
+import { DarkBookmark } from "./dark-guide"
 import { FilmBookmark } from "./film-bookmark"
 import { getStoryGuide } from "@/lib/story-guides"
 
@@ -20,7 +21,7 @@ const selectClass =
 
 const optionClass = "bg-[#0c1a14] text-[#f4efe4]"
 
-export function WorkBookmark({ work }: { work: Work }) {
+export function WorkBookmark({ work, onSaved }: { work: Work; onSaved?: () => void }) {
   const { getProgress, setBookmark } = useStore()
   const { ready, payload } = useWorkWorld()
   const progress = getProgress(work.id)
@@ -47,8 +48,10 @@ export function WorkBookmark({ work }: { work: Work }) {
     }
     setBookmark(work.id, synced.bookmark)
     setSaving(false)
+    onSaved?.()
   }
 
+  if (work.id === "dark") return <DarkBookmark bookmark={draft} saving={saving} error={saveError} save={save} />
   if (work.kind === "film") return <FilmBookmark work={work} />
 
   if (!ready && work.hasWorld) {

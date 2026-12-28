@@ -37,6 +37,7 @@ export type ChapterReflection = {
 /** Shape returned by POST /api/world — safe to import on the client. */
 export type WorldClientPayload = {
   workId: string
+  darkScenes?: import("./dark-guide").DarkScene[]
   reflection?: ChapterReflection
   leaves?: OpenLeaf[]
   annaFocus?: AnnaFocus[]
