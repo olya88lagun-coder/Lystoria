@@ -20,7 +20,7 @@ export const SEVERANCE_PLACE_FOG_SRC = "/places/severance/fog.jpg"
 // Only projected, server-redacted fields reach the viewer.
 const episodes = [
   {
-    season: 1, episode: 1, name: "Хорошие новости об аде", id: "t-arrive", topic: "consent-knowledge",
+    season: 1, episode: 1, name: "Не стоит бояться ада", id: "t-arrive", topic: "consent-knowledge",
     axis: "office", characterIds: ["helly", "mark"], placeIds: ["corridor"],
     label: "Дверь на лестницу",
     hint: "Хелли выходит на лестницу. Мгновение спустя она снова в коридоре. Марк спокойно ждёт её у двери.",
@@ -38,7 +38,7 @@ const episodes = [
     discussionQuestion: "В какой момент помощь новичку становится надзором?",
   },
   {
-    season: 1, episode: 3, name: "Навеки", id: "t-map", topic: "outside-grief",
+    season: 1, episode: 3, name: "Вечность", id: "t-map", topic: "outside-grief",
     axis: "office", characterIds: ["mark"], placeIds: ["mdr-floor"],
     label: "Карта Пити",
     hint: "Под конец смены Марк находит план коридоров, оставленный Пити. Вечером у него дома звонит чужой телефон.",
@@ -47,7 +47,7 @@ const episodes = [
     discussionQuestion: "Какой вопрос вы задали бы тому, кто звонит Пити?",
   },
   {
-    season: 1, episode: 4, name: "Ты, который ты есть", id: "t-outside", topic: "team-self",
+    season: 1, episode: 4, name: "Настоящий ты", id: "t-outside", topic: "team-self",
     axis: "office", characterIds: ["helly", "mark"], placeIds: ["mdr-floor"],
     label: "Ответ с экрана",
     hint: "Хелли просит об увольнении. В ответ ей показывают запись. Женщина на экране смотрит ей прямо в глаза и говорит, что решать будет она.",
@@ -56,7 +56,7 @@ const episodes = [
     discussionQuestion: "Что изменилось бы, если бы Хелли могла тут же ответить?",
   },
   {
-    season: 1, episode: 5, name: "Мрачная жестокость оптики и дизайна", id: "t-print", topic: "space-power",
+    season: 1, episode: 5, name: "Беспощадная жестокость отдела оптики и дизайна", id: "t-print", topic: "space-power",
     axis: "company", characterIds: ["irving", "dylan"], placeIds: ["corridor"],
     label: "За второй дверью",
     hint: "Бёрт проводит Ирвинга и Дилана в дальнюю комнату отдела оптики и дизайна. Коллег там гораздо больше, чем им говорили.",
@@ -92,7 +92,7 @@ const episodes = [
     discussionQuestion: "Куда бы отправился сам Дилан, если бы у рычагов остался кто-то другой?",
   },
   {
-    season: 1, episode: 9, name: "Мы, которые мы есть", id: "t-s1-end", topic: "s1-finale-edge",
+    season: 1, episode: 9, name: "Настоящие мы", id: "t-s1-end", topic: "s1-finale-edge",
     axis: "outside", characterIds: ["mark", "helly", "devon", "irving"], placeIds: [],
     label: "Пока Дилан держит рычаги",
     hint: "На свадебной фотографии рядом с Марком стоит мисс Кейси. На приёме Lumon Хелли впервые слышит своё полное имя — Хелена Иган. Ирвинг стучит в дверь Бёрта.",
@@ -101,7 +101,7 @@ const episodes = [
     discussionQuestion: "Какое слово вы успели бы выкрикнуть на месте Марка?",
   },
   {
-    season: 2, episode: 1, name: "Здравствуйте, мисс Кобел", id: "t-s2-open", topic: "after-s1",
+    season: 2, episode: 1, name: "Здравствуйте, мисс Кобэл", id: "t-s2-open", topic: "after-s1",
     axis: "office", characterIds: ["mark", "milchick", "huang"], placeIds: ["mdr-floor"],
     label: "Снова за одним столом",
     hint: "Марк выскакивает из лифта и бежит по знакомым коридорам. В отделе его ждут другие люди. Он добивается возвращения своей команды.",
@@ -110,7 +110,7 @@ const episodes = [
     discussionQuestion: "Кому вы поверили бы на месте Марка и почему?",
   },
   {
-    season: 2, episode: 2, name: "Прощайте, миссис Селвиг", id: "t-apology", topic: "public-version",
+    season: 2, episode: 2, name: "До свидания, миссис Селвиг", id: "t-apology", topic: "public-version",
     axis: "company", characterIds: ["helena", "drummond", "harmony"], placeIds: [],
     label: "Запись извинений",
     hint: "Хелена садится перед камерой и приносит извинения за слова, которые произнесла на приёме Хелли.",
@@ -128,7 +128,7 @@ const episodes = [
     discussionQuestion: "Что подтверждает Фелиция и чего она знать не может?",
   },
   {
-    season: 2, episode: 4, name: "Лощина Горя", id: "t-hollow", topic: "ritual-outside-office",
+    season: 2, episode: 4, name: "Лощина печали", id: "t-hollow", topic: "ritual-outside-office",
     axis: "company", characterIds: ["irving", "helena", "helly", "milchick"], placeIds: ["woe-hollow"],
     label: "Приказ у водопада",
     hint: "Ирвинг требует вернуть Хелли и удерживает Хелену под водой. Лишь после её приказа Милчик переключает чип. Хелли приходит в себя в ледяной воде.",
@@ -164,25 +164,25 @@ const episodes = [
     discussionQuestion: "Какое воспоминание о Джемме изменило для вас смысл испытаний?",
   },
   {
-    season: 2, episode: 8, name: "Сладкий купорос", id: "t-notebook", topic: "inventor",
+    season: 2, episode: 8, name: "Сладкая желчь", id: "t-notebook", topic: "inventor",
     axis: "outside", characterIds: ["harmony"], placeIds: [],
     label: "Старые чертежи",
-    hint: "В родном городе Кобел находит старую тетрадь. В ней сохранились её первые чертежи чипа.",
-    title: "Почему Кобел вернулась за тетрадью?",
-    summary: "Кобел годами учила сотрудников чтить имя Кира Игана. Теперь она осторожно перебирает страницы, на которых по праву должно было стоять её собственное имя. Может быть, она всё ещё надеялась, что в Lumon вспомнят об этом сами?",
-    discussionQuestion: "Как эта находка меняет ваше отношение к преданности Кобел?",
+    hint: "В родном городе Кобэл находит старую тетрадь. В ней сохранились её первые чертежи чипа.",
+    title: "Почему Кобэл вернулась за тетрадью?",
+    summary: "Кобэл годами учила сотрудников чтить имя Кира Игана. Теперь она осторожно перебирает страницы, на которых по праву должно было стоять её собственное имя. Может быть, она всё ещё надеялась, что в Lumon вспомнят об этом сами?",
+    discussionQuestion: "Как эта находка меняет ваше отношение к преданности Кобэл?",
   },
   {
-    season: 2, episode: 9, name: "После часов", id: "t-lodge", topic: "cabin-meeting",
+    season: 2, episode: 9, name: "Сверхурочное время", id: "t-lodge", topic: "cabin-meeting",
     axis: "outside", characterIds: ["mark", "devon", "harmony"], placeIds: ["birthing-cabin"],
     label: "Пробуждение в домике",
-    hint: "Девон возвращается в знакомый домик вместе с Кобел и Марком. Стоит брату переступить порог, и перед ней снова тот растерянный человек, с которым она познакомилась на чтениях у Рикена.",
+    hint: "Девон возвращается в знакомый домик вместе с Кобэл и Марком. Стоит брату переступить порог, и перед ней снова тот растерянный человек, с которым она познакомилась на чтениях у Рикена.",
     title: "Почему разговор происходит именно здесь?",
     summary: "Однажды Девон встретила в парке женщину, с которой познакомилась здесь перед родами. Та её не узнала. Тогда этот провал в памяти напугал Девон. Теперь он подсказывает ей, где можно поговорить с другим Марком.",
     discussionQuestion: "Кому из присутствующих этот Марк может доверять?",
   },
   {
-    season: 2, episode: 10, name: "Холодная гавань", id: "t-s2-end", topic: "s2-finale-edge",
+    season: 2, episode: 10, name: "Колд-Харбор", id: "t-s2-end", topic: "s2-finale-edge",
     axis: "office", characterIds: ["mark", "helly", "gemma"], placeIds: ["corridor"],
     label: "По разные стороны двери",
     hint: "Марк выводит Джемму к лестнице. Она зовёт его за собой. Он оборачивается, берёт Хелли за руку и бежит с ней по коридору.",
@@ -268,12 +268,12 @@ export const severanceWorld: World = {
     },
     {
       id: "harmony",
-      name: "Гармония Кобел",
+      name: "Гармония Кобэл",
       role: "Руководит разделённым этажом. Иногда ей хватает пары слов, чтобы Марк перестал улыбаться и выпрямился в кресле.",
       unlockedAt: ep(1, 1),
       seasons: [1, 2],
       portrait: {
-        description: "Кобел в тёмном костюме. На губах застыла сдержанная улыбка.",
+        description: "Кобэл в тёмном костюме. На губах застыла сдержанная улыбка.",
         imageSrc: portrait("harmony"),
         accent: "ink",
         motif: "spectacles",
@@ -383,7 +383,7 @@ export const severanceWorld: World = {
     { from: "mark", to: "helly", relation: "Марк берёт на себя вину за записку Хелли. Теперь, когда Хелли снова направится к выходу, у него будет своя причина её остановить.", unlockedAt: ep(1, 2) },
     { from: "mark", to: "devon", relation: "Девон зовёт брата на ужин. Рядом с ней Марку не приходится объяснять, почему ему тяжело оставаться дома.", unlockedAt: ep(1, 1) },
     { from: "dylan", to: "irving", relation: "Ирвинг ищет опору в правилах, Дилан — в наградах. Каждый по-своему верит в обещания Lumon.", unlockedAt: ep(1, 3) },
-    { from: "harmony", to: "mark", relation: "Кобел знает о жизни Марка гораздо больше, чем он о её жизни. Даже за пределами офиса она остаётся рядом.", unlockedAt: ep(1, 2) },
+    { from: "harmony", to: "mark", relation: "Кобэл знает о жизни Марка гораздо больше, чем он о её жизни. Даже за пределами офиса она остаётся рядом.", unlockedAt: ep(1, 2) },
     { from: "milchick", to: "helly", relation: "Милчик добивается, чтобы Хелли произнесла извинение и сама поверила каждому слову.", unlockedAt: ep(1, 3) },
     { from: "mark", to: "reghabi", relation: "Регаби предлагает Марку выяснить, что случилось с Пити. Для этого ему придётся довериться незнакомке.", unlockedAt: ep(1, 6) },
     { from: "milchick", to: "huang", relation: "Милчик поручает Хуанг следить за порядком. Порой она так старательно следует правилам, что поправляет и самого начальника.", unlockedAt: ep(2, 1) },
@@ -429,7 +429,7 @@ export const severanceWorld: World = {
     {
       id: "perceptual-office",
       name: "Кабинет управления этажом",
-      note: "У Кобел просторный кабинет. Для правления, перед которым она отчитывается, хватает маленького динамика на столе.",
+      note: "У Кобэл просторный кабинет. Для правления, перед которым она отчитывается, хватает маленького динамика на столе.",
       unlockedAt: ep(1, 3),
       seasons: [1, 2],
       layer: "company",
@@ -458,7 +458,7 @@ export const severanceWorld: World = {
     },
     {
       id: "woe-hollow",
-      name: "Лощина Горя",
+      name: "Лощина печали",
       note: "Вместо белых коридоров — снег, тёмный лес и водопад. Даже сюда Милчик привёз с собой свод правил Lumon.",
       unlockedAt: ep(2, 4),
       layer: "company",

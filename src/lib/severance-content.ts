@@ -118,7 +118,7 @@ export const severanceAbout = {
       { actor: "Бритт Лауэр", role: "Хелли Р." },
       { actor: "Джон Туртурро", role: "Ирвинг Б." },
       { actor: "Зак Черри", role: "Дилан Дж." },
-      { actor: "Патрисия Аркетт", role: "Гармония Кобел" },
+      { actor: "Патрисия Аркетт", role: "Гармония Кобэл" },
     ],
   },
 } as const
@@ -129,7 +129,7 @@ export const severanceSources = [
     url: "https://www.apple.com/tv-pr/originals/severance/",
   },
   {
-    label: "Severance · Apple TV+",
-    url: "https://tv.apple.com/us/show/severance/umc.cmc.1srk2goyh2q2zdxcx605w8vtx",
+    label: "«Разделение» · Apple TV",
+    url: "https://tv.apple.com/kz/show/разделение/umc.cmc.1srk2goyh2q2zdxcx605w8vtx?l=ru",
   },
 ] as const

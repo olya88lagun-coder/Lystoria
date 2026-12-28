@@ -12,7 +12,7 @@ describe("Severance episode scenes", () => {
   it("does not give away the gala in the public credits or the early character cards", () => {
     expect(JSON.stringify(shell.about)).not.toMatch(/Хелена|Хеленой|Хелли Р\. \//)
     const early = redactWorldForBookmark(world, seriesEpisodeBookmark(shell, 8, 1))
-    expect(JSON.stringify(early)).not.toMatch(/Хелен[ауыеой]|Лощина Горя|Холодная гавань/)
+    expect(JSON.stringify(early)).not.toMatch(/Хелен[ауыеой]|Лощина печали|Колд-Харбор/)
     expect(early.episodeGuides?.[8]?.label).toBe("S01E09")
     expect(early.understandingCheck).toBeUndefined()
   })
