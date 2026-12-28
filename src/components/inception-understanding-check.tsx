@@ -53,8 +53,8 @@ export function InceptionUnderstandingCheck({ season, onSave, onOpenNotes, onRev
     <p className="film-eyebrow">{season ? `После финала · сезон ${season}` : "После полного просмотра · без таймера"}</p>
     <h2 ref={heading} tabIndex={-1}>{finished ? "Что удалось собрать воедино" : "Проверить понимание"}</h2>
     {!finished ? <>
-      <p className="film-section-lead">{season ? "Вспомните четыре сцены сезона. В последних двух вопросах можно выбрать ответ, который вам ближе. В конце вы сможете сохранить свои мысли в дневнике." : "Шесть вопросов о связях и смыслах. Четыре наблюдения можно проверить по фильму; у двух личных прочтений нет правильного варианта. Ответы останутся здесь до ухода из проверки. В конце их можно сохранить в записи."}</p>
-      <p className="film-quiz-progress">Вопрос {index + 1} из {questions.length} · {question.kind === "observation" ? "Проверяем наблюдение" : "Ваше мнение"}</p>
+      <p className="film-section-lead">{season ? "Первые четыре вопроса помогут вспомнить подробности сериала. Последние два — о ваших впечатлениях. Ответы можно сохранить в дневнике." : "Шесть вопросов о связях и смыслах. Четыре наблюдения можно проверить по фильму; у двух личных прочтений нет правильного варианта. Ответы останутся здесь до ухода из проверки. В конце их можно сохранить в записи."}</p>
+      <p className="film-quiz-progress">Вопрос {index + 1} из {questions.length} · {question.kind === "observation" ? (season ? "По сюжету" : "Проверяем наблюдение") : "Ваше мнение"}</p>
       <form onSubmit={confirm}>
         <fieldset disabled={Boolean(submitted)}>
           <legend>{question.title}</legend>
@@ -68,7 +68,7 @@ export function InceptionUnderstandingCheck({ season, onSave, onOpenNotes, onRev
       {selected && <div ref={feedback} tabIndex={-1} className="film-quiz-feedback" role="status">
         <h3>{question.kind === "reflection" ? "Одно из возможных прочтений" : submitted === question.correctId ? "Верно" : "Вернёмся к деталям сцены"}</h3>
         <p>{selected.feedback}</p>
-        {question.kind === "observation" && submitted !== question.correctId && <p><strong>{season ? "В сериале" : "По фильму:"}</strong> {question.options.find(option => option.id === question.correctId)?.text}</p>}
+        {question.kind === "observation" && submitted !== question.correctId && <p>{season ? <><strong>Верный ответ</strong><br /></> : <strong>По фильму: </strong>}{question.options.find(option => option.id === question.correctId)?.text}</p>}
         <details><summary>{season ? "Вернуться к сцене" : "Подготовленный разбор этой темы"}</summary><p>{topic.summary}</p></details>
       </div>}
       <div className="film-quiz-actions">
