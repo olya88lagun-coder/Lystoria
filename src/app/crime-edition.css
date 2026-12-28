@@ -11,6 +11,13 @@
   --school-ink: var(--crime-ink);
   --school-rule: var(--crime-rule);
   --crime-serif: var(--font-display), Georgia, serif;
+  --moon-wine: var(--crime-wine);
+  --moon-ink: var(--crime-ink);
+  --moon-paper: var(--crime-paper);
+  --moon-muted: var(--crime-muted);
+  --moon-rule: var(--crime-rule);
+  --moon-serif: var(--crime-serif);
+  --moon-gold: var(--crime-gold);
   --gutter: max(5vw, (100% - 1160px)/2);
   --site-bar: 82px;
   --school-sticky-offset: calc(var(--site-bar) + 68px);
@@ -36,25 +43,26 @@
   & .reading-pages { outline: none; min-height: calc(100svh - var(--school-sticky-offset)); }
   & .reading-pages > .master-sheet { padding: clamp(1.5rem,3vw,3rem) var(--gutter) 6rem; }
   & .reading-pages > .reading-tool { padding-top: .75rem; }
-  & .reading-return { margin-bottom: 1.25rem; }
+  & .reading-return { margin: 0 1.5rem 1.25rem 0; }
+  & .reading-return + .crime-link { vertical-align: top; }
   & :is(button, a, summary, select, textarea, input) { scroll-margin-block: var(--school-sticky-offset) 100px; }
   & :is(button, a, summary) { transition: background-color .2s, color .2s, border-color .2s; }
   & button:disabled { cursor: default; opacity: .55; }
   & .reading-pages h2 { margin: 0 0 1.5rem; font: 500 clamp(2.6rem,4.7vw,4.5rem)/1.01 var(--crime-serif); letter-spacing: -.035em; text-wrap: balance; }
   & .reading-pages h3 { margin-block: .75rem; font: 600 clamp(1.45rem,2.2vw,2.1rem)/1.14 var(--crime-serif); }
-  & .reading-pages .crime-kicker, & .crime-cards small, & .crime-row small {
+  & .reading-pages :is(.crime-kicker,.moon-kicker), & .crime-cards small, & .crime-row small {
     display: block; font: 600 .71rem/1.55 var(--font-sans), sans-serif; text-transform: uppercase;
     letter-spacing: .14em; color: var(--crime-gold); margin: 0 0 .7rem;
   }
-  & :is(.crime-action,.crime-link,.reading-link) {
+  & :is(.crime-action,.crime-link,.reading-link), & .moon-world :is(.moon-action,.moon-link) {
     display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
     font-size: .94rem; font-weight: 600; min-height: 44px; line-height: 1.35;
     color: var(--crime-wine); text-align: left;
   }
   & :is(.crime-link,.reading-link):hover { text-decoration: underline; text-underline-offset: .25em; }
   & svg { flex-shrink: 0; }
-  & .crime-action { background: var(--crime-wine); color: #fff6e5; padding: .9rem 1.45rem; border-radius: 3px; }
-  & .crime-action:hover { background: #12261c; }
+  & .crime-action, & .moon-world .moon-action { background: var(--crime-wine); color: #fff6e5; padding: .9rem 1.45rem; border-radius: 3px; }
+  & .crime-action:hover, & .moon-world .moon-action:hover { background: #12261c; }
   & .crime-inline, & .crime-end { display: flex; gap: .5rem 1.6rem; flex-wrap: wrap; align-items: center; margin-block: 1rem; }
   & .crime-end { justify-content: space-between; padding-block: 1rem; }
 
@@ -94,7 +102,7 @@
   & .crime-picker > div { display: flex; gap: .9rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
   & .crime-picker label { flex: 1; color: var(--crime-muted); font-size: .9rem; }
   & .crime-picker p { margin-top: .9rem; font-size: .9rem; }
-  & :is(.crime-picker select,.crime-thought textarea,input[type="search"]) {
+  & :is(.crime-picker select,.crime-person-picker select,.crime-thought textarea,input[type="search"]) {
     display: block; padding: .8rem; width: 100%; font-size: 1rem; line-height: 1.5; margin-top: .35rem;
     border: 1px solid #b7a18b; color: var(--crime-ink); border-radius: 3px; background: #fffdf8;
   }
@@ -128,12 +136,31 @@
   & .crime-fold > summary { padding-block: 1rem; color: var(--crime-wine); font: 600 1.32rem/1.2 var(--crime-serif); cursor: pointer; }
   & .crime-fold > .crime-link { display: flex; justify-content: flex-start; }
   & .crime-fold .crime-fold { margin-left: 1rem; }
-  & .crime-shelves, & .crime-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.9rem,1.8vw,1.6rem); margin-block: 1.5rem; }
-  & .crime-shelves button { position: relative; overflow: hidden; background: #14241c; min-height: clamp(200px,20vw,295px); display: flex; align-items: flex-end; text-align: left; }
-  & .crime-shelves button:first-child, & .crime-shelves button:nth-child(6) { grid-column: span 2; }
-  & .crime-shelves img { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: center 28%; transition: transform .55s; }
-  & .crime-shelves button:hover img { transform: scale(1.04); }
-  & .crime-shelves span { position: relative; display: flex; align-items: center; justify-content: space-between; width: 100%; gap: .35rem; padding: 4rem 1.35rem 1.4rem; font: 500 clamp(1.55rem,2.4vw,2.3rem)/1.05 var(--crime-serif); color: #f6efe0; background: linear-gradient(transparent,#0d1812ed); }
+  & .moon-drawer .moon-drawer-bar { background: #12291e; }
+  & .moon-conversation header { background: linear-gradient(115deg,#12291e,#2f493b); }
+  & .crime-intro {
+    display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(1.5rem,4vw,4rem);
+  }
+  & .crime-intro img { width: 100%; height: clamp(29rem,40vw,38rem); object-fit: cover; border-radius: 3px; }
+  & .crime-intro p { font-size: 1.05rem; line-height: 1.65; }
+  & .crime-intro section { margin-top: 2rem; padding-top: .7rem; border-top: 1px solid var(--crime-rule); }
+  & .crime-intro section p { min-height: 3.4em; margin-block: .9rem 0; font: italic 600 1.3rem/1.35 var(--crime-serif); }
+  & .crime-intro [role=group] { display: flex; gap: 1.25rem; }
+  & .crime-intro [aria-pressed] { min-height: 44px; font-weight: 600; color: var(--crime-muted); border-bottom: 2px solid transparent; }
+  & .crime-intro [aria-pressed]:is(:hover,[aria-pressed=true]) { color: var(--crime-wine); border-color: var(--crime-gold); }
+  & .crime-person-picker {
+    display: flex; align-items: center; justify-content: space-between; gap: .65rem; margin: 0 0 1.5rem;
+  }
+  & .moon-map[data-enlarged=false] .school-map-board { min-width: 0; }
+  & .moon-map .crime-chapter { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
+  & .moon-map .crime-chapter h2 { font-size: clamp(2rem,3vw,3.2rem); margin-bottom: .8rem; }
+  & .moon-map .crime-plate img { aspect-ratio: 2/1; }
+  & .moon-map .moon-location { scroll-margin-bottom: 1rem; }
+  & .crime-person-picker label { display: flex; align-items: center; gap: 1rem; font-weight: 600; }
+  & .crime-person-picker select { min-width: 0; width: min(24rem,38vw); }
+  & .crime-voices-label { display: block; margin-top: .4rem; color: var(--crime-muted); font: 500 .85rem/1.4 var(--font-sans),sans-serif; }
+  & .crime-scene-group .crime-cards { margin-top: .25rem; }
+  & .crime-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.9rem,1.8vw,1.6rem); margin-block: 1.5rem; }
   & .crime-cards { align-items: start; }
   & .crime-cards > button { text-align: left; font: 600 1.4rem/1.15 var(--crime-serif); padding-bottom: .6rem; border-bottom: 2px solid transparent; }
   & .crime-cards img, & .crime-pair img, & .crime-era img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: 50% 28%; }
@@ -156,6 +183,17 @@
   }
   @media (max-width:800px) { --site-bar: 70px; }
   @media (max-width:767px) {
+    & .moon-drawer .moon-drawer-bar span { font-size: 1.06rem; }
+    & .crime-intro { grid-template-columns: minmax(0,1fr); gap: 1.25rem; }
+    & .crime-intro img { height: clamp(9rem,40vw,15rem); }
+    & .crime-intro h2 { margin-bottom: .65rem; }
+    & .crime-intro section { margin-top: 1rem; padding: 0; }
+    & .crime-intro p { font-size: 1rem; }
+    & .crime-intro [role=group] { gap: clamp(.6rem,4vw,1.25rem); font-size: .91rem; }
+    & .crime-intro .crime-inline { gap: .25rem 1rem; }
+    & .crime-person-picker, & .crime-person-picker label { flex-direction: column; align-items: stretch; }
+    & .crime-person-picker label { gap: .35rem; }
+    & .crime-person-picker select { width: 100%; }
     & .reading-nav { justify-content: space-between; gap: .3rem; }
     & .reading-nav > span { display: none; }
     & .reading-nav a { padding-block: .95rem; font-size: .92rem; }
@@ -176,10 +214,7 @@
     & .crime-witness { margin-top: .85rem; }
     & .crime-witness button { flex-direction: column; gap: .15rem; font-size: .78rem; }
     & .crime-witness p:last-child { font-size: 1.18rem; margin-block: .65rem 0; }
-    & .crime-shelves, & .crime-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
-    & .crime-shelves button { min-height: clamp(155px,42vw,240px); }
-    & .crime-shelves button:last-child:nth-child(odd) { grid-column: 1/-1; }
-    & .crime-shelves span { padding: 3rem .75rem .95rem; font-size: 1.3rem; }
+    & .crime-cards { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
     & .crime-cards > button { font-size: 1.18rem; }
     & .crime-cards figcaption { display: block; }
     & .crime-cards small { font-size: .63rem; letter-spacing: .07em; }
@@ -190,8 +225,7 @@
     & .crime-row small { grid-column: 1/-1; }
   }
   @media (max-width:359px) {
-    & .crime-related, & .crime-shelves { grid-template-columns: minmax(0,1fr); }
-    & .crime-shelves button { grid-column: 1/-1 !important; }
+    & .crime-related { grid-template-columns: minmax(0,1fr); }
     & .crime-position > div, & .crime-position .crime-link { font-size: .73rem; }
     & .crime-picker label { min-width: 110px; }
   }

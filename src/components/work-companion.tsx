@@ -22,7 +22,7 @@ export function WorkCompanion({
   recap?: boolean
 }) {
   const { ready, payload } = useWorkWorld()
-  const subject = resolveDiscussionTarget(payload?.world, bookmark, discussionTarget, payload?.oneginScenes)
+  const subject = resolveDiscussionTarget(payload?.world, bookmark, discussionTarget, payload?.oneginScenes, payload?.crimeFocus)
   const prompts = subject?.prompts ?? payload?.companionPrompts ?? []
 
   if (!ready) {
@@ -34,6 +34,7 @@ export function WorkCompanion({
   }
 
   const illustrated = (work.id === "master-and-margarita" && !!payload?.masterFocus?.length)
+    || (work.id === "crime-and-punishment" && !!payload?.crimeFocus?.length)
     || (work.id === "eugene-onegin" && !!payload?.oneginScenes?.length)
   const chat = <WorkAiChat
       embedded={illustrated}

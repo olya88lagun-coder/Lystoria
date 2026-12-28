@@ -1,5 +1,5 @@
-/* Two illustrated editions share the world index and the companion drawer. */
-.school-book:is(.moon-edition,[data-edition="eugene-onegin"]) {
+/* Illustrated editions share the world index and the companion drawer. */
+.school-book:is(.moon-edition,[data-edition="eugene-onegin"],.crime-edition) {
   & :is(.moon-world header, .moon-map-heading) {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem;
   }
@@ -124,7 +124,7 @@
 }
 
 html:has(dialog.moon-drawer[open]) { overflow: hidden; }
-.school-book:is(.moon-edition,[data-edition="eugene-onegin"]) {
+.school-book:is(.moon-edition,[data-edition="eugene-onegin"],.crime-edition) {
   & .moon-drawer {
     background: var(--moon-paper); color: var(--moon-ink);
     position: fixed; inset: 0 0 0 auto; margin: 0;

@@ -25,7 +25,8 @@ const annaMapPositions: Record<string, { x: number; y: number }> = {
 }
 
 /** A literary diagram, deliberately not a claim about geographical distances. */
-export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect, detail }: {
+export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect, onLayerSelect = onSelect, detail }: {
+  onLayerSelect?: (id: string) => void
   detail?: ReactNode
   workId: string; places: AtlasPlacePin[]; selectedId?: string; labels: Record<string, string>; onSelect: (id: string) => void
 }) {
@@ -111,7 +112,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect, d
       setLayer(axis)
       if (detail && !places.some(p => p.layer === axis && p.id === selectedId)) {
         const first = places.find(p => p.layer === axis)
-        if (first) onSelect(first.id)
+        if (first) onLayerSelect(first.id)
       }
     }}>{labels[axis] ?? axis}</button>)}</div>}
     <div className="school-map-scroll" role="region" tabIndex={0} aria-label={onegin ? "Схема пути по роману. Выберите отмеченное место или воспользуйтесь списком ниже." : "Схема мест произведения. Выберите отмеченное место или воспользуйтесь списком ниже."}>

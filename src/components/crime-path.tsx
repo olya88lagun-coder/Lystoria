@@ -3,13 +3,14 @@
 import { useState } from "react"
 import { ArrowUpRight, Feather } from "lucide-react"
 import { crimeChapterImage } from "@/lib/crime-art"
-import { crimeChapters, crimeChapterUrl, crimeParts } from "@/lib/crime-chapters"
+import { crimeChapters, crimeChapterUrl, crimeParts, crimeSceneId } from "@/lib/crime-chapters"
 import { heroHeading } from "@/lib/crime-journal"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
 import type { Bookmark } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 import type { StudyScene } from "@/lib/literary-study"
+import { MoonAsk } from "./master-book-ask"
 import { CrimeSave } from "./crime-journal"
 import { openReadingView as open } from "./reading-screens"
 import { ZoomableImage } from "./zoomable-image"
@@ -163,7 +164,7 @@ export function CrimeChapter({ chapter, data, full = false }: {
       </div>
       <div className="crime-copy">
         {full && <p className="crime-kicker">{chapterLabel(chapter)}</p>}
-        <h2>{full && scene ? scene.title : focus.title}</h2>
+        <h2>{focus.title}</h2>
         {focus.line && <blockquote className="crime-line">{focus.line}</blockquote>}
         {focus.mode === "echo" && focus.echo && <button className="crime-link" onClick={() => open("confusion", String(focus.echo))}>
           Вернуться к {chapterLabel(focus.echo)} <ArrowUpRight size={15} /></button>}
@@ -175,7 +176,9 @@ export function CrimeChapter({ chapter, data, full = false }: {
         </details>}
         <div className="crime-inline">
           {scene && <CrimeSave kind="scene" chapter={chapter} id={scene.id} />}
-          <button className="crime-link" onClick={() => open("companion", topic ? `scene:${topic.id}` : undefined)}>Обсудить с лисом <ArrowUpRight size={16} /></button>
+          <MoonAsk className="crime-link" target={{ kind: "scene", id: crimeSceneId(chapter) }}>
+            Обсудить с лисом <ArrowUpRight size={16} />
+          </MoonAsk>
         </div>
       </div>
     </article>

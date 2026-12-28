@@ -3,6 +3,8 @@
 import Link from "next/link"
 import { useState } from "react"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
+import { crimeChapterLabel, crimeParts, crimeSceneId } from "@/lib/crime-chapters"
+import { BookWorld } from "./book-world"
 import { getAuthorForWork } from "@/lib/authors"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
@@ -21,53 +23,91 @@ const station = "/places/crime-and-punishment/header.webp"
 const latest = <T extends EducationGate>(items: T[]) => [...items].sort((a, b) =>
   (b.requiresFinished ? Infinity : chapterOf(b.unlockedAt)) - (a.requiresFinished ? Infinity : chapterOf(a.unlockedAt)))
 
+const lenses = [
+  ["Герой", "Что он решается сказать вслух, а о чём спорит только с собой?"],
+  ["Собеседник", "Какие слова он услышал? Что могло остаться за пределами разговора?"],
+  ["Читатель", "Какой жест или взгляд меняет для вас смысл сказанного?"],
+]
+
+function BeforeReading() {
+  const [lens, setLens] = useState(0)
+  return <div className="crime-intro">
+    <img src={mediaUrl(station)} alt="Петербург у канала" />
+    <div>
+      <p className="crime-kicker">Преступление и наказание</p>
+      <h2>Мир книги</h2>
+      <p>Укажите последнюю прочитанную главу. Герои, карта Петербурга и разборы сцен откроются до вашей закладки.</p>
+      <div className="crime-inline">
+        <button className="crime-action" onClick={() => open("path", "choose")}>Выбрать главу <ArrowRight size={17} /></button>
+        <button className="crime-link" onClick={() => open("history")}>История создания <ArrowUpRight size={16} /></button>
+      </div>
+      <section>
+        <h3>Три голоса</h3>
+        <div role="group" aria-label="С чьей стороны посмотреть на разговор">
+          {lenses.map(([name], i) => <button key={name} aria-pressed={lens === i}
+            onClick={() => setLens(i)}>{name}</button>)}
+        </div>
+        <p aria-live="polite">{lenses[lens][1]}</p>
+      </section>
+    </div>
+  </div>
+}
+
 export function CrimeWorld({ data }: { data: WorldClientPayload }) {
   const { unlocked, education } = data
   const focus = data.crimeFocus?.at(-1)
-  const cast = unlocked.characters
-  const places = unlocked.places
-  const hero = cast.find(c => c.id === focus?.people[0])
-  const scene = education?.study?.scenes.at(-1)
-  const other = cast.find(c => c.id === "sonya" && c !== hero) ?? cast.find(c => c !== hero)
-  const place = places.find(p => p.id === focus?.place) ?? places.at(-1)
-  const used = new Set<string>()
-  const pick = (...sources: (string | undefined)[]) => {
-    const src = sources.find(item => item && !used.has(item)) ?? sources.find(Boolean)
-    if (src) used.add(src)
-    return src
-  }
-  const images = [
-    ["scenes", "Три голоса", pick(focus?.image?.src, scene?.imageSrc, place?.imageSrc, station)],
-    ["cast", "Лица романа", pick(hero?.portrait?.imageSrc)],
-    ["atlas", "Атлас Петербурга", pick(place?.imageSrc, places.find(item => item.imageSrc !== place?.imageSrc)?.imageSrc)],
-    ["parallels", "Два разговора", education?.study?.parallels.length ? pick(other?.portrait?.imageSrc) : undefined],
-    ["voices", "Спор голосов", education?.study?.debates.length ? pick(cast.find(c => c.id === "raskolnikov")?.portrait?.imageSrc, cast.at(-1)?.portrait?.imageSrc) : undefined],
-    ["context", "Время Достоевского", education?.glossary.length || education?.eraGuide.length ? pick(places[1]?.imageSrc, station) : undefined],
-    ["history", "История создания", pick(portrait)],
-    ["gallery", "Картинная галерея", focus ? pick(station, scene?.imageSrc) : undefined],
-  ] as const
-  const research = new Set(["parallels", "voices", "context", "history"])
+  if (!focus) return <BeforeReading />
+  const hero = unlocked.characters.find(c => c.id === focus.people[0]) ?? unlocked.characters.at(-1)
+  const place = unlocked.places.find(p => p.id === focus.place) ?? unlocked.places.at(-1)
+  const portraitSrc = hero?.portrait?.imageSrc
+  const scene = [focus.image?.src, place?.imageSrc, ...unlocked.places.map(p => p.imageSrc)]
+    .find(src => src && src !== portraitSrc && src !== station)
+  return <BookWorld title="Преступление и наказание" chapter={crimeChapterLabel(focus.chapter)}
+    sceneTitle={focus.title} sceneDetail={data.crimeFocus?.some(p => p.views?.length) ? "Три голоса" : "По главам"} target={{ kind: "scene", id: crimeSceneId(focus.chapter) }}
+    portrait={portraitSrc} map={station} mapLabel="Петербург" scene={scene} fallback={station}
+    reading={[
+      { id: "confusion", label: "Разбор главы" },
+      { id: "form", label: "Ход романа" },
+      { id: "parallels", label: "Два разговора", show: !!education?.study?.parallels.some(p => !p.a.locked && !p.b.locked) },
+      { id: "voices", label: "Спор голосов", show: !!education?.study?.debates.length },
+      { id: "practice", label: "Попробовать самому", show: !!education?.activities.length },
+      { id: "quiz", label: "Вспомнить роман", show: !!data.world?.understandingCheck },
+    ]}
+    reference={[
+      { id: "words", label: "Словарь", show: !!education?.glossary.length },
+      { id: "context", label: "Время Достоевского", show: !!education?.eraGuide.length },
+      { id: "history", label: "История создания" },
+      { id: "gallery", label: "Картинная галерея" },
+      { id: "source", label: "Текст романа", href: "https://ilibrary.ru/text/69/index.html" },
+    ]} />
+}
+
+function CrimeScenes({ data, item }: { data: WorldClientPayload; item?: string }) {
+  const pages = data.crimeFocus ?? []
+  const legacy = data.education?.study?.scenes.find(s => s.id === item)
+  const selected = pages.find(p => p.chapter === legacy?.chapter || String(p.chapter) === item)
+  if (selected) return <>
+    <button className="crime-link" onClick={() => open("scenes", `part-${selected.chapter}`)}>Все сцены <ArrowUpRight size={16} /></button>
+    <CrimeChapter chapter={selected.chapter} data={data} full />
+  </>
+  const last = pages.at(-1)?.chapter ?? 0
+  const expanded = pages.find(p => item === `part-${p.chapter}`)?.chapter ?? last
   return <>
-    <p className="crime-kicker">{focus ? chapterLabel(focus.chapter) : "До первой главы"}</p>
-    <h2>Мир книги</h2>
-    <div className="book-materials" role="group" aria-label="Разборы и исследования">
-      {images.map(([id, title, src]) => src && research.has(id) &&
-        <button className="crime-link" key={id} onClick={() => open(id)}>{title}</button>)}
-      {focus && <>
-        <button className="crime-link" onClick={() => open("confusion")}>Разбор главы</button>
-        <button className="crime-link" onClick={() => open("form")}>Ход романа</button>
-        {!!education?.glossary.length && <button className="crime-link" onClick={() => open("words")}>Словарь</button>}
-        {!!education?.activities.length && <button className="crime-link" onClick={() => open("practice")}>Попробовать самому</button>}
-        {data.world?.understandingCheck && <button className="crime-link" onClick={() => open("quiz")}>Вспомнить роман</button>}
-        <button className="crime-link" onClick={() => open("companion")}>Обсудить с лисом <ArrowUpRight size={16} /></button>
-      </>}
-    </div>
-    <div className="crime-shelves">
-      {!focus && <button onClick={() => open("path")}><img src={mediaUrl(station)} alt="" /><span>Выбрать главу <ArrowRight /></span></button>}
-      {images.map(([id, title, src]) => src && !research.has(id) && <button key={id} onClick={() => open(id)}>
-        <img src={mediaUrl(src)} alt="" loading="lazy" /><span>{title} <ArrowUpRight size={20} /></span>
-      </button>)}
-    </div>
+    <p className="crime-kicker">Закладка · {crimeChapterLabel(last)}</p>
+    <h2>Сцены по главам</h2>
+    {[...crimeParts].reverse().map(({ start, end, label }) => {
+      const group = pages.filter(p => p.chapter >= start && p.chapter <= end)
+      return group.length > 0 && <details className="crime-fold crime-scene-group" key={start} open={expanded >= start && expanded <= end}>
+        <summary>{label} · {group.length}</summary>
+        <div className="crime-cards">{group.map(page =>
+          <button key={page.chapter} onClick={() => open("scenes", String(page.chapter))}>
+            {page.image && <img src={mediaUrl(page.image.src)} alt="" loading="lazy" />}
+            <small>Глава {page.chapter - start + 1}{page.chapter === last && " · Закладка"}</small>
+            {page.title}
+            {!!page.views?.length && <span className="crime-voices-label">Три голоса</span>}
+          </button>)}</div>
+      </details>
+    })}
   </>
 }
 
@@ -108,7 +148,7 @@ export function CrimeReader({ tool, data, work, bookmark, item }: {
       </div>
     </div>
   </div>
-  if (!chapter) return <button className="crime-action" onClick={() => open("path")}>Указать прочитанную главу</button>
+  if (!chapter) return <BeforeReading />
   if (tool === "companion") {
     const [kind, id] = item?.split(":") ?? []
     return <section id="master-panel-discuss"><WorkCompanion work={work} bookmark={bookmark}
@@ -136,20 +176,11 @@ export function CrimeReader({ tool, data, work, bookmark, item }: {
     </article>)}
     <Words data={data} />
   </>
-  const { scenes = [], parallels = [], debates = [] } = education.study ?? {}
-  if (tool === "scenes") {
-    const current = scenes.find(s => s.id === item) ?? scenes.at(-1)
-    return <>
-      {current && <CrimeChapter chapter={current.chapter} data={data} full />}
-      <h3>Открытые сцены · {scenes.length}</h3>
-      <div className="crime-cards">{[...scenes].reverse().map(scene =>
-        <button key={scene.id} aria-pressed={current === scene} onClick={() => open("scenes", scene.id)}>
-          <img src={mediaUrl(scene.imageSrc)} alt="" loading="lazy" />
-          <small>{chapterLabel(scene.chapter)}</small>{scene.title}
-        </button>)}</div>
-    </>
-  }
-  if (tool === "parallels" && parallels.length) {
+  const { scenes = [], debates = [] } = education.study ?? {}
+  const parallels = education.study?.parallels.filter(p => !p.a.locked && !p.b.locked) ?? []
+  if (tool === "scenes") return <CrimeScenes data={data} item={item} />
+  if (tool === "parallels" && !parallels.length) return <CrimeWorld data={data} />
+  if (tool === "parallels") {
     const sorted = [...parallels].sort((a, b) => Math.max(b.a.chapter, b.b.chapter) - Math.max(a.a.chapter, a.b.chapter))
     const current = sorted.find(p => p.id === item) ?? sorted[0]
     return <>

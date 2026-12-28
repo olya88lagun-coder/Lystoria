@@ -15,6 +15,7 @@ import {
   isSeriesSeasonBoundary,
 } from "@/lib/series-shell"
 import type { UsageEvent } from "@/lib/types"
+import { openCrimeFocus } from "@/lib/worlds/crime-focus"
 import { openOneginScenes } from "@/lib/worlds/onegin-scenes"
 import { resolveDiscussionTarget } from "@/lib/discussion-target"
 import { getWorld } from "@/lib/worlds"
@@ -88,7 +89,9 @@ function buildContext(
     bookmarkLabel,
     discussion: resolveDiscussionTarget(filmWorld ?? getWorld(workId), bookmark, discussionTarget,
       workId === "eugene-onegin" && discussionTarget?.kind === "scene" && bookmark.kind === "chapter"
-        ? openOneginScenes(bookmark.index) : undefined),
+        ? openOneginScenes(bookmark.index) : undefined,
+      workId === "crime-and-punishment" && discussionTarget?.kind === "scene" && bookmark.kind === "chapter"
+        ? openCrimeFocus(bookmark.index) : undefined),
     characters: world.characters.map((c) => ({
       name: c.name,
       role: c.role,
@@ -199,7 +202,10 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
   }
   let system = buildSystemPrompt(input.feature, ctx, input.workId) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
 
-  if ((input.workId === "master-and-margarita" || input.workId === "eugene-onegin") && input.feature === "companion") {
+  if ((input.workId === "master-and-margarita" || input.workId === "eugene-onegin" || input.workId === "crime-and-punishment") && input.feature === "companion") {
+    if (input.workId === "crime-and-punishment") {
+      system += "\nРазличай слова, сказанные вслух, внутреннюю речь и голос рассказчика. Если предлагаешь мотив героя, поясни, какая деталь подсказала это прочтение."
+    }
     system += "\nКогда читатель спрашивает о впечатлении от сцены, выбери одну деталь из открытой главы. Объясни, чего читатель мог ожидать и как эта деталь меняет ожидание. Избегай общих фраз об атмосфере и повторов. Возможный смысл детали предложи как своё прочтение. Если читатель повторил вопрос, предложи новое наблюдение без пересказа прошлого ответа."
     const subject = ctx.discussion
     if (subject) {

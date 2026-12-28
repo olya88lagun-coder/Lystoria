@@ -34,6 +34,21 @@ describe("runAi gateway", () => {
     expect(late).toContain("начало будущего обновления")
     expect(late).toContain("не готовый отчёт")
   })
+  it("grounds a Crime scene without a study topic and excludes unopened lines", async () => {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: "Ответ" } }] }) })
+    vi.stubGlobal("fetch", provider)
+    const base = { feature: "companion" as const, workId: "crime-and-punishment",
+      bookmark: { kind: "chapter" as const, index: 23, label: "Часть IV · глава 3" }, message: "Какая деталь меняет впечатление?" }
+    for (const id of ["crime-23", "crime-24"]) {
+      await runAi({ ...base, discussionTarget: { kind: "scene", id } })
+    }
+    const prompts = provider.mock.calls.map(call => JSON.parse(call[1].body).messages[0].content)
+    expect(prompts[0]).toContain("Нет, я, я более всех виновата!")
+    expect(prompts[0]).toContain("внутреннюю речь")
+    expect(prompts[1]).not.toContain("Дом был трехэтажный, старый и зеленого цвета")
+  })
   it("grounds Interstellar in the selected scene and separates science from fictional mechanisms", async () => {
     process.env.YANDEX_API_KEY = "test-key"
     process.env.YANDEX_FOLDER_ID = "test-folder"
