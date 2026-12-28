@@ -108,7 +108,7 @@ describe("Onegin stanza scenes", () => {
   it("matches the fox's reply to each selected stanza and rejects closed scenes even with a stale list", () => {
     const full = scenes(8)
     const data = payload(8)
-    expect(latestBookScene(data)?.id).toBe("viii-answer")
+    expect(latestBookScene(data)?.title).toBe("Ответ")
     for (const scene of full) {
       const target = { kind: "scene" as const, id: scene.id }
       const subject = resolveDiscussionTarget(data.world, chapter(8), target, full)
