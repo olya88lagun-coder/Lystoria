@@ -120,7 +120,7 @@ function normalizeNote(raw: unknown): Note | null {
     workId,
     bookmark,
     text: item.text,
-    ...(item.origin === "onegin-opening" ? { origin: item.origin } : {}),
+    ...(item.origin === "onegin-opening" || item.origin === "room" ? { origin: item.origin } : {}),
     updatedAt: typeof item.updatedAt === "string" && Number.isFinite(Date.parse(item.updatedAt)) ? item.updatedAt : undefined,
     deletedAt: typeof item.deletedAt === "string" && Number.isFinite(Date.parse(item.deletedAt)) ? item.deletedAt : undefined,
     createdAt: typeof item.createdAt === "string" ? item.createdAt : new Date().toISOString(),

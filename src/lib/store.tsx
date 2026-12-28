@@ -132,7 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           createdAt: new Date().toISOString(),
         }
         if (!note.text) return false
-        // The opening can discard its separate draft only after the note is on disk.
+        // These editors discard the draft only once the note is on disk.
         if (origin) {
           try { saveState({ ...state, notes: [note, ...state.notes] }) }
           catch { return false }
