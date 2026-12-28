@@ -1,6 +1,6 @@
 "use client"
 
-import { AfterCredits } from "./after-credits"
+import { PrestigeDuo } from "./prestige-duo"
 import Link from "next/link"
 import { WorkTrail } from "./work-shelf-button"
 import { useEffect, useRef, useState, type FormEvent } from "react"
@@ -31,6 +31,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   const depth = canAccessDepth(work.id)
   const world = ready && depth && complete ? payload?.world : null
   const open = Boolean(world && payload?.unlocked.characters.length)
+  const [returning, setReturning] = useState(initialTab === "duo")
   const [section, setSection] = useState(() => resolvePrestigeFilmSection(initialTab))
   const [view, setView] = useState(() => prestigeView(initialTab))
   const [mode, setMode] = useState<Mode>(initialTab === "quiz" ? "quiz" : ["analysis", "confusion", "ending"].includes(initialTab ?? "") ? "explain" : "companion")
@@ -58,6 +59,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   }, [storeReady, initialTab, viewingStatus])
 
   function navigate(next: PrestigeFilmSection, tab: string, focus = true) {
+    setReturning(false)
     setSection(next)
     const url = new URL(window.location.href)
     url.searchParams.set("tab", tab)
@@ -125,13 +127,13 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
       selectSection(prestigeFilmSections[next].id); tabs.current[next]?.focus()
     }}>{prestigeFilmSections.map((item, index) => <button key={item.id} ref={node => { tabs.current[index] = node }} id={`prestige-tab-${item.id}`} role="tab" aria-selected={section === item.id} aria-controls={`prestige-panel-${item.id}`} tabIndex={section === item.id ? 0 : -1} onClick={() => selectSection(item.id)}>{item.label}</button>)}</div>
       <div className="master-sheet paper-surface">{syncError && <p role="status">{syncError}</p>}<section ref={panel} id={`prestige-panel-${section}`} role="tabpanel" aria-labelledby={`prestige-tab-${section}`} tabIndex={-1}>
-        {section === "about" && complete && open && <AfterCredits workId={work.id} onDiscuss={() => ask()}
-            onWorld={() => showWorld("cast")} onNotes={() => navigate("records", "diary")} />}
+        {section === "about" && <PrestigeDuo autoOpen={returning} complete={complete} onMark={editProgress} />}
           {section === "about" && <div className="master-overview"><div><p className="film-eyebrow">{complete ? "При повторном просмотре" : "Перед первым просмотром"}</p><h2>Смотреть на сцену и за кулисы</h2><p>Два иллюзиониста начинают в одной театральной среде. Мастерство и внимание публики становятся для них всё важнее, а соперничество затрагивает людей рядом.</p><div className="master-themes"><h3>За чем наблюдать</h3><dl><dt>Кто рассказывает</dt><dd>Отделяйте показанную сцену от чужой записи и воспоминания. У каждого рассказа есть адресат.</dd><dt>Что остаётся за сценой</dt><dd>Замечайте не только эффект, но и работу, которую он скрывает.</dd><dt>Кто платит за успех</dt><dd>Следите, как профессиональная цель меняет отношения с близкими.</dd></dl></div></div><aside className="master-aside"><h3>{open ? "Теперь можно глубже" : "Сначала — ваше впечатление"}</h3><p>{open ? "Герои, два порядка событий, объяснения и шесть вопросов помогут вернуться к деталям." : "До просмотра здесь нет развязки. После подтверждения откроется полный разбор — при наличии доступа к миру."}</p><button className="master-primary" onClick={() => open ? showWorld("world") : editProgress()}>{open ? "Открыть мир фильма" : "Указать мой просмотр"}</button><button className="master-text-button" onClick={() => navigate("records", "diary")}>Записать впечатление</button><p className="master-small">15 авторских иллюстраций. Схемы и разборы — редакционный взгляд на фильм, не документальная история изобретений Теслы.</p></aside></div>}
         {section === "world" && (!open || !world ? boundary :
           <PrestigeWorld world={world} view={view} navigate={showWorld} ask={ask}
             explain={id => discuss("explain", id)} quiz={() => discuss("quiz")} />
         )}
+        {section === "world" && view === "world" && <div style={{ marginTop: "1.75rem" }}><PrestigeDuo complete={complete} onMark={editProgress} /></div>}
         {section === "discuss" && (!open || !world ? boundary : <>
           <div className="pf-modes" role="group" aria-label="Как обсудить фильм">
             {([["companion", "С лисом"], ["explain", "Разбор сцен"], ["quiz", "Проверить себя"]] as const).map(([id, label]) =>
