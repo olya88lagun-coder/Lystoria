@@ -13,7 +13,7 @@ const all = openDarkScenes(darkBookmark(3, 8)!)
 
 describe("Dark illustrated guide", () => {
   it("keeps the guide and spoiler-free art public", () => {
-    expect(catalogEntries().find(e => e.workId === "dark")?.level).toBe("guide")
+    expect(catalogEntries().find(e => e.workId === "dark")?.level).toBe("world")
     expect(isGuestFreeWorld("dark")).toBe(true)
     for (const name of ["winden", "letter", "cave", "clock"]) {
       const parts = ["places", "dark", name + ".webp"]
