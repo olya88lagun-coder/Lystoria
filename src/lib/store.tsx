@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from "react"
 import { defaultState, defaultWorkProgress, loadState, saveState, todayKey } from "@/lib/storage"
+import { removePlannedBook } from "./book-shelf"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
 import type { AppState, Bookmark, ChatMessage, Note, WorkProgress } from "@/lib/types"
 import { editNote, trashNote, restoreNote } from "./notes"
@@ -33,6 +34,7 @@ type StoreValue = {
     discussionKey?: string
   ) => ChatMessage
   markActive: () => void
+  removePlan: (workId: string) => void
   resetAll: () => void
 }
 
@@ -160,6 +162,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return message
       },
       markActive,
+      removePlan: workId => setState(prev => removePlannedBook(prev, workId)),
       resetAll: () => {
         try {
           for (let chapter = 0; chapter <= 8; chapter++) {
