@@ -17,7 +17,7 @@ const closingQuestions: Record<string, string> = {
   "pride-and-prejudice": "О ком вам пришлось дважды переменить мнение?",
   "flowers-for-algernon": "Как менялось ваше отношение к Чарли от отчёта к отчёту?",
   "harry-potter-book": "В какой момент школа стала для Гарри домом?",
-  beartown: "Когда верность своей команде превращается в молчание?",
+  beartown: "Чей поступок в Бьорнстаде вы вспоминаете чаще всего?",
 }
 
 export function atLastChapter(work: Work, progress?: WorkProgress) {

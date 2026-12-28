@@ -35,7 +35,7 @@ export function SchoolBookHero({ work, author, chapter, ready, atEnd = false, on
     <div className="school-hero-shade" />
     <WorkTrail work={work} school />
     <div className="school-hero-content">
-      <p className="school-kicker"><span /> {littlePrince ? "Философская сказка. Своими глазами" : beartown ? "Северный роман. Своими глазами" : "Классика. Своими глазами"}</p>
+      <p className="school-kicker"><span /> {littlePrince ? "Философская сказка. Своими глазами" : beartown ? "Швеция · Бьорнстад" : "Классика. Своими глазами"}</p>
       <Link className="school-author" href={`/catalog/books/authors/${author.id}`}>{author.name}<span>{author.years}</span></Link>
       <h1>{edition.title[0]}{edition.title[1] && <>{" "}<br /><em>{edition.title[1]}</em></>}</h1>
       <p className="school-hero-meta">{edition.meta}</p>
@@ -224,23 +224,23 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
           : isOrwell ? "От тайного дневника до кафе после заключения. Карта сцен открывается по мере чтения, без забегания в будущие главы."
           : isAlgernon ? "От первого отчёта до поздних вопросов. Следующая сцена открывается вместе с вашей закладкой."
           : isLittlePrince ? "Пустыня, астероиды и встречи, меняющие взгляд на дом. Открывайте сцены по мере чтения."
-          : isBeartown ? "От зимнего города к пустой арене. Открывайте иллюстрации по мере чтения; тяжёлые события романа здесь показаны через место, тишину и последствия."
+          : isBeartown ? "Посмотрите, как близко здесь всё друг к другу. С трибуны можно за несколько минут дойти до дома, где уже горит свет на кухне."
           : isAusten ? "Гостиная, бал, Хансфорд, Пемберли и прогулка. Рассматривайте сцены; их подробности откроются после соответствующей главы."
           : isHarryBook ? "Карта пути Гарри, галерея героев и шесть ключевых сцен. Портреты открываются по ходу чтения, чтобы сохранить интригу."
           : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
       </div>
-      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isMaster ? covers.length === 1 ? "заставка" : "заставки" : isOnegin ? "из 8 глав" : isJaneEyre || isOrwell || isBeartown || isAusten ? "глав в образах" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isMaster ? covers.length === 1 ? "заставка" : "заставки" : isOnegin ? "из 8 глав" : isJaneEyre || isOrwell || isAusten ? "глав в образах" : isBeartown ? "иллюстрации" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
     </header>
     {isLittlePrince && <figure className="little-prince-map">
       <img src={mediaUrl("/places/little-prince/map.png")} alt="Карта маршрута от астероида Б-612 через планеты к Земле; отмечены пустыня, сад роз, пшеничное поле и колодец." loading="lazy" decoding="async" />
       <figcaption><strong>Маршрут Маленького принца</strong><span>От Б-612 через планеты и встречи — к Земле.</span></figcaption>
     </figure>}
     {isBeartown && <figure className="beartown-map">
-      <img src={mediaUrl("/places/beartown/town-map.png")} alt="Художественная карта вымышленного зимнего городка: арена, главная улица, дом Андерссонов, бар, кабинет клуба и дорога к лесу." loading="lazy" decoding="async" />
+      <img src={mediaUrl("/places/beartown/town-map.png")} alt="Карта Бьорнстада. Ледовый дворец на холме, ниже дома и мост через реку. Справа дорога уходит в лес." loading="lazy" decoding="async" />
       <figcaption>
-        <strong>Карта Медвежьего угла</strong>
-        <span>Город раскрывается через места, где встречаются хоккей, семья и повседневная жизнь.</span>
-        <ul><li>Ледовая арена</li><li>Главная улица</li><li>Дом Андерссонов</li><li>Кабинет клуба</li><li>Бар «Медведь»</li><li>Дорога к лесу</li></ul>
+        <strong>Карта Бьорнстада</strong>
+        <span>Проследите путь от моста мимо бара «Шкура» до ледового дворца.</span>
+        <ul><li>Ледовый дворец</li><li>Главная улица</li><li>Дом Андерсонов</li><li>Кабинет клуба</li><li>Бар «Шкура»</li><li>Дорога в лес</li></ul>
       </figcaption>
     </figure>}
     {isAusten && <figure className="beartown-map">
@@ -302,7 +302,7 @@ export function SchoolOverview({ workId, chapter, onBegin, onWorld, onDiscuss, o
     </div>
     {guided ? <div className="school-first-steps">
       <div className="school-start-copy">
-        <p className="school-eyebrow">{littlePrince ? "Войти в сказку" : beartown ? "Войти в Медвежий угол" : "Войти в роман"}</p>
+        <p className="school-eyebrow">{littlePrince ? "Войти в сказку" : beartown ? "Знакомство с Бьорнстадом" : "Войти в роман"}</p>
         <h3>{littlePrince ? "Путешествовать по главам" : "Читать можно в своём темпе"}</h3>
         <p>Укажите {workId === "flowers-for-algernon" ? "последний прочитанный отчёт" : "последнюю прочитанную главу"} — и мы подберём героев, сцены и разборы без спойлеров.</p>
       </div>
