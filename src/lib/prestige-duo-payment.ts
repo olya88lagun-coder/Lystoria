@@ -39,7 +39,10 @@ export function confirmationLink(raw?: string) {
   return url.href
 }
 
-type Result = { state: "open" | "offline" | "available" | "pending" | "canceled" } | { state: "redirect"; url: string }
+type Result =
+  | { state: "open" }
+  | { state: "offline" | "available" | "pending" | "canceled" }
+  | { state: "redirect"; url: string }
 
 export async function duoPurchase(sub: string, buy: boolean): Promise<Result> {
   const mode = process.env.LYSTORIA_DUO_MODE
