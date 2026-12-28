@@ -80,8 +80,10 @@ export function WorkCast({
     <section className={largeCards ? "cast-world cast-world-gallery" : "cast-world"} aria-label="Герои и связи">
       <div className="cast-story-canvas">
         <div className="cast-caption">
-          <h2>Лица этой истории</h2>
-          <p>Выберите героя или связь — откроем отношения</p>
+          <h2>{work.id === "eugene-onegin" ? "Герои и связи" : "Лица этой истории"}</h2>
+          <p>{work.id === "eugene-onegin"
+            ? open.length === 1 ? "Остальные герои появятся по мере чтения." : "Выберите портрет, чтобы увидеть связи героя и обсудить его с лисом."
+            : "Выберите героя или связь — откроем отношения"}</p>
         </div>
         {open.length ? (
           <div className="cast-focus-view">
@@ -113,6 +115,11 @@ export function WorkCast({
                 selectedEdgeId={selectedEdgeId}
                 onSelectNode={selectCharacter}
                 onSelectEdge={selectEdge}
+                mobileAction={work.id === "eugene-onegin" && selected && onDiscuss &&
+                  <button type="button" className="onegin-hero-ask" aria-haspopup="dialog"
+                    onClick={() => onDiscuss(selected.id)}>
+                    Обсудить героя с лисом <MessageCircle size={18} aria-hidden="true" />
+                  </button>}
               />
             ) : null}
             {selected && (

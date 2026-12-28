@@ -154,6 +154,22 @@
   & .onegin-write textarea, & .onegin-voice-note textarea, & .onegin-heroes textarea { width: 100%; padding: .7rem; border: 1px solid #a88d64; border-radius: 4px; background: #fffaf0; }
   & .onegin-fold { margin-top: .8rem; }
   & .onegin-source { display: inline-flex; align-items: center; gap: .3rem; }
+  & .reading-tool > .master-subnav[aria-label="Материалы мира"] {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-width: 29rem; margin-bottom: 1.1rem;
+  }
+  & .reading-tool > .master-subnav[aria-label="Материалы мира"] button { font-size: .86rem; padding-inline: .35rem; }
+  & .master-atlas-heading { margin-bottom: 1rem; }
+  & .master-atlas-heading > p:last-child { margin-top: .55rem; line-height: 1.5; }
+  & .onegin-hero-ask {
+    display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 48px;
+    background: var(--moon-wine); color: #fff7e4; font-weight: 600; padding: .65rem; border-radius: 5px;
+  }
+  @media (max-width: 820px) {
+    & .school-map-toolbar button { padding-inline: .55rem; }
+    & .cast-world-gallery .cast-constellation-header { display: none; }
+    & .cast-world-gallery .cast-caption { margin-bottom: .8rem; }
+    & .cast-world-gallery .cast-caption p { display: block; line-height: 1.5; }
+  }
   & .moon-world header h2, & .onegin-world-start h2 { font: 500 clamp(2.35rem,4.7vw,4.5rem)/1.05 var(--moon-serif); }
   & .moon-world h3 { font: 600 clamp(1.45rem,2.2vw,2.1rem)/1.14 var(--moon-serif); }
   & .moon-world .moon-kicker { font-size: .73rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }

@@ -25,12 +25,14 @@ export function CastRelationGraph({
   selectedEdgeId,
   onSelectNode,
   onSelectEdge,
+  mobileAction,
 }: {
   graph: CastGraph
   selectedId: string | null
   selectedEdgeId: string | null
   onSelectNode: (id: string) => void
   onSelectEdge: (edge: CastGraphEdge) => void
+  mobileAction?: React.ReactNode
 }) {
   const openNodes = graph.nodes.filter((node) => node.unlocked)
   const mobileDetailRef = useRef<HTMLDivElement>(null)
@@ -124,6 +126,7 @@ export function CastRelationGraph({
           <p className="cast-mobile-focus">Выберите героя выше, чтобы увидеть его связи.</p>
         )}
 
+        {mobileAction}
         <ul className="cast-mobile-edge-list" aria-label="Связи выбранного героя">
           {mobileEdges.map((edge) => {
             const from = byId.get(edge.from)!
