@@ -4,6 +4,10 @@ import type { LiteraryStudy, StudySource } from "@/lib/literary-study"
 import { crimeChapterLabel } from "@/lib/crime-chapters"
 
 const ch = (index: number) => ({ kind: "chapter" as const, index, label: crimeChapterLabel(index) })
+const historySource: StudySource = {
+  label: "Г. М. Фридлендер, Г. В. Коган. Комментарии к роману",
+  url: "https://rvb.ru/dostoevski/02comm/27.htm",
+}
 const source = (index: number): StudySource => ({ label: `Достоевский · ${crimeChapterLabel(index)} · текст`, url: `https://ilibrary.ru/text/69/p.${index}/index.html` })
 
 export const crimeStudy: LiteraryStudy = {
@@ -59,7 +63,21 @@ const words: [string, string, string, number, string][] = [
 export const crimeEducation: ClassicEducation = {
   study: crimeStudy,
   glossary: words.map(([id, term, meaning, index, context]) => ({ id, term, meaning, context: `${crimeChapterLabel(index)}. ${context}`, unlockedAt: ch(index), source: source(index) })),
-  creationStory: [{ id: "edition", title: "Какое произведение мы читаем", body: "Основа пути — роман в шести частях с эпилогом. Номера страниц различаются между изданиями; закладка здесь следует части и главе. Библиографическая опора электронного текста — собрание сочинений в 15 томах, том 5, издательство «Наука», 1989.", unlockedAt: ch(1), source: { label: "Описание издания и оглавление", url: "https://ilibrary.ru/text/69/index.html" } }],
+  creationStory: [
+    {
+      id: "narrator", title: "Чей голос мы слышим?", unlockedAt: ch(0), source: historySource,
+      body: "В первых набросках 1865 года герой сам рассказывал свою историю. Достоевский задумал её как исповедь. В романе появился рассказчик, но порой он так близко подходит к мыслям героя, что трудно уловить, где один голос сменяет другой. Попробуйте услышать этот переход на первой странице.",
+    },
+    {
+      id: "publication", title: "Как три части стали шестью", unlockedAt: ch(0), source: historySource,
+      body: "В 1866 году читатели получали «Преступление и наказание» по частям в журнале «Русский вестник». Тогда в романе было три части. Для отдельного издания 1867 года Достоевский заново разделил текст на главы и части. Так появилось привычное нам деление на шесть частей и эпилог.",
+    },
+    {
+      id: "edition", title: "Как найти свою главу", unlockedAt: ch(1),
+      body: "Страницы в разных изданиях не совпадают, поэтому закладка хранит номер части и главы. Для сверки мы используем текст пятого тома собрания сочинений Достоевского в 15 томах (издательство «Наука», 1989).",
+      source: { label: "Описание издания и оглавление", url: "https://ilibrary.ru/text/69/index.html" },
+    },
+  ],
   eraGuide: [
     { id: "city", title: "Город через ощущения", body: "В начале романа жара, запахи и теснота даны рядом с мыслями Раскольникова. Отделяйте наблюдаемую обстановку от раздражённого восприятия героя. Это художественный Петербург, а не нейтральный путеводитель по городу.", unlockedAt: ch(1), source: source(1) },
     { id: "money", title: "Деньги и зависимость", body: "В разговоре с процентщицей названы предмет заклада, проценты и срок. Выпишите условия: это помогает увидеть конкретную ситуацию героя, не заменяя её общим словом «бедность».", unlockedAt: ch(1), source: source(1) },

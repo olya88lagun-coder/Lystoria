@@ -37,6 +37,17 @@ it("puts the map before the place and preserves links to individual locations", 
   expect(place).toContain('aria-haspopup="dialog"')
 })
 
+it("shows the writing and publication history before the first bookmark without opening the plot", () => {
+  const intro = reader("history", 0)
+  expect(intro).toContain("Чей голос мы слышим?")
+  expect(intro).toContain("В первых набросках 1865 года")
+  expect(intro).toContain("Как три части стали шестью")
+  expect(intro).toContain("Русский вестник")
+  expect(intro).not.toMatch(/Как найти свою главу|Раскольников|Соня|Лазар|Порфирий|Выход из каморки/)
+  expect(payload(0).crimeFocus).toEqual([])
+  expect(reader("history", 1)).toContain("Как найти свою главу")
+})
+
 it("offers a spoiler-free introduction at both entry points before a bookmark", () => {
   for (const html of [renderToStaticMarkup(<CrimeWorld data={payload(0)} />), scenes(0, "renewal")]) {
     expect(html.match(/<img /g)).toHaveLength(1)
