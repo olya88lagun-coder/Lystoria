@@ -186,7 +186,7 @@ export function WorkAiChat({
       {mode === "local" && (fallbackReason === "guest_prepared" || fallbackReason === "not_configured")
         ? "Сейчас доступны подготовленные разборы до вашей закладки."
         : <>
-          {mode === "local" && (preparedAnswer ? "Ответ из материалов книги. " : "Не удалось получить ответ. ")}
+          {mode === "local" && (preparedAnswer ? (work.kind === "film" ? "Ответ из материалов фильма. " : "Ответ из материалов книги. ") : "Не удалось получить ответ. ")}
           {mode === "yandex" ? "Для ответа Yandex AI" : "Если подключён Yandex AI,"} сообщение и недавняя переписка передаются в Yandex Cloud.
         </>}
     </p>
