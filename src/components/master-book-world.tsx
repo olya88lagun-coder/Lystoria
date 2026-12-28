@@ -27,13 +27,15 @@ export function MoonWorld({ data }: { data: WorldClientPayload }) {
 
   const lead = characters.find(c => c.id === focus.people[0]) ?? characters.at(-1)
   const place = places.find(p => p.id === focus.place) ?? places.at(-1)
-  const illustration = focus.image?.src
+  // Some chapter plates are the lead's portrait. Keep the three entrances distinct.
+  const scene = (focus.image?.src !== lead?.portrait?.imageSrc && focus.image?.src) || place?.imageSrc
+  const map = place?.imageSrc === scene ? ponds : place?.imageSrc
   const doors = [
     { id: "cast", label: "Герои", detail: "Портреты и связи", icon: UsersRound, src: lead?.portrait?.imageSrc },
     { id: "atlas", label: "Карта", detail: places.some(p => p.layer === "pilate") ? "Москва и Ершалаим" : "Москва", icon: MapPin,
-      src: place?.imageSrc === illustration ? ponds : place?.imageSrc },
+      src: map },
     { id: "scenes", label: "Сцены", detail: "По главам", icon: BookOpen,
-      src: illustration === lead?.portrait?.imageSrc ? place?.imageSrc : illustration },
+      src: scene },
   ]
   const reading = [
     { id: "confusion", label: "Разбор главы" },

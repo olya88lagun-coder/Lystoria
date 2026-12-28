@@ -19,7 +19,7 @@ it("keeps the chapter picker before reading and puts the three illustrated entri
   expect(start).toContain("Выбрать главу")
   expect(start).not.toMatch(/moon-doors|Ершалаим|Дворец Ирода|Спросить лиса/)
   const html = renderToStaticMarkup(<MoonWorld data={at(1)} />)
-  expect(html).toMatch(/moon-doors.*Герои.*Карта.*Сцены.*Напомни, что было.*Разбор главы/s)
+  expect(html).toMatch(/moon-doors[\s\S]*Герои[\s\S]*Карта[\s\S]*Сцены[\s\S]*Напомни, что было[\s\S]*Разбор главы/)
   expect(html).not.toMatch(/Ершалаим|herod-palace|Пилат/)
   expect(renderToStaticMarkup(<MoonWorld data={at(2)} />)).toContain("Москва и Ершалаим")
 })
@@ -29,6 +29,8 @@ it("recaps no more than the last three open chapters and uses the current chapte
   expect(moonTopics(buildWorldPayload(id, mark(12), {}), null)).toEqual([])
   for (let n = 1; n <= moonChapterCount; n++) {
     const data = at(n)
+    const doors = renderToStaticMarkup(<MoonWorld data={data} />).split('class="moon-doors"')[1].split("</div>")[0]
+    expect(new Set(doors.match(/src="[^"]+"/g) ?? []).size, `illustrations at ${n}`).toBe(3)
     const options = moonTopics(data, null)
     expect(options[0].text).toBe(data.chapterGuides.filter(g => g.index <= n).slice(-3).map(g => g.hint).join("\n\n"))
     expect(options[1].text.trim().length).toBeGreaterThan(0)
@@ -60,9 +62,9 @@ it("starts with the atlas before the location and only shows open portraits and 
     </StoreProvider>)
   }
   const atlas = pictures("atlas", "herod-palace")
-  expect(atlas).toMatch(/school-map-board--moscow-preview.*id="master-place-detail".*Патриаршие пруды/s)
+  expect(atlas).toMatch(/school-map-board--moscow-preview[\s\S]*id="master-place-detail"[\s\S]*Патриаршие пруды/)
   expect(atlas).not.toMatch(/Пилат|Ершалаим|Дворец Ирода/)
   const cast = pictures("cast", "berlioz")
-  expect(cast).toMatch(/Связи по главам.*Воланд.*Иван Бездомный/s)
+  expect(cast).toMatch(/Связи по главам[\s\S]*Воланд[\s\S]*Иван Бездомный/)
   expect(cast).not.toMatch(/Пилат|Иешуа/)
 })

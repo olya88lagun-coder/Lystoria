@@ -19,6 +19,9 @@ export function MoonConversation({ data, subject, recap, clear, children }: {
   const page = data.masterFocus?.at(-1)
   if (!page) return null
   const topics = moonTopics(data, subject)
+  const scene = subject?.kind === "scene" ? data.unlocked.confusionNodes.find(t => t.id === subject.id) : null
+  const sceneChapter = scene?.unlockedAt.kind === "chapter" ? scene.unlockedAt.index : undefined
+  const heading = sceneChapter && data.masterFocus?.find(p => p.chapter === sceneChapter)?.title
   return <div className="moon-conversation">
     <header>
       <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} width={72} height={72} alt="" />
@@ -26,9 +29,9 @@ export function MoonConversation({ data, subject, recap, clear, children }: {
     </header>
     <div className="moon-dialogue">
       {subject ? <div className="moon-subject">
-        <strong>{subject.label}</strong>
+        <strong>{heading ?? subject.label}</strong>
         {clear && <button type="button" onClick={clear}>К разговору о книге</button>}
-      </div> : <p>Помните «{page.title}»? Давайте разберём, что случилось к вашей закладке.</p>}
+      </div> : <p>Мы остановились на «{page.title}». Вспомним события или обсудим детали?</p>}
       <div className="moon-questions">
         {topics.map(({ id, title, text, question }) => <div key={id}>
           <button type="button" aria-expanded={selected === id}
