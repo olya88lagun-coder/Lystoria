@@ -79,7 +79,20 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
   friends: { blurb: "У Моники на кухне всегда найдётся лишняя чашка. Очень кстати для Рэйчел, которая только что сбежала со своей свадьбы.", mood: "Отдохнуть и улыбнуться", coverage: "Сезоны 1–4 · 97 серий" },
 }
 
-const readyWorldIds = new Set(["east-of-eden", "master-and-margarita", "little-prince", "inception", "harry-potter-film", "harry-potter-book", "interstellar", "crime-and-punishment", "the-prestige", "nineteen-eighty-four", "arrival", "jane-eyre", "shutter-island", "flowers-for-algernon", "stalker", "eugene-onegin", "beartown", "pride-and-prejudice", "chernobyl", "severance", "anna-karenina"])
+// Editorial approval applies to the edition or seasons described in coverage.
+const readyWorldIds = new Set([
+  "anna-karenina", "beartown", "crime-and-punishment", "dead-souls", "east-of-eden",
+  "eugene-onegin", "flowers-for-algernon", "harry-potter-book", "jane-eyre", "little-prince",
+  "master-and-margarita", "nineteen-eighty-four", "pride-and-prejudice",
+  "arrival", "harry-potter-film", "inception", "interstellar", "shutter-island", "stalker", "the-prestige",
+  "chernobyl", "dark", "friends", "severance", "sherlock", "true-detective",
+])
+
+const freeMaterialIds = new Set([
+  "arrival", "dark", "eugene-onegin", "flowers-for-algernon", "harry-potter-film",
+  "inception", "interstellar", "jane-eyre", "sherlock", "shutter-island", "stalker",
+])
+
 export function catalogReadinessLabel(entry: CatalogEntry): string {
   if (entry.status === "soon") return "Планируем"
   if (entry.worldReadiness === "ready") return "Мир создан"
@@ -101,9 +114,9 @@ export function catalogEntries(): CatalogEntry[] {
         genre: work.genre,
         mood: publicDetails[work.id]?.mood ?? getStoryGuide(work.id)?.mood,
         coverage: publicDetails[work.id]?.coverage ?? getStoryGuide(work.id)?.coverage,
-        level: work.hasWorld || work.id === "inception" || work.id === "interstellar" ? "world" : getStoryGuide(work.id) ? "guide" : "card",
+        level: work.hasWorld || readyWorldIds.has(work.id) ? "world" : getStoryGuide(work.id) ? "guide" : "card",
         worldReadiness: readyWorldIds.has(work.id) ? "ready" : work.hasWorld ? "partial" : undefined,
-        freeMaterials: work.id === "interstellar" || work.id === "inception" || work.id === "harry-potter-film" || work.id === "arrival" || work.id === "jane-eyre" || work.id === "shutter-island" || work.id === "flowers-for-algernon" || work.id === "stalker" || work.id === "eugene-onegin",
+        freeMaterials: freeMaterialIds.has(work.id),
         materials: work.id === "friends" ? ["Сцены первых четырёх сезонов", "Герои и связи", "Места и события", "Вопросы после каждого сезона", "Личные заметки"] : work.id === "east-of-eden" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "true-detective" ? ["Идея и создание", "Рисованный мир", "Герои и связи", "Карта расследования", "Улики и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "severance" ? ["Идея и создание", "Рисованный мир", "Герои и связи", "Этаж · снаружи · компания", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "chernobyl" ? ["Идея и создание", "Рисованный мир", "Герои и связи", "АЭС · Припять · власть", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "interstellar" ? ["Рисованный мир", "Герои и связи", "Время и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна", "Разбор сцен", "Личные заметки"] : work.id === "the-prestige" || work.id === "arrival" || work.id === "shutter-island" ? ["Рисованный мир", "Герои и связи", "Две линии событий", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "stalker" ? ["Рисованный мир", "Герои и связи", "Путь по Зоне", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "eugene-onegin" ? ["Рисованный мир", "Словарь и строфа", "Разборы и сочинение", "Проверка понимания", "Личные заметки"] : work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "nineteen-eighty-four" || work.id === "crime-and-punishment" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]
           : work.id === "dark" || work.id === "sherlock" ? ["Сцены по сериям", "Герои и связи", "Места и события", "Вопросы после сезона", "Личные заметки"] : getStoryGuide(work.id) ? ["Герои завязки", "Темы и вопросы", "Закладка", "Личные заметки"] : ["Закладка", "Личные заметки"],

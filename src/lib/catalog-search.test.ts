@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { catalogEntries, liveClosedWorldIds } from "./catalog"
+import { catalogEntries, catalogReadinessLabel, liveClosedWorldIds } from "./catalog"
 import { filterCatalog, parseCatalogFilters } from "./catalog-search"
 import { works } from "./works"
 
@@ -11,6 +11,37 @@ describe("public catalog", () => {
     expect(liveClosedWorldIds()).toContain("stalker")
     expect(filterCatalog(entries, { query: "Начало", kind: "film", level: "world" }).map(e => e.workId)).toEqual(["inception"])
     expect(liveClosedWorldIds()).not.toContain("inception")
+  })
+
+  it("shows prepared editions under both world filters with the published scope", () => {
+    const entries = catalogEntries()
+    const ready = filterCatalog(entries, { readyWorld: true })
+    expect(filterCatalog(entries, { readyWorld: true, level: "world" })).toEqual(ready)
+    for (const entry of ready) expect(catalogReadinessLabel(entry)).toBe("Мир создан")
+    const ids = ready.map(entry => entry.workId)
+    expect(ids).toEqual(expect.arrayContaining(["anna-karenina", "dead-souls", "beartown", "chernobyl", "severance"]))
+    for (const [id, scope] of Object.entries({
+      friends: "Сезоны 1–4",
+      "true-detective": "Сезоны 1–2",
+      dark: "26 серий",
+      sherlock: "12 основных серий",
+    })) {
+      expect(ready.find(entry => entry.workId === id)?.coverage).toContain(scope)
+    }
+    for (const id of ["dark", "sherlock"]) {
+      expect(ready.find(entry => entry.workId === id)?.freeMaterials).toBe(true)
+      expect(liveClosedWorldIds()).not.toContain(id)
+    }
+  })
+
+  it("keeps introductions and announcements out of the ready selection", () => {
+    const entries = catalogEntries()
+    for (const id of ["shawshank-redemption", "truman-show", "dead-poets-society"]) {
+      const entry = entries.find(item => item.workId === id)!
+      expect(catalogReadinessLabel(entry)).toBe("Пока путеводитель")
+      expect(filterCatalog([entry], { readyWorld: true })).toHaveLength(0)
+    }
+    expect(filterCatalog(entries, { status: "soon", readyWorld: true })).toHaveLength(0)
   })
 
   it("searches creator names regardless of case, punctuation or е/ё", () => {

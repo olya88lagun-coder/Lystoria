@@ -31,7 +31,8 @@ it("opens Dead Souls as a collector edition with four screens and Gogol's page",
     expect(screen).toContain(`data-screen="${active}" aria-current="page"`)
   }
   const entry = catalogEntries().find(item => item.workId === "dead-souls")!
-  expect(catalogReadinessLabel(entry)).toBe("Мир частично готов")
+  expect(entry.coverage).toContain("Первый том, 11 глав")
+  expect(catalogReadinessLabel(entry)).toBe("Мир создан")
 })
 
 it("keeps the old section links and hides later houses on the first screen of the path", () => {
