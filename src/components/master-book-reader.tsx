@@ -17,59 +17,8 @@ import { WorkCompanion } from "./work-companion"
 
 const author = getAuthorForWork("master-and-margarita")!
 const portrait = `/brand/authors/${author.id}.webp`
-const station = "/places/master-and-margarita/header.webp"
 const latest = <T extends EducationGate>(items: T[]) => [...items].sort((a, b) =>
   (b.requiresFinished ? Infinity : chapterOf(b.unlockedAt)) - (a.requiresFinished ? Infinity : chapterOf(a.unlockedAt)))
-
-export function MoonWorld({ data }: { data: WorldClientPayload }) {
-  const { unlocked, education } = data
-  const focus = data.masterFocus?.at(-1)
-  const cast = unlocked.characters
-  const places = unlocked.places
-  const hero = cast.find(c => c.id === focus?.people[0])
-  const scene = education?.study?.scenes.at(-1)
-  const other = cast.find(c => c.id === "margarita" && c !== hero) ?? cast.find(c => c.id === "ivan" && c !== hero) ?? cast.find(c => c !== hero)
-  const place = places.find(p => p.id === focus?.place) ?? places.at(-1)
-  const used = new Set<string>()
-  const pick = (...sources: (string | undefined)[]) => {
-    const src = sources.find(item => item && !used.has(item)) ?? sources.find(Boolean)
-    if (src) used.add(src)
-    return src
-  }
-  const images = [
-    ["scenes", "Две линии", pick(focus?.image?.src, scene?.imageSrc, place?.imageSrc, station)],
-    ["cast", "Лица романа", pick(hero?.portrait?.imageSrc)],
-    ["atlas", places.some(item => item.id === "herod-palace") ? "Атлас Москвы и Ершалаима" : "Атлас Москвы", pick(place?.imageSrc, places.find(item => item.imageSrc !== place?.imageSrc)?.imageSrc)],
-    ["parallels", "Два разговора", education?.study?.parallels.length ? pick(other?.portrait?.imageSrc) : undefined],
-    ["voices", "Спор голосов", education?.study?.debates.length ? pick(cast.find(c => c.id === "ivan")?.portrait?.imageSrc, cast.at(-1)?.portrait?.imageSrc) : undefined],
-    ["context", "Время Булгакова", education?.glossary.length || education?.eraGuide.length ? pick(places[1]?.imageSrc, station) : undefined],
-    ["history", "История создания", pick(portrait)],
-    ["gallery", "Картинная галерея", focus ? pick(station, scene?.imageSrc) : undefined],
-  ] as const
-  const research = new Set(["parallels", "voices", "context", "history"])
-  return <>
-    <p className="moon-kicker">{focus ? chapterLabel(focus.chapter) : "До первой главы"}</p>
-    <h2>Мир книги</h2>
-    <div className="book-materials" role="group" aria-label="Разборы и исследования">
-      {images.map(([id, title, src]) => src && research.has(id) && <button className="moon-link" key={id} onClick={() => open(id)}>{title}</button>)}
-      {focus && <>
-        <button className="moon-link" onClick={() => open("confusion")}>Разбор главы</button>
-        <button className="moon-link" onClick={() => open("form")}>Ход романа</button>
-        {!!education?.glossary.length && <button className="moon-link" onClick={() => open("words")}>Словарь</button>}
-        {!!education?.activities.length && <button className="moon-link" onClick={() => open("practice")}>Попробовать самому</button>}
-        {data.world?.understandingCheck && <button className="moon-link" onClick={() => open("quiz")}>Вспомнить роман</button>}
-        <button className="moon-link" onClick={() => open("companion")}>Обсудить с лисом <ArrowUpRight size={16} /></button>
-      </>}
-    </div>
-    <div className="moon-shelves">
-      {!focus && <button onClick={() => open("path")}><img src={mediaUrl(station)} alt="" /><span>Выбрать главу <ArrowRight /></span></button>}
-      {images.map(([id, title, src]) => src && !research.has(id) && <button key={id} onClick={() => open(id)}>
-        <img src={mediaUrl(src ?? portrait)} alt="" loading="lazy" /><span>{title} <ArrowUpRight size={20} /></span>
-      </button>)}
-    </div>
-
-  </>
-}
 
 function Words({ data, item }: { data: WorldClientPayload; item?: string }) {
   const [query, setQuery] = useState("")
@@ -138,15 +87,22 @@ export function MoonReader({ tool, data, work, bookmark, item }: {
   </>
   const { scenes = [], parallels = [], debates = [] } = education.study ?? {}
   if (tool === "scenes") {
-    const current = scenes.find(s => s.id === item) ?? scenes.at(-1)
+    const scene = scenes.find(s => s.id === item)
+    const pages = data.masterFocus ?? []
+    const current = pages.find(p => p.chapter === scene?.chapter || `chapter-${p.chapter}` === item) ?? pages.at(-1)
     return <>
+      {pages.length > 1 && <details className="moon-fold moon-scenes" open={!item && pages.length <= 6}>
+        <summary>Сцены по главам · {pages.length}</summary>
+        <div className="moon-cards">{[...pages].reverse().map(page => {
+          const study = scenes.find(s => s.chapter === page.chapter)
+          return <button key={page.chapter} aria-pressed={current === page}
+            onClick={() => open("scenes", study?.id ?? `chapter-${page.chapter}`)}>
+            <img src={mediaUrl(study?.imageSrc ?? page.image?.src)} alt="" loading="lazy" />
+            <small>{chapterLabel(page.chapter)}</small>{study?.title ?? page.title}
+          </button>
+        })}</div>
+      </details>}
       {current && <MoonChapter chapter={current.chapter} data={data} full />}
-      <h3>Открытые сцены · {scenes.length}</h3>
-      <div className="moon-cards">{[...scenes].reverse().map(scene =>
-        <button key={scene.id} aria-pressed={current === scene} onClick={() => open("scenes", scene.id)}>
-          <img src={mediaUrl(scene.imageSrc)} alt="" loading="lazy" />
-          <small>{chapterLabel(scene.chapter)}</small>{scene.title}
-        </button>)}</div>
     </>
   }
   if (tool === "parallels" && parallels.length) {
