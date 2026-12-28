@@ -33,7 +33,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       continue
     }
     expect(getWork(id)?.hasWorld).toBe(false)
-    expect(catalogEntries().find(e => e.workId === id)?.level).toBe(["inception", "interstellar"].includes(id) ? "world" : "guide")
+    expect(catalogEntries().find(e => e.workId === id)?.level).toBe(["dark", "inception", "interstellar", "sherlock"].includes(id) ? "world" : "guide")
     expect(isGuestFreeWorld(id)).toBe(true)
     expect(liveClosedWorldIds()).not.toContain(id)
   }

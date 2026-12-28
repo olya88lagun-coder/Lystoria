@@ -246,11 +246,11 @@ describe("true detective anthology world", () => {
     expect(second.world?.understandingCheck?.questions[0]?.id.startsWith("s2-")).toBe(true)
   })
 
-  it("stays out of the free beta and off the ready catalog mark", () => {
+  it("marks both published seasons ready without adding them to the free beta", () => {
     expect(freePersonalBetaWorldIds()).not.toContain("true-detective")
     const entry = catalogEntries().find((item) => item.workId === "true-detective")
-    expect(entry?.worldReadiness).toBe("partial")
-    expect(entry?.worldReadiness).not.toBe("ready")
+    expect(entry?.worldReadiness).toBe("ready")
+    expect(entry?.freeMaterials).toBe(false)
     expect(entry?.coverage).toBe(
       "Сезоны 1–2 · 16 серий · два теста"
     )

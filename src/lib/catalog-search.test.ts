@@ -18,8 +18,6 @@ describe("public catalog", () => {
     const ready = filterCatalog(entries, { readyWorld: true })
     expect(filterCatalog(entries, { readyWorld: true, level: "world" })).toEqual(ready)
     for (const entry of ready) expect(catalogReadinessLabel(entry)).toBe("Мир создан")
-    const ids = ready.map(entry => entry.workId)
-    expect(ids).toEqual(expect.arrayContaining(["anna-karenina", "dead-souls", "beartown", "chernobyl", "severance"]))
     for (const [id, scope] of Object.entries({
       friends: "Сезоны 1–4",
       "true-detective": "Сезоны 1–2",

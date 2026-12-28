@@ -7,13 +7,17 @@ import { CatalogCard } from '@/components/catalog-card'
 it('separates completed pages, partial worlds and introductions',()=>{
   const entries=catalogEntries()
   const ready=filterCatalog(entries,{readyWorld:true})
-  expect(ready.map(e=>e.workId).sort()).toEqual(['anna-karenina','arrival','beartown','chernobyl','crime-and-punishment','east-of-eden','eugene-onegin','flowers-for-algernon','harry-potter-book','harry-potter-film','inception','interstellar','jane-eyre','little-prince','master-and-margarita','nineteen-eighty-four','pride-and-prejudice','severance','shutter-island','stalker','the-prestige'])
-  expect(entries.filter(e=>e.worldReadiness==='partial').map(e=>e.workId).sort()).toEqual(['dead-souls','friends','true-detective'])
-  expect(catalogReadinessLabel(entries.find(e=>e.workId==='anna-karenina')!)).toBe('Мир создан')
-  expect(catalogReadinessLabel(entries.find(e=>e.workId==='eugene-onegin')!)).toBe('Мир создан')
-  expect(catalogReadinessLabel(entries.find(e=>e.workId==='chernobyl')!)).toBe('Мир создан')
-  expect(catalogReadinessLabel(entries.find(e=>e.workId==='severance')!)).toBe('Мир создан')
-  expect(catalogReadinessLabel(entries.find(e=>e.workId==='arrival')!)).toBe('Мир создан')
+  expect(ready.map(e=>e.workId).sort()).toEqual([
+    'anna-karenina','arrival','beartown','chernobyl','crime-and-punishment','dark','dead-souls',
+    'east-of-eden','eugene-onegin','flowers-for-algernon','friends','harry-potter-book',
+    'harry-potter-film','inception','interstellar','jane-eyre','little-prince','master-and-margarita',
+    'nineteen-eighty-four','pride-and-prejudice','severance','sherlock','shutter-island','stalker',
+    'the-prestige','true-detective',
+  ])
+  expect(entries.filter(e=>e.worldReadiness==='partial')).toHaveLength(0)
+  const partial = { ...ready[0]!, worldReadiness: 'partial' as const }
+  expect(catalogReadinessLabel(partial)).toBe('Мир частично готов')
+  expect(filterCatalog([partial], {readyWorld:true})).toHaveLength(0)
   expect(catalogReadinessLabel(entries.find(e=>e.status==='soon')!)).toBe('Планируем')
 })
 it('round trips readiness and combines it with search, format and other filters',()=>{
@@ -22,13 +26,13 @@ it('round trips readiness and combines it with search, format and other filters'
   expect(catalogQuery(filters)).toContain('ready=1')
   expect(filterCatalog(catalogEntries(),{...filters,kind:'film'}).map(e=>e.workId)).toEqual(['harry-potter-film'])
   expect(parseCatalogFilters({ready:'false'}).readyWorld).toBeUndefined()
-  expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'}).map(e=>e.workId).sort()).toEqual(['chernobyl','severance'])
+  expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'}).map(e=>e.workId).sort()).toEqual(['chernobyl','dark','friends','severance','sherlock','true-detective'])
 })
 it('renders explicit readiness independently from access',()=>{
-  for(const [id,label] of [['anna-karenina','Мир создан'],['beartown','Мир создан'],['pride-and-prejudice','Мир создан'],['inception','Мир создан'],['the-prestige','Мир создан'],['nineteen-eighty-four','Мир создан'],['friends','Мир частично готов'],['chernobyl','Мир создан'],['severance','Мир создан'],['arrival','Мир создан']]) {
-    const entry=catalogEntries().find(e=>e.workId===id)!
+  for (const entry of filterCatalog(catalogEntries(), {readyWorld:true})) {
     const html=renderToStaticMarkup(<CatalogCard entry={entry} access="Доступ проверяется" onShelf={false} shelfReady onAdd={()=>{}} />)
-    expect(html).toContain(label)
+    expect(html).toContain('Мир создан')
+    expect(html).not.toContain('Рисованный мир пока не создан')
     expect(html).toContain('Доступ проверяется')
   }
 })
