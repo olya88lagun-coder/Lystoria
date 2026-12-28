@@ -7,7 +7,7 @@ import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import type { DiscussionSubject } from "@/lib/discussion-target"
 import { moonChapterLabel } from "@/lib/master-book-chapters"
 import { mediaUrl } from "@/lib/media-url"
-import { moonTopics } from "@/lib/moon-conversation"
+import { latestBookScene, moonTopics } from "@/lib/moon-conversation"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 
 export function MoonConversation({ data, subject, recap, clear, children }: {
@@ -16,16 +16,18 @@ export function MoonConversation({ data, subject, recap, clear, children }: {
 }) {
   const { guest, status } = useAccess()
   const [selected, setSelected] = useState(recap ? "recap" : "")
-  const page = data.masterFocus?.at(-1)
+  const page = latestBookScene(data)
   if (!page) return null
   const topics = moonTopics(data, subject)
   const scene = subject?.kind === "scene" ? data.unlocked.confusionNodes.find(t => t.id === subject.id) : null
   const sceneChapter = scene?.unlockedAt.kind === "chapter" ? scene.unlockedAt.index : undefined
-  const heading = sceneChapter && data.masterFocus?.find(p => p.chapter === sceneChapter)?.title
+  const stanza = subject?.kind === "scene" ? data.oneginScenes?.find(s => s.id === subject.id) : undefined
+  const heading = stanza ? `Глава ${stanza.chapter} · ${stanza.title}`
+    : sceneChapter && data.masterFocus?.find(p => p.chapter === sceneChapter)?.title
   return <div className="moon-conversation">
     <header>
       <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} width={72} height={72} alt="" />
-      <div><p>{moonChapterLabel(page.chapter)}</p><h2>Беседа с лисом</h2></div>
+      <div><p>{data.workId === "eugene-onegin" ? `Закладка · Глава ${page.chapter}` : moonChapterLabel(page.chapter)}</p><h2>Беседа с лисом</h2></div>
     </header>
     <div className="moon-dialogue">
       {subject ? <div className="moon-subject">

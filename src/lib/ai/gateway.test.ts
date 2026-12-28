@@ -132,6 +132,7 @@ describe("runAi gateway", () => {
     expect(system).toContain("Выбранная тема разговора: Патриаршие пруды")
     expect(system).toContain("аллея пуста")
     expect(system).toContain("как эта деталь меняет ожидание")
+    expect(system).toContain("Деталь выбранной темы «Патриаршие пруды»")
     expect(system).toContain("Факты до закладки")
     expect(system).not.toContain("Трамвай обрывает")
     await runAi({ ...base, discussionTarget: { kind: "character", id: "margarita" } })

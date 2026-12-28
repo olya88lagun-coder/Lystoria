@@ -39,7 +39,7 @@ function FoxDrawer({ work, bookmark, request, close, clear }: {
     onCancel={dismiss} onClick={event => { if (event.target === event.currentTarget) dismiss() }}>
     <div>
       <div className="moon-drawer-bar">
-        <span>Мастер и Маргарита</span>
+        <span>{work.title}</span>
         <button type="button" onClick={dismiss} aria-label="Закрыть беседу"><X size={22} /></button>
       </div>
       <WorkCompanion work={work} bookmark={bookmark} discussionTarget={request.target}
@@ -49,10 +49,16 @@ function FoxDrawer({ work, bookmark, request, close, clear }: {
 }
 
 // Keep the calling screen (including unsaved reflections and the map) mounted.
-export function MoonDesk({ work, bookmark, children }: { work: Work; bookmark: Bookmark; children: ReactNode }) {
+type Discuss = (target?: DiscussionTarget | null) => void
+export function MoonDesk({ work, bookmark, children }: {
+  work: Work; bookmark: Bookmark; children: ReactNode | ((discuss: Discuss) => ReactNode)
+}) {
   const [request, setRequest] = useState<Request | null>(null)
   return <AskContext.Provider value={setRequest}>
-    {children}
+    {typeof children === "function" ? children(target => {
+      trackStory("fox_open")
+      setRequest({ target: target ?? undefined })
+    }) : children}
     {request && <FoxDrawer work={work} bookmark={bookmark} request={request}
       clear={() => setRequest({})} close={() => setRequest(null)} />}
   </AskContext.Provider>

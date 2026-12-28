@@ -3,16 +3,18 @@ import { describe, expect, it } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { buildWorldPayload } from "./world-payload"
 import { OneginEdition } from "@/components/onegin-edition"
+import { resolveDiscussionTarget } from "./discussion-target"
+import { latestBookScene, moonTopics } from "./moon-conversation"
 import { StoreProvider } from "./store"
 import { WorkWorldProvider } from "./work-world-context"
 import { getWork } from "./works"
 
 const id = "eugene-onegin"
 const work = getWork(id)!
-const edition = (index: number, screen: "cover" | "path" | "world" | "diary", item?: string) => renderToStaticMarkup(
+const edition = (index: number, screen: "cover" | "path" | "world" | "diary", item?: string, detail?: string) => renderToStaticMarkup(
   <StoreProvider><WorkWorldProvider work={work} bookmark={chapter(index)} depthOpen>
     <OneginEdition work={work} bookmark={chapter(index)} item={item}
-      route={{ screen }} data={payload(index)} progress={null} notices={null} rating={null}
+      route={{ screen, detail }} data={payload(index)} progress={null} notices={null} rating={null}
       world={null} conversation={null} ready saving={false} onChoose={() => {}} />
   </WorkWorldProvider></StoreProvider>)
 const chapter = (index: number) => ({ kind: "chapter" as const, index, label: String(index) })
@@ -77,9 +79,47 @@ describe("Onegin stanza scenes", () => {
     expect(html).not.toContain("Но я другому отдана")
     const world = edition(3, "world")
     expect(world).toContain("Герои")
-    expect(world).toContain("onegin-shelves")
+    expect(world).toMatch(/moon-doors[\s\S]*Герои[\s\S]*Карта[\s\S]*Сцены/)
+    expect(world).not.toContain("onegin-shelves")
+    const groups = edition(3, "world", undefined, "scenes")
+    expect(groups.match(/class="onegin-scene-group"/g)).toHaveLength(3)
+    expect(groups.match(/class="onegin-shelves"/g)).toHaveLength(3)
+    for (const scene of data.oneginScenes!) expect(groups).toContain(scene.image.src)
+    expect(groups).not.toContain("viii-answer")
     const diary = edition(3, "diary")
     expect(diary).toContain("Я и герои")
+  })
+
+  it("offers three different illustrations at each bookmark and unlocks the investigation in chapter six", () => {
+    const world = (n: number) => edition(n, "world").split('id="reading-world"')[1].split('id="reading-diary"')[0]
+    expect(world(0)).toContain("Начать без спойлеров")
+    expect(world(0)).not.toContain("moon-doors")
+    for (let n = 1; n <= 8; n++) {
+      const html = world(n)
+      const doors = html.split('class="moon-doors"')[1].split("</div>")[0]
+      const images = Array.from(doors.matchAll(/<img src="([^"]+)"/g), m => m[1])
+      expect(new Set(images).size).toBe(3)
+      expect(html).toContain("Напомни, что было")
+      expect(html).toContain("Текст Пушкина")
+      expect(html.includes("Можно ли было избежать дуэли?")).toBe(n >= 6)
+    }
+  })
+
+  it("matches the fox's reply to each selected stanza and rejects closed scenes even with a stale list", () => {
+    const full = scenes(8)
+    const data = payload(8)
+    expect(latestBookScene(data)?.id).toBe("viii-answer")
+    for (const scene of full) {
+      const target = { kind: "scene" as const, id: scene.id }
+      const subject = resolveDiscussionTarget(data.world, chapter(8), target, full)
+      expect(subject?.label).toBe(scene.title)
+      expect(subject?.key).toBe("scene:" + scene.id)
+      expect(subject?.facts).toContain(scene.locator)
+      const topic = moonTopics(data, subject)[1]
+      expect(topic.text).toContain(scene.line)
+      expect(topic.question).toBe(scene.question)
+      expect(resolveDiscussionTarget(data.world, chapter(scene.chapter - 1), target, full)).toBeNull()
+    }
   })
 
   it("opens a collector cover on the winter picture with one question and one action", () => {

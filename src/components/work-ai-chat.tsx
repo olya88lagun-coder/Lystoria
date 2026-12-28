@@ -181,7 +181,7 @@ export function WorkAiChat({
 
   const master = work.id === "master-and-margarita"
   const afterTitle = statusAfterTitle || master
-  const statusNotice = master ? (
+  const statusNotice = (master || embedded) ? (
     <p className="work-ai-status">
       {mode === "local" && (fallbackReason === "guest_prepared" || fallbackReason === "not_configured")
         ? "Сейчас доступны подготовленные разборы до вашей закладки."
@@ -307,7 +307,7 @@ export function WorkAiChat({
           disabled={pending}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
-          placeholder={master ? "Задайте свой вопрос…" : placeholder}
+          placeholder={master || embedded ? "Задайте свой вопрос…" : placeholder}
           className="min-h-24 border-0 bg-transparent text-[#f4efe4] shadow-none placeholder:text-[#d7cbb6]/40 focus-visible:ring-0"
         />
         <div className="flex justify-end">

@@ -1,6 +1,12 @@
 .school-book[data-edition="eugene-onegin"] {
   --onegin-ink: #212e45;
   --onegin-paper: #fbf4e6;
+  --moon-wine: #183b39;
+  --moon-ink: var(--onegin-ink);
+  --moon-paper: var(--onegin-paper);
+  --moon-rule: #d2c1a2;
+  --moon-gold: #b08948;
+  --moon-serif: var(--font-display), Georgia, serif;
   --onegin-edge: max(5vw, (100% - 1184px) / 2);
   --onegin-top: 82px;
   & .onegin-cover {
@@ -148,8 +154,31 @@
   & .onegin-write textarea, & .onegin-voice-note textarea, & .onegin-heroes textarea { width: 100%; padding: .7rem; border: 1px solid #a88d64; border-radius: 4px; background: #fffaf0; }
   & .onegin-fold { margin-top: .8rem; }
   & .onegin-source { display: inline-flex; align-items: center; gap: .3rem; }
-  & .onegin-shelves { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; margin: 1.2rem 0; }
-  & .onegin-shelves button { display: grid; gap: .45rem; padding: .45rem; }
+  & .moon-world header h2, & .onegin-world-start h2 { font: 500 clamp(2.35rem,4.7vw,4.5rem)/1.05 var(--moon-serif); }
+  & .moon-world h3 { font: 600 clamp(1.45rem,2.2vw,2.1rem)/1.14 var(--moon-serif); }
+  & .moon-world .moon-kicker { font-size: .73rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
+  & .moon-world :is(.moon-link,.moon-action) {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: 44px; font-weight: 600; color: var(--moon-wine);
+  }
+  & .moon-world .moon-action, & .onegin-world-start button {
+    background: var(--moon-wine); color: #fff7e4; border-radius: 4px; padding: .85rem 1.25rem;
+  }
+  & .moon-world .moon-action:hover, & .onegin-world-start button:hover { background: #28544f; }
+  & .moon-drawer .moon-drawer-bar { background: #122e32; }
+  & .moon-conversation header { background: linear-gradient(115deg,#122e32,#214750); }
+  & .onegin-world-start > img { width: 100%; height: clamp(10rem,24vw,18rem); object-fit: cover; border-radius: 4px; margin-bottom: 1.5rem; }
+  & .onegin-world-start .onegin-tools { grid-template-columns: repeat(auto-fit,minmax(min(15rem,100%),1fr)); max-width: 40rem; }
+  & .onegin-scene-group { border-top: 1px solid var(--moon-rule); }
+  & .onegin-scene-group summary {
+    padding: 1rem 0; cursor: pointer; color: var(--moon-wine);
+    font: 600 clamp(1.2rem,2vw,1.65rem)/1.25 var(--moon-serif);
+  }
+  & .onegin-scene-group summary::marker { color: #98662d; }
+  & .onegin-shelves { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .8rem; margin: 1.2rem 0; }
+  & .onegin-shelves button { display: grid; align-content: start; gap: .45rem; padding: .45rem; }
+  & .onegin-shelves span { display: flex; align-items: center; justify-content: space-between; gap: .25rem; overflow-wrap: anywhere; }
+  & .onegin-shelves svg { flex: none; }
   & .onegin-shelves img { width: 100%; height: 148px; object-fit: cover; object-position: center 30%; border-radius: 3px; }
   & .onegin-heroes { margin: 0 0 1.4rem; }
   & .onegin-heroes-cast button { display: grid; justify-items: start; gap: .3rem; width: 7.2rem; }
@@ -183,7 +212,13 @@
     & .onegin-spread, & .onegin-scene, & .onegin-heroes-story { grid-template-columns: minmax(0,1fr); gap: .45rem; }
     & .onegin-scene > figure { min-height: clamp(210px,58vw,320px); border-radius: 8px 8px 0 0; }
     & .onegin-first-impression > figure > img { object-position: center 31%; }
-    & .onegin-shelves { grid-template-columns: 1fr 1fr; }
+    & .onegin-shelves { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; margin-top: .35rem; }
+    & .moon-doors button:last-child img {
+      width: 71%; left: auto; object-position: 50% 30%;
+      mask-image: linear-gradient(90deg,transparent,#000 36%);
+    }
+    & .moon-dialogue:has(.moon-subject) .moon-questions { margin-block: .6rem; }
+    & .moon-dialogue:has(.moon-subject) textarea { min-height: 4.5rem; padding-block: .55rem; }
     & .onegin-scene-nav button { width: 44px; }
     & .onegin-heroes-story { grid-template-columns: 72px 1fr; }
     & .onegin-spread .zoomable-image-trigger { margin: 0; outline: none; border-radius: 3px; }
