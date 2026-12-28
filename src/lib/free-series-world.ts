@@ -44,21 +44,23 @@ export function openGuideWorld(id: string, bookmark: Bookmark): World | undefine
   const season = freeSeries[id].seasons.find(s => s.season === bookmark.season)
   if (!season || !Number.isInteger(bookmark.episode) || bookmark.episode < 1 || bookmark.episode > season.episodeCount) return empty
 
-  const scenes = id === "dark" ? openDarkScenes(bookmark) : cases.filter(s =>
+  const scenes = id === "dark" ? openDarkScenes(bookmark).map(scene => {
+    const [picture, people, place] = winden[`${scene.season}-${scene.episode}`]
+    return { ...scene, picture, people, place, title: scene.label, prompt: undefined,
+      label: `Серия ${scene.episode} · ${scene.label}` }
+  }) : cases.filter(s =>
     s.season < bookmark.season || (s.season === bookmark.season && s.episode <= bookmark.episode))
   const world: World = { ...empty, ...guideCast(id, bookmark) }
   for (const scene of scenes) {
     const { season, episode, hint, question, reading } = scene
     const key = `${season}-${episode}`
     const unlockedAt = episodeAt([season, episode])
-    const [picture, characterIds, place] = "picture" in scene
-      ? [scene.picture, scene.people, scene.place] as const : winden[key]
-    const label = "title" in scene ? scene.label : `Серия ${episode} · ${scene.label}`
+    const { picture, people: characterIds, place, label } = scene
     world.episodeGuides!.push({ season, episode, hint, label })
-    world.timeline.push({ id: key, label: "title" in scene ? scene.title : scene.label, axis: "story",
+    world.timeline.push({ id: key, label: scene.title, axis: "story",
       characterIds, placeIds: place ? [place] : [], unlockedAt })
     world.confusionNodes.push({ id: key, title: question, summary: reading,
-      discussionQuestion: "prompt" in scene ? scene.prompt : undefined,
+      discussionQuestion: scene.prompt,
       imageSrc: `/places/${id}/${picture}.webp`, unlockedAt })
   }
   if (bookmark.episode === season.episodeCount) world.understandingCheck = seasonCheck(id, bookmark)
