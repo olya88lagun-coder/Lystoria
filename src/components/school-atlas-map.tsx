@@ -144,7 +144,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect, d
       </div>
     </div>
     {detail}
-    <p className="school-map-caption">{detail || onegin ? "Расстояния на карте условны. Номера мест указаны в списке." : anna || crime || souls || janeEyre || orwell || algernon || littlePrince || beartown || harryBook ? "Художественная карта произведения, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
+    <p className="school-map-caption">{detail ? "Расстояния на карте условны. Номера мест указаны в списке." : anna || crime || souls || janeEyre || orwell || algernon || littlePrince || beartown || harryBook ? "Художественная карта произведения, не в масштабе. Отметки и истории мест становятся доступны по мере чтения." : "Литературная схема: расстояния условны. Номера на схеме соответствуют списку. Выберите место — ниже откроются связанные события и герои."}</p>
     <ol className="school-map-key">{numbered.filter(place => layer === "all" || place.layer === layer).map(place => <li key={place.id}><button aria-pressed={selectedId === place.id} aria-controls="master-place-detail" onClick={() => onSelect(place.id)}><span>{place.number}</span><span>{place.name}<small>{labels[place.layer] ?? place.layer} · {place.unlockedAt.kind === "chapter" ? readingUnitLabel(workId, place.unlockedAt.index) : place.unlockedAt.label}</small></span></button></li>)}</ol>
   </div>
 }

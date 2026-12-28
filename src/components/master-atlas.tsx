@@ -48,10 +48,12 @@ export function MasterAtlas({
   const locked = pins.length - open.length
 
   function selectPlace(id: string) {
+    const trigger = document.activeElement
     setSelectedId(id)
     requestAnimationFrame(() => {
       const detail = detailRef.current
-      if (!detail) return
+      // A delayed frame must not take focus back from the reader's next action.
+      if (!detail || (document.activeElement !== trigger && document.activeElement !== document.body)) return
       detail.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "start",
