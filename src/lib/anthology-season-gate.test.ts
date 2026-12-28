@@ -31,7 +31,10 @@ describe("anthology season gate", () => {
     expect(onTwo.some((node) => node.id === "s2-other-lives")).toBe(false)
     expect(onTwo.map((node) => node.summary ?? "").join("\n")).not.toMatch(/Каркоз|Чилдресс/)
 
-    const onOne = filterSeriesConfusionForSeason(shell.progressProfile, nodes, 1)
+    expect(filterSeriesConfusionForSeason(shell.progressProfile, nodes, 1)).toEqual([])
+    expect(filterSeriesGuidesForSeason(shell.progressProfile, guides, 1)).toEqual([])
+    const first = buildWorldPayload("true-detective", ep(1, 8), grant)
+    const onOne = filterSeriesConfusionForSeason(shell.progressProfile, first.world!.confusionNodes, 1)
     expect(onOne.map((node) => node.id)).toContain("s1-green-ears")
     expect(onOne.map((node) => node.id)).toContain("s1-carcosa-light")
     expect(onOne.map((node) => node.summary ?? "").join("\n")).toMatch(/Каркоз/)
@@ -43,8 +46,8 @@ describe("anthology season gate", () => {
     expect(guidesTwo.find((guide) => guide.episode === 8)?.hint ?? "").toBe("")
     expect(guidesTwo.find((guide) => guide.episode === 4)?.hint.length).toBeGreaterThan(20)
 
-    const guidesOne = filterSeriesGuidesForSeason(shell.progressProfile, guides, 1)
-    expect(guidesOne.find((guide) => guide.episode === 8)?.hint).toMatch(/руины/)
+    const guidesOne = filterSeriesGuidesForSeason(shell.progressProfile, first.episodeGuides, 1)
+    expect(guidesOne.find((guide) => guide.episode === 8)?.hint).toMatch(/Каркоз/)
     expect(guidesOne.some((guide) => guide.season === 2)).toBe(false)
   })
 

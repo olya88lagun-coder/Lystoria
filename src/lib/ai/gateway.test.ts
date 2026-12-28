@@ -406,9 +406,9 @@ describe("runAi gateway", () => {
     })
     const mid = JSON.parse(provider.mock.calls[0][1].body).messages[0].content as string
     expect(mid).not.toMatch(/Каркоз|Чилдресс/)
-    expect(mid).toContain("Чем стрельба отличается от ответа?")
-    expect(mid).not.toContain("Какие «другие жизни»")
-    expect(mid).not.toContain("финал болота")
+    expect(mid).toContain("Что полицейские успели узнать до перестрелки?")
+    expect(mid).not.toContain("Что изменилось за два месяца?")
+    expect(mid).not.toContain("Что так и не услышал сын Рэя?")
 
     await runAi({
       feature: "companion",
