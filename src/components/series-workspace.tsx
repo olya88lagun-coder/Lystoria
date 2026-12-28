@@ -171,6 +171,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const draftSeasonSpec =
     shell.seasons.find((item) => item.season === draftSeason) ?? shell.seasons[0]!
   const maxEpisode = draftSeasonSpec.episodeCount
+  const selectedGuide = work.id === "friends" && editing && draft === "watching"
+    ? guides.find(g => g.season === draftSeason && g.episode === draftEpisode && g.hint)
+    : undefined
   const totalEpisodes = shell.seasons.reduce((sum, item) => sum + item.episodeCount, 0)
   const quizCheck =
     world && selectSeriesUnderstandingCheck(world, bookmark)
@@ -320,7 +323,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
           ? { kind: "episode", season: 1, episode: 0, label: "Ещё не смотрел(а)" }
           : seriesEpisodeBookmark(shell, draftEpisode, draftSeason)
     const finishedWholeSeries =
-      draft === "finished" &&
+      !shell.partialSeries && draft === "finished" &&
       (shell.progressProfile === "closedMini" ||
         draftSeason === shell.seasons[shell.seasons.length - 1]?.season)
     await persistBookmark(
@@ -334,10 +337,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
       multiSeason
         ? seriesSeasonCompletedBookmark(shell, seasonNow)
         : seriesCompletedBookmark(shell)
-    const wholeSeriesDone =
+    const wholeSeriesDone = !shell.partialSeries && (
       shell.progressProfile === "closedMini" ||
       (next.kind === "episode" &&
-        next.season === shell.seasons[shell.seasons.length - 1]?.season)
+        next.season === shell.seasons[shell.seasons.length - 1]?.season))
     await persistBookmark(next, wholeSeriesDone ? "finished" : "in_progress")
   }
 
@@ -390,6 +393,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     seasonHeroFallback
   const articleClassName = [
     "work-page master-book inception-film prestige-exemplar",
+    // Reuse the long-running series layout. Each show supplies its own artwork.
+    shell.workId === "friends" ? "severance-series" : "",
     shell.skinClass,
     shell.episodeScenes && depth ? "has-scene-art" : "",
     seasonSkinClass !== shell.skinClass ? seasonSkinClass : "",
@@ -420,7 +425,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
               {[
                 work.year,
                 multiSeason
-                  ? `${shell.seasons.length} сезона · ${totalEpisodes} серий`
+                  ? shell.partialSeries ? `Сезоны 1–${shell.seasons.length} · ${totalEpisodes} серий` : `${shell.seasons.length} сезона · ${totalEpisodes} серий`
                   : `${totalEpisodes} ${totalEpisodes === 1 ? "серия" : "серий"}`,
                 work.genre,
               ]
@@ -567,11 +572,12 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                     const fallback = seriesEpisodeBookmark(shell, episode, draftSeason).label
                     return (
                       <option key={episode} value={episode}>
-                        {guide?.label ?? fallback}
+                        {work.id === "friends" ? `Серия ${episode}` : guide?.label ?? fallback}
                       </option>
                     )
                   })}
                 </select>
+                {selectedGuide && <small>{selectedGuide.label}</small>}
               </label>
             )}
 
@@ -789,14 +795,14 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                             <dd>{aboutCredits.years}</dd>
                           </div>
                           <div>
-                            <dt>Создатель</dt>
+                            <dt>{work.id === "friends" ? "Создатели" : "Создатель"}</dt>
                             <dd>{aboutCredits.creator}</dd>
                           </div>
                           <div>
                             <dt>В ролях</dt>
                             <dd>
                               <ul className="series-credits-cast">
-                                {aboutCredits.cast.slice(0, 5).map((person) => (
+                                {aboutCredits.cast.slice(0, work.id === "friends" ? 6 : 5).map((person) => (
                                   <li key={`${person.actor}-${person.role}`}>
                                     <span className="series-credits-actor">{person.actor}</span>
                                     <span className="series-credits-role">{person.role}</span>
@@ -858,6 +864,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 <>
                   {shell.episodeScenes ? (
                     <SeriesSceneGuide
+                      finalePrompt={shell.finalePrompts?.[pathSeason - 1]}
                       seasons={shell.seasons}
                       season={pathSeason}
                       episode={pathEpisode}
@@ -873,7 +880,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                       onPerson={id => showMaterial("cast", `series-person-${id}`)}
                       onMap={id => {
                         setSelectedPlaceId(id)
-                        showMaterial("places", "series-map")
+                        showMaterial("places", seasonFloorPlanSrc ? "series-map" : `series-place-${work.id}-${id}`)
                       }}
                       onQuiz={() => {
                         setTarget(null)
@@ -1216,7 +1223,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           subject?.prompts ??
                           (mode === "explain" && topic
                             ? [topic.title]
-                            : seasonConfusion.map((node) => node.title))
+                            : (work.id === "friends" ? seasonConfusion.slice(-3).reverse() : seasonConfusion).map((node) => node.title))
                         }
                         promptsLabel="Можно начать с вопроса"
                         emptyHint="Выберите вопрос или напишите, что вас задело в этой сцене."

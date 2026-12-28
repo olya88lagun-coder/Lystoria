@@ -195,143 +195,6 @@ const BEARTOWN_COMPANION_BY_STAGE: { minChapter: number; prompts: string[] }[] =
     },
   ]
 
-const FRIENDS_COMPANION_BY_STAGE: {
-  season: number
-  minEpisode: number
-  prompts: string[]
-}[] = [
-  {
-    season: 1,
-    minEpisode: 1,
-    prompts: [
-      "Почему Рэйчел остаётся у Моники?",
-      "Что Росс не говорит вслух в пилоте?",
-      "Чем Central Perk держит эту шестёрку?",
-    ],
-  },
-  {
-    season: 1,
-    minEpisode: 3,
-    prompts: [
-      "Кому вы больше верите в истории с воровством?",
-      "Как квартира становится героем сериала?",
-      "Где шутка Чендлера спасает, а где мешает?",
-    ],
-  },
-  {
-    season: 1,
-    minEpisode: 6,
-    prompts: [
-      "Что Джоуи понимает лучше остальных?",
-      "Какая неловкость здесь самая честная?",
-      "С кем из шестерых вам ближе поспорить?",
-    ],
-  },
-  {
-    season: 1,
-    minEpisode: 12,
-    prompts: [
-      "Где лояльность друзей сильнее романтики?",
-      "Что Рэйчел уже выбрала — а что только примеряет?",
-      "Какая сцена сезона пока главная для вас?",
-    ],
-  },
-  {
-    season: 1,
-    minEpisode: 18,
-    prompts: [
-      "Кто блефует за покерным столом — и в жизни?",
-      "Как больница меняет тон дружбы?",
-      "Что вы ждёте от финала сезона без спойлеров вперёд?",
-    ],
-  },
-  {
-    season: 1,
-    minEpisode: 24,
-    prompts: [
-      "Что меняет знание Рэйчел о чувствах Росса?",
-      "Какой момент первого сезона вы унесёте дальше?",
-      "С кем из шестерых спорить после финала?",
-    ],
-  },
-  {
-    season: 2,
-    minEpisode: 1,
-    prompts: [
-      "Как круг встречает Джули — и что это говорит о Рэйчел?",
-      "Где ревность друзей громче их заботы?",
-      "Что Росс уже выбрал — а что только прячет?",
-    ],
-  },
-  {
-    season: 2,
-    minEpisode: 7,
-    prompts: [
-      "Что меняет знание Росса о чувствах Рэйчел?",
-      "Список плюсов и минусов — любовь или трусость?",
-      "С кем из шестерых вам ближе поспорить во втором сезоне?",
-    ],
-  },
-  {
-    season: 2,
-    minEpisode: 17,
-    prompts: [
-      "Ричард — зрелость Моники или её побег?",
-      "Чем взрослый роман отличается от круга на диване?",
-      "Где шутка Чендлера уже не спасает Эдди?",
-    ],
-  },
-  {
-    season: 3,
-    minEpisode: 5,
-    prompts: [
-      "Что семья Фиби делает с кругом друзей?",
-      "Где флэшбек объясняет сегодняшние шутки?",
-      "Кто из шестерых взрослеет быстрее сюжета?",
-    ],
-  },
-  {
-    season: 3,
-    minEpisode: 16,
-    prompts: [
-      "Где после разрыва кончается шутка?",
-      "Чью сторону круг выбирает — и надо ли выбирать?",
-      "Что больница и пляж делают с масками друзей?",
-    ],
-  },
-  {
-    season: 3,
-    minEpisode: 22,
-    prompts: [
-      "Что пляж снимает с Росса и Рэйчел?",
-      "Где помощь друзей становится слишком близкой?",
-      "Какой момент разрыва вы унесёте без спойлеров дальше?",
-    ],
-  },
-  {
-    season: 4,
-    minEpisode: 8,
-    prompts: [
-      "Кэти меняет Чендлера — или круг вокруг него?",
-      "Где Джоуи оказывается между дружбой и ревностью?",
-      "Что Рэйчел ищет в тихом Джошуа после шума разрыва?",
-    ],
-  },
-  {
-    season: 4,
-    minEpisode: 12,
-    prompts: [
-      "Эмили — побег Росса или новый путь?",
-      "Что Лондон делает с шутками круга?",
-      "Какую правду о Рэйчел вы бы сказали Россу до алтаря — без спойлеров вперёд?",
-    ],
-  },
-]
-
-function friendsStageKey(season: number, episode: number) {
-  return season * 100 + episode
-}
-
 const STONE_FILM_COMPANION_BY_STAGE: {
   minSeconds: number
   prompts: string[]
@@ -409,11 +272,10 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
   }
   if (work.id === "friends") {
     if (bookmark.kind !== "episode") return DEFAULT_COMPANION
-    const key = friendsStageKey(bookmark.season, bookmark.episode)
-    const matched = [...FRIENDS_COMPANION_BY_STAGE]
-      .reverse()
-      .find((row) => key >= friendsStageKey(row.season, row.minEpisode))
-    return matched?.prompts ?? DEFAULT_COMPANION
+    const scene = getUnlockedWorld(work.id, bookmark).confusionNodes.at(-1)
+    if (!scene) return ["С чего начинается дружба Моники и Рэйчел?", "Кто живёт напротив Моники?"]
+    return [scene.title, scene.discussionQuestion, "Какую деталь этой серии стоит пересмотреть?"]
+      .filter((item): item is string => Boolean(item))
   }
   return DEFAULT_COMPANION
 }
@@ -448,11 +310,7 @@ export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
     ]
   }
   if (work.id === "friends") {
-    return [
-      "Кто кому нравится в пилоте?",
-      "Почему Рэйчел «одна из них»?",
-      "Что здесь ещё путается?",
-    ]
+    return companionPrompts(work, bookmark)
   }
   return DEFAULT_CONFUSION
 }
