@@ -53,6 +53,15 @@ it("excludes the next chapter when returning from a later question or place", ()
   expect(moonTopics(first, ponds)[1].text).not.toContain("Трамвай")
 })
 
+it("only offers a recap of events for a place with an open event", () => {
+  const data = at(1)
+  const facts = (id: string) => moonTopics(data, resolveDiscussionTarget(data.world, mark(1), { kind: "place", id }))[1]
+  expect(facts("moscow-day").title).toBe("Что известно об этом месте?")
+  expect(facts("moscow-day").text).toContain("Москва дневная")
+  expect(facts("patriarch-ponds").title).toBe("Что здесь произошло?")
+  expect(facts("patriarch-ponds").text).toContain("Разговор у пруда")
+})
+
 it("starts with the atlas before the location and only shows open portraits and relationships", () => {
   function pictures(tool: "atlas" | "cast", item: string) {
     return renderToStaticMarkup(<StoreProvider>

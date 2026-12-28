@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useId, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { EchoPanel, EchoSectionTitle } from "@/components/echo-surface"
@@ -82,14 +82,20 @@ export function WorkAiChat({
   )
 
   const historyBox = useRef<HTMLDivElement>(null)
+  const historyId = useId()
+  const [historyOpen, setHistoryOpen] = useState(false)
   useEffect(() => {
     const log = historyBox.current
-    if (embedded && log) log.scrollTop = log.scrollHeight
-  }, [embedded, messages.length, pending])
+    if (!embedded || !historyOpen || !log) return
+    log.scrollTop = log.scrollHeight
+    // Keep a new reply in the drawer viewport even when the keyboard reduces its height.
+    if (log.closest("dialog[open]")) log.scrollIntoView({ block: "nearest" })
+  }, [embedded, historyOpen, messages.length, pending])
 
   async function send(text: string) {
     const trimmed = text.trim()
     if (!trimmed || !bookmarkReady(bookmark) || pending) return
+    if (embedded) setHistoryOpen(true)
     setPending(true)
     setMessage("")
     addChat(work.id, "user", trimmed, bookmark, feature, discussionKey)
@@ -254,7 +260,13 @@ export function WorkAiChat({
       </div>
 
       </>}
-      <div ref={historyBox} role="log" hidden={master && !messages.length && !pending} aria-label={`История: ${title}`} aria-live="polite" aria-relevant="additions text" tabIndex={0} className="work-ai-history max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
+      {embedded && messages.length > 0 && (
+        <button type="button" className="moon-history-toggle" aria-controls={historyId}
+          aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}>
+          {historyOpen ? "Свернуть переписку" : "Показать переписку"}
+        </button>
+      )}
+      <div ref={historyBox} id={historyId} role="log" hidden={embedded ? !historyOpen : master && !messages.length && !pending} aria-label={`История: ${title}`} aria-live="polite" aria-relevant="additions text" tabIndex={0} className="work-ai-history max-h-[420px] space-y-3 overflow-y-auto rounded-[1.5rem] border border-white/5 bg-[#07140f]/45 p-4">
         {messages.length === 0 && (
           <p className="text-sm text-[#d7cbb6]/70">{emptyHint}</p>
         )}

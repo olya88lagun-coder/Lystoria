@@ -18,8 +18,11 @@ export function moonTopics(data: WorldClientPayload, subject: DiscussionSubject 
     id: t.id, title: t.title, text: t.summary!, question: t.discussionQuestion,
   }))
   if (subject && subject.kind !== "scene") {
+    const hasEvent = subject.kind === "place" && data.unlocked.timeline.some(event =>
+      event.placeIds?.includes(subject.id) && event.unlockedAt.kind === "chapter" && event.unlockedAt.index <= page.chapter)
     options.unshift({
-      id: "facts", title: subject.kind === "place" ? "Что здесь произошло?" : "Что мы знаем о герое?",
+      id: "facts", title: subject.kind === "character" ? "Что мы знаем о герое?"
+        : hasEvent ? "Что здесь произошло?" : "Что известно об этом месте?",
       text: subject.facts + ".", question: undefined,
     })
   }
