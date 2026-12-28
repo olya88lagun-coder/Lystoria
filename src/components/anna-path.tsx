@@ -167,7 +167,7 @@ export function AnnaChapter({ chapter, data, full = false }: {
         <h2>{full && scene ? scene.title : topic.title}</h2>
         {focus.line && <blockquote className="anna-line">{focus.line}</blockquote>}
         {focus.mode === "echo" && focus.echo && <button className="anna-link" onClick={() => open("confusion", `reading-${focus.echo}`)}>
-          Вернуться к {chapterLabel(focus.echo)} <ArrowUpRight size={15} /></button>}
+          Перечитать · {chapterLabel(focus.echo)} <ArrowUpRight size={15} /></button>}
         {full && scene && <p>{scene.observation}</p>}
         <AnnaThought key={chapter} chapter={chapter} question={question} earlier={topic.discussionQuestion}
           choices={focus.choices} observation={topic.summary} mode={focus.mode} />

@@ -64,7 +64,7 @@ export function AnnaWorld({ data }: { data: WorldClientPayload }) {
     <div className="anna-shelves">
       {!focus && <button onClick={() => open("path")}><img src={mediaUrl(station)} alt="" /><span>Выбрать главу <ArrowRight /></span></button>}
       {images.map(([id, title, src]) => src && !research.has(id) && <button key={id} onClick={() => open(id)}>
-        <img src={mediaUrl(src)} alt="" loading="lazy" /><span>{title} <ArrowUpRight size={20} /></span>
+        <img className={src.includes("/portraits/") ? "anna-portrait" : undefined} src={mediaUrl(src)} alt="" loading="lazy" /><span>{title} <ArrowUpRight size={20} /></span>
       </button>)}
     </div>
 
@@ -145,7 +145,7 @@ export function AnnaReader({ tool, data, work, bookmark, item }: {
       <h3>Открытые сцены · {scenes.length}</h3>
       <div className="anna-cards">{[...scenes].reverse().map(scene =>
         <button key={scene.id} aria-pressed={current === scene} onClick={() => open("scenes", scene.id)}>
-          <img src={mediaUrl(scene.imageSrc)} alt="" loading="lazy" />
+          <img className={scene.imageSrc?.includes("/portraits/") ? "anna-portrait" : undefined} src={mediaUrl(scene.imageSrc)} alt="" loading="lazy" />
           <small>{chapterLabel(scene.chapter)}</small>{scene.title}
         </button>)}</div>
     </>
@@ -164,7 +164,7 @@ export function AnnaReader({ tool, data, work, bookmark, item }: {
         const image = scenes.find(s => s.chapter === side.chapter)?.imageSrc ??
           unlocked.characters.find(c => c.id === focus?.people[0])?.portrait?.imageSrc
         return <article key={side.label}>
-          {image && <img src={mediaUrl(image)} alt="" />}<h3>{side.label}</h3><p>{side.observation}</p>
+          {image && <img className={image.includes("/portraits/") ? "anna-portrait" : undefined} src={mediaUrl(image)} alt="" />}<h3>{side.label}</h3><p>{side.observation}</p>
           {reply && <details className="anna-fold"><summary>Моя запись к этой главе</summary>
             <p>{reply.text.slice(prompt.length + 2)}</p></details>}
           <div className="anna-inline">

@@ -23,8 +23,6 @@ export function WorkCompanion({
 }) {
   const { ready, payload } = useWorkWorld()
   const subject = resolveDiscussionTarget(payload?.world, bookmark, discussionTarget, payload?.oneginScenes, payload?.crimeFocus)
-  const prompts = subject?.prompts ?? payload?.companionPrompts ?? []
-
   if (!ready) {
     return (
       <p className="rounded-[1.4rem] border border-white/10 bg-black/25 px-4 py-3 text-sm text-[#d7cbb6]">
@@ -33,6 +31,13 @@ export function WorkCompanion({
     )
   }
 
+  const anna = work.id === "anna-karenina"
+  const novel = anna || work.id === "beartown"
+  const prompts = anna && subject
+    ? subject.kind === "character" ? ["Что мы уже знаем об этом человеке?", "Какая деталь лучше всего раскрывает характер?"]
+      : subject.kind === "place" ? ["Кто из героев здесь побывал?", "На что обратить внимание в описании этого места?"]
+      : subject.prompts.filter(prompt => prompt !== subject.label)
+    : subject?.prompts ?? payload?.companionPrompts ?? []
   const illustrated = (work.id === "master-and-margarita" && !!payload?.masterFocus?.length)
     || (work.id === "crime-and-punishment" && !!payload?.crimeFocus?.length)
     || (work.id === "eugene-onegin" && !!payload?.oneginScenes?.length)
@@ -44,13 +49,13 @@ export function WorkCompanion({
       work={work}
       bookmark={bookmark}
       feature="companion"
-      title="Собеседник"
-      subtitle={work.id === "beartown" ? "Обсудим «Медвежий угол» до вашей закладки" : work.hasWorld ? `Живой разговор о «${work.title}» — впечатления, споры, вопросы. Только до закладки` : `Разговор о «${work.title}» по общим знаниям. Возможны спойлеры.`}
+      title={anna ? "Обсудить с лисом" : "Собеседник"}
+      subtitle={anna ? "«Анна Каренина» · Ваша закладка" : work.id === "beartown" ? "Обсудим «Медвежий угол» до вашей закладки" : work.hasWorld ? `Живой разговор о «${work.title}» — впечатления, споры, вопросы. Только до закладки` : `Разговор о «${work.title}» по общим знаниям. Возможны спойлеры.`}
       prompts={prompts}
       promptsLabel="Темы для разговора"
-      emptyHint={work.id === "beartown" ? "Какая сцена вам запомнилась? Выберите вопрос или расскажите, о чём задумались за чтением." : work.hasWorld ? "Собеседник — про чувство сцены и героев. Можно поспорить, попросить вопросы или разобрать мотив — без спойлеров вперёд." : "Подробный разбор по вашей закладке пока не подготовлен. Для знакомства без раскрытия дальнейшего сюжета используйте путеводитель, если он доступен."}
-      placeholder={work.id === "beartown" ? "Задайте вопрос о романе…" : "О чём поговорим? Например: почему герой так поступает…"}
-      noBookmarkHint={Boolean(getBookWorkspace(work.id)) ? "Укажите прочитанную главу в блоке «Мой прогресс» над разделами — тогда лис сможет говорить до неё, без спойлеров." : work.hasWorld ? "Поставьте закладку на вкладке «Закладка» — тогда Листория сможет говорить строго до неё, без спойлеров." : "Поставьте закладку на вкладке «Закладка», чтобы начать разговор. Собеседник использует общие знания; строгая защита от спойлеров пока недоступна."}
+      emptyHint={novel ? "Какая сцена вам запомнилась? Выберите вопрос или расскажите, о чём задумались за чтением." : work.hasWorld ? "Собеседник — про чувство сцены и героев. Можно поспорить, попросить вопросы или разобрать мотив — без спойлеров вперёд." : "Подробный разбор по вашей закладке пока не подготовлен. Для знакомства без раскрытия дальнейшего сюжета используйте путеводитель, если он доступен."}
+      placeholder={novel ? "Задайте вопрос о романе…" : "О чём поговорим? Например: почему герой так поступает…"}
+      noBookmarkHint={anna ? "Выберите последнюю прочитанную главу на вкладке «Мой путь». Лис не будет забегать вперёд." : Boolean(getBookWorkspace(work.id)) ? "Укажите прочитанную главу в блоке «Мой прогресс» над разделами — тогда лис сможет говорить до неё, без спойлеров." : work.hasWorld ? "Поставьте закладку на вкладке «Закладка» — тогда Листория сможет говорить строго до неё, без спойлеров." : "Поставьте закладку на вкладке «Закладка», чтобы начать разговор. Собеседник использует общие знания; строгая защита от спойлеров пока недоступна."}
       showNoWorldBanner={!work.hasWorld}
     />
   if (illustrated && payload) return <MoonConversation key={`${subject?.key}:${JSON.stringify(bookmark)}`}

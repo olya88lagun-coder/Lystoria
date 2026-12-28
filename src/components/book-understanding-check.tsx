@@ -34,7 +34,7 @@ export function BookUnderstandingCheck({ questions, onSave, onOpenNotes, onRevie
   return <div className="film-quiz">
     <p className="film-eyebrow">{boundaryLabel} · без таймера</p>
     <h2 ref={heading} tabIndex={-1}>{finished ? "Что осталось после чтения" : "Проверить понимание"}</h2>
-    <p>Вопросы о прочитанном: {observations.length}; о вашем восприятии: {questions.length - observations.length}. Личные трактовки не оцениваются. Результат сохраняется только по вашей кнопке.</p>
+    <p>Всего вопросов — {questions.length}. По тексту можно проверить {observations.length} из них. Ваше личное мнение не оценивается. В конце вы сможете сохранить результат.</p>
     {!finished ? <>
       <p className="film-quiz-progress">Вопрос {index + 1} из {questions.length} · {question.kind === "reflection" ? "Ваше прочтение — без оценки" : "Проверяем наблюдение"}</p>
       <form onSubmit={event => {
@@ -51,12 +51,12 @@ export function BookUnderstandingCheck({ questions, onSave, onOpenNotes, onRevie
       {selected && <div className="film-quiz-feedback" ref={feedback} tabIndex={-1} role="status"><h3>{question.kind === "reflection" ? "Одно из возможных прочтений" : selected.id === question.correctId ? "Наблюдение совпало" : "Вернёмся к тексту"}</h3><p>{selected.feedback}</p>{question.kind === "observation" && selected.id !== question.correctId && <p><strong>По роману:</strong> {question.options.find(o => o.id === question.correctId)?.text}</p>}<button type="button" className="master-text-button" onClick={() => onReview(question.topicId)}>Открыть разбор этой темы</button></div>}
       <div className="film-quiz-actions">{index > 0 && <button className="master-secondary" onClick={() => { setIndex(index - 1); setDraft(""); requestAnimationFrame(() => heading.current?.focus()) }}>Предыдущий вопрос</button>}{selected && <button className="master-primary" onClick={next}>{index + 1 === questions.length ? "Посмотреть итог" : "Следующий вопрос"}</button>}</div>
     </> : <>
-      <p>С текстом совпало {matched} из {observations.length} наблюдений. Это повод вернуться к деталям, а не оценка глубины вашего чтения.</p>
+      <p>Верных ответов по тексту — {matched} из {observations.length}. К каждой сцене можно вернуться и перечитать её.</p>
       <ul className="film-quiz-results">{questions.map(q => <li key={q.id}><strong>{q.title}</strong><p>{q.options.find(o => o.id === answers[q.id])?.text}</p><small>{q.kind === "reflection" ? "Личное прочтение — без оценки" : answers[q.id] === q.correctId ? "Наблюдение совпало" : "Полезно вернуться к сцене"}</small><br /><button className="master-text-button" onClick={() => onReview(q.topicId)}>Открыть разбор</button></li>)}</ul>
       <div className="film-quiz-actions"><button className="master-primary" disabled={saved} onClick={() => {
         onSave([`Проверка понимания «${workTitle}»`, `Наблюдения: ${matched} из ${observations.length}. Личные прочтения без оценки.`, ...questions.map(q => { const answer = q.options.find(o => o.id === answers[q.id]); return `${q.title}\nМой ответ: ${answer?.text}\n${answer?.feedback}` })].join("\n\n")); setSaved(true)
       }}>{saved ? "Ответы сохранены" : "Сохранить ответы в мои записи"}</button><button className="master-secondary" onClick={() => { setIndex(0); setAnswers({}); setDraft(""); setFinished(false); setSaved(false); requestAnimationFrame(() => heading.current?.focus()) }}>Пройти ещё раз</button>{saved && <button className="master-text-button" onClick={onOpenNotes}>Открыть мои записи</button>}</div>
-      {saved && <p role="status">Личная запись сохранена в этом браузере с привязкой к {savedBoundary}.</p>}
+      {saved && <p role="status">Ответы сохранены в этом браузере в записи к {savedBoundary}.</p>}
     </>}
   </div>
 }

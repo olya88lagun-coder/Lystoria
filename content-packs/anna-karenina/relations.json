@@ -25,8 +25,8 @@
     "relation": "Мать и сын",
     "unlockedAt": {
       "kind": "chapter",
-      "index": 34,
-      "label": "Часть I · глава 34"
+      "index": 32,
+      "label": "Часть I · глава 32"
     }
   },
   {
@@ -62,7 +62,7 @@
   {
     "from": "anna",
     "to": "dolly",
-    "relation": "Родство через Стиву",
+    "relation": "Анна — сестра мужа Долли",
     "unlockedAt": {
       "kind": "chapter",
       "index": 19,
@@ -75,8 +75,8 @@
     "relation": "Предложение Левина и отказ Кити",
     "unlockedAt": {
       "kind": "chapter",
-      "index": 14,
-      "label": "Часть I · глава 14"
+      "index": 13,
+      "label": "Часть I · глава 13"
     }
   },
   {
@@ -112,7 +112,7 @@
   {
     "from": "koznyshhev",
     "to": "varenka",
-    "relation": "Несказанное",
+    "relation": "Несостоявшееся объяснение в лесу",
     "unlockedAt": {
       "kind": "chapter",
       "index": 162,
@@ -152,7 +152,7 @@
   {
     "from": "vronsky",
     "to": "yashvin",
-    "relation": "Полковой товарищ",
+    "relation": "Полковые товарищи",
     "unlockedAt": {
       "kind": "chapter",
       "index": 53,
@@ -172,7 +172,7 @@
   {
     "from": "levin",
     "to": "veselovsky",
-    "relation": "Гость из Петербурга",
+    "relation": "Хозяин и гость",
     "unlockedAt": {
       "kind": "chapter",
       "index": 163,
