@@ -59,8 +59,11 @@ describe("Friends closed world", () => {
     const beforeEmily = getUnlockedWorld("friends", ep(4, 13))
     expect(beforeEmily.characters.some((c) => c.id === "emily")).toBe(false)
     const s4 = getUnlockedWorld("friends", ep(4, 14))
-    expect(s4.relations.some((r) => r.relation.includes("пожениться"))).toBe(false)
-    expect(getUnlockedWorld("friends", ep(4, 19)).relations.some((r) => r.relation.includes("пожениться"))).toBe(true)
+    const relationships = (episode: number) => buildWorldPayload(
+      "friends", ep(4, episode), { friends: { access: "owned", source: "test" } }
+    ).world!.relations
+    expect(relationships(14).some((r) => r.relation.includes("пожениться"))).toBe(false)
+    expect(relationships(19).some((r) => r.relation.includes("пожениться"))).toBe(true)
     expect(s4.characters.some((c) => c.id === "emily")).toBe(true)
     expect(s4.characters.some((c) => c.id === "kathy")).toBe(true)
     expect(s4.characters.some((c) => c.id === "mike")).toBe(false)
