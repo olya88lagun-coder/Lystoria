@@ -39,7 +39,7 @@ it("renders an empty result with a reset instead of unrelated work cards", () =>
 it("carries search across format links and tells series preparation coverage", () => {
   const html = renderCatalog("Друзья")
   expect(html).toContain("q=%D0%94%D1%80%D1%83%D0%B7%D1%8C%D1%8F")
-  expect(html).toContain("Материалы по сезонам 1–4")
+  expect(html).toContain("Сезоны 1–4 · 97 серий")
 })
 
 it("opens on search and a compact list with optional detail and filters", () => {
