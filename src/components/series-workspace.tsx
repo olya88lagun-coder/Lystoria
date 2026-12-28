@@ -791,14 +791,14 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                             <dd>{aboutCredits.years}</dd>
                           </div>
                           <div>
-                            <dt>Создатель</dt>
+                            <dt>{work.id === "friends" ? "Создатели" : "Создатель"}</dt>
                             <dd>{aboutCredits.creator}</dd>
                           </div>
                           <div>
                             <dt>В ролях</dt>
                             <dd>
                               <ul className="series-credits-cast">
-                                {aboutCredits.cast.slice(0, 5).map((person) => (
+                                {aboutCredits.cast.slice(0, work.id === "friends" ? 6 : 5).map((person) => (
                                   <li key={`${person.actor}-${person.role}`}>
                                     <span className="series-credits-actor">{person.actor}</span>
                                     <span className="series-credits-role">{person.role}</span>
