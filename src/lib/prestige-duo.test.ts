@@ -21,16 +21,16 @@ it("keeps a separate trial and seven distinct questions with three fox responses
 
 const order = { order_id: "order", payment_id: "id", paid_at: null, stale: false }
 const paid = { metadata: { product: "prestige-duo-v1", order: "order" }, status: "succeeded", paid: true,
-  amount: { value: "290.00", currency: "RUB" }, test: false, id: "id" }
+  amount: { value: "99.00", currency: "RUB" }, test: false, id: "id" }
 
 it("ties access to the server order, exact amount, mode and confirmed payment", () => {
   expect(paymentState(paid, order, false)).toBe("open")
   for (const change of [
     { id: "another" }, { test: true }, { paid: false }, { status: "waiting_for_capture" },
-    { amount: { value: "1.00", currency: "RUB" } }, { amount: { value: "290.00", currency: "USD" } },
+    { amount: { value: "1.00", currency: "RUB" } }, { amount: { value: "99.00", currency: "USD" } },
     { metadata: { ...paid.metadata, order: "other" } }, { metadata: { ...paid.metadata, product: "different" } },
   ]) expect(() => paymentState({ ...paid, ...change }, order, false)).toThrow()
-  expect(paymentState({ ...paid, refunded_amount: { value: "290.00" } }, order, false)).toBe("canceled")
+  expect(paymentState({ ...paid, refunded_amount: { value: "99.00" } }, order, false)).toBe("canceled")
   expect(paymentState({ ...paid, status: "canceled", paid: false }, order, false)).toBe("canceled")
   expect(paymentState({ ...paid, status: "pending", paid: false }, order, false)).toBe("pending")
   expect(confirmationLink("https://yoomoney.ru/pay")).toBe("https://yoomoney.ru/pay")
