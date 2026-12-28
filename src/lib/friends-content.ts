@@ -33,7 +33,7 @@ export const friendsShell: SeriesShellConfig = {
     { id: "city", label: "За порогом" },
   ],
   skinClass: "friends-series",
-  heroFallbackSrc: "/atmospheres/friends.jpg",
+  heroFallbackSrc: "/atmospheres/friends.webp",
   about: {
     eyebrow: "Нью-Йорк · Девяностые",
     title: "Ключ от квартиры напротив",

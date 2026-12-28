@@ -368,6 +368,7 @@ describe("series shell contract", () => {
         title: "Сезон 1",
         year: 2014,
         skinClass: "true-detective-s1",
+        heroLead: expect.stringContaining("1995"),
         worldAxes: [
           { id: "coast", label: "Побережье" },
           { id: "case", label: "Дело" },
@@ -382,10 +383,11 @@ describe("series shell contract", () => {
         title: "Сезон 2",
         year: 2015,
         skinClass: "true-detective-s2",
+        heroLead: expect.stringContaining("Винчи"),
         worldAxes: [
           { id: "city", label: "Город" },
           { id: "corridor", label: "Коридоры власти" },
-          { id: "land", label: "Земля / сделка" },
+          { id: "land", label: "Земельная сделка" },
         ],
         floorPlanSrc: "/places/true-detective/s2-map.jpg",
         heroFallbackSrc: "/atmospheres/true-detective-s2-hero.jpg",
@@ -414,7 +416,7 @@ describe("series shell contract", () => {
     expect(resolveSeriesSeasonWorldAxes(td, 2).map((axis) => axis.label)).toEqual([
       "Город",
       "Коридоры власти",
-      "Земля / сделка",
+      "Земельная сделка",
     ])
     expect(resolveSeriesSeasonFloorPlanSrc(td, 1)).toBe("/places/true-detective/s1-map.jpg")
     expect(resolveSeriesSeasonFloorPlanSrc(td, 2)).toBe("/places/true-detective/s2-map.jpg")
@@ -425,7 +427,7 @@ describe("series shell contract", () => {
     const td = getSeriesShell("true-detective")
     expect(td).toBeDefined()
     if (!td) return
-    expect(td.about.makingOf?.title).toBe("История создания")
+    expect(td.about.makingOf?.title).toBe("По обе стороны камеры")
     expect(td.about.makingOf?.body || td.about.makingOf?.facts?.length).toBeTruthy()
     expect(td.about.seasons).toHaveLength(2)
     expect(td.about.seasons?.map((chapter) => chapter.season)).toEqual([1, 2])
@@ -438,8 +440,9 @@ describe("series shell contract", () => {
       /чайлдресс|childress|эррол|каркос|погиба|убит|пустын|каталист|catalyst/i
     )
     expect(td.copy.boundaryNote).toMatch(/сезон/i)
-    expect(td.copy.boundaryNote).toMatch(/HBO/)
-    expect(td.copy.boundaryNote).toMatch(/True Detective|Настоящий детектив/)
+    expect(td.copy.boundaryNote).toContain("только из выбранного сезона")
+    expect(td.copy.sourcesDisclaimer).toMatch(/HBO/)
+    expect(td.about.sources?.some(s => s.url.includes("hbo.com/true-detective"))).toBe(true)
     expect(td.about.sources?.length).toBeGreaterThan(0)
   })
 

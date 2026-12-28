@@ -270,6 +270,13 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
       .find((row) => chapter >= row.minChapter)
     return matched?.prompts ?? DEFAULT_COMPANION
   }
+  if (work.id === "true-detective") {
+    const topics = getUnlockedWorld(work.id, bookmark).confusionNodes
+    if (!topics.length) return ["С какого сезона можно начать?", "Как вести заметки о расследовании?"]
+    const last = topics.at(-1)!
+    return [last.title, last.discussionQuestion, "К какой улике стоит присмотреться ещё раз?"]
+      .filter((item): item is string => Boolean(item))
+  }
   if (work.id === "friends") {
     if (bookmark.kind !== "episode") return DEFAULT_COMPANION
     const scene = getUnlockedWorld(work.id, bookmark).confusionNodes.at(-1)
@@ -281,7 +288,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
 }
 
 export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
-  if (work.id === "master-and-margarita") return companionPrompts(work, bookmark)
+  if (work.id === "true-detective" || work.id === "master-and-margarita") return companionPrompts(work, bookmark)
   if (work.id === "east-of-eden" || work.id === "crime-and-punishment" || work.id === "dead-souls" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") return companionPrompts(work, bookmark)
   const unlocked = getUnlockedWorld(work.id, bookmark)
   if (unlocked.confusionNodes.length > 0) {

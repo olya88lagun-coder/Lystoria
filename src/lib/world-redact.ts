@@ -5,7 +5,7 @@ import {
   redactChapterGuides,
   redactEpisodeGuides,
 } from "@/lib/guide-redact"
-import { getSeriesShell, selectSeriesUnderstandingCheck } from "@/lib/series-shell"
+import { getSeriesShell, scopeAnthologyWorld, selectSeriesUnderstandingCheck } from "@/lib/series-shell"
 import type { Bookmark, Character, Place, TimelineEvent, World } from "@/lib/types"
 
 /** Locked cast node — silhouette only, no spoiler identity. */
@@ -48,9 +48,10 @@ function redactTimelineEvent(
  * silhouette / fog placeholders so the UI can show “ещё в тени”.
  */
 export function redactWorldForBookmark(
-  world: World,
+  source: World,
   bookmark: Bookmark
 ): World {
+  const world = scopeAnthologyWorld(source, bookmark)
   const characters = world.characters.map((c) => redactCharacter(c, bookmark))
   const openIds = new Set(
     characters.filter((c) => c.name).map((c) => c.id)
