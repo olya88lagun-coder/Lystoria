@@ -76,6 +76,14 @@ export function WorkCast({
   const edgeTo = selectedEdge
     ? open.find((node) => node.id === selectedEdge.to)
     : null
+  const askAboutHero = work.id === "eugene-onegin" && selected && onDiscuss && (
+    <button type="button" className="onegin-hero-ask" aria-haspopup="dialog"
+      aria-label={`Обсудить героя с лисом — ${selected.name}`} onClick={() => onDiscuss(selected.id)}>
+      <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} alt="" width={48} height={48} />
+      <span aria-live="polite">{selected.name}</span>
+      Обсудить героя с лисом <MessageCircle size={18} aria-hidden="true" />
+    </button>
+  )
   return (
     <section className={largeCards ? "cast-world cast-world-gallery" : "cast-world"} aria-label="Герои и связи">
       <div className="cast-story-canvas">
@@ -84,6 +92,7 @@ export function WorkCast({
           <p>{work.id === "eugene-onegin"
             ? open.length === 1 ? "Остальные герои появятся по мере чтения." : "Выберите портрет, чтобы увидеть связи героя и обсудить его с лисом."
             : "Выберите героя или связь — откроем отношения"}</p>
+          {askAboutHero}
         </div>
         {open.length ? (
           <div className="cast-focus-view">
@@ -115,11 +124,7 @@ export function WorkCast({
                 selectedEdgeId={selectedEdgeId}
                 onSelectNode={selectCharacter}
                 onSelectEdge={selectEdge}
-                mobileAction={work.id === "eugene-onegin" && selected && onDiscuss &&
-                  <button type="button" className="onegin-hero-ask" aria-haspopup="dialog"
-                    onClick={() => onDiscuss(selected.id)}>
-                    Обсудить героя с лисом <MessageCircle size={18} aria-hidden="true" />
-                  </button>}
+                mobileAction={askAboutHero}
               />
             ) : null}
             {selected && (
