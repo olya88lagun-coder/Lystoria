@@ -355,9 +355,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
       <div className="film-boundary">
         <h2>Нужен доступ к миру</h2>
         <p>
-          Закладка по сериям и доступ к материалам проверяются отдельно.{" "}
-          {hasProgress ? "Серия уже отмечена." : "Прогресс можно указать над разделами."} Доступ к
-          этому миру можно проверить в личной библиотеке.
+          {hasProgress ? "Серия уже отмечена." : "Вы можете сохранить закладку в разделе «Мой просмотр»."}{" "}
+          Чтобы узнать, доступны ли вам материалы сериала, откройте его карточку в каталоге.
         </p>
         <Link className="master-primary" href={`/catalog/series?q=${encodeURIComponent(work.title)}`}>
           Проверить доступ в каталоге
@@ -934,7 +933,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           ? `Сезон ${pathSeason} · Нажмите на портрет, чтобы рассмотреть его поближе.`
                           : seasonScoped
                           ? `Сезон ${pathSeason} · открыто до ${formatBookmark(bookmark)}. Сезон меняется в «Пути по сезону».`
-                          : `Открыто до ${formatBookmark(bookmark)}. Связь ведёт к разговору с участником.`}
+                          : `Ваша закладка — ${formatBookmark(bookmark)}. Выберите героя для беседы с лисом.`}
                       </p>
                       <div className="film-cast-grid">
                         {openCharacters.map((person) => (
@@ -965,7 +964,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                               className="master-text-button"
                               onClick={() => discuss({ kind: "character", id: relation.from })}
                             >
-                              {shell.episodeScenes ? "Обсудить с лисом" : "Обсудить участника связи"}
+                              Обсудить с лисом
                             </button>
                           </li>
                         ))}
@@ -1025,7 +1024,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           </div>
                         ))}
                       </div>
-                      <h2 className="film-heading">{shell.episodeScenes ? "Где разворачиваются события" : "События по осям"}</h2>
+                      <h2 className="film-heading">{shell.episodeScenes ? "Где разворачиваются события" : "События сериала"}</h2>
                       <p>
                         {!shell.episodeScenes && shell.copy.sequencesLead}
                         Выберите событие и перейдите к герою или месту.
@@ -1182,7 +1181,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           </div>
                           <section className="film-prepared" aria-live="polite">
                             <p className="film-eyebrow">
-                              {shell.episodeScenes ? `Сцена · ${formatBookmark(topic.unlockedAt)}` : `Подготовленный разбор · до ${formatBookmark(bookmark)}`}
+                              {`Сцена · ${formatBookmark(topic.unlockedAt)}`}
                             </p>
                             <h3>{topic.title}</h3>
                             <p>{topic.summary}</p>
@@ -1212,7 +1211,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                         bookmark={bookmark}
                         feature={mode}
                         title={mode === "companion" ? "Поговорить с лисом" : "Спросить о сцене"}
-                        subtitle={shell.episodeScenes ? "Обсуждаем только просмотренные серии" : "Обсуждение до вашей серии. Факт, драма сериала и трактовки различаются."}
+                        subtitle="Обсуждаем только просмотренные серии"
                         prompts={
                           subject?.prompts ??
                           (mode === "explain" && topic
@@ -1247,7 +1246,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
               <>
                 <h2>Впечатления от серии</h2>
                 <p className="master-records-intro">
-                  Записи сохраняются в этом браузере с привязкой к вашей закладке.
+                  Заметки к этой серии останутся в этом браузере.
                 </p>
                 <WorkDiary work={work} bookmark={bookmark} title="Личные заметки" />
               </>
@@ -1267,7 +1266,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
               ))}
             </ul>
             {visibleGuides.length > 0 && (
-              <p className="master-small">В мире размечены серии: {visibleGuides.map((g) => g.label).join(" · ")}</p>
+              <p className="master-small">Серии в путеводителе: {visibleGuides.map((g) => g.label).join(" · ")}</p>
             )}
           </details>
         </div>
