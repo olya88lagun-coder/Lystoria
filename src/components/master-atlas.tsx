@@ -38,6 +38,7 @@ export function MasterAtlas({
   const rails = buildAtlasRails(world, bookmark).filter(rail => rail.events.length)
   const context = selected ? getPlaceContext(world, selected.id, bookmark) : null
   const janeEyre = world.workId === "jane-eyre"
+  const eden = world.workId === "east-of-eden"
   const orwell = world.workId === "nineteen-eighty-four"
   const algernon = world.workId === "flowers-for-algernon"
   const littlePrince = world.workId === "little-prince"
@@ -84,7 +85,7 @@ export function MasterAtlas({
     </header> : <header className="master-atlas-heading">
       <p className="story-eyebrow">География истории</p>
       <h2>{orwell ? "Лондон: места под надзором" : algernon ? "Нью-Йорк Чарли: места повседневной жизни" : littlePrince ? "От Б-612 к колодцу" : beartown ? "По улицам Бьорнстада" : harryBook ? "От Тисовой улицы к Хогвартсу" : "Места, где всё происходит"}</h2>
-      <p>{orwell ? "Художественная карта романа и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : littlePrince ? "Художественная карта сказки и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : beartown ? "Найти знакомое место можно на карте или в списке под ней." : harryBook ? "Художественная карта пути и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : "Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано."}</p>
+      <p>{eden ? "Выберите место, чтобы вспомнить, кто здесь бывал и что здесь произошло." : orwell ? "Художественная карта романа и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : littlePrince ? "Художественная карта сказки и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : beartown ? "Найти знакомое место можно на карте или в списке под ней." : harryBook ? "Художественная карта пути и открытые по вашей главе места. Выберите точку, чтобы увидеть связанные события и героев." : "Выберите место: вспомните события и героев, которые с ним связаны. Здесь только то, что уже прочитано."}</p>
     </header>}
     {school && <SchoolAtlasMap workId={world.workId} places={open} selectedId={selected?.id} labels={world.layerLabels ?? {}} onSelect={selectPlace} />}
     {!selected ? <div className="master-atlas-empty">
@@ -107,7 +108,7 @@ export function MasterAtlas({
               fallback={anna ? <SchoolIllustrationFallback /> : undefined}
             />
           ) : anna ? <SchoolIllustrationFallback /> : null}
-          <p>{world.layerLabels?.[selected.layer] ?? selected.layer} · Знакомо с {chapterLabel(selected.unlockedAt, world.workId).toLowerCase().replace("глава", "главы")}</p>
+          <p>{world.layerLabels?.[selected.layer] ?? selected.layer} · {eden ? chapterLabel(selected.unlockedAt, world.workId) : `Знакомо с ${chapterLabel(selected.unlockedAt, world.workId).toLowerCase().replace("глава", "главы")}`}</p>
         </div>
         <div className="master-place-story">
           <h3>{selected.name}</h3>
@@ -133,7 +134,7 @@ export function MasterAtlas({
     </>}
       {rails.length > 0 && <section className="master-atlas-timeline" aria-label="События до вашей главы">
         <h3>События по ходу чтения</h3>
-        <p className="master-atlas-muted">Линии сюжета разделены. Номера глав помогут вернуться к нужному эпизоду.</p>
+        <p className="master-atlas-muted">{eden ? "События собраны по частям романа. Номер главы поможет найти нужную сцену." : "Линии сюжета разделены. Номера глав помогут вернуться к нужному эпизоду."}</p>
         <div className="master-timeline-grid">
           {rails.map(rail => <section key={rail.axis} aria-label={`Линия: ${rail.label}`}>
             <h4>{rail.label}</h4>

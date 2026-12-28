@@ -56,7 +56,7 @@ export function WorkDiary({
 
       {chapterHint ? (
         <p className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm leading-relaxed text-[#d7cbb6]/85">
-          {bookmark.kind === "episode" ? "Опора серии" : "Опора главы"}:{" "}
+          {work.id !== "east-of-eden" && (bookmark.kind === "episode" ? "Опора серии: " : "Опора главы: ")}
           {chapterHint}
         </p>
       ) : null}

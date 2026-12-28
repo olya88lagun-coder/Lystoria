@@ -13,7 +13,7 @@ export const works: Work[] = [
     id: "east-of-eden", kind: "book", title: "К востоку от Эдема", coverSrc: "/brand/covers/east-of-eden.webp",
     headerSrc: "/places/east-of-eden/header.webp", author: "Джон Стейнбек", year: 1952, country: "США", genre: "Семейный роман",
     coverTone: "from-[#30382a] via-[#72623c] to-[#c5a16c]",
-    synopsis: "История нескольких поколений в долине Салинас. Семейные связи, соперничество и свобода выбора раскрываются в судьбах Трасков и Гамильтонов.", hasWorld: true,
+    synopsis: "В долине Салинас у Гамильтонов растут девятеро детей. На другом конце страны двое братьев пытаются понять, кого из них отец любит больше. Однажды дороги этих семей пересекутся.", hasWorld: true,
   },
   {
     id: "dead-souls", kind: "book", title: "Мёртвые души", coverSrc: "/brand/covers/dead-souls.webp",

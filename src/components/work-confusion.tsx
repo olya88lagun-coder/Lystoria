@@ -12,12 +12,13 @@ export function WorkConfusion({
   bookmark: Bookmark
 }) {
   const { ready, payload } = useWorkWorld()
+  const eden = work.id === "east-of-eden"
   const prompts = payload?.confusionPrompts ?? []
 
   if (!ready) {
     return (
       <p className="rounded-[1.4rem] border border-white/10 bg-black/25 px-4 py-3 text-sm text-[#d7cbb6]">
-        Собираем узлы путаницы…
+        {eden ? "Подбираем вопросы к вашей главе…" : "Собираем узлы путаницы…"}
       </p>
     )
   }
@@ -30,10 +31,10 @@ export function WorkConfusion({
       title="Разобраться"
       subtitle="Понятные объяснения сцен, поступков и связей — до вашей закладки"
       prompts={prompts}
-      promptsLabel="Узлы путаницы"
+      promptsLabel={eden ? "Вопросы к прочитанному" : "Узлы путаницы"}
       emptyHint="Выберите тему или опишите, что осталось непонятным. Разберём сцену на конкретных деталях, отделяя события от интерпретации."
-      placeholder="Что спуталось? Например: кто такой… / как связаны…"
-      noBookmarkHint="Отметьте, где вы сейчас в произведении — режим «Разобраться» работает от закладки."
+      placeholder={eden ? "Какая деталь в этой сцене вам непонятна?" : "Что спуталось? Например: кто такой… / как связаны…"}
+      noBookmarkHint={eden ? "Укажите последнюю прочитанную главу, чтобы открыть разборы." : "Отметьте, где вы сейчас в произведении — режим «Разобраться» работает от закладки."}
       showNoWorldBanner={!work.hasWorld}
     />
   )
