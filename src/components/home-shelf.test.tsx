@@ -18,6 +18,8 @@ describe("personal reading room", () => {
     expect(roomShelf(defaultState)).toEqual([])
     const html = renderToStaticMarkup(<StoreProvider><HomeShelf /></StoreProvider>)
     expect(html).toContain("Открываем полку")
+    expect(html).toContain('href="/catalog"')
+    expect(html).not.toContain('class="desk-card"')
     expect(html).not.toContain("Что поставим")
     expect(html).not.toContain("Продолжить с закладки")
   })

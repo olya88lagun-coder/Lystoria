@@ -157,8 +157,11 @@ export function HomeShelf() {
           {ready ? <>
             <h1>Что поставим на полку?</h1>
             <p>Выберите книгу, фильм или сериал и нажмите «На полку». Здесь можно будет вернуться к закладке и записать свои впечатления.</p>
-            <div className="desk-actions"><Link href="/catalog" className="desk-primary">Открыть каталог <ArrowUpRight size={18} aria-hidden /></Link><FoxPicker /></div>
           </> : <h1 role="status">Открываем полку…</h1>}
+          <div className="desk-actions">
+            <Link href="/catalog" className="desk-primary">Открыть каталог <ArrowUpRight size={18} aria-hidden /></Link>
+            {ready && <FoxPicker />}
+          </div>
         </div>
       </section>}
     {ready && <div className="paper-surface">
