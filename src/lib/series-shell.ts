@@ -1,6 +1,7 @@
 import { isUnlocked } from "@/lib/bookmark"
 import type { Bookmark, Relation, UnderstandingCheck, World } from "@/lib/types"
 import { chernobylAbout, chernobylSources } from "@/lib/chernobyl-content"
+import { friendsShell } from "@/lib/friends-content"
 import { severanceAbout, severanceSources } from "@/lib/severance-content"
 import { trueDetectiveAbout, trueDetectiveSources } from "@/lib/true-detective-content"
 
@@ -87,6 +88,9 @@ export type SeriesShellConfig = {
   progressProfile: SeriesProgressProfile
   /** One scene, event and discussion per episode, sharing a release boundary. */
   episodeScenes?: boolean
+  /** Last prepared season may not be the series finale. */
+  partialSeries?: boolean
+  finalePrompts?: readonly string[]
   quizGate: SeriesQuizGate
   seasons: readonly SeriesSeasonSpec[]
   worldAxes: readonly SeriesWorldAxis[]
@@ -518,6 +522,7 @@ const trueDetectiveShell: SeriesShellConfig = {
 const shells: Record<string, SeriesShellConfig> = {
   chernobyl: chernobylShell,
   severance: severanceShell,
+  friends: friendsShell,
   "true-detective": trueDetectiveShell,
 }
 

@@ -320,7 +320,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
           ? { kind: "episode", season: 1, episode: 0, label: "Ещё не смотрел(а)" }
           : seriesEpisodeBookmark(shell, draftEpisode, draftSeason)
     const finishedWholeSeries =
-      draft === "finished" &&
+      !shell.partialSeries && draft === "finished" &&
       (shell.progressProfile === "closedMini" ||
         draftSeason === shell.seasons[shell.seasons.length - 1]?.season)
     await persistBookmark(
@@ -334,10 +334,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
       multiSeason
         ? seriesSeasonCompletedBookmark(shell, seasonNow)
         : seriesCompletedBookmark(shell)
-    const wholeSeriesDone =
+    const wholeSeriesDone = !shell.partialSeries && (
       shell.progressProfile === "closedMini" ||
       (next.kind === "episode" &&
-        next.season === shell.seasons[shell.seasons.length - 1]?.season)
+        next.season === shell.seasons[shell.seasons.length - 1]?.season))
     await persistBookmark(next, wholeSeriesDone ? "finished" : "in_progress")
   }
 
@@ -390,6 +390,8 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     seasonHeroFallback
   const articleClassName = [
     "work-page master-book inception-film prestige-exemplar",
+    // Reuse the long-running series layout. Each show supplies its own artwork.
+    shell.workId === "friends" ? "severance-series" : "",
     shell.skinClass,
     shell.episodeScenes && depth ? "has-scene-art" : "",
     seasonSkinClass !== shell.skinClass ? seasonSkinClass : "",
@@ -420,7 +422,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
               {[
                 work.year,
                 multiSeason
-                  ? `${shell.seasons.length} сезона · ${totalEpisodes} серий`
+                  ? shell.partialSeries ? `Сезоны 1–${shell.seasons.length} · ${totalEpisodes} серий` : `${shell.seasons.length} сезона · ${totalEpisodes} серий`
                   : `${totalEpisodes} ${totalEpisodes === 1 ? "серия" : "серий"}`,
                 work.genre,
               ]
@@ -858,6 +860,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                 <>
                   {shell.episodeScenes ? (
                     <SeriesSceneGuide
+                      finalePrompt={shell.finalePrompts?.[pathSeason - 1]}
                       seasons={shell.seasons}
                       season={pathSeason}
                       episode={pathEpisode}
@@ -873,7 +876,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                       onPerson={id => showMaterial("cast", `series-person-${id}`)}
                       onMap={id => {
                         setSelectedPlaceId(id)
-                        showMaterial("places", "series-map")
+                        showMaterial("places", seasonFloorPlanSrc ? "series-map" : `series-place-${work.id}-${id}`)
                       }}
                       onQuiz={() => {
                         setTarget(null)
@@ -1216,7 +1219,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
                           subject?.prompts ??
                           (mode === "explain" && topic
                             ? [topic.title]
-                            : seasonConfusion.map((node) => node.title))
+                            : (work.id === "friends" ? seasonConfusion.slice(-3).reverse() : seasonConfusion).map((node) => node.title))
                         }
                         promptsLabel="Можно начать с вопроса"
                         emptyHint="Выберите вопрос или напишите, что вас задело в этой сцене."

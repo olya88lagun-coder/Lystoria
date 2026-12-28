@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+import { getSeriesShell, isActiveInSeriesSeason } from "@/lib/series-shell"
+import { readingProgress } from "@/lib/reading-progress"
+import { buildWorldPayload } from "@/lib/world-payload"
 import { companionPrompts } from "@/lib/work-prompts"
 import { getUnlockedWorld, getWork, getWorld } from "@/lib/worlds"
 import { FRIENDS_EPISODE_COUNTS } from "@/lib/worlds/friends-episodes"
@@ -27,8 +30,8 @@ describe("Friends closed world", () => {
     expect(guides.filter((g) => g.season === 1)).toHaveLength(24)
     expect(guides.filter((g) => g.season === 2)).toHaveLength(24)
     expect(guides.filter((g) => g.season === 3)).toHaveLength(25)
-    expect(guides.filter((g) => g.season === 4)).toHaveLength(14)
-    expect(guides.at(-1)).toMatchObject({ season: 4, episode: 14 })
+    expect(guides.filter((g) => g.season === 4)).toHaveLength(24)
+    expect(guides.at(-1)).toMatchObject({ season: 4, episode: 24 })
   })
 
   it("unlocks the six friends in the pilot and keeps S02 guests locked", () => {
@@ -46,12 +49,18 @@ describe("Friends closed world", () => {
     expect(s2.timeline.some((t) => t.id === "ross-learns")).toBe(true)
     expect(s2.characters.some((c) => c.id === "frank-jr")).toBe(false)
 
-    const s3 = getUnlockedWorld("friends", ep(3, 22))
+    const beforeBeach = getUnlockedWorld("friends", ep(3, 24))
+    expect(beforeBeach.places.some((p) => p.id === "beach-house")).toBe(false)
+    const s3 = getUnlockedWorld("friends", ep(3, 25))
     expect(s3.characters.some((c) => c.id === "frank-jr")).toBe(true)
     expect(s3.places.some((p) => p.id === "beach-house")).toBe(true)
     expect(s3.confusionNodes.some((n) => n.id === "break-and-beach")).toBe(true)
 
-    const s4 = getUnlockedWorld("friends", ep(4, 12))
+    const beforeEmily = getUnlockedWorld("friends", ep(4, 13))
+    expect(beforeEmily.characters.some((c) => c.id === "emily")).toBe(false)
+    const s4 = getUnlockedWorld("friends", ep(4, 14))
+    expect(s4.relations.some((r) => r.relation.includes("пожениться"))).toBe(false)
+    expect(getUnlockedWorld("friends", ep(4, 19)).relations.some((r) => r.relation.includes("пожениться"))).toBe(true)
     expect(s4.characters.some((c) => c.id === "emily")).toBe(true)
     expect(s4.characters.some((c) => c.id === "kathy")).toBe(true)
     expect(s4.characters.some((c) => c.id === "mike")).toBe(false)
@@ -60,13 +69,58 @@ describe("Friends closed world", () => {
   it("serves Friends companion chips by episode and season", () => {
     const work = getWork("friends")!
     const s1 = companionPrompts(work, ep(1, 1))
-    expect(s1.some((p) => p.includes("Рэйчел") || p.includes("Моник"))).toBe(
-      true
-    )
+    expect(s1.join(" ")).toContain("Моник")
     const s3 = companionPrompts(work, ep(3, 22))
-    expect(s3.some((p) => p.includes("пляж") || p.includes("разрыв"))).toBe(
-      true
+    expect(s3.join(" ")).toContain("Росс")
+    expect(s3.join(" ")).not.toMatch(/пляж|Эмили/)
+  })
+
+  it("keeps every episode, scene and season check aligned on the server", () => {
+    const shell = getSeriesShell("friends")!
+    expect(shell.partialSeries).toBe(true)
+    expect(shell.seasons.map(s => s.episodeCount)).toEqual([24, 24, 25, 24])
+    const raw = getWorld("friends")!
+    const all = raw.episodeGuides!
+    expect(new Set(raw.confusionNodes.map(n => n.id)).size).toBe(97)
+    expect(new Set(raw.timeline.map(n => n.id)).size).toBe(97)
+    const read = (s: number, e: number) => buildWorldPayload(
+      "friends", ep(s, e), { friends: { access: "owned", source: "test" } }
     )
+    expect(read(1, 0).world?.confusionNodes).toHaveLength(0)
+    for (const [index, { season, episode }] of all.entries()) {
+      const data = read(season, episode)
+      const world = data.world!
+      expect(data.episodeGuides.filter(g => g.hint)).toHaveLength(index + 1)
+      expect(world.confusionNodes).toHaveLength(index + 1)
+      expect(world.confusionNodes.at(-1)?.unlockedAt).toMatchObject({ season, episode })
+      expect(world.confusionNodes.at(-1)?.discussionQuestion).toMatch(/\?$/)
+      const event = world.timeline[index]
+      expect(event.unlockedAt).toMatchObject({ season, episode })
+      expect(event.label).toBeTruthy()
+      for (const id of [...(event.characterIds ?? []), ...(event.placeIds ?? [])]) {
+        const item = [...world.characters, ...world.places].find(p => p.id === id)!
+        expect(item.name).toBeTruthy()
+        expect(isActiveInSeriesSeason(item.unlockedAt, season, item.seasons)).toBe(true)
+      }
+      const next = data.episodeGuides[index + 1]
+      if (next) expect(next.label).toMatch(/^S\d\dE\d\d$/)
+      expect(readingProgress("friends", ep(season, episode))).toMatchObject({ current: index + 1, total: 97 })
+      if (episode !== shell.seasons[season - 1].episodeCount) {
+        expect(world.understandingCheck).toBeUndefined()
+        continue
+      }
+      const questions = world.understandingCheck!.questions
+      expect(questions.filter(q => q.kind === "observation")).toHaveLength(4)
+      expect(questions.filter(q => q.kind === "reflection")).toHaveLength(2)
+      for (const q of questions) {
+        const topic = world.confusionNodes.find(n => n.id === q.topicId)!
+        expect(topic.unlockedAt).toMatchObject({ season })
+        expect(q.options.every(o => o.feedback.trim())).toBe(true)
+        if (q.kind === "observation") expect(q.options.some(o => o.id === q.correctId)).toBe(true)
+      }
+    }
+    expect(read(4, 14).world!.understandingCheck).toBeUndefined()
+    expect(read(1, 1).world!.confusionNodes).toHaveLength(1)
   })
 
   it("ships cover, curated portraits and place art including later-season faces", () => {

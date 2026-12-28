@@ -260,9 +260,10 @@ export const works: Work[] = [
     country: "США",
     genre: "Ситком",
     coverTone: "from-[#1c1520] via-[#3a2a45] to-[#d4a05a]",
+    headerSrc: "/atmospheres/friends.jpg",
     coverSrc: "/brand/covers/friends.webp",
     synopsis:
-      "Шестеро в Нью-Йорке и оранжевый диван. Закрытый мир сезонов 1–4: Central Perk, квартиры, Эмили/Кэти и закладка SxxExx без спойлеров вперёд.",
+      "В кофейню вбегает промокшая невеста. Свадьбу она уже отменила. Теперь надо придумать, где ночевать, на что жить и как объяснить всё это папе.",
     hasWorld: true,
   },
 ]

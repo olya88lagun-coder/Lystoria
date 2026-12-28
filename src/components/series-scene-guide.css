@@ -111,7 +111,7 @@
 .case-finale, .case-empty { padding: 1.25rem; background: #e4eee7; border-radius: .8rem; margin-top: 1rem; }
 .severance-series .film-character-card:focus, .severance-series .series-place-card.is-selected { outline: 3px solid #467a6c; outline-offset: 3px; }
 .severance-series .master-hero { position: relative; isolation:isolate; overflow: hidden; }
-.severance-series.has-scene-art .master-hero::after {
+.severance-series:not(.friends-series).has-scene-art .master-hero::after {
   content:"";
   position:absolute;
   z-index:-1;
@@ -125,7 +125,7 @@
   .series-cases .case-image { min-height: 0; height: clamp(10.25rem,48vw,17rem); }
   .series-cases .case-image img { object-position: center 28%; mask-image: linear-gradient(black 55%, transparent); }
   .case-image span { bottom: .6rem; left: 1rem; }
-  .severance-series.has-scene-art .master-hero::after { opacity: .33; inset-inline-start: 33%; }
+  .severance-series:not(.friends-series).has-scene-art .master-hero::after { opacity: .33; inset-inline-start: 33%; }
 }
 @media(max-width: 610px) {
   .series-cases .case-numbers { grid-template-columns: repeat(5,minmax(0,1fr)); gap: .3rem; }
@@ -146,3 +146,23 @@
 .severance-series .master-hero .master-lead { max-width: 34rem; text-shadow: 0 1px 4px #031616; }
 
 .severance-series .film-quiz h2, .severance-series .film-prepared, .severance-series .film-quiz-feedback { scroll-margin-top: 8rem; }
+.friends-series.severance-series {
+  --sev-ink: #291e1d;
+  --sev-deep: #432729;
+  --sev-primary: #753b2f;
+  --sev-primary-hover: #884b38;
+  --sev-gold: #e3b47a;
+}
+.friends-series.severance-series .master-sheet.paper-surface { background: #fbf3e6; }
+.friends-series .series-cases { --pine: #492a26; --line: #ceae8a; }
+.friends-series :is(.case-empty, .case-finale) { background: #f2e1ca; }
+.friends-series .series-place-card { scroll-margin-top: 9rem; }
+.friends-series .case-heading button { white-space: nowrap; }
+.friends-series .case-numbers { grid-template-columns: repeat(12,minmax(0,1fr)); }
+@media (max-width: 960px) {
+  .friends-series .case-numbers { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}
+@media (max-width: 610px) {
+  .friends-series .case-numbers { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  .friends-series .case-heading div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

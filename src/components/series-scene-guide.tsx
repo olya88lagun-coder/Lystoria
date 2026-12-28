@@ -4,6 +4,7 @@ import type { Character, ConfusionNode, EpisodeGuide, Place, TimelineEvent } fro
 import "./series-scene-guide.css"
 
 type Props = {
+  finalePrompt?: string
   seasons: readonly SeriesSeasonSpec[]
   season: number
   episode: number | null
@@ -24,7 +25,7 @@ type Props = {
 }
 
 export function SeriesSceneGuide({
-  seasons, season, episode, guides, events, topics, cast, places, quizAvailable,
+  finalePrompt, seasons, season, episode, guides, events, topics, cast, places, quizAvailable,
   onSeason, onEpisode, onScene, onPerson, onMap, onQuiz, onDiary, onProgress,
 }: Props) {
   const count = seasons.find(s => s.season === season)?.episodeCount ?? 0
@@ -83,7 +84,7 @@ export function SeriesSceneGuide({
             <p className="case-question">{scene.discussionQuestion}</p>
             <div className="case-actions">
               <button type="button" onClick={() => onScene(scene.id)}>Обсудить с лисом <span aria-hidden="true">↗</span></button>
-              {place && <button type="button" onClick={() => onMap(place.id)}>На карте · {place.name}</button>}
+              {place && <button type="button" onClick={() => onMap(place.id)}>{finalePrompt ? "Место" : "На карте"} · {place.name}</button>}
             </div>
             <div className="case-cast">
               <span>Герои</span>
@@ -103,7 +104,7 @@ export function SeriesSceneGuide({
       {finale && scene && (
         <div className="case-finale">
           <h3>После финала</h3>
-          <p>{season === 1 ? "У каждого было всего несколько минут на воле. Чьё решение вы поняли лучше всего?" : "С кем вы мысленно остались в последнем кадре — с Марком или с Джеммой?"}</p>
+          <p>{finalePrompt ?? (season === 1 ? "У каждого было всего несколько минут на воле. Чьё решение вы поняли лучше всего?" : "С кем вы мысленно остались в последнем кадре — с Марком или с Джеммой?")}</p>
           <div className="case-actions">
             {quizAvailable && <button type="button" onClick={onQuiz}>Проверить себя</button>}
             <button type="button" onClick={onDiary}>Записать впечатление</button>
