@@ -176,6 +176,12 @@ html:has(dialog.moon-drawer[open]) { overflow: hidden; }
   & .moon-dialogue .work-ai-send {
     width: 100%; background: var(--moon-wine); color: #fff5db; font-size: 1rem; min-height: 46px; border-radius: 4px;
   }
+  & .moon-history-toggle {
+    display: flex; align-items: center; gap: .5rem; min-height: 44px;
+    color: #694717; font-size: .94rem; font-weight: 600; margin-bottom: .35rem;
+    text-decoration: underline; text-underline-offset: .22em;
+  }
+  & .moon-questions:has(+ .echo-panel .moon-history-toggle) { margin-bottom: 0; }
   & .moon-dialogue .work-ai-history { max-height: 40dvh; padding: .75rem; background: #122234; color: #fdf6e5; border-radius: 5px; margin-bottom: 1rem; }
   & .moon-dialogue .work-ai-history[hidden] { display: none; }
   & .moon-dialogue .work-ai-history > div { border-radius: 8px; margin-inline: 0; }
@@ -188,5 +194,15 @@ html:has(dialog.moon-drawer[open]) { overflow: hidden; }
     & .moon-dialogue { padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom)); }
     & .moon-dialogue > p { font-size: 1.2rem; }
     & .moon-questions button { font-size: .94rem; padding-block: .7rem; }
+  }
+  @media (max-height: 760px) {
+    & .moon-drawer { height: 100dvh; }
+    & .moon-conversation header { padding: .6rem 1rem; }
+    & .moon-conversation header img { width: 46px; height: 46px; }
+    & .moon-conversation header h2 { font-size: 1.45rem; margin-top: .1rem; }
+    & .moon-dialogue { padding-block: .65rem calc(.65rem + env(safe-area-inset-bottom)); }
+    & .moon-questions { margin-block: .6rem; }
+    & .moon-questions button { padding-block: .45rem; }
+    & .moon-dialogue textarea { min-height: 4rem; padding: .5rem .75rem; }
   }
 }

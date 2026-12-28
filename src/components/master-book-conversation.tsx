@@ -31,7 +31,7 @@ export function MoonConversation({ data, subject, recap, clear, children }: {
       {subject ? <div className="moon-subject">
         <strong>{heading ?? subject.label}</strong>
         {clear && <button type="button" onClick={clear}>К разговору о книге</button>}
-      </div> : <p>Мы остановились на «{page.title}». Вспомним события или обсудим детали?</p>}
+      </div> : <p>Вы остановились на сцене «{page.title}».</p>}
       <div className="moon-questions">
         {topics.map(({ id, title, text, question }) => <div key={id}>
           <button type="button" aria-expanded={selected === id}

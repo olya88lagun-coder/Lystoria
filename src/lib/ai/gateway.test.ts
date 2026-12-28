@@ -130,12 +130,14 @@ describe("runAi gateway", () => {
     await runAi({ ...base, discussionTarget: { kind: "place", id: "patriarch-ponds" } })
     const system = JSON.parse(fetchMock.mock.calls[0][1].body).messages[0].content
     expect(system).toContain("Выбранная тема разговора: Патриаршие пруды")
+    expect(system).toContain("аллея пуста")
+    expect(system).toContain("как эта деталь меняет ожидание")
     expect(system).toContain("Факты до закладки")
     expect(system).not.toContain("Трамвай обрывает")
     await runAi({ ...base, discussionTarget: { kind: "character", id: "margarita" } })
     expect(JSON.parse(fetchMock.mock.calls[1][1].body).messages[0].content).toContain("Выбранная тема разговора: вся книга")
     await runAi({ ...base, thinWorld: true, discussionTarget: { kind: "place", id: "patriarch-ponds" } })
-    expect(JSON.parse(fetchMock.mock.calls[2][1].body).messages[0].content).not.toContain("Патриаршие")
+    expect(JSON.parse(fetchMock.mock.calls[2][1].body).messages[0].content).not.toMatch(/Патриаршие|аллея пуста/)
   })
   it("can recall the selected place locally without inventing later events", async () => {
     delete process.env.YANDEX_API_KEY
