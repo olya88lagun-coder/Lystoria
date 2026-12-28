@@ -58,6 +58,16 @@ export function PrestigeConversation({ work, bookmark, world, target, close }: C
   </dialog>
 }
 
+const shortTitles: Record<string, string> = {
+  "three-parts": "Три части фокуса",
+  "transported-man": "Перемещение",
+  diaries: "Дневники",
+  "tesla-machine": "Машина Теслы",
+  "water-tank": "Резервуар",
+  "cost-of-prestige": "Цена успеха",
+  ending: "Развязка",
+}
+
 const endingPath = ["transported-man", "tesla-machine", "water-tank", "cost-of-prestige"]
 
 export function PrestigeAnalysis({ world, topicId, explain, ask }: {
@@ -77,13 +87,23 @@ export function PrestigeAnalysis({ world, topicId, explain, ask }: {
       <h2>Разбор сцен</h2>
       {topics.map(node => <button key={node.id} aria-pressed={topic.id === node.id} onClick={() => explain(node.id)}>{node.title}</button>)}
       <select aria-label="Выберите разбор" value={topic.id} onChange={e => explain(e.target.value)}>
-        {topics.map(node => <option key={node.id} value={node.id}>{node.title}</option>)}
+        {topics.map(node => <option key={node.id} value={node.id}>{shortTitles[node.id] ?? node.title}</option>)}
       </select>
     </div>
     <section className="pf-reading" aria-live="polite">
       <p className="film-eyebrow">Подготовленный разбор · весь фильм</p>
       <h3>{topic.title}</h3>
-      <p>{topic.summary}</p>
+      {topic.id === "ending" ? <div className="pf-reveal">
+        <p>Вспомните, что Сара слышит в признаниях Бордена. Почему одним и тем же словам она верит только в некоторые дни?</p>
+        <details>
+          <summary>Ещё одна подсказка</summary>
+          <p>В начале фильма мальчик видит, как после фокуса появляется птичка. Почему он спрашивает, где её брат?</p>
+        </details>
+        <details>
+          <summary>Раскрыть секрет двух фокусников</summary>
+          <p>{topic.summary}</p>
+        </details>
+      </div> : <p>{topic.summary}</p>}
       {image && <ZoomableImage src={image} width={1200} height={900} alt="Резервуар под сценой"
         className="film-card-zoom" imgClassName="film-level-art" />}
       {topic.discussionQuestion && <blockquote>{topic.discussionQuestion}</blockquote>}

@@ -68,7 +68,10 @@ it("links directly to cast, chronology and ending only after completion", () => 
   expect(timeline).toContain("В фильме")
   expect(timeline).toContain("Ученичество")
   expect(timeline).toContain("Театральная сцена")
-  expect(render("ending")).toContain("между двумя братьями")
+  const ending = render("ending")
+  expect(ending).toContain("<details><summary>Ещё одна подсказка</summary>")
+  expect(ending).toMatch(/<details><summary>Раскрыть секрет двух фокусников<\/summary><p>[^<]*между двумя братьями/)
+  expect(ending).not.toContain("<details open")
   expect(render("artwork")).toContain("Лаборатория Теслы")
   state.access = false
   for (const tab of ["world", "timeline", "ending", "quiz"]) {

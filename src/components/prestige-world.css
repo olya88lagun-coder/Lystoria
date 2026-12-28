@@ -14,6 +14,8 @@
   & .film-viewing-summary > div { display: flex; align-items: baseline; flex-wrap: wrap; gap: .22rem 1rem; }
   & .film-viewing-summary p { margin: 0; }
   & .master-tabs { padding-top: 0; }
+  /* Keep the section tabs below the site header on in-page navigation. */
+  & [role="tabpanel"] { scroll-margin-top: 11.25rem; }
   & .master-sheet { padding-top: clamp(1.1rem,2.3vw,2rem); }
   & :is(.master-sheet,.pf-drawer) { overflow-wrap: anywhere; }
   & :is(.pf-link,.pf-ask,.pf-extras button,.pf-actions,.pf-bar,.pf-links,.pf-next,.pf-intro) {
@@ -90,6 +92,10 @@
   & .pf-reading { max-width: 65ch; }
   & .pf-reading h3, & .pf-dialogue h3 { margin-bottom: 1rem; font: 600 clamp(1.6rem,2.6vw,2.3rem)/1.13 var(--pf-serif); }
   & .pf-reading .film-card-zoom { margin-block: 1rem; }
+  & .pf-reveal details { border-block-start: 1px solid var(--pf-line); }
+  & .pf-reveal p { margin: 0 0 1rem; }
+  & .pf-reveal summary { padding-block: .9rem; line-height: 1.4; cursor: pointer; color: #784313; font-weight: 600; }
+  & .pf-reveal details[open] > summary { color: var(--pf-green); }
   & .pf-reading blockquote { padding-left: 1rem; border-left: 2px solid #af7e40; font: italic 1.35rem/1.4 var(--pf-serif); margin-block: 1.3rem; }
   & .pf-next { justify-content: space-between; color: #79451a; width: 100%; border-top: 1px solid var(--pf-line); padding-block: 1rem; margin-top: 1.2rem; }
   & .pf-drawer {
@@ -131,6 +137,7 @@ html:has(.pf-drawer[open]) { overflow: hidden; }
 
 @media (max-width: 900px) {
   .prestige-exemplar {
+    & [role="tabpanel"] { scroll-margin-top: 8.625rem; }
     & .pf-doors { gap: .8rem; }
     & .pf-doors button { padding: .9rem; }
     & .pf-faces { display: none; }
