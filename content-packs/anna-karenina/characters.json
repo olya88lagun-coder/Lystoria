@@ -10,7 +10,7 @@
     },
     "portrait": {
       "imageSrc": "/portraits/anna-karenina/nikolai.webp",
-      "description": "Худой человек с выдающимися костями и беспокойным выражением лица.",
+      "description": "Сутулые плечи, измождённое лицо, беспокойный взгляд.",
       "accent": "ink",
       "motif": "cloak"
     }
@@ -26,7 +26,7 @@
     },
     "portrait": {
       "imageSrc": "/portraits/anna-karenina/koznyshhev.webp",
-      "description": "Молодое на вид лицо без седины; доброжелательная и сдержанная улыбка.",
+      "description": "Моложавое лицо, сдержанная улыбка, в волосах ещё нет седины.",
       "accent": "mist",
       "motif": "quill"
     }
@@ -58,7 +58,7 @@
     },
     "portrait": {
       "imageSrc": "/portraits/anna-karenina/lydia.webp",
-      "description": "Высокая полная женщина с желтоватым цветом лица и задумчивыми чёрными глазами.",
+      "description": "Лидия Ивановна сложила руки и подняла глаза. На желтоватом лице выделяются задумчивые чёрные глаза.",
       "accent": "ink",
       "motif": "quill"
     }
@@ -74,7 +74,7 @@
     },
     "portrait": {
       "imageSrc": "/portraits/anna-karenina/betsy.webp",
-      "description": "Длинное бледное лицо и тщательно уложенные волосы.",
+      "description": "Бетси пудрит длинное бледное лицо перед зеркалом.",
       "accent": "gold",
       "motif": "crown"
     }
@@ -114,7 +114,7 @@
   {
     "id": "veselovsky",
     "name": "Васенька Весловский",
-    "role": "Молодой родственник Щербацких, гость Левиных",
+    "role": "Троюродный брат Щербацких, гость Левиных",
     "unlockedAt": {
       "kind": "chapter",
       "index": 163,

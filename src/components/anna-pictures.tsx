@@ -42,7 +42,8 @@ export function AnnaPictures({ data, bookmark, tool, item }: {
       <p className="anna-kicker">Лица, места и сцены</p><h2>Картинная галерея</h2>
       <div className="anna-cards">{[...unique.values()].sort((a, b) => b.chapter - a.chapter).map(p =>
         <figure key={p.image}>
-          <ZoomableImage className="anna-plate" src={mediaUrl(p.image)!} alt={p.title} />
+          <ZoomableImage className="anna-plate" imgClassName={p.image?.includes("/portraits/") ? "anna-portrait" : undefined}
+            src={mediaUrl(p.image)!} alt={p.title} />
           <figcaption>
             <button className="anna-link" onClick={() => open(p.kind === "character" ? "cast" : p.kind === "place" ? "atlas" : p.kind === "plate" ? "confusion" : "scenes", p.kind === "plate" ? `reading-${p.id}` : p.id)}>
               {p.title} <ArrowUpRight size={15} /></button>
@@ -66,7 +67,7 @@ export function AnnaPictures({ data, bookmark, tool, item }: {
     <article className="anna-chapter" id={cast ? `cast-detail-${data.workId}` : "master-place-detail"}
       aria-label={`${cast ? "Герой" : "Место"}: ${title}`}>
       {image && <ZoomableImage className="anna-plate" imgClassName={cast ? "anna-portrait" : undefined}
-        loading="eager" src={mediaUrl(image)!} alt={title} />}
+        loading="eager" src={mediaUrl(image)!} alt={person && person.portrait?.description ? `${title}. ${person.portrait.description}` : title} />}
       <div className="anna-copy">
         <p className="anna-kicker">{cast ? "Лица и судьбы" : "Атлас романа"}</p>
         <h2>{title}</h2><p>{person ? person.role : places.find(p => p.id === id)?.note}</p>

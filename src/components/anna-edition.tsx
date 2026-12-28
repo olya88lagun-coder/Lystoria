@@ -87,7 +87,7 @@ function Path({ chapter, data, ready, saving, onSave, saveError, saved, editOnOp
         </select></label>
       </div>
       {draft < chapter && <p role="status">Поздние материалы скроются. Ваши записи сохранятся.</p>}
-      {draft > chapter && <p role="status">Откроется всё до главы «{annaChapters[draft - 1].label}».</p>}
+      {draft > chapter && <p role="status">Станут доступны материалы ко всем главам вплоть до выбранной.</p>}
       <div>
         <button className="anna-action" disabled={!ready || saving || draft === chapter}>
           {saving ? "Сохраняем…" : chapter ? "Сохранить отметку" : "Открыть выбранную главу"}

@@ -105,7 +105,8 @@
   & .anna-chapter, & .anna-pair, & .anna-era { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 4.5vw; margin-bottom: 2rem; }
   & .anna-plate { width: 100%; display: block; padding: 0; border-radius: 1px; }
   & .anna-plate img, & .anna-author { width: 100%; aspect-ratio: 3/2; object-fit: cover; }
-  & .anna-chapter img.anna-portrait, & .anna-author { aspect-ratio: 5/4; object-position: center 24%; }
+  & .anna-chapter img.anna-portrait { aspect-ratio: 4/5; }
+  & .anna-author { aspect-ratio: 5/4; object-position: center 24%; }
   & :is(.anna-witness,.anna-copy,.anna-fold,.anna-pair,.anna-era,.anna-start) p {
     margin-block: .65rem 1.15rem; font-size: 1rem; line-height: 1.65; max-width: 66ch; white-space: pre-line;
   }
@@ -137,6 +138,7 @@
   & .anna-cards { align-items: start; }
   & .anna-cards > button { text-align: left; font: 600 1.4rem/1.15 var(--anna-serif); padding-bottom: .6rem; border-bottom: 2px solid transparent; }
   & .anna-cards img, & .anna-pair img, & .anna-era img { width: 100%; aspect-ratio: 3/2; object-fit: cover; object-position: 50% 28%; }
+  & :is(.anna-cards,.anna-pair,.anna-shelves) img.anna-portrait { object-position: 50% 10%; }
   & .anna-cards small { font-size: .67rem; margin: .8rem 0 .25rem; }
   & .anna-cards figcaption { display: flex; align-items: center; gap: .5rem; justify-content: space-between; }
   & .anna-cards > button:is(:hover,[aria-pressed=true]) { border-color: var(--anna-wine); color: var(--anna-wine); }
