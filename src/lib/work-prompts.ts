@@ -251,7 +251,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
   }
   if (work.id === "east-of-eden" || work.id === "master-and-margarita" || work.id === "little-prince" || work.id === "crime-and-punishment" || work.id === "dead-souls" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") {
     const topics = getUnlockedWorld(work.id, bookmark).confusionNodes
-    if (work.id === "master-and-margarita" && topics.length) {
+    if ((work.id === "master-and-margarita" || work.id === "east-of-eden") && topics.length) {
       return topics.slice(-3).reverse().map(topic => topic.title)
     }
     return topics.length ? topics.slice(-3).map(topic => topic.title) : DEFAULT_COMPANION

@@ -9,7 +9,7 @@ import { readingProgress } from "./reading-progress"
 // Public invitations based on the premise alone. Keep book and film versions distinct.
 export const invitations: Record<string, string> = {
   "anna-karenina": "Что делает семью счастливой, если у каждого своё представление о счастье?",
-  "east-of-eden": "Обязательно ли детям повторять судьбу родителей?",
+  "east-of-eden": "Как понять, что отец любит тебя так же сильно, как брата?",
   "dead-souls": "Что о хозяине дома расскажут его вещи, пока он сам молчит?",
   "crime-and-punishment": "Можно ли оправдать один жестокий поступок тысячей добрых дел?",
   "eugene-onegin": "Как распознать искреннее чувство, если привык играть роль?",

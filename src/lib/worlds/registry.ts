@@ -32,7 +32,7 @@ import { soulsWorld } from "@/lib/worlds/dead-souls"
 import { soulsEducation, soulsStudy } from "@/lib/worlds/souls-education"
 import { masterAndMargaritaWorld } from "@/lib/worlds/master-and-margarita"
 import { prestigeWorld } from "@/lib/worlds/prestige"
-import { edenWorld } from "@/lib/worlds/east-of-eden"
+import { edenCharacterAt, edenWorld } from "@/lib/worlds/east-of-eden"
 import { orwellWorld } from "@/lib/worlds/nineteen-eighty-four"
 import { arrivalWorld } from "@/lib/worlds/arrival"
 import { janeEyreWorld } from "@/lib/worlds/jane-eyre"
@@ -175,8 +175,9 @@ export function getUnlockedWorld(
       )
     ) ?? []
 
+  const characters = world.characters.filter((c) => isUnlocked(c.unlockedAt, bookmark))
   return {
-    characters: world.characters.filter((c) => isUnlocked(c.unlockedAt, bookmark)),
+    characters: workId === "east-of-eden" ? characters.map(c => edenCharacterAt(c, bookmark)) : characters,
     places: world.places.filter((p) => isUnlocked(p.unlockedAt, bookmark)),
     timeline: world.timeline.filter((t) => isUnlocked(t.unlockedAt, bookmark)),
     confusionNodes: world.confusionNodes.filter((n) =>
