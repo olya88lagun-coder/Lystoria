@@ -91,7 +91,7 @@ export function WorkCast({
           <h2>{work.id === "eugene-onegin" ? "Герои и связи" : "Лица этой истории"}</h2>
           <p>{work.id === "eugene-onegin"
             ? open.length === 1 ? "Остальные герои появятся по мере чтения." : "Выберите портрет, чтобы увидеть связи героя и обсудить его с лисом."
-            : "Выберите героя или связь — откроем отношения"}</p>
+            : work.id === "east-of-eden" ? "Выберите портрет, чтобы узнать, с кем связан герой и что их объединяет." : "Выберите героя или связь — откроем отношения"}</p>
           {askAboutHero}
         </div>
         {open.length ? (
@@ -125,6 +125,7 @@ export function WorkCast({
                 onSelectNode={selectCharacter}
                 onSelectEdge={selectEdge}
                 mobileAction={askAboutHero}
+                workId={work.id}
               />
             ) : null}
             {selected && (

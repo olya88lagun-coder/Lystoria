@@ -26,6 +26,7 @@ export function CastRelationGraph({
   onSelectNode,
   onSelectEdge,
   mobileAction,
+  workId,
 }: {
   graph: CastGraph
   selectedId: string | null
@@ -33,7 +34,9 @@ export function CastRelationGraph({
   onSelectNode: (id: string) => void
   onSelectEdge: (edge: CastGraphEdge) => void
   mobileAction?: React.ReactNode
+  workId?: string
 }) {
+  const eden = workId === "east-of-eden"
   const openNodes = graph.nodes.filter((node) => node.unlocked)
   const mobileDetailRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -90,7 +93,7 @@ export function CastRelationGraph({
           Нажмите портрет — фокус на герое. Нажмите линию или подпись на ней — смысл связи.
         </p>
         <p className="cast-constellation-lead-mobile">
-          Выберите героя в ленте — ниже карточки связей крупным текстом.
+          {eden ? "Листайте портреты и выберите героя. Ниже вы увидите, с кем он связан." : "Выберите героя в ленте — ниже карточки связей крупным текстом."}
         </p>
       </header>
 
@@ -119,8 +122,8 @@ export function CastRelationGraph({
 
         {selectedNode ? (
           <p className="cast-mobile-focus">
-            Сейчас: <strong>{selectedNode.name}</strong>
-            {selectedNode.role ? <span> — {selectedNode.role}</span> : null}
+            {!eden && "Сейчас: "}<strong>{selectedNode.name}</strong>
+            {selectedNode.role ? <span>{eden ? <br /> : " — "}{selectedNode.role}</span> : null}
           </p>
         ) : (
           <p className="cast-mobile-focus">Выберите героя выше, чтобы увидеть его связи.</p>

@@ -405,7 +405,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
                 onChange={event => setReviewedTopic(event.target.value)}
               >
                 {topics.map(item => (
-                  <option key={item.id} value={item.id}>{item.title}</option>
+                  <option key={item.id} value={item.id}>{item.shortTitle ?? item.title}</option>
                 ))}
               </select>
             </div>

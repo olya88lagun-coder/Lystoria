@@ -175,6 +175,7 @@ export type TimelineEvent = {
 export type ConfusionNode = {
   id: string
   title: string
+  shortTitle?: string
   summary?: string
   discussionQuestion?: string
   imageSrc?: string
