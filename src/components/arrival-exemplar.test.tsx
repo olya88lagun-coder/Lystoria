@@ -31,11 +31,17 @@ it("distinguishes unavailable access from an unfinished film", () => {
 it("opens contextual actions for every known person and place", () => {
   state.complete = true
   expect(render("cast").match(/Обсудить героя/g)).toHaveLength(6)
-  expect(render("atlas").match(/Обсудить место/g)).toHaveLength(6)
+  const atlas = render("atlas")
+  expect(atlas.match(/Обсудить место/g)).toHaveLength(6)
+  expect(atlas).toContain("Как всё происходило")
+  expect(atlas).toContain("Как это показано в фильме")
+  expect(atlas).toContain("Через полтора года Шан показывает")
 })
 it("shows prepared explanations and six real questions after full viewing", () => {
   state.complete = true
-  expect(render("confusion")).toContain("Подготовленный разбор")
+  const analysis = render("confusion")
+  expect(analysis).toContain("Подготовленный разбор")
+  expect(analysis).toContain("Откуда у Луизы номер генерала Шана?")
   const questions = buildWorldPayload("arrival", bookmark(), { arrival: { access: "owned", source: "test" } }).world!.understandingCheck!.questions
   expect(questions).toHaveLength(6)
   expect(questions.filter(q => q.kind === "observation")).toHaveLength(4)
