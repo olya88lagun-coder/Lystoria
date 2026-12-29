@@ -19,6 +19,7 @@ describe("public catalog", () => {
     expect(filterCatalog(entries, { readyWorld: true, level: "world" })).toEqual(ready)
     for (const entry of ready) expect(catalogReadinessLabel(entry)).toBe("Мир создан")
     for (const [id, scope] of Object.entries({
+      "master-and-margarita": "Две части · 32 главы и эпилог",
       "dead-souls": "Первый том, 11 глав · 24 сцены",
       "crime-and-punishment": "Шесть частей и эпилог · 41 глава",
       "eugene-onegin": "Восемь глав · 32 сцены",
