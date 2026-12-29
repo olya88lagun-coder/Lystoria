@@ -104,6 +104,9 @@ it("illustrates the full cast and opens mixed education practice at the finale",
   for (const character of world.characters) {
     expect(character.portrait?.imageSrc, character.id).toMatch(/\/portraits\/nineteen-eighty-four\/.+\.webp$/)
   }
+  expect(JSON.stringify(payload(10))).not.toContain("двадцать шесть лет")
+  expect(payload(11).unlocked.timeline.at(-1)?.label).toContain("двадцать шесть лет")
+  expect(payload(14).unlocked.timeline.at(-1)?.label).toContain("десятое издание")
   expect(payload(24).education?.quiz).toBeNull()
   expect(payload(24).unlocked.timeline).toHaveLength(24)
   const finale = payload(25)
