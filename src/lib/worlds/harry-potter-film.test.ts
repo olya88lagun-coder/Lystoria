@@ -24,12 +24,20 @@ describe("Harry Potter film closed world", () => {
   })
 
   it("opens the first film only after explicit full viewing, independent of runtime guesses", () => {
-    for (const bookmark of [min(5),min(90),min(500)]) expect(getUnlockedWorld("harry-potter-film",bookmark).characters).toEqual([])
+    for (const bookmark of [min(5),min(90),min(152),min(500)]) {
+      const partial = getUnlockedWorld("harry-potter-film", bookmark)
+      expect(partial.characters).toEqual([])
+      expect(partial.confusionNodes).toEqual([])
+      expect(partial.timeline).toEqual([])
+    }
     const full=getUnlockedWorld("harry-potter-film",{kind:"timecode",seconds:9120,label:"Фильм просмотрен"})
     expect(full.characters).toHaveLength(20)
     expect(full.characters.map(c=>c.id)).not.toContain("arthur")
     expect(full.places.map(p=>p.id)).toEqual(["diagon-alley","hogwarts","great-hall","mirror","chess"])
-    expect(full.confusionNodes).toHaveLength(6)
+    expect(full.confusionNodes.map(node => node.id)).toEqual([
+      "letter", "choice", "troll", "snape", "mirror", "fluffy", "trio", "stone", "lily", "neville",
+    ])
+    expect(full.timeline.map(event => event.id)).toEqual(full.confusionNodes.map(node => node.id))
   })
 
   it("serves companion chips after Diagon Alley without later spoilers", () => {
