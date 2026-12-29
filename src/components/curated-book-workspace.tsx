@@ -52,6 +52,7 @@ import { mediaUrl } from "@/lib/media-url"
 import { workHeroSrc } from "@/lib/work-hero"
 import { masterSections, resolveMasterSection, type MasterSection } from "@/lib/master-sections"
 import { progressHintForState } from "@/lib/master-progress-copy"
+import { canRemovePlannedBook, statusForChapter } from "@/lib/book-shelf"
 import type { Work, WorkProgressStatus } from "@/lib/types"
 import type { DiscussionTarget } from "@/lib/discussion-target"
 
@@ -64,7 +65,7 @@ function measureStickyOffset(root: HTMLElement | null, bar: HTMLElement | null) 
 export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initialTab?: string }) {
   const copy = getBookWorkspace(work.id)!
   const author = getAuthorForWork(work.id)!
-  const { getProgress, setBookmark, patchProgress, addNote, ready: storeReady } = useStore()
+  const { state, removePlan, getProgress, setBookmark, patchProgress, addNote, ready: storeReady } = useStore()
   const { ready: worldReady, payload, error, refresh } = useWorkWorld()
   const { canAccessDepth, syncError, status: accessStatus } = useAccess()
   const progress = getProgress(work.id)
@@ -254,24 +255,19 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     setMode(next); updateUrl("discuss", worldSection, next)
   }
 
-  async function saveProgress(nextIndex = draft, markFinished = false) {
+  async function saveProgress(nextIndex = draft) {
     setSaving(true); setSaveError(""); setSaved("")
     const synced = await syncBookmarkToServer(work.id, { kind: "chapter", index: nextIndex, label: nextIndex ? readingLabel(nextIndex) : "Начало" })
     if (!synced.ok) { setSaveError(synced.error); setSaving(false); return }
     setBookmark(work.id, synced.bookmark)
     if (nextIndex > 0) trackStory("chapter_saved")
-    if (markFinished || (nextIndex > 0 && nextIndex >= max)) {
-      patchProgress(work.id, { status: "finished" })
-    } else if (nextIndex > 0) {
-      patchProgress(work.id, { status: "in_progress" })
-    } else if (isMaster || isAnna || isOnegin || isCrimeEdition || isSoulsEdition) {
-      patchProgress(work.id, { status: "want" })
-    }
+    const status = statusForChapter(nextIndex, max)
+    patchProgress(work.id, { status })
     setDraft(nextIndex)
     if (!isMaster && nextIndex > 0) setPathOpen(true)
     setSaving(false); setEditing(false)
     setSaved(
-      markFinished || (nextIndex > 0 && nextIndex >= max)
+      status === "finished"
         ? `Прочитано целиком: ${readingLabel(nextIndex)}.`
         : nextIndex
           ? `Прогресс сохранён: ${readingLabel(nextIndex)}.`
@@ -291,7 +287,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     if (!max) return
     if (isSchool) { selectReadChapter(max); return }
     setDraft(max)
-    await saveProgress(max, true)
+    await saveProgress(max)
   }
 
   useEffect(() => {
@@ -425,7 +421,14 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
     </>}
     {structured && !check && !education?.quiz && chapter < (isEden ? 55 : isSchool ? max : isOrwell ? 24 : 41) && <p className="master-small">{isEden ? "После 55-й главы откроется тест по роману. В последнем вопросе можно поделиться своим прочтением финала." : isBeartown ? "После 50-й главы можно будет проверить, какие детали вы запомнили, и поделиться своим прочтением романа." : <>{isOnegin ? "После 8-й главы" : isOrwell ? "После финальной главы" : "После эпилога"} здесь откроется проверка понимания: наблюдения по тексту и вопросы для своего прочтения.</>}</p>}
   </>
-  const rating = <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p></details>
+  const rating = <details className="master-rating"><summary>Мой путь и оценка книги</summary><div className="master-status-controls"><label htmlFor="master-reading-status">Мой статус<select id="master-reading-status" value={progress.status ?? "want"} onChange={event => patchProgress(work.id, { status: event.target.value as WorkProgressStatus })}><option value="want">Хочу прочитать</option><option value="in_progress">Читаю</option><option value="finished">Прочитано</option></select></label><fieldset><legend>Оценка по желанию</legend>{[1, 2, 3, 4, 5].map(rating => <button key={rating} aria-label={`Оценка ${rating} из 5`} aria-pressed={progress.rating === rating} onClick={() => patchProgress(work.id, { rating: progress.rating === rating ? null : rating })}>{rating}</button>)}</fieldset></div><p className="master-small">Статус «Прочитано» не открывает следующие главы автоматически. Для материалов по-прежнему используется указанный прогресс.</p>
+    {storeReady && canRemovePlannedBook(state, work.id) && (
+      <button type="button" className="master-text-button" disabled={saving} onClick={() => {
+        removePlan(work.id)
+        setSaved("Книга убрана с полки. Её можно вернуть из каталога.")
+      }}>Убрать с полки</button>
+    )}
+  </details>
 
   if (isAnna) return <AnnaEdition work={work} bookmark={bookmark} route={route} data={data}
     item={params?.get("item") ?? undefined} editOnOpen={initialTab === "bookmark"}
