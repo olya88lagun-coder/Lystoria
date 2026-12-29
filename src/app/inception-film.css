@@ -2067,3 +2067,13 @@ button.series-episode-path-button:hover {
     grid-template-columns: 1fr;
   }
 }
+
+.interstellar-film .film-prepared { scroll-margin-block-start: 10rem; }
+.interstellar-film .film-prepared .film-level-art { margin: 1.25rem auto 0; max-width: 36rem; aspect-ratio: auto; }
+.interstellar-film .film-relations .master-text-button { margin-inline-end: 1rem; }
+.interstellar-film .film-level-detail > .film-card-zoom { margin-bottom: 1.2rem; }
+.interstellar-film .film-level-detail > .master-text-button { display: block; margin-top: .75rem; }
+.interstellar-film .interstellar-time-detail button { margin-top: 1rem; }
+.interstellar-film .film-intro-details p { margin-block: .75rem; }
+.interstellar-film .film-intro-details ul:not(.film-relations) { list-style: disc; padding-left: 1.15rem; }
+.interstellar-film .film-intro-details li { margin-block: .65rem; }
