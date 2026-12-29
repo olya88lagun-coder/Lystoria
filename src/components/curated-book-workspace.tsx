@@ -1,5 +1,6 @@
 "use client"
 
+import { SecondLook } from "./second-look"
 import Link from "next/link"
 import { WorkTrail } from "./work-shelf-button"
 import { useSearchParams } from "next/navigation"
@@ -381,6 +382,8 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
       <ChapterLetter key={work.id} chapter={chapter} finished={finished} letter={progress.letter}
         save={letter => patchProgress(work.id, { letter })} />
     </div>}
+    {storeReady && ready && depth && (onPath || (separateScreens ? tool === "companion" : section === "discuss")) &&
+      <SecondLook key={work.id} work={work} />}
     {syncError && <p className="master-error" role="status">{syncError}</p>}
     {error && <div className="master-error" role="alert"><p>{error}</p><button className="master-text-button" onClick={() => void refresh()}>Повторить загрузку материалов</button></div>}
   </>

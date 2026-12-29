@@ -1,5 +1,6 @@
 "use client"
 
+import { SecondLook } from "./second-look"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { ArrowRight, ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Feather, Mail, Plus, Search, X } from "lucide-react"
@@ -83,6 +84,8 @@ function Desk({ items, open }: { items: ShelfItem[]; open: (view: RoomView) => v
           </button> : null}
           {item.finale ? <Link className="desk-link" href={item.path} prefetch={false}>К последней главе</Link>
             : item.stage === "active" && work.kind !== "film" && <Link className="desk-link" href={discussionHref(work)} prefetch={false}>Поговорить с лисом</Link>}
+          {(item.finale || work.id === "harry-potter-film" || work.id === "harry-potter-book") &&
+            <SecondLook work={work} key={work.id} compact />}
         </div>
       </div>
       {scene && <DeskAtmosphere key={work.id + scene.title} work={work} scene={scene} />}
