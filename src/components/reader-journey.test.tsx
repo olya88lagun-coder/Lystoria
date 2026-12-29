@@ -24,7 +24,7 @@ it("keeps a first visit independent from a saved chapter", () => {
 
 it("restores the right workspace without passing private positions in URLs", () => {
   const bookmark = { kind: "chapter" as const, index: 2, label: "private" }
-  for (const workId of ["anna-karenina", "eugene-onegin", "jane-eyre", "the-prestige", "severance", "friends", "inception"]) {
+  for (const workId of ["anna-karenina", "eugene-onegin", "jane-eyre", "the-prestige", "severance", "friends", "sherlock", "dark", "chernobyl", "true-detective", "inception"]) {
     const work = getWork(workId)!
     const mark = work.kind === "book" ? bookmark : work.kind === "series"
       ? { kind: "episode" as const, season: 1, episode: 2, label: "private" }
@@ -32,7 +32,7 @@ it("restores the right workspace without passing private positions in URLs", () 
     const link = storyHref(work, { workId, bookmark: mark, status: "in_progress" })
     expect(link).not.toContain("private")
     expect(link).toContain(work.kind === "book" ? "?tab=path" : work.kind === "film"
-      ? "#watch-progress" : workId === "friends" ? "#story-sections" : "#watch-sections")
+      ? "#watch-progress" : "?tab=cast#watch-sections")
     expect(storyHref(work, { workId, bookmark: mark, status: "want" })).toBe("/work/" + workId)
   }
   for (const work of works.filter(item => item.kind === "book")) {
