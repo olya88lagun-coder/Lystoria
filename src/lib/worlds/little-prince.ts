@@ -38,138 +38,138 @@ export const littlePrinceWorld: World = {
   chapterGuides: [
     {
       index: 1,
-      label: "Глава 1. Рисунок №1",
-      hint: "Взрослые видят шляпу. Лётчик помнит, как рисовал удава — и как его не поняли.",
+      label: "Глава 1. Рисунок № 1",
+      hint: "Почему ребёнок спрашивает взрослых, страшно ли им?",
     },
     {
       index: 2,
       label: "Глава 2. Маленький принц",
-      hint: "Сахара, сломанный мотор и голос: «Нарисуй мне барашка».",
+      hint: "Что мальчик разглядел в самом простом рисунке?",
     },
     {
       index: 3,
       label: "Глава 3. Планета",
-      hint: "Разговор о планете: куда он уходит и откуда пришёл.",
+      hint: "Почему предложение привязать барашка смешит принца?",
     },
     {
       index: 4,
       label: "Глава 4. Б-612",
-      hint: "Астероид Б-612 и взрослые, которые верят только цифрам.",
+      hint: "Что изменилось между двумя выступлениями астронома?",
     },
     {
       index: 5,
       label: "Глава 5. Баобабы",
-      hint: "Маленькие ростки, которые нельзя оставлять — иначе они разорвут мир.",
+      hint: "Как отличить росток баобаба от розы?",
     },
     {
       index: 6,
       label: "Глава 6. Закаты",
-      hint: "На крошечной планете можно увидеть сорок три заката в один день.",
+      hint: "Зачем принцу передвигать стул?",
     },
     {
       index: 7,
       label: "Глава 7. Цветок",
-      hint: "Первые намёки на цветок, который важнее всех закатов.",
+      hint: "Какой вопрос принц повторяет, пока лётчик возится с болтом?",
     },
     {
       index: 8,
       label: "Глава 8. Роза",
-      hint: "Рассказ о появлении цветка: красота, просьбы и слова, которые принц принимает слишком близко к сердцу.",
+      hint: "Чем пахло на планете, когда распустился цветок?",
     },
     {
       index: 9,
       label: "Глава 9. Прощание",
-      hint: "Последний день на своей планете: вулканы, баобабы и прощание с розой.",
+      hint: "Почему принц чистит даже потухший вулкан?",
     },
     {
       index: 10,
       label: "Глава 10. Король",
-      hint: "Первый астероид: король без подданных, который повелевает тем, что и так случится.",
+      hint: "Зачем королю календарь, чтобы отдать приказ?",
     },
     {
       index: 11,
       label: "Глава 11. Честолюбец",
-      hint: "Человек, которому нужны только аплодисменты — даже пустые.",
+      hint: "От чего зависит, снимет ли хозяин планеты шляпу?",
     },
     {
       index: 12,
       label: "Глава 12. Пьяница",
-      hint: "Круг стыда: пьёт, чтобы забыть, что ему стыдно пить.",
+      hint: "К какому слову возвращается разговор о бутылках?",
     },
     {
       index: 13,
       label: "Глава 13. Деловой человек",
-      hint: "Считает звёзды, которыми нельзя владеть — и считает это серьёзным делом.",
+      hint: "Где деловой человек хранит свои звёзды?",
     },
     {
       index: 14,
       label: "Глава 14. Фонарщик",
-      hint: "Фонарщик занят не только собой: принц уважает его труд, хотя распоряжение стало почти невыполнимым.",
+      hint: "Сколько длится день на планете фонарщика?",
     },
     {
       index: 15,
       label: "Глава 15. Географ",
-      hint: "Учёный, который записывает горы, но никогда не выходит посмотреть на цветок.",
+      hint: "Почему географ сначала пишет карандашом?",
     },
     {
       index: 16,
       label: "Глава 16. Земля",
-      hint: "Земля огромна: короли, фонари и географы уже не на крошечных шариках.",
+      hint: "Представьте, как по Земле бежит огонёк от фонаря к фонарю.",
     },
     {
       index: 17,
       label: "Глава 17. Змея",
-      hint: "Пустыня и тонкая золотая змея, которая говорит о возвращении «туда, откуда пришёл».",
+      hint: "С чем принц сравнивает толщину змеи?",
     },
     {
       index: 18,
       label: "Глава 18. Цветок в песках",
-      hint: "Одинокий цветок на Земле — и вопрос, где же люди.",
+      hint: "Сколько людей довелось увидеть цветку?",
     },
     {
       index: 19,
       label: "Глава 19. Гора",
-      hint: "Эхо с вершины: пустыня отвечает только собственным голосом.",
+      hint: "Почему принц ждёт, что на горе с ним заговорят?",
     },
     {
       index: 20,
       label: "Глава 20. Сад роз",
-      hint: "Сад роз заставляет принца усомниться в неповторимости своего цветка.",
+      hint: "Каким богатством принц считал свой цветок?",
     },
     {
       index: 21,
       label: "Глава 21. Лис",
-      hint: "Приручить — значит создать узы. «Ты навсегда в ответе за тех, кого приручил».",
+      hint: "Как меняется для Лиса звук шагов?",
     },
     {
       index: 22,
       label: "Глава 22. Стрелочник",
-      hint: "Люди гонят поезда туда-сюда и сами не знают, чего ищут.",
+      hint: "Кто в поездах прижимается носом к стеклу?",
     },
     {
       index: 23,
       label: "Глава 23. Торговец",
-      hint: "Таблетки от жажды: экономия времени ценой самого питья.",
+      hint: "На что принц потратил бы пятьдесят три свободные минуты?",
     },
     {
       index: 24,
       label: "Глава 24. Колодец",
-      hint: "Лётчик и принц идут искать воду. К рассвету они находят колодец.",
+      hint: "О чём думает лётчик, пока несёт спящего мальчика?",
     },
     {
       index: 25,
       label: "Глава 25. Вода",
-      hint: "Вода из колодца сладка трудом и дружбой — не только влагой.",
+      hint: "Какой звук принц называет песней колодца?",
     },
     {
       index: 26,
       label: "Глава 26. Возвращение",
-      hint: "Разговор со змеёй у стены: тело слишком тяжёлое для пути домой.",
+      hint: "Какой подарок принц обещает лётчику?",
     },
     {
       index: 27,
-      label: "Глава 27. Если звезда",
-      hint: "Лётчик смотрит на небо: барашек съел розу или нет — и звезда смеётся иначе.",
+      label: "Глава 27. Шесть лет спустя",
+      hint: "Как одна забытая деталь рисунка меняет всё небо?",
     },
   ],
   characters: [
@@ -180,7 +180,7 @@ export const littlePrinceWorld: World = {
       unlockedAt: ch(1),
       portrait: {
         description:
-          "Взрослый мужчина с усталыми добрыми глазами, кожаная лётная куртка, песок Сахары на лице.",
+          "Взрослый мужчина с усталыми добрыми глазами, кожаная лётная куртка, за спиной пески Сахары.",
         imageSrc: portrait("pilot"),
         accent: "mist",
         motif: "quill",
@@ -193,7 +193,7 @@ export const littlePrinceWorld: World = {
       unlockedAt: ch(2),
       portrait: {
         description:
-          "Мальчик с золотыми волосами, зелёный плащ и шарф, любопытный спокойный взгляд.",
+          "Златоволосый мальчик в зелёном плаще и шарфе смотрит в небо.",
         imageSrc: portrait("prince"),
         accent: "gold",
         motif: "crown",
@@ -206,7 +206,7 @@ export const littlePrinceWorld: World = {
       unlockedAt: ch(8),
       portrait: {
         description:
-          "Гордый нежный цветок с розовыми лепестками, шипами и капризной красотой.",
+          "Из розовых лепестков выглядывает лукавое личико. Зелёные листья сложились в пышную юбку.",
         imageSrc: portrait("rose"),
         accent: "ember",
         motif: "wing",
@@ -215,11 +215,11 @@ export const littlePrinceWorld: World = {
     {
       id: "king",
       name: "Король",
-      role: "правитель без подданных",
+      role: "правитель первого астероида",
       unlockedAt: ch(10),
       portrait: {
         description:
-          "Крошечный старый король в огромной мантии и короне, абсурдное достоинство.",
+          "Седой король в тяжёлой короне восседает на троне. Мантия спускается до самых ног.",
         imageSrc: portrait("king"),
         accent: "gold",
         motif: "crown",
@@ -228,11 +228,11 @@ export const littlePrinceWorld: World = {
     {
       id: "vain",
       name: "Честолюбец",
-      role: "слушатель аплодисментов",
+      role: "житель второго астероида",
       unlockedAt: ch(11),
       portrait: {
         description:
-          "Тщеславный господин в шляпе, готовый кланяться пустым рукоплесканиям.",
+          "Господин во фраке высоко поднимает цилиндр, словно перед ним полный зал.",
         imageSrc: portrait("vain"),
         accent: "ochre",
         motif: "hat",
@@ -241,11 +241,11 @@ export const littlePrinceWorld: World = {
     {
       id: "drunkard",
       name: "Пьяница",
-      role: "круг стыда",
+      role: "житель третьего астероида",
       unlockedAt: ch(12),
       portrait: {
         description:
-          "Печальный человек с покрасневшим лицом и пустой бутылкой, стыд в глазах.",
+          "У мужчины покраснели глаза. Он опустил голову и смотрит на бутылку.",
         imageSrc: portrait("drunkard"),
         accent: "blood",
         motif: "mask",
@@ -258,7 +258,7 @@ export const littlePrinceWorld: World = {
       unlockedAt: ch(13),
       portrait: {
         description:
-          "Бледный бухгалтер в костюме над гроссбухом, считает звёзды как имущество.",
+          "Человек в тёмном костюме склонился над книгой. На страницах тесными рядами выстроились звёзды.",
         imageSrc: portrait("businessman"),
         accent: "ink",
         motif: "spectacles",
@@ -271,7 +271,7 @@ export const littlePrinceWorld: World = {
       unlockedAt: ch(14),
       portrait: {
         description:
-          "Усталый молодой человек с шестом для фонаря, верность важнее смысла.",
+          "Взъерошенный юноша держит длинный шест. Рядом на крошечной планете горит фонарь.",
         imageSrc: portrait("lamplighter"),
         accent: "ochre",
         motif: "quill",
@@ -284,7 +284,7 @@ export const littlePrinceWorld: World = {
       unlockedAt: ch(15),
       portrait: {
         description:
-          "Старый учёный в очках с толстой книгой, никогда не встающий из-за стола.",
+          "Седобородый учёный в очках прижимает к себе толстую книгу. Перед ним раскрыт атлас.",
         imageSrc: portrait("geographer"),
         accent: "mist",
         motif: "spectacles",
@@ -297,7 +297,7 @@ export const littlePrinceWorld: World = {
       unlockedAt: ch(17),
       portrait: {
         description:
-          "Тонкая золотая змея пустыни, спокойные загадочные глаза, тихий риск возвращения.",
+          "Золотистая змея свернулась кольцами на песке и приподняла голову.",
         imageSrc: portrait("snake"),
         accent: "gold",
         motif: "cloak",
@@ -306,11 +306,11 @@ export const littlePrinceWorld: World = {
     {
       id: "fox",
       name: "Лис",
-      role: "учитель приручения",
+      role: "новый друг принца",
       unlockedAt: ch(21),
       portrait: {
         description:
-          "Рыжий лис с мягкими глазами, пшеничное поле за спиной, мудрая нежность.",
+          "На фоне спелой пшеницы светятся рыжие уши Лиса.",
         imageSrc: portrait("fox"),
         accent: "ember",
         motif: "wing",
@@ -333,13 +333,17 @@ export const littlePrinceWorld: World = {
     {
       from: "prince",
       to: "king",
-      relation: "гость астероида",
+      relation: "просит приказать солнцу зайти",
       unlockedAt: ch(10),
     },
+    { from: "prince", to: "vain", relation: "хлопает по его просьбе", unlockedAt: ch(11) },
+    { from: "prince", to: "drunkard", relation: "пытается узнать причину стыда", unlockedAt: ch(12) },
+    { from: "prince", to: "businessman", relation: "спорит о пользе владения звёздами", unlockedAt: ch(13) },
+    { from: "geographer", to: "prince", relation: "советует посетить Землю", unlockedAt: ch(15) },
     {
       from: "prince",
       to: "lamplighter",
-      relation: "уважает верность",
+      relation: "ценит его труд",
       unlockedAt: ch(14),
     },
     {
@@ -351,15 +355,10 @@ export const littlePrinceWorld: World = {
     {
       from: "prince",
       to: "fox",
-      relation: "приручает / приручён",
+      relation: "приходит на встречи и приручает",
       unlockedAt: ch(21),
     },
-    {
-      from: "fox",
-      to: "prince",
-      relation: "учит узам",
-      unlockedAt: ch(21),
-    },
+
     {
       from: "pilot",
       to: "prince",
@@ -389,7 +388,7 @@ export const littlePrinceWorld: World = {
     {
       id: "king-asteroid",
       name: "Астероид короля",
-      note: "Трон на крошечном шаре — власть без подданных.",
+      note: "Королевская мантия занимает почти всю планету. Гостю негде даже присесть.",
       unlockedAt: ch(10),
       layer: "asteroids",
       map: { x: 32, y: 18 },
@@ -407,7 +406,7 @@ export const littlePrinceWorld: World = {
     {
       id: "wheat-field",
       name: "Пшеничное поле",
-      note: "Место, где лис учит приручению.",
+      note: "Лис не ест хлеба. Чем же ему теперь так дороги золотые колосья?",
       unlockedAt: ch(21),
       layer: "earth",
       map: { x: 68, y: 72 },
@@ -443,24 +442,24 @@ export const littlePrinceWorld: World = {
     { id: "small-planet", label: "Принц задаёт вопросы о самолёте и рассказывает о своём маленьком доме", axis: "sahara", placeIds: ["desert"], characterIds: ["pilot", "prince"], unlockedAt: ch(3) },
     {
       id: "b612-named",
-      placeIds: ["b612"],
+      placeIds: [],
       characterIds: ["prince"],
-      label: "Планета названа Б-612",
+      label: "Лётчик предполагает, что принц прилетел с астероида Б-612",
       axis: "asteroids",
       unlockedAt: ch(4),
     },
-    { id: "baobabs", label: "Принц объясняет, почему нельзя откладывать прополку ростков", axis: "asteroids", placeIds: ["b612"], characterIds: ["prince"], unlockedAt: ch(5) },
-    { id: "sunsets", label: "Принц вспоминает день, когда много раз смотрел на закат", axis: "asteroids", placeIds: ["b612"], characterIds: ["prince"], unlockedAt: ch(6) },
+    { id: "baobabs", label: "Принц объясняет, почему нельзя откладывать прополку ростков", axis: "asteroids", placeIds: [], characterIds: ["prince"], unlockedAt: ch(5) },
+    { id: "sunsets", label: "Принц вспоминает день, когда много раз смотрел на закат", axis: "asteroids", placeIds: [], characterIds: ["prince"], unlockedAt: ch(6) },
     { id: "flower-worry", label: "Спор о шипах заканчивается тревогой за цветок и утешением", axis: "sahara", placeIds: ["desert"], characterIds: ["pilot","prince"], unlockedAt: ch(7) },
     {
       id: "rose-story",
-      placeIds: ["b612"],
+      placeIds: [],
       characterIds: ["prince","rose"],
       label: "Рассказ о появлении розы",
       axis: "asteroids",
       unlockedAt: ch(8),
     },
-    { id: "farewell-rose", label: "Перед отъездом принц чистит вулканы и прощается с розой", axis: "asteroids", placeIds: ["b612"], characterIds: ["prince","rose"], unlockedAt: ch(9) },
+    { id: "farewell-rose", label: "Перед отъездом принц чистит вулканы и прощается с розой", axis: "asteroids", placeIds: [], characterIds: ["prince","rose"], unlockedAt: ch(9) },
     {
       id: "visit-king",
       placeIds: ["king-asteroid"],
@@ -470,7 +469,7 @@ export const littlePrinceWorld: World = {
       unlockedAt: ch(10),
     },
     { id: "visit-vain", label: "Честолюбец слышит в словах гостя лишь похвалу", axis: "asteroids", placeIds: [], characterIds: ["prince","vain"], unlockedAt: ch(11) },
-    { id: "visit-drunkard", label: "Пьяница объясняет свой замкнутый круг стыда", axis: "asteroids", placeIds: [], characterIds: ["prince","drunkard"], unlockedAt: ch(12) },
+    { id: "visit-drunkard", label: "Пьяница пьёт, чтобы забыть, что ему стыдно пить", axis: "asteroids", placeIds: [], characterIds: ["prince","drunkard"], unlockedAt: ch(12) },
     { id: "visit-businessman", label: "Деловой человек считает звёзды и объявляет их своей собственностью", axis: "asteroids", placeIds: [], characterIds: ["prince","businessman"], unlockedAt: ch(13) },
     {
       id: "visit-lamplighter",
@@ -515,7 +514,7 @@ export const littlePrinceWorld: World = {
       axis: "earth",
       unlockedAt: ch(21),
     },
-    { id: "switchman", label: "Стрелочник провожает поезда; принц замечает внимание детей к дороге", axis: "earth", placeIds: [], characterIds: ["prince"], unlockedAt: ch(22) },
+    { id: "switchman", label: "Стрелочник рассказывает о детях у окон, а принц вспоминает тряпичную куклу", axis: "earth", placeIds: [], characterIds: ["prince"], unlockedAt: ch(22) },
     { id: "merchant", label: "Торговец предлагает экономить время с помощью пилюль от жажды", axis: "earth", placeIds: [], characterIds: ["prince"], unlockedAt: ch(23) },
     {
       id: "well-found",
@@ -530,7 +529,7 @@ export const littlePrinceWorld: World = {
       id: "return-path",
       placeIds: ["desert"],
       characterIds: ["pilot","prince","snake"],
-      label: "Путь возвращения",
+      label: "Принц прощается с лётчиком у стены",
       axis: "sahara",
       unlockedAt: ch(26),
     },
@@ -543,7 +542,7 @@ export const littlePrinceWorld: World = {
       summary:
         "Рассказчик вспоминает свой рисунок, сделанный в шесть лет: это удав, проглотивший слона. На рисунке №1 виден внешний силуэт удава с выпуклостью от слона внутри. Взрослые принимают этот силуэт за шляпу. На рисунке нет шляпы: это их ошибочное прочтение, а не ещё один предмет, проглоченный удавом.\n\nЧтобы объяснить рисунок, ребёнок делает рисунок №2, показывающий слона внутри удава. Взрослые всё равно советуют ему оставить рисование и заняться школьными предметами.\n\nСцену можно прочитать как столкновение детского воображения и привычки взрослых судить по знакомой внешней форме. Последнее — интерпретация; то, что нарисован удав со слоном, — факт сцены.",
       discussionQuestion:
-        "Тебе знакомо чувство, когда в твоей идее замечают только привычную форму?",
+        "Что вы увидели на первом рисунке до объяснения рассказчика?",
       unlockedAt: ch(1),
     },
     ...littlePrinceTopics,
