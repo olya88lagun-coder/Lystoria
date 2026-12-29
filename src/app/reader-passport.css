@@ -7,9 +7,9 @@
   border-block:1px solid var(--desk-edge); color:var(--desk-copper);
   font:650 1.45rem/1.2 var(--desk-type);
 }
-.desk-passports a, .pass-link, .folio-links a, .portrait-letter a { min-height:44px; display:inline-flex; align-items:center }
+.desk-passports a, .pass-link, .pass-cover .folio-links a, .portrait-letter a { min-height:44px; display:inline-flex; align-items:center }
 .pass-link, .journeys-heading .pass-link { color:#843e19; font:650 .94rem/1.4 var(--font-sans),sans-serif; cursor:pointer }
-.pass-link:hover, .desk-passports a:hover, .pass-entry h3 a:hover, .folio-links a:hover, .portrait-letter a:hover {
+.pass-link:hover, .desk-passports a:hover, .pass-entry h3 a:hover, .pass-cover .folio-links a:hover, .portrait-letter a:hover {
   text-decoration:underline; text-underline-offset:.2em;
 }
 .folio {
@@ -28,12 +28,12 @@
   border-radius:2px 10px 10px 2px; pointer-events:none;
 }
 .pass-tag { color:#774426; text-transform:uppercase; letter-spacing:.11em; font:700 .73rem/1.5 var(--font-sans),sans-serif }
-.pass-cover .pass-tag, .portrait-letter .pass-tag, .folio-links a, .portrait-letter a { color:#f5ca86 }
+.pass-cover .pass-tag, .portrait-letter .pass-tag, .pass-cover .folio-links a, .portrait-letter a { color:#f5ca86 }
 .folio h1, .folio h2, .folio h3, .pass-counts dd { font:650 2.3rem/1.12 var(--font-display),Georgia,serif; text-wrap:balance }
 .folio .pass-cover h1 { font-size:clamp(2.6rem,4.45vw,4.5rem); margin:.45rem 0 .9rem; color:inherit; line-height:1 }
 .pass-cover p:not(.pass-tag) { max-width:57ch; font-size:1.04rem; line-height:1.65 }
 .folio-links { column-gap:1.65rem; margin-top:.6rem }
-.folio-links a, .portrait-letter a { font-size:.98rem; font-weight:650 }
+.pass-cover .folio-links a, .portrait-letter a { font-size:.98rem; font-weight:650 }
 .pass-stamp {
   display:block; aspect-ratio:1; width:100%; background:url(/art/reader-stamps.webp) no-repeat 0 0 / 400% 300%;
   mix-blend-mode:multiply; transform:rotate(-7deg);
@@ -101,8 +101,8 @@
 @media(max-width:720px) {
   .pass-cover { display:block; padding:1.55rem 1.3rem }
   .pass-medal { width:70px; position:absolute; top:2.45rem; right:1.45rem }
-  .folio .pass-cover h1 { font-size:clamp(1.65rem,6.7vw,2.4rem); margin:.7rem 80px 1rem 0 }
-  .pass-cover p:not(.pass-tag), .folio-links a { font-size:.93rem }
+  .folio .pass-cover h1 { font-size:clamp(1.52rem,6.45vw,2.4rem); margin:.7rem 80px 1rem 0 }
+  .pass-cover p:not(.pass-tag), .pass-cover .folio-links a { font-size:.93rem }
   .folio-links { gap:0 1rem }
   .pass-counts { margin:1.35rem 0 1rem; grid-template-columns:repeat(5,minmax(0,1fr)) }
   .pass-counts dt { font-size:.77rem; line-height:1.4 }
@@ -128,8 +128,8 @@
   .pass-counts div:nth-child(n+4) { grid-column:span 3 }
 }
 @media(max-width:365px) {
-  .pass-medal { width:50px; top:3.2rem }
-  .folio .pass-cover h1 { margin-right:48px; font-size:1.5rem }
+  .pass-medal { width:43px; top:3.2rem; right:1rem }
+  .folio .pass-cover h1 { margin-right:55px; font-size:clamp(1.27rem,6.6vw,1.5rem) }
   .pass-cover .pass-tag { font-size:.62rem }
 }
 
@@ -137,4 +137,27 @@
   .journeys-page .journeys-heading h1 { font-size:clamp(1.85rem,8.8vw,2.7rem); text-wrap:balance }
   .journeys-heading > div, .journey-ledger { min-width:0 }
   .journey-format-filters { flex-wrap:wrap }
+}
+
+.portrait-letter { scroll-margin-top:100px }
+.portrait-prompts .folio-links { gap:.5rem 1.5rem }
+.journey-stop-list button span { min-width:0; overflow-wrap:anywhere }
+.journey-stop-list img { flex:none }
+@media(max-width:390px) {
+  .journey-stop-list img { width:60px; height:54px }
+  .journey-stop-list button strong { font-size:1.25rem }
+}
+.taste-next .portrait-cover { display:block; aspect-ratio:3/4; width:100%; object-fit:cover; border-radius:4px; box-shadow:0 3px 8px #40220f44 }
+.taste-next a > span { min-width:0 }
+
+/* Keep the return link reachable even for a long place name and a wrapped title. */
+.journey-map .map-place-popup {
+  top:auto; bottom:2.1rem; max-height:calc(100% - 6rem); overflow-y:auto; overflow-wrap:anywhere;
+}
+.map-place-popup h2 { padding-right:1rem; font-size:1.65rem }
+@media(max-width:720px) {
+  .journey-map:has(.map-place-popup) :is(.map-help,.pin-label,.pin-label-paper) { display:none }
+  .journey-map .map-place-popup { width:min(240px, calc(100% - 5.1rem)); left:.7rem; padding:.75rem }
+  .journey-map .map-place-popup h2 { font-size:1.38rem }
+  .journey-map .map-place-popup img { height:62px }
 }

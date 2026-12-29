@@ -137,7 +137,7 @@ export function JourneysView() {
   ]
   // Keep the focused pin when several stories share a city. All stops stay in the list.
   const pins: typeof shown = []
-  for (const place of selected ? [selected, ...shown] : shown) {
+  for (const place of selected ? [selected, ...shown.filter(p => p !== selected)] : shown) {
     const p = project(place.longitude, place.latitude)
     if (!pins.some(pin => {
       const q = project(pin.longitude, pin.latitude)
@@ -272,6 +272,8 @@ export function JourneysView() {
         {pins.toReversed().map((place, index) => {
           const p = project(place.longitude, place.latitude)
           const selectedPin = place.id === selected?.id
+          const labelWidth = Math.max(105, place.name.length * 8 + 18)
+          const labelX = place.longitude > 0 ? 14 : -labelWidth - 10
           return (
             <g
               key={place.id}
@@ -296,21 +298,21 @@ export function JourneysView() {
               />
               <circle cy="-16" r="3" fill="#ffe5ab" />
               {(selectedPin || pins.length === 1) && <>
-              <rect
-                x={place.longitude > 0 ? 14 : -Math.max(115, place.name.length * 8 + 28)}
-                y={index % 2 ? 4 : -38}
-                width={Math.max(105, place.name.length * 8 + 18)}
-                height="24"
-                rx="3"
-                className="pin-label-paper"
-              />
-              <text
-                x={place.longitude > 0 ? 21 : -Math.max(108, place.name.length * 8 + 21)}
-                y={index % 2 ? 21 : -21}
-                className="pin-label"
-              >
-                {place.name}
-              </text>
+                <rect
+                  x={labelX}
+                  y={index % 2 ? 4 : -38}
+                  width={labelWidth}
+                  height="24"
+                  rx="3"
+                  className="pin-label-paper"
+                />
+                <text
+                  x={labelX + 7}
+                  y={index % 2 ? 21 : -21}
+                  className="pin-label"
+                >
+                  {place.name}
+                </text>
               </>}
             </g>
           )
