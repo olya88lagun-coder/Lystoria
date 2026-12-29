@@ -1246,7 +1246,8 @@
   }
 }
 
-/* Keep the faces in frame when the tall Austen portraits are cropped to circles. */
+/* Keep faces in frame when tall portraits are cropped to circles. */
+.cast-constellation img[src*="/portraits/flowers-for-algernon/"]:not([src*="/algernon.webp"]),
 .cast-constellation img[src*="/portraits/pride-and-prejudice/"] {
   object-position: center top;
 }

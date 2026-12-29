@@ -48,6 +48,7 @@ export function mediaUrl(path: string | undefined | null): string | undefined {
   if (path.startsWith("/api/media/")) return path
   const normalized = path.startsWith("/") ? path.slice(1) : path
   const revision = portraitRevisions.has(normalized) ? "?v=195"
+    : /^portraits\/flowers-for-algernon\/(fay|rose|matt)\.webp$/.test(normalized) ? "?v=algernon-2"
     : potterBookRevisions.has(normalized) ? "?v=potter-book-2"
     : oneginRevisions.has(normalized) ? "?v=onegin-2"
     : normalized.startsWith("portraits/nineteen-eighty-four/") ? "?v=orwell-2"

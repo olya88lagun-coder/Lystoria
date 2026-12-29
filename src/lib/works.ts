@@ -141,7 +141,7 @@ export const works: Work[] = [
     headerSrc: "/places/flowers-for-algernon/header.webp",
     author: "Дэниел Киз", year: 1966, country: "США", genre: "Психологическая фантастика",
     coverTone: "from-[#302b45] via-[#665472] to-[#c5a9aa]",
-    synopsis: "Роман в записях Чарли Гордона: желание учиться, научный эксперимент и вопрос о человеческом достоинстве.", hasWorld: true,
+    synopsis: "Чарли Гордон работает в пекарне и ходит на вечерние занятия. Теперь ему предлагают принять участие в эксперименте, который может изменить его жизнь.", hasWorld: true,
   },
   {
     id: "interstellar", kind: "film", title: "Интерстеллар", coverSrc: "/brand/covers/interstellar.webp", headerSrc: "/places/interstellar/header.webp",

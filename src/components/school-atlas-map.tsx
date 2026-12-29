@@ -88,7 +88,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect, o
     : orwell
       ? { p01: { x: 17, y: 30 }, p02: { x: 74, y: 25 }, p03: { x: 48, y: 57 }, p04: { x: 43, y: 64 }, p05: { x: 79, y: 77 }, p06: { x: 20, y: 80 } }
     : algernon
-      ? { "p-room": { x: 22, y: 20 }, "p-bakery": { x: 48, y: 18 }, "p-classroom": { x: 78, y: 22 }, "p-laboratory": { x: 78, y: 72 }, "p-park": { x: 52, y: 78 } }
+      ? { "p-room": { x: 31, y: 21 }, "p-bakery": { x: 52, y: 20 }, "p-classroom": { x: 77, y: 25 }, "p-laboratory": { x: 85, y: 64 }, "p-park": { x: 43, y: 76 } }
     : littlePrince
       ? { desert: { x: 22, y: 72 }, b612: { x: 12, y: 22 }, "king-asteroid": { x: 32, y: 18 }, "rose-garden": { x: 48, y: 68 }, "wheat-field": { x: 68, y: 72 }, well: { x: 86, y: 78 } }
     : onegin

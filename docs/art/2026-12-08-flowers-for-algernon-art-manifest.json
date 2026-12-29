@@ -1,8 +1,8 @@
 {
   "sourceArchive": "uploads/flowers-for-algernon-illustrations-for-codex_5152.zip",
-  "origin": "User supplied illustrations; original WebP archive preserved",
-  "processing": "Resize and WebP quality 86 only; no generative edits",
-  "displayPolicy": "FA-01 before reading; FA-02–07 and FA-11–15 by progress report; FA-08–10 and FA-16 only after full reading; cover preserved",
+  "origin": "Original archive plus eight generated portraits (2026-12-29)",
+  "processing": "Archive images resized to WebP quality 86. New portraits cropped from generated sheets and encoded as WebP.",
+  "displayPolicy": "Header before reading, park after completion, other assets by report. Cover preserved.",
   "coverUntouched": "content/media/brand/covers/flowers-for-algernon.webp",
   "assets": [
     {
@@ -35,7 +35,8 @@
       "width": 768,
       "height": 1024,
       "bytes": 89552,
-      "sha256": "00ab82126dd552eda7e0dd1c9b8d463c877887459d532ef4d4690973bbc4c94e"
+      "sha256": "00ab82126dd552eda7e0dd1c9b8d463c877887459d532ef4d4690973bbc4c94e",
+      "report": 1
     },
     {
       "number": 3,
@@ -51,7 +52,8 @@
       "width": 768,
       "height": 1024,
       "bytes": 67338,
-      "sha256": "82762af1acf6433c2dde39f357ac939547b328f237fe48ee22f001dc4d9378b1"
+      "sha256": "82762af1acf6433c2dde39f357ac939547b328f237fe48ee22f001dc4d9378b1",
+      "report": 1
     },
     {
       "number": 4,
@@ -67,7 +69,8 @@
       "width": 768,
       "height": 1024,
       "bytes": 56542,
-      "sha256": "98832d5cdf5a17bfb9a548e8053a95bc1b72dd54806e9d4cf60fac2bd79f3b09"
+      "sha256": "98832d5cdf5a17bfb9a548e8053a95bc1b72dd54806e9d4cf60fac2bd79f3b09",
+      "report": 1
     },
     {
       "number": 5,
@@ -83,23 +86,22 @@
       "width": 768,
       "height": 1024,
       "bytes": 47462,
-      "sha256": "13bbaf59aac025866e542ecac2c669f0014bc78f418277c0898c04d2f6b025ce"
+      "sha256": "13bbaf59aac025866e542ecac2c669f0014bc78f418277c0898c04d2f6b025ce",
+      "report": 1
     },
     {
       "number": 6,
       "id": "fay",
       "label": "Фэй Лиллман",
       "kind": "portrait",
-      "spoiler": "after-report",
-      "source": "FA-06-fay.webp",
-      "sourceSha256": "fae3648c9f2561c453187c5488967c555ec86aedc1217ed93549e89fe7ccecdf",
-      "sourceWidth": 1086,
-      "sourceHeight": 1448,
+      "source": "Generated portrait, 2026-12-29",
       "output": "content/media/portraits/flowers-for-algernon/fay.webp",
-      "width": 768,
-      "height": 1024,
-      "bytes": 57990,
-      "sha256": "cc84806ceeae1a7befcd6523775953a1dd039636a9a676d77388d0056deb5ad2"
+      "width": 510,
+      "height": 680,
+      "bytes": 62084,
+      "sha256": "177d7cab8f709c70d587cb5931033628a81cc64dcf51cc05d8bb2371468cba30",
+      "spoiler": "after-report",
+      "report": 14
     },
     {
       "number": 7,
@@ -115,46 +117,43 @@
       "width": 768,
       "height": 1024,
       "bytes": 59914,
-      "sha256": "ae7b7d0186df629d5fdff5a6c2a591bbc580b5d8d85477a3b5996a5acb6198c6"
+      "sha256": "ae7b7d0186df629d5fdff5a6c2a591bbc580b5d8d85477a3b5996a5acb6198c6",
+      "report": 2
     },
     {
       "number": 8,
       "id": "rose",
       "label": "Роза Гордон",
       "kind": "portrait",
-      "spoiler": "after-full-reading",
-      "source": "FA-08-woman.webp",
-      "sourceSha256": "98997e94e3d599b36cc3721d2394a0253483d226d191a2deca07ce7a5501024c",
-      "sourceWidth": 1086,
-      "sourceHeight": 1448,
+      "source": "Generated portrait, 2026-12-29",
       "output": "content/media/portraits/flowers-for-algernon/rose.webp",
-      "width": 768,
-      "height": 1024,
-      "bytes": 68972,
-      "sha256": "1c890ade87c65fca0dd75a78a6090a8143b8f8507e40fa69a59858f0e88dd453"
+      "width": 510,
+      "height": 680,
+      "bytes": 60970,
+      "sha256": "462c80303aad6cf3128f451f8a9b89628dd8b9455ef8624bde05c2463c560121",
+      "spoiler": "after-report",
+      "report": 16
     },
     {
       "number": 9,
       "id": "matt",
-      "label": "Матт Гордон",
+      "label": "Мэтт Гордон",
       "kind": "portrait",
-      "spoiler": "after-full-reading",
-      "source": "FA-09-man.webp",
-      "sourceSha256": "b7a61733e520924bfc11981e1594e9395cad89d4045756b6fd4acd90abbf088e",
-      "sourceWidth": 1086,
-      "sourceHeight": 1448,
+      "source": "Generated portrait, 2026-12-29",
       "output": "content/media/portraits/flowers-for-algernon/matt.webp",
-      "width": 768,
-      "height": 1024,
-      "bytes": 57898,
-      "sha256": "6dc7dcaaf5bc37c6d951f5361e4e647fdd0aa21e2935bf6edc84e09d9bac78ea"
+      "width": 510,
+      "height": 680,
+      "bytes": 62398,
+      "sha256": "e420733b1f41c3d7a754896ef5f2d443bdbcc01dc8fbd2b694bfbf6cef984c3e",
+      "spoiler": "after-report",
+      "report": 14
     },
     {
       "number": 10,
       "id": "norma",
-      "label": "Норма",
+      "label": "Норма Гордон",
       "kind": "portrait",
-      "spoiler": "after-full-reading",
+      "spoiler": "after-report",
       "source": "FA-10-woman-cardigan.webp",
       "sourceSha256": "d957abd7442e60e893271d56cf4f3c132cfcc771337e6e5d1573023e26cb0171",
       "sourceWidth": 1086,
@@ -163,7 +162,8 @@
       "width": 768,
       "height": 1024,
       "bytes": 58938,
-      "sha256": "81ba158e736cfc058810d08f0ddeacbca85b744967da68a9649202e85a37df24"
+      "sha256": "81ba158e736cfc058810d08f0ddeacbca85b744967da68a9649202e85a37df24",
+      "report": 16
     },
     {
       "number": 11,
@@ -179,7 +179,8 @@
       "width": 768,
       "height": 1024,
       "bytes": 77130,
-      "sha256": "f9b68074f3a8123f8cd3eda948d2492985bdbf63abaf7f95ccf953c7e6d7db93"
+      "sha256": "f9b68074f3a8123f8cd3eda948d2492985bdbf63abaf7f95ccf953c7e6d7db93",
+      "report": 4
     },
     {
       "number": 12,
@@ -260,6 +261,76 @@
       "height": 900,
       "bytes": 190216,
       "sha256": "948ac24d61befd68ab562b065bbb4f4b4d2a5bfc2404bc72ea8f92be1918d648"
+    },
+    {
+      "number": 17,
+      "id": "donner",
+      "label": "Мистер Доннер",
+      "kind": "portrait",
+      "source": "Generated portrait, 2026-12-29",
+      "output": "content/media/portraits/flowers-for-algernon/donner.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 69280,
+      "sha256": "862615ff8c93dd5afe969774ee9b6205754306eda944990a49a33c5e31c47536",
+      "spoiler": "after-report",
+      "report": 1
+    },
+    {
+      "number": 18,
+      "id": "gimpy",
+      "label": "Джимпи",
+      "kind": "portrait",
+      "source": "Generated portrait, 2026-12-29",
+      "output": "content/media/portraits/flowers-for-algernon/gimpy.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 65726,
+      "sha256": "c0083f3ea49cf9be8d2c46e2f2c95fbe081e4399e97188a8ee55157684707630",
+      "spoiler": "after-report",
+      "report": 3
+    },
+    {
+      "number": 19,
+      "id": "joe",
+      "label": "Джо Карп",
+      "kind": "portrait",
+      "source": "Generated portrait, 2026-12-29",
+      "output": "content/media/portraits/flowers-for-algernon/joe.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 61042,
+      "sha256": "60a10606350bbf11f23322da3339d43a74b52bc1d49cf090b298a1bec712b257",
+      "spoiler": "after-report",
+      "report": 6
+    },
+    {
+      "number": 20,
+      "id": "frank",
+      "label": "Фрэнк Рейли",
+      "kind": "portrait",
+      "source": "Generated portrait, 2026-12-29",
+      "output": "content/media/portraits/flowers-for-algernon/frank.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 51762,
+      "sha256": "ce4919180021937606b3c20b5a6955b6a4815db8bb115056b0d7df5c7616c8a9",
+      "spoiler": "after-report",
+      "report": 8
+    },
+    {
+      "number": 21,
+      "id": "fanny",
+      "label": "Фанни Берден",
+      "kind": "portrait",
+      "source": "Generated portrait, 2026-12-29",
+      "output": "content/media/portraits/flowers-for-algernon/fanny.webp",
+      "width": 510,
+      "height": 680,
+      "bytes": 57114,
+      "sha256": "429bfc2a3985eb1e62133c482ef77afc7337140c3e8d3889f832466b0d6c72dc",
+      "spoiler": "after-report",
+      "report": 8
     }
   ]
 }
