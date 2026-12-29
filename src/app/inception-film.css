@@ -2102,3 +2102,20 @@ button.series-episode-path-button:hover {
   .inception-dreams .dream-cut .film-topic-buttons { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
   .inception-dreams .dream-cut .film-topic-buttons button { text-align: center; padding: .5rem .2rem; }
 }
+
+/* Первый год в Хогвартсе */
+.stone-film .stone-events { padding-bottom: 1.5rem; border-bottom: 1px solid #9b825455; margin-bottom: 2rem; }
+.stone-film #stone-cut { border-inline-start: 3px solid #af8742; padding-inline-start: 1rem; margin-top: 1rem; }
+.stone-film .stone-events button { min-height: 44px; }
+.stone-film .film-prepared, .stone-film .film-level-detail { scroll-margin-top: 10rem; }
+.stone-film .film-prepared .film-level-art { margin: 1.25rem auto 0; max-width: 36rem; aspect-ratio: auto; }
+.stone-film .film-relations .master-text-button { margin-inline-end: 1rem; }
+.stone-film .film-level-detail > .film-card-zoom { margin-bottom: 1.2rem; }
+.stone-film .film-level-detail > .master-text-button { display: block; margin-top: .75rem; }
+.stone-film .film-intro-details p { margin-block: .75rem; }
+.stone-film .film-intro-details ul { list-style: disc; padding-left: 1.15rem; }
+.stone-film .film-intro-details li { margin-block: .65rem; }
+@media (max-width: 760px) {
+  .stone-film .stone-events .film-topic-buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; }
+  .stone-film .stone-events .film-topic-buttons button { text-align: center; padding: .5rem .2rem; }
+}
