@@ -13,7 +13,7 @@ it("does not render later characters, levels or answers before confirmation, inc
   state.progress = { workId: "inception", status: "finished", bookmark: { kind: "timecode", seconds: 8880, label: "На 2 ч 28 мин" } }
   for (const tab of [undefined, "cast", "atlas", "companion", "confusion", "quiz"]) {
     const html = renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab={tab} />)
-    expect(html).not.toContain("Юсуф")
+    expect(html).not.toMatch(/Юсуф|лимб|Браунинг|вертушка|inception-2010.pdf|Вводный путеводитель/i)
     expect(html).not.toContain("внедрил Мол")
     expect(html).not.toContain("Фишера с отцом")
     expect(html).not.toContain("/api/media/portraits/inception/")
@@ -26,8 +26,17 @@ it("does not render later characters, levels or answers before confirmation, inc
 it("renders useful post-view materials and keeps notes on their existing path", () => {
   state.progress = { workId: "inception", status: "finished", bookmark: inceptionCompletedBookmark() }
   const render = (tab: string) => renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab={tab} />)
-  expect(render("atlas")).toContain("Юсуф")
-  expect(render("atlas")).toContain("Падение фургона")
+  const atlas = render("atlas")
+  expect(atlas).toContain("Юсуф")
+  expect(atlas).toContain("Пока фургон летит к воде")
+  expect(atlas).toContain("Открыть разбор сцены")
+  expect(atlas).toContain("Разобрать сцену")
+  expect(atlas).toContain("inception-2010.pdf")
+  expect(render("guide")).toContain("8 портретов, 5 мест, 9 разборов и 6 вопросов")
+  expect(render("cast").match(/Обсудить · /g)).toHaveLength(24)
+  expect(render("cast")).toContain("Питер Браунинг")
+  expect(render("cast")).not.toContain("inception/browning.webp")
+  expect(atlas).toContain("Падение фургона")
   expect(render("cast")).toContain("Обсудить героя")
   expect(render("cast")).toContain("/api/media/portraits/inception/cobb.webp")
   expect(render("atlas")).toContain("/api/media/places/inception/city.webp")

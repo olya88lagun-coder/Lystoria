@@ -157,7 +157,7 @@ function buildSystemPrompt(
 
 Произведение: «${ctx.workTitle}»
 Закладка читателя: ${ctx.bookmarkLabel}
-Выбранная тема разговора: ${ctx.discussion ? `${ctx.discussion.label}. Факты до закладки: ${ctx.discussion.facts}. Если вопрос краткий или содержит «он», «она», «здесь», учитывай эту тему. Новый явно названный вопрос имеет приоритет.` : workId === "dark" || workId === "sherlock" ? "просмотренные серии" : "вся книга до закладки"}
+Выбранная тема разговора: ${ctx.discussion ? `${ctx.discussion.label}. Факты до закладки: ${ctx.discussion.facts}. Если вопрос краткий или содержит «он», «она», «здесь», учитывай эту тему. Новый явно названный вопрос имеет приоритет.` : workId === "dark" || workId === "sherlock" ? "просмотренные серии" : workId === "inception" ? "весь фильм «Начало»" : "вся книга до закладки"}
 Строго запрещено спойлерить события после этой закладки. Опирайся только на факты ниже.
 
 Персонажи (уже открыты):
@@ -205,7 +205,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
     const prepared = preparedTopicReply(input.feature, input.message, ctx, input.history)
     return { reply: prepared ?? localAiReply(input.feature, input.message, ctx, input.history), mode: "local", fallbackReason: "guest_prepared", preparedAnswer: Boolean(prepared), suggestedPrompts: (ctx.discussion?.prompts ?? ctx.confusionNodes.map(node => node.title)).slice(0, 3) }
   }
-  let system = buildSystemPrompt(input.feature, ctx, input.workId) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма." : "")
+  let system = buildSystemPrompt(input.feature, ctx, input.workId) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма. Три сна видят Юсуф, Артур и Имс соответственно. Ариадна проектирует места. Отличай Имса в облике Браунинга от проекции Браунинга в отеле. Лимб не входит в три запланированных сна. Реальные намерения Мориса нельзя установить по сцене у сейфа." : "")
 
   if (input.workId === "sherlock") {
     system += "\nОбсуждаем сериал BBC «Шерлок». Опирайся на открытые сцены. Не выдавай развязки будущих дел, событий спецвыпусков и книжных прототипов. Отличай наблюдения сыщика от его предположений."

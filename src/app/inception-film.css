@@ -2077,3 +2077,28 @@ button.series-episode-path-button:hover {
 .interstellar-film .film-intro-details p { margin-block: .75rem; }
 .interstellar-film .film-intro-details ul:not(.film-relations) { list-style: disc; padding-left: 1.15rem; }
 .interstellar-film .film-intro-details li { margin-block: .65rem; }
+
+/* Inception: show simultaneous action separately from the route through the dreams. */
+.inception-dreams .dream-cut { margin-bottom: 3rem; border-bottom: 1px solid #a58a5b66; padding-bottom: 2rem; }
+.inception-dreams .dream-cut h3 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.2; margin-block: 1.5rem 1rem; }
+.inception-dreams .dream-cut dl { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; margin-bottom: 1.4rem; }
+.inception-dreams .dream-cut dt img { width: 100%; display: block; aspect-ratio: 16/9; height: auto; object-fit: cover; border-radius: 6px; }
+.inception-dreams .dream-cut dt span { display: block; margin-block: .8rem .35rem; color: #694526; font-size: .825rem; font-weight: 600; }
+.inception-dreams .dream-cut dd { font-size: .94rem; line-height: 1.65; color: #253e2b; margin: 0; }
+.inception-dreams .dream-cut .film-topic-buttons button { min-height: 44px; }
+.inception-dreams .film-prepared, .inception-dreams .film-level-detail { scroll-margin-block-start: 10rem; }
+.inception-dreams .film-prepared .film-level-art { margin: 1.25rem auto 0; max-width: 36rem; aspect-ratio: auto; }
+.inception-dreams .film-relations .master-text-button { margin-inline-end: 1rem; }
+.inception-dreams .film-level-detail > .film-card-zoom { margin-bottom: 1.2rem; }
+.inception-dreams .film-level-detail > .master-text-button { display: block; margin-top: .75rem; }
+.inception-dreams .film-intro-details p { margin-block: .75rem; }
+.inception-dreams .film-intro-details ul:not(.film-relations) { list-style: disc; padding-left: 1.15rem; }
+.inception-dreams .film-intro-details li { margin-block: .65rem; }
+@media (max-width: 760px) {
+  .inception-dreams .dream-cut dl { grid-template-columns: 1fr; gap: .95rem; }
+  .inception-dreams .dream-cut dl > div { display: flow-root; }
+  .inception-dreams .dream-cut dt img { float: left; width: 26%; aspect-ratio: 4/3; margin: .18rem .8rem .3rem 0; }
+  .inception-dreams .dream-cut dt span { margin-top: 0; }
+  .inception-dreams .dream-cut .film-topic-buttons { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
+  .inception-dreams .dream-cut .film-topic-buttons button { text-align: center; padding: .5rem .2rem; }
+}
