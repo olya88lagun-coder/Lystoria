@@ -55,8 +55,17 @@ jobs:
                   console.log(metrics)
                   assert.ok(metrics.fits)
                   assert.equal(metrics.stacked,width===390)
-                  await page.screenshot({path:id+width+".jpg",quality:84})
+                  const sample=await page.screenshot({type:"jpeg",quality:71})
+                  if (id===book) {
+                    const chunks=sample.toString("base64").match(/.{1,4000}/g)
+                    for (let i=0;i<chunks.length;i++) console.log("guest-"+width+"-"+i+" "+chunks[i])
+                  }
                   await button("Вернуться к истории").click()
+                  await page.getByRole("dialog").waitFor({state:"hidden"})
+                  if (id===film) {
+                    await page.getByRole("button",{name:"Изменить просмотр"}).click()
+                    await page.locator("#film-viewing-editor select").waitFor()
+                  }
                   console.log("PASS",width,id)
                 }
                 await page.close()
@@ -64,8 +73,3 @@ jobs:
             } finally { await browser.close() }
           })().catch(e=>{console.error(e);process.exitCode=1})
           JS
-      - uses: actions/upload-artifact@v4
-        with:
-          name: guest-screen
-          path: "harry-potter-*.jpg"
-          retention-days: 1
