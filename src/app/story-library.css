@@ -282,6 +282,9 @@ header > :is(a,button).work-save { position:absolute; top:clamp(1.1rem,3vw,2.2re
 .index-reading { display:flex; align-items:center; gap:1.8rem }
 .index-reading a { display:inline-flex; align-items:center; gap:.5rem; min-height:44px; color:#f6d8a1; font-size:.95rem; font-weight:600 }
 .index-reading a:hover { text-decoration:underline; text-underline-offset:.32rem }
+.catalog-empty .index-reset { display:block; margin:.45rem auto 0; min-height:44px; color:#674421; text-decoration:underline; text-underline-offset:.23em }
+.library-index .catalog-empty .copper-button { white-space:normal; overflow-wrap:anywhere; max-width:100%; height:auto; min-height:44px; padding:.8rem 1.15rem; line-height:1.35 }
+.home-search .home-no-match a { color:#244b32; text-underline-offset:.2em; text-decoration:underline; font-weight:650; overflow-wrap:anywhere }
 .index-collections { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(.9rem,1.5vw,1.35rem); margin-top:1rem }
 .index-collections button {
   position:relative; overflow:hidden; isolation:isolate; display:flex; align-items:center; justify-content:space-between; gap:.65rem;

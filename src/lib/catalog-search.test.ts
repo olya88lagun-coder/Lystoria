@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { catalogEntries, catalogReadinessLabel, liveClosedWorldIds } from "./catalog"
-import { catalogFormatQuery, collections, filterCatalog, parseCatalogFilters } from "./catalog-search"
+import { catalogFormatQuery, catalogQuery, catalogSearchHelp, collections, filterCatalog, parseCatalogFilters, suggestCatalogQuery } from "./catalog-search"
 import { catalogScope } from "./catalog-story"
 import { seasons } from "./reading-progress"
 import { getSeriesShell } from "./series-shell"
@@ -72,12 +72,15 @@ describe("public catalog", () => {
     const entries = catalogEntries()
     for (const { id, ids } of collections) {
       const selected = filterCatalog(entries, { collection: id })
+      expect(new Set(selected.map(entry => entry.kind))).toEqual(new Set(["book", "film", "series"]))
       expect(selected.map(item => item.workId).sort()).toEqual([...ids].sort())
       expect(filterCatalog(entries, { collection: id, status: "soon" })).toEqual([])
       expect(filterCatalog(entries, { collection: id, readyWorld: true })).toEqual(selected)
       expect(filterCatalog(entries, { collection: id, level: "world" })).toEqual(selected)
       expect(filterCatalog(entries, { collection: id, level: "world", readyWorld: true })).toEqual(selected)
     }
+    const covered = new Set<string>(collections.flatMap(item => [...item.ids]))
+    expect(covered).toEqual(new Set(works.map(work => work.id)))
     expect(parseCatalogFilters({ collection: "unknown" }).collection).toBeUndefined()
   })
 
@@ -128,5 +131,47 @@ describe("public catalog", () => {
   it("drops URL restrictions unavailable in the selected format", () => {
     expect(parseCatalogFilters({ q: "Друзья", level: "card" }, "series")).toEqual({ query: "Друзья", genre: "", mood: "", level: "" })
     expect(parseCatalogFilters({ genre: "Ситком", mood: "Отдохнуть и улыбнуться" }, "book")).toEqual({ query: "", genre: "", mood: "", level: "" })
+  })
+})
+
+describe("catalog search assistance", () => {
+  const entries = catalogEntries()
+  const ids = (query: string) => filterCatalog(entries, { query }).map(entry => entry.workId)
+
+  it("finds every exact title and supports common forms, initials, formats and years", () => {
+    for (const work of works) expect(ids(work.title)).toContain(work.id)
+    for (const [query, id] of Object.entries({
+      "Ф. М. Достоевский": "crime-and-punishment", "Н.В. Гоголь": "dead-souls",
+      "А. С. Пушкин": "eugene-onegin", "Л. Н. Толстой": "anna-karenina", "М. А. Булгаков": "master-and-margarita",
+      "Евгения Онегина": "eugene-onegin", "Анну Каренину": "anna-karenina", "Мертвых душ": "dead-souls",
+      "Престиж фильм": "the-prestige", "Разделение сериал": "severance", "1984": "nineteen-eighty-four",
+      "Гарри Поттер 2001": "harry-potter-film", "книга Гарри Поттер": "harry-potter-book",
+    })) expect(ids(query)).toEqual([id])
+    expect(ids("Престиж сериал")).toEqual([])
+    expect(ids("?!")).toEqual([])
+  })
+
+  it("suggests only a unique, viable single correction without changing the results", () => {
+    expect(ids("Онегни")).toEqual([])
+    expect(suggestCatalogQuery(entries, "Онегни")).toBe("Онегин")
+    expect(suggestCatalogQuery(entries, "фильм Интерстелар")).toBe("фильм Интерстеллар")
+    expect(suggestCatalogQuery(entries, "Достоевскй")).toBe("Достоевский")
+    for (const query of ["Интерстеллар", "книга Интерстелар", "престолов", "1994", "Онегни Пушкен", " ... "]) {
+      expect(suggestCatalogQuery(entries, query)).toBeUndefined()
+    }
+    const ambiguous = ["Полка", "Почка"].map(title => ({ ...entries[0], title }))
+    expect(suggestCatalogQuery(ambiguous, "Понка")).toBeUndefined()
+  })
+
+  it("offers a working route and keeps compatible filters, query and order", () => {
+    const filters = parseCatalogFilters({ q: "Онегин", collection: "mystery", level: "world", ready: "1", sort: "oldest" })
+    const help = catalogSearchHelp(entries, filters, "book")!
+    expect(help.filters).toEqual({ ...filters, collection: undefined })
+    const restored = parseCatalogFilters(Object.fromEntries(new URLSearchParams(catalogQuery(help.filters))))
+    expect(filterCatalog(entries, restored).map(entry => entry.workId)).toEqual(["eugene-onegin"])
+    const other = catalogSearchHelp(entries, restored, "film")
+    expect(other).toMatchObject({ filters: restored, allFormats: true })
+    expect(catalogSearchHelp(entries, { ...filters, query: "престолов" })?.label).toContain("планах")
+    expect(catalogSearchHelp(entries, { ...filters, query: "нет такого автора" }, "film")).toBeUndefined()
   })
 })
