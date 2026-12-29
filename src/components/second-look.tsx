@@ -15,7 +15,7 @@ import type { Bookmark, Work } from "@/lib/types"
 type Mode = "finale" | "meeting"
 const titles = { finale: "Что я упустила?", meeting: "Две версии одной сцены" }
 
-export function SecondLook({ work, compact = false }: { work: Work; compact?: boolean }) {
+export function SecondLook({ work, compact = false, editMark }: { work: Work; compact?: boolean; editMark?: () => void }) {
   const { ready, state } = useStore()
   const { canAccessDepth } = useAccess()
   const { id } = work
@@ -29,6 +29,12 @@ export function SecondLook({ work, compact = false }: { work: Work; compact?: bo
   const seen = filmSeen(film)
   if (!ready || !canAccessDepth(id) || (!finale && !(compare && (!compact || (read && seen))))) return null
 
+  function editLink(target: string, hash: string, label: string) {
+    return target === id && editMark
+      ? <button type="button" onClick={editMark}>{label}</button>
+      : <Link prefetch={false} href={`/work/${target}?tab=bookmark#${hash}`}>{label}</Link>
+  }
+
   return <div className={compact ? "look-shortcuts" : "look-entries"}>
     {finale && book && <Invitation key={id} work={work} mode="finale" book={book} compact={compact} />}
     {compare && (read && seen && book && film
@@ -36,9 +42,9 @@ export function SecondLook({ work, compact = false }: { work: Work; compact?: bo
       : <div className="look-pair">
           <Clapperboard aria-hidden size={21} />
           <div><strong>{titles.meeting}</strong>
-            <p>Чтобы сравнить книгу и фильм, {!read && <Link prefetch={false} href={`/work/${potterBook}?tab=bookmark#reading-position`}>отметьте главу {meetingChapter} или более позднюю</Link>}
+            <p>Чтобы сравнить книгу и фильм, {!read && editLink(potterBook, "book-progress", `отметьте главу ${meetingChapter} или более позднюю`)}
               {!read && !seen && " и "}
-              {!seen && <Link prefetch={false} href={`/work/${potterFilm}?tab=bookmark#watch-progress`}>подтвердите полный просмотр</Link>}.</p>
+              {!seen && editLink(potterFilm, "watch-progress", "подтвердите полный просмотр")}.</p>
           </div>
         </div>)}
   </div>

@@ -5,8 +5,9 @@ import { getWork } from "@/lib/works"
 import { harryCompletedBookmark } from "@/lib/harry-potter-workspace"
 import type { WorkProgress } from "@/lib/types"
 
-const state = vi.hoisted(() => ({ ready: true, progress: { workId: "harry-potter-film", status: "want", bookmark: { kind: "timecode", seconds: 0, label: "Начало" } } as WorkProgress }))
-vi.mock("@/lib/store", () => ({ useStore: () => ({ ready: state.ready, getProgress: () => state.progress, state: { progress: { [state.progress.workId]: state.progress }, notes: [], chats: [] }, patchProgress: vi.fn() }) }))
+const state = vi.hoisted(() => ({ ready: true, book: undefined as WorkProgress | undefined, progress: { workId: "harry-potter-film", status: "want", bookmark: { kind: "timecode", seconds: 0, label: "Начало" } } as WorkProgress }))
+vi.mock("@/lib/store", () => ({ useStore: () => ({ ready: state.ready, getProgress: () => state.progress, state: { progress: { "harry-potter-book": state.book, [state.progress.workId]: state.progress }, notes: [], chats: [] }, patchProgress: vi.fn() }) }))
+vi.mock("@/lib/access-context", () => ({ useAccess: () => ({ canAccessDepth: () => true }) }))
 vi.mock("@/lib/work-world-context", () => ({ useWorkWorld: () => ({ ready: true, payload: null }) }))
 
 it("does not render later characters, levels or answers before confirmation, including legacy links", () => {
@@ -45,4 +46,16 @@ it("waits for saved progress before mounting the legacy bookmark editor", () => 
   const loaded = renderToStaticMarkup(<HarryPotterFilmWorkspace work={getWork("harry-potter-film")!} initialTab="bookmark" />)
   expect(loaded).toContain('<option value="in_progress" selected=""')
   expect(loaded).toContain('value="25"')
+})
+
+it("offers the scene only with both marks and hides it again after a rewind", () => {
+  const render = () => renderToStaticMarkup(<HarryPotterFilmWorkspace work={getWork("harry-potter-film")!} />)
+  state.progress = { workId: "harry-potter-film", status: "finished", bookmark: harryCompletedBookmark() }
+  expect(render()).toContain("отметьте главу")
+  state.book = { workId: "harry-potter-book", status: "in_progress", bookmark: { kind: "chapter", index: 6, label: "" } }
+  expect(render()).toContain("Знакомство с Драко")
+  expect(render()).not.toContain("мадам Малкин")
+  state.book.bookmark = { kind: "chapter", index: 5, label: "" }
+  expect(render()).not.toContain("Знакомство с Драко")
+  state.book = undefined
 })

@@ -307,7 +307,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
   // The hero already opens the chapter picker. Offer a separate shortcut for readers
   // who have finished. It only fills the draft, the reader must still confirm.
   const offerLast = isSchool && !isOnegin && !isMaster && section === "about" && chapter === 0
-  const progressEditor = <section ref={isMaster ? undefined : progressBar} className="master-progress" aria-label="Мой прогресс">
+  const progressEditor = <section id="book-progress" ref={isMaster ? undefined : progressBar} className="master-progress" aria-label="Мой прогресс">
       <div className="master-progress-row">
         <div>
           <strong>{!storeReady ? "Загружаем ваш прогресс…" : isMaster ? nextStep : (isBeartown || isEden) && chapter ? finished ? "Книга прочитана" : `Прочитано глав · ${chapter} из ${max}` : finished ? `Прочитано: ${readingLabel(chapter)}` : chapter ? structured ? `Прочитано до: ${readingLabel(chapter)}` : `Прочитана глава ${chapter} из ${max}` : offerLast ? "Закладки пока нет" : "Ещё не начали читать"}</strong>
@@ -383,7 +383,7 @@ export function CuratedBookWorkspace({ work, initialTab }: { work: Work; initial
         save={letter => patchProgress(work.id, { letter })} />
     </div>}
     {storeReady && ready && depth && (onPath || (separateScreens ? tool === "companion" : section === "discuss")) &&
-      <SecondLook key={work.id} work={work} />}
+      <SecondLook key={work.id} work={work} editMark={() => selectReadChapter(editing ? draft : chapter)} />}
     {syncError && <p className="master-error" role="status">{syncError}</p>}
     {error && <div className="master-error" role="alert"><p>{error}</p><button className="master-text-button" onClick={() => void refresh()}>Повторить загрузку материалов</button></div>}
   </>

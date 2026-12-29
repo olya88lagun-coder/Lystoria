@@ -20,7 +20,8 @@
 .look-entries .look-pair p, .look-entries .look-invite small {
   display: block; font: 500 .89rem/1.45 var(--font-sans),sans-serif; color: inherit; margin: .32rem 0 0;
 }
-.look-pair a, .look-window a { color: #813816; text-decoration: underline; text-underline-offset: .18em }
+.look-entries .look-pair button { cursor: pointer; font: inherit; display: inline; text-align: left; background: transparent; border: 0; padding: 0 }
+.look-pair a, .look-entries .look-pair button, .look-window a { color: #813816; text-decoration: underline; text-underline-offset: .18em }
 body:has(.look-window[open]) { overflow: hidden }
 .look-window {
   position: fixed; inset: 0; margin: auto; width: min(44rem,100% - 1.5rem);

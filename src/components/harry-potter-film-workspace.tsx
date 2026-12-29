@@ -142,7 +142,10 @@ export function HarryPotterFilmWorkspace({ work, initialTab }: { work: Work; ini
       navigate(filmSections[index].id); tabButtons.current[index]?.focus()
     }}>{filmSections.map((item, index) => <button key={item.id} ref={node => { tabButtons.current[index] = node }} id={`film-tab-${item.id}`} role="tab" aria-selected={section === item.id} aria-controls={`film-panel-${item.id}`} tabIndex={section === item.id ? 0 : -1} onClick={() => navigate(item.id)}>{item.label}</button>)}</div>
       <div className="master-sheet paper-surface"><section ref={panel} id={`film-panel-${section}`} role="tabpanel" aria-labelledby={`film-tab-${section}`} tabIndex={-1}>
-        {section === "about" && <SecondLook work={work} />}
+        {section === "about" && <SecondLook work={work} editMark={() => {
+          if (editing) progressEditor.current?.focus()
+          else progressButton.current?.click()
+        }} />}
         {section === "about" && complete && <AfterCredits workId={work.id} onDiscuss={() => discuss()}
             onWorld={() => { setWorldView("cast"); navigate("world", "cast") }} onNotes={() => navigate("records")} />}
         {section === "about" && <div className="master-overview">
