@@ -88,10 +88,10 @@ export const works: Work[] = [
     synopsis: "Над Землёй зависли двенадцать кораблей. Чтобы спросить пришельцев о цели визита, лингвисту Луизе Бэнкс сначала придётся научиться задавать им вопросы.", hasWorld: true,
   },
   {
-    id: "dead-poets-society", kind: "film", title: "Общество мёртвых поэтов", coverSrc: "/brand/covers/dead-poets-society.webp",
+    id: "dead-poets-society", kind: "film", title: "Общество мёртвых поэтов", coverSrc: "/brand/covers/dead-poets-society.webp", headerSrc: "/places/dead-poets-society/header.webp",
     author: "Питер Уир", year: 1989, durationMinutes: 129, country: "США", genre: "Драма взросления",
     coverTone: "from-[#352a27] via-[#795744] to-[#c7a976]",
-    synopsis: "Новый преподаватель литературы предлагает ученикам строгой школы услышать собственный голос. Вдохновение сталкивается с ожиданиями взрослых.", hasWorld: false,
+    synopsis: "В первый же день Джон Китинг уводит класс из-за парт к старым фотографиям выпускников. Среди его учеников двое соседей по комнате, Нил Перри и Тодд Андерсон.", hasWorld: true,
   },
   {
     id: "severance",

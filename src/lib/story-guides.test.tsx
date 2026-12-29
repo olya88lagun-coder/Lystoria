@@ -27,7 +27,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       expect(isGuestFreeWorld(id)).toBe(false)
       continue
     }
-    if (id === "arrival" || id === "jane-eyre" || id === "truman-show" || id === "shawshank-redemption" || id === "shutter-island" || id === "flowers-for-algernon" || id === "stalker" || id === "eugene-onegin" || id === "pride-and-prejudice") {
+    if (id === "arrival" || id === "jane-eyre" || id === "dead-poets-society" || id === "truman-show" || id === "shawshank-redemption" || id === "shutter-island" || id === "flowers-for-algernon" || id === "stalker" || id === "eugene-onegin" || id === "pride-and-prejudice") {
       expect(getWork(id)?.hasWorld).toBe(true)
       expect(isGuestFreeWorld(id)).toBe(true)
       continue
@@ -123,4 +123,19 @@ it("uses a report bookmark for the Algernon novel", () => {
   const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab="bookmark" /></AccessProvider></StoreProvider>)
   expect(html).toContain("прочитанный отчёт")
   expect(html).toContain("Роман · 1966 · 17 отчётов")
+})
+
+it("opens Poets on a safe introduction with full-film sections", () => {
+  const work = getWork("dead-poets-society")!
+  const render = (tab?: string) => renderToStaticMarkup(
+    <StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab={tab} /></AccessProvider></StoreProvider>
+  )
+  const html = render()
+  expect(html).toContain("Кто говорит в коридоре?")
+  expect(html.match(/role="tab"/g)).toHaveLength(4)
+  expect(html).not.toMatch(/Бесплатный путеводитель|самоубийство|смерть Нила|neil.webp/i)
+  for (const tab of ["world", "quiz", "analysis", "companion"]) {
+    expect(render(tab)).toMatch(/Сначала досмотрите фильм|Открываем материалы до сохранённой границы/)
+  }
+  expect(render("diary")).toContain("Личные заметки")
 })

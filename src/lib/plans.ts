@@ -64,6 +64,7 @@ export function freePersonalBetaWorldIds(): string[] {
     "nineteen-eighty-four",
     "arrival",
     "jane-eyre",
+    "dead-poets-society",
     "truman-show",
     "shawshank-redemption",
     "shutter-island",

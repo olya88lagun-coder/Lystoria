@@ -103,10 +103,10 @@ describe("buildWorldPayload", () => {
     ).toBe(true)
   })
 
-  it("keeps thin works without curated graphs", () => {
+  it("keeps the Dead Poets Society graph private without a grant", () => {
     const payload = buildWorldPayload("dead-poets-society", { kind: "timecode", seconds: 0, label: "Начало" }, {})
     expect(payload.depth).toBe(false)
     expect(payload.world).toBeNull()
-    expect(payload.dossierSummary).toMatch(/тонкий слой/i)
+    expect(payload.unlocked.characters).toEqual([])
   })
 })

@@ -8,7 +8,7 @@ it('separates completed pages, partial worlds and introductions',()=>{
   const entries=catalogEntries()
   const ready=filterCatalog(entries,{readyWorld:true})
   expect(ready.map(e=>e.workId).sort()).toEqual([
-    'anna-karenina','arrival','beartown','chernobyl','crime-and-punishment','dark','dead-souls',
+    'anna-karenina','arrival','beartown','chernobyl','crime-and-punishment','dark','dead-poets-society','dead-souls',
     'east-of-eden','eugene-onegin','flowers-for-algernon','friends','harry-potter-book',
     'harry-potter-film','inception','interstellar','jane-eyre','little-prince','master-and-margarita',
     'nineteen-eighty-four','pride-and-prejudice','severance','shawshank-redemption','sherlock','shutter-island','stalker',
