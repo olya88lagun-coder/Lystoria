@@ -5,21 +5,32 @@ import { janeEyreQuiz } from "./jane-eyre-quiz"
 
 const ch = (index: number) => ({ kind: "chapter" as const, index, label: janeEyreChapterLabel(index) })
 const image = (name: string) => `/places/jane-eyre/${name}.webp`
-const character = (id: string, name: string, role: string, index: number, portrait?: string): Character => ({
+const portraitNotes = {
+  "jane-child": "Книга прижата к груди. Между тяжёлой шторой и мокрым стеклом Джейн устроила себе убежище.",
+  "jane": "Карандаш застыл над листом. Каким увидела бы своего собеседника Джейн, если бы решила нарисовать его?",
+  "reed": "Связка ключей в руке хозяйки напоминает о том, как много дверей в этом доме она может открыть или запереть.",
+  "brocklehurst": "Длинное лицо, густые брови, серые глаза. При первой встрече Джейн кажется, что перед ней чёрная колонна.",
+  "helen": "В руках у Элен книга. Увлёкшись чтением, она на время забывает даже о шуме в классе.",
+  "fairfax": "Белый чепец, тёмное шёлковое платье, вязание в руках. Такой Джейн видит её в первый вечер у камина.",
+  "adele": "Адель сложила руки перед собой. Ещё мгновение, и она начнёт декламировать стихи по-французски.",
+  "rochester": "Широкие чёрные брови и тяжёлый взгляд. При первой встрече Джейн особенно запоминается его хмурое лицо.",
+  "blanche": "На фоне белого платья особенно заметны чёрные локоны и янтарная шаль. Так описывала Бланш миссис Фэйрфакс.",
+  "bertha": "В тёмных волосах Берты видны седые пряди. Её взгляд обращён прямо к зрителю.",
+  "st-john": "Светлые пряди на высоком лбу, синие глаза и строгие черты лица. За плечом видна пустошь.",
+  "diana": "Тёмные кудри закрывают шею. Именно по ним Джейн узнаёт Диану, когда та наклоняется к ней у огня.",
+  "mary": "Светло-каштановые волосы разделены пробором и гладко заплетены. В руке у Мэри карандаш.",
+}
+const character = (id: string, name: string, role: string, index: number, portrait: keyof typeof portraitNotes): Character => ({
   id,
   name,
   role,
   unlockedAt: ch(index),
-  ...(portrait
-    ? {
-        portrait: {
-          description: `Портрет персонажа — ${name}`,
-          imageSrc: `/portraits/jane-eyre/${portrait}.webp`,
-          accent: "mist" as const,
-          motif: "quill" as const,
-        },
-      }
-    : {}),
+  portrait: {
+    description: portraitNotes[portrait],
+    imageSrc: `/portraits/jane-eyre/${portrait}.webp`,
+    accent: "mist",
+    motif: "quill",
+  },
 })
 const topic = (
   id: string,
@@ -80,9 +91,12 @@ export function janeCharacterAt(person: Character, bookmark: Bookmark): Characte
       ? "Восемнадцатилетняя учительница Ловуда. Сама ищет место и ведёт переписку с будущей нанимательницей."
       : "Восемь лет Джейн провела в Ловуде. Первую работу за его стенами она нашла по объявлению. О своих поступках и сомнениях рассказывает читателю сама.", 1, "jane")
   }
+  if (n >= 29 && person.id === "c-st-john") {
+    return { ...person, role: "Сельский священник, брат Дианы и Мэри. Просьбу Джейн о работе он принимает всерьёз, хотя при знакомстве она назвалась чужой фамилией." }
+  }
   if (n === 28 && ["c-diana", "c-mary", "c-st-john"].includes(person.id)) {
     const name = person.name.split(" ")[0]!
-    return { ...person, name, portrait: person.portrait && { ...person.portrait, description: name } }
+    return { ...person, name }
   }
   return person
 }
