@@ -1,3 +1,5 @@
+import { catalogEntries, catalogReadinessLabel } from "./catalog"
+import { filterCatalog } from "./catalog-search"
 import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
@@ -66,4 +68,35 @@ describe("stalker world", () => {
     expect(payload.world?.workId).toBe(id)
     expect(payload.unlocked.characters.length).toBe(5)
   })
+})
+
+it("keeps the complete illustrated film discoverable and free", () => {
+  const work = getWork("stalker")!
+  expect(work.durationMinutes).toBe(163)
+  expect(isGuestFreeWorld(work.id)).toBe(true)
+  const entries = catalogEntries()
+  for (const filters of [{ readyWorld: true }, { level: "world" as const }, { readyWorld: true, level: "world" as const }]) {
+    const hits = filterCatalog(entries, { ...filters, kind: "film", query: "Сталкер" })
+    const entry = hits.find(e => e.workId === work.id)!
+    expect(entry).toBeDefined()
+    expect(catalogReadinessLabel(entry)).toBe("Мир создан")
+    expect(entry).toMatchObject({ freeMaterials: true, coverage: "5 героев · 5 мест · 7 разборов и 6 вопросов после полного просмотра" })
+    expect(entry.materials).toContain("Проверка понимания")
+    expect(entry.materials).toContain("Путь по Зоне")
+  }
+})
+
+it("keeps all route and question links resolvable after confirmation only", () => {
+  const world = getWorld(id)!
+  const timeOnly = { kind: "timecode" as const, seconds: 9780, label: "На 2 ч 43 мин" }
+  expect(canOpenStalkerAnalysis(timeOnly)).toBe(false)
+  for (const q of world.understandingCheck!.questions) {
+    expect(world.confusionNodes.some(n => n.id === q.topicId)).toBe(true)
+    expect(q.options).toHaveLength(3)
+    if (q.kind === "observation") expect(q.options.some(o => o.id === q.correctId)).toBe(true)
+  }
+  for (const e of world.timeline) {
+    for (const place of e.placeIds ?? []) expect(world.places.some(p => p.id === place)).toBe(true)
+    for (const person of e.characterIds ?? []) expect(world.characters.some(c => c.id === person)).toBe(true)
+  }
 })

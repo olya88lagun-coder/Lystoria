@@ -1,5 +1,5 @@
 "use client"
-
+import { getStoryGuide } from "@/lib/story-guides"
 import { AfterCredits } from "./after-credits"
 import Link from "next/link"
 import { WorkTrail } from "./work-shelf-button"
@@ -30,11 +30,19 @@ import { IllustratedCharacterCard } from "./illustrated-character-card"
 type Mode = "companion" | "explain" | "quiz"
 
 export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initialTab?: string }) {
+  const guide = getStoryGuide(work.id)!
+  const [origin, setOrigin] = useState<"quiz" | "path" | null>(null)
+  const lastQuestion = useRef<HTMLElement | null>(null)
+  const route: Record<string, string> = {
+    "path-cafe": "zone-trust", "path-railway": "slow-looking", "path-ruins": "professor-aim",
+    "path-tunnel": "desire-words", "path-sand": "writer-doubt", "path-threshold": "room-threshold",
+  }
   const { ready: storeReady, getProgress, patchProgress, addNote } = useStore()
   const { ready, payload, error, refresh } = useWorkWorld()
   const { canAccessDepth, syncError } = useAccess()
-  const bookmark = getProgress(work.id).bookmark
-  const complete = storeReady && canOpenStalkerAnalysis(bookmark)
+  const progress = getProgress(work.id)
+  const bookmark = progress.bookmark
+  const complete = storeReady && progress.status === "finished" && canOpenStalkerAnalysis(bookmark)
   const depth = canAccessDepth(work.id)
   const world = ready && depth && complete ? payload?.world : null
   const open = Boolean(world && payload?.unlocked.characters.length)
@@ -62,13 +70,14 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
   const selectedEvent = world?.timeline.find(event => event.id === eventId) ?? world?.timeline[0]
 
   useEffect(() => {
+    setOrigin(null)
     setTarget(null)
     setTopicId("zone-trust")
     setEventId("path-cafe")
   }, [bookmark.kind, bookmark.label, bookmark.kind === "timecode" ? bookmark.seconds : 0])
   useEffect(() => {
-    if (editing) statusSelect.current?.focus()
-  }, [editing])
+    if (editing && storeReady) statusSelect.current?.focus()
+  }, [editing, storeReady])
   useEffect(() => {
     if (!storeReady || editorHydrated.current) return
     editorHydrated.current = true
@@ -76,6 +85,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
   }, [storeReady, initialTab, viewingStatus])
 
   function navigate(next: StalkerFilmSection, view = worldView, nextMode: Mode = mode) {
+    if (next !== "discuss" || nextMode !== "explain") setOrigin(null)
     setSection(next)
     const url = new URL(window.location.href)
     url.searchParams.set(
@@ -95,6 +105,34 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
             : "diary"
     )
     window.history.replaceState(null, "", url.toString())
+  }
+  function review(id: string, from: typeof origin) {
+    if (from === "quiz" && mode === "quiz") lastQuestion.current = document.activeElement as HTMLElement | null
+    setTopicId(id)
+    setTarget(null)
+    setOrigin(from)
+    setMode("explain")
+    navigate("discuss", worldView, "explain")
+    requestAnimationFrame(() => {
+      const scene = panel.current?.querySelector<HTMLElement>("#zone-scene")
+      scene?.focus({ preventScroll: true })
+      scene?.scrollIntoView({ block: "center" })
+    })
+  }
+
+  function returnToSource() {
+    if (origin === "quiz") {
+      setMode("quiz")
+      navigate("discuss", worldView, "quiz")
+    } else {
+      setWorldView("places")
+      navigate("world", "places")
+    }
+    requestAnimationFrame(() => {
+      const button = origin === "quiz" ? lastQuestion.current : panel.current?.querySelector<HTMLElement>("#zone-review")
+      button?.scrollIntoView({ block: "center" })
+      button?.focus({ preventScroll: true })
+    })
   }
 
   function discuss(next: DiscussionTarget | null = null) {
@@ -164,7 +202,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
         <p>
           Отметка просмотра и доступ к материалам проверяются отдельно.{" "}
           {complete ? "Полный просмотр уже отмечен." : "Просмотр можно указать над разделами."} Доступ к этому миру
-          можно проверить в личной библиотеке.
+              Доступ можно проверить в каталоге.
         </p>
         <Link className="master-primary" href="/catalog/films?q=Сталкер">
           Проверить доступ в каталоге
@@ -205,17 +243,17 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
             <p className="master-author">Фильм Андрея Тарковского</p>
             <h1>Сталкер</h1>
             <p className="master-meta">1979 · 2 ч 43 мин · Научная фантастика</p>
-            <p className="master-lead">
-              Смотрите фильм там, где вам удобно. Здесь — путь в Зону, доверие к проводнику и трудность желания. Вводная
-              часть до просмотра, полный разбор после.
-            </p>
+            <p className="master-lead">{work.synopsis}</p>
+            <p className="film-hero-note">По мотивам повести Аркадия и Бориса Стругацких «Пикник на обочине».</p>
           </div>
         </div>
       </header>
 
-      <section id="watch-progress" className="master-progress film-viewing" aria-label="Мой просмотр">
-        <div className="film-viewing-summary">
-          <div>
+      <section id="watch-progress" className="master-progress" aria-label="Мой просмотр">
+        <div className="master-progress-row">
+          <div className="film-viewing-summary">
+            <span className="film-viewing-label">Мой просмотр</span>
+            <span className="film-viewing-divider" aria-hidden="true" />
             <strong>
               {!storeReady
                 ? "Загружаем просмотр…"
@@ -225,21 +263,16 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                     ? `Смотрю · ${formatBookmark(bookmark)}`
                     : "Ещё не смотрел(а)"}
             </strong>
-            <p>Таймкод сохраняет место. Разбор открывается после подтверждения полного просмотра.</p>
           </div>
-          <button
-            ref={progressButton}
-            className="master-secondary"
-            aria-expanded={editing}
-            aria-controls="stalker-viewing-editor"
-            disabled={saving || !storeReady}
-            onClick={() => editing ? setEditing(false) : editProgress()}
-          >
-            {editing ? "Свернуть" : complete || (bookmark.kind === "timecode" && bookmark.seconds > 0) ? "Изменить просмотр" : "Указать просмотр"}
+          <button ref={progressButton} className="film-viewing-edit"
+            aria-label={editing ? "Свернуть" : viewingStatus === "new" ? "Указать просмотр" : "Изменить просмотр"}
+            aria-expanded={editing} aria-controls="stalker-viewing-editor" disabled={saving || !storeReady}
+            onClick={() => editing ? setEditing(false) : editProgress()}>
+            {editing ? "Свернуть" : viewingStatus === "new" ? "Указать" : "Изменить"}
           </button>
         </div>
-        {editing && (
-          <form id="stalker-viewing-editor" className="film-progress-editor" onSubmit={saveProgress}>
+        {editing && storeReady && (
+          <form id="stalker-viewing-editor" className="master-progress-editor" onSubmit={saveProgress}>
             <label>
               Мой просмотр
               <select ref={statusSelect} value={draft} disabled={saving} onChange={event => setDraft(event.target.value)}>
@@ -249,7 +282,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
               </select>
             </label>
             {draft === "watching" && (
-              <div className="film-time-inputs">
+              <div className="film-time-fields">
                 <label>
                   Часы
                   <input
@@ -292,7 +325,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
             >
               Отмена
             </button>
-            <p>Монтажи и тайминги могут отличаться. Защиту от спойлеров по минутам не обещаем.</p>
+            <p>Таймкод поможет вернуться к фильму. Разбор откроется, когда вы выберете «Посмотрел(а) полностью».</p>
           </form>
         )}
         {saveError && (
@@ -348,41 +381,31 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
               <div className="master-overview">
                 <div>
                   <p className="film-eyebrow">{complete ? "При повторном просмотре" : "Перед первым просмотром"}</p>
-                  <h2>Сначала понять вопрос</h2>
-                  <p>
-                    Сталкер ведёт Писателя и Профессора в Зону, где привычные правила вызывают сомнение. Медленный ритм
-                    фильма оставляет время для наблюдения: за дорогой, голосами и тем, как люди объясняют собственные
-                    желания.
-                  </p>
-                  <div className="master-themes">
-                    <h3>За чем наблюдать</h3>
-                    <dl>
-                      <dt>Длительность взгляда</dt>
-                      <dd>Попробуйте не торопиться с объяснением кадра. Замечайте, что становится слышно или видно после первой минуты наблюдения.</dd>
-                      <dt>Правила и доверие</dt>
-                      <dd>Отделяйте слова проводника от того, что вы уже увидели сами. На чём держится готовность следовать за другим?</dd>
-                      <dt>Желание и объяснение</dt>
-                      <dd>Слушайте, как каждый говорит о цели пути. Насколько легко человеку сформулировать, чего он хочет?</dd>
-                    </dl>
-                  </div>
+                <h2>{guide.heading}</h2>
+                <p>{guide.intro}</p>
+                <div className="master-themes">
+                  <h3>За чем наблюдать</h3>
+                  <dl>{guide.themes.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.text}</dd></div>)}</dl>
+                </div>
+                <details className="film-intro-details">
+                  <summary>Кто отправляется в Зону</summary>
+                  {guide.characters.map(person => <p key={person.name}><strong>{person.name}.</strong> {person.role}</p>)}
+                  <ul>{guide.questions.map(q => <li key={q}>{q}</li>)}</ul>
+                </details>
                 </div>
                 <aside className="master-aside">
-                  <h3>{open ? "Теперь можно глубже" : "Сначала — ваше впечатление"}</h3>
-                  <p>
-                    {open
-                      ? "Герои, путь по Зоне, объяснения и проверка понимания помогут вернуться к деталям после просмотра."
-                      : "До просмотра здесь нет развязки. После подтверждения откроется полный разбор."}
-                  </p>
-                  <button className="master-primary" onClick={() => (open ? navigate("world") : editProgress())}>
-                    {open ? "Открыть мир фильма" : "Указать мой просмотр"}
-                  </button>
+                <h3>{open ? "Вернуться к порогу" : "Когда откроется разбор?"}</h3>
+                <p>{open ? "Выберите одну из шести остановок. У каждой есть свой вопрос к фильму." : "После полного просмотра можно будет обсудить и дорогу к Комнате, и последние минуты дома."}</p>
+                <button className="master-primary" onClick={() => {
+                  if (!open) return editProgress()
+                  setWorldView("places")
+                  setEventId("path-threshold")
+                  navigate("world", "places")
+                }}>{open ? "Открыть путь по Зоне" : "Указать мой просмотр"}</button>
                   <button className="master-text-button" onClick={() => navigate("records")}>
                     Записать впечатление
                   </button>
-                  <p className="master-small">
-                    12 авторских иллюстраций. Разборы отделяют наблюдение, правило фильма и вашу трактовку. Не обещаем
-                    защиту от спойлеров по таймкоду.
-                  </p>
+                <p className="film-readiness">5 портретов, 5 мест, 7 разборов и 6 вопросов о фильме.</p>
                 </aside>
               </div>
             )}
@@ -416,7 +439,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                     <>
                       <h2>Люди у границы Зоны</h2>
                       <p className="film-section-lead">
-                        Весь фильм, включая поздние образы. Нажмите на связь, чтобы обсудить одного из её участников.
+                      Трое отправляются в Зону. Дома Сталкера ждут ещё двое. После возвращения последнее слово будет за ними.
                       </p>
                       <div className="film-cast-grid">
                         {world.characters.map(person => (
@@ -438,19 +461,18 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                               {world.characters.find(person => person.id === relation.to)?.name}
                             </strong>
                             <p>{relation.relation}</p>
-                            <button
-                              className="master-text-button"
-                              onClick={() => discuss({ kind: "character", id: relation.from })}
-                            >
-                              Обсудить участника связи
-                            </button>
+                            {[relation.from, relation.to].map(id => (
+                              <button key={id} className="master-text-button" onClick={() => discuss({ kind: "character", id })}>
+                                Обсудить · {world.characters.find(person => person.id === id)?.name}
+                              </button>
+                            ))}
                           </li>
                         ))}
                       </ul>
                     </>
                   ) : (
                     <>
-                      <h2>Пространства пути</h2>
+                    <h2>От кафе до песчаного зала</h2>
                       <div className="prestige-place-grid">
                         {world.places.map(place => (
                           <IllustratedPlaceCard
@@ -464,12 +486,11 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                       </div>
                       <h2 className="film-heading">Путь по Зоне</h2>
                       <p>
-                        Один упрощённый ориентир вдоль маршрута: от кафе к порогу. Это не поминутная карта монтажа.
-                        Выберите этап и перейдите к связанному герою или месту.
+                      Выберите остановку, чтобы разобрать сцену или поговорить о её участниках.
                       </p>
-                      <div className="prestige-sequences">
+                      <div className="prestige-sequences zone-route">
                         <section>
-                          <h3>{world.layerLabels?.["zone-path"] ?? "Путь по Зоне"}</h3>
+                        <h3>Шесть остановок</h3>
                           <ol>
                             {world.timeline
                               .filter(event => event.axis === "zone-path")
@@ -478,7 +499,11 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                                   <button
                                     className="master-secondary"
                                     aria-pressed={selectedEvent?.id === event.id}
-                                    onClick={() => setEventId(event.id)}
+                                  aria-controls="zone-detail"
+                                  onClick={() => {
+                                    setEventId(event.id)
+                                    requestAnimationFrame(() => panel.current?.querySelector("#zone-detail")?.scrollIntoView({ block: "nearest" }))
+                                  }}
                                   >
                                     {event.label}
                                   </button>
@@ -486,10 +511,11 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                               ))}
                           </ol>
                         </section>
-                      </div>
                       {selectedEvent && (
-                        <section className="prestige-event-detail" aria-live="polite">
-                          <h3>{selectedEvent.label}</h3>
+                      <section id="zone-detail" className="prestige-event-detail" aria-live="polite">
+                        <h3>{selectedEvent.label}</h3>
+                        <p>{world.confusionNodes.find(node => node.id === route[selectedEvent.id])?.title}</p>
+                        <button id="zone-review" className="master-secondary" onClick={() => review(route[selectedEvent.id], "path")}>Разобрать сцену</button>
                           <div>
                             {selectedEvent.characterIds?.map(id => (
                               <button
@@ -510,7 +536,8 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                           </div>
                         </section>
                       )}
-                    </>
+                        </div>
+                  </>
                   )}
                 </>
               ))}
@@ -549,13 +576,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                         recordTitle="Проверка понимания «Сталкера»"
                         onSave={text => addNote(work.id, bookmark, text)}
                         onOpenNotes={() => navigate("records")}
-                        onReview={id => {
-                          setTopicId(id)
-                          setTarget(null)
-                          setMode("explain")
-                          navigate("discuss", worldView, "explain")
-                          requestAnimationFrame(() => panel.current?.focus())
-                        }}
+                        onReview={id => review(id, "quiz")}
                       />
                     </div>
                   )}
@@ -569,20 +590,21 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                               <button
                                 key={node.id}
                                 aria-pressed={node.id === topic.id}
-                                onClick={() => {
-                                  setTopicId(node.id)
-                                  setTarget(null)
-                                }}
+                                aria-controls="zone-scene"
+                                onClick={() => review(node.id, origin)}
                               >
                                 {node.title}
                               </button>
                             ))}
                           </div>
-                          <section className="film-prepared" aria-live="polite">
+                          <section id="zone-scene" tabIndex={-1} className="film-prepared" aria-live="polite">
                             <p className="film-eyebrow">Подготовленный разбор · весь фильм</p>
                             <h3>{topic.title}</h3>
                             <p>{topic.summary}</p>
                             <p className="film-question">{topic.discussionQuestion}</p>
+                            {origin && <button className="master-secondary" onClick={returnToSource}>
+                              {origin === "quiz" ? "К итогам теста" : "К выбранной остановке"}
+                            </button>}
                             {topic.imageSrc && (
                               <figure>
                                 <img
@@ -590,10 +612,10 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                                   src={mediaUrl(topic.imageSrc)}
                                   width={1200}
                                   height={900}
-                                  alt=""
+                                  alt="Свет из проёма отражается в воде на пороге Комнаты"
                                   loading="lazy"
                                 />
-                                <figcaption>Художественная иллюстрация к разбору после просмотра.</figcaption>
+                                <figcaption>Порог Комнаты. Иллюстрация Листории.</figcaption>
                               </figure>
                             )}
                           </section>
@@ -616,7 +638,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                         bookmark={bookmark}
                         feature={mode}
                         title={mode === "companion" ? "Поговорить с лисом" : "Спросить о сцене"}
-                        subtitle="Обсуждение всего фильма. Событие, правило фильма и трактовка различаются."
+                      subtitle="Здесь можно обсудить весь фильм, включая финал."
                         prompts={
                           subject?.prompts ??
                           (mode === "explain" && topic ? [topic.title] : world.confusionNodes.map(node => node.title))
@@ -653,8 +675,8 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
           <details className="film-sources">
             <summary>О разборе и источниках</summary>
             <p>
-              Основной источник — фильм Андрея Тарковского 1979 года. Роман Стругацких и поздние адаптации не подменяют
-              финальный монтаж. Изображения — авторский взгляд на фильм, а не кадры с экрана.
+              «Сталкер» Андрея Тарковского, 1979 год. Продолжительность по данным «Мосфильма» — 163 минуты.
+              Сценарий написали Аркадий и Борис Стругацкие. В разборе мы опираемся на события фильма. Внешние материалы могут содержать спойлеры.
             </p>
             <ul>
               <li>
@@ -662,6 +684,7 @@ export function StalkerFilmWorkspace({ work, initialTab }: { work: Work; initial
                   Мосфильм: о фильме
                 </a>
               </li>
+              {complete && <li><a href="https://www.criterion.com/films/28150-stalker" target="_blank" rel="noreferrer">Criterion · о фильме и его создании</a></li>}
             </ul>
           </details>
         </div>

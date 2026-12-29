@@ -312,6 +312,11 @@
   bottom: 0.65rem;
   right: 0.65rem;
 }
+.zone-route #zone-detail { align-self: start; margin-top: 0; padding: 1.25rem; background-color: #a77b3912; border: 1px solid #966f3d55; border-radius: 12px; }
+.zone-route #zone-detail p { font-size: 1.04rem; line-height: 1.55; margin-bottom: 1.1rem; }
+.zone-route #zone-detail button { min-height: 44px; width: auto; }
+.zone-route #zone-detail .master-text-button { display: block; }
+.zone-route #zone-review { margin-bottom: .85rem; }
 .prestige-sequences { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem; margin-block: 1.5rem; }
 .prestige-sequences h3 { font: 500 1.65rem/1.2 var(--font-display),Georgia,serif; margin-bottom: 1rem; }
 .prestige-sequences ol { display: grid; gap: .6rem; list-style: decimal; padding-left: 1.4rem; }
