@@ -112,7 +112,7 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
         <div className="catalog-selects">
           {genres.length > 1 && <label>Жанр<select value={filters.genre} onChange={event => updateFilters({ ...filters, genre: event.target.value })}><option value="">Все жанры</option>{genres.map(genre => <option key={genre}>{genre}</option>)}</select></label>}
           {moods.length > 1 && <label>Настроение<select value={filters.mood} onChange={event => updateFilters({ ...filters, mood: event.target.value })}><option value="">Любое настроение</option>{moods.map(mood => <option key={mood}>{mood}</option>)}</select></label>}
-          {levels.length > 1 && <label>Наполнение<select value={filters.level} onChange={event => updateFilters({ ...filters, level: event.target.value as CatalogFilters["level"] })}><option value="">Все материалы</option>{levels.map(level => <option key={level} value={level}>{levelLabels[level]}</option>)}</select></label>}
+          {levels.length > 0 && <label>Наполнение<select value={filters.level} onChange={event => updateFilters({ ...filters, level: event.target.value as CatalogFilters["level"] })}><option value="">Все материалы</option>{levels.map(level => <option key={level} value={level}>{levelLabels[level]}</option>)}</select></label>}
         </div>
         <button type="button" className="catalog-apply" onClick={() => {
           setFiltersOpen(false)

@@ -28,6 +28,12 @@ it("separates available works from upcoming titles and exposes honest card depth
   expect(html).not.toContain("Cursor")
 })
 
+it("keeps the illustrated world filter available when all published films have a world", () => {
+  const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorldCatalog kind="film" /></AccessProvider></StoreProvider>)
+  expect(html).toContain("С готовым миром")
+  expect(html).toContain('<option value="world">Рисованный мир</option>')
+})
+
 it("shows the complete free Welton world in the film card and its preview", () => {
   const html = renderCatalog("Общество мёртвых поэтов")
   expect(html).toContain('aria-label="Что внутри «Общество мёртвых поэтов» (1989)"')
