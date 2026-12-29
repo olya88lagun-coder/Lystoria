@@ -1,0 +1,88 @@
+/* The room and its controls remain in the original painted scene. */
+.fox-library .lesson-entry,
+.home-directory, .home-directory a,
+.home-search button, .home-search li a,
+.lesson-read, .all-writers { display:flex; align-items:center; gap:.6rem }
+.fox-library .lesson-entry { min-height:44px; color:#ffe5ad }
+.fox-library .landing-outside a { display:inline-block; text-decoration:underline; text-underline-offset:4px; color:#ffe1a8 }
+.fox-library .landing-outside a:hover, .fox-library .lesson-entry:hover { color:white }
+.fox-library .room-welcome-copy .landing-actions { gap:.25rem 1.25rem }
+.fox-library .room-welcome-copy .landing-outside { max-width:none; margin-top:1rem }
+.fox-library .room-welcome-copy .copper-button { padding-inline:1.15rem }
+.home-directory { flex-wrap:wrap; gap:0 1.5rem }
+.home-directory a { gap:.35rem; min-height:44px; color:#68411e; font-size:.96rem; font-weight:600; text-decoration:underline; text-decoration-color:#ad854e; text-underline-offset:.35rem }
+.home-directory a:hover { color:#222e1f; text-decoration-thickness:2px }
+.home-search { margin-top:1.3rem }
+.home-search form { display:flex; align-items:center; gap:.85rem; padding:.38rem .4rem .38rem 1.1rem; border:1px solid #ad9266; background:#fffaf0b3; color:#695535; border-radius:1rem }
+.home-search input { flex:1; min-width:0; height:44px; color:#202f24; outline:none; font-size:1rem; scroll-margin-top:clamp(8rem,25vh,15rem) }
+.home-search input::placeholder { color:#705e41; opacity:1 }
+.home-search input:focus-visible { outline:none }
+.home-search form:focus-within { outline:2px solid #386248; outline-offset:3px }
+.home-search button { justify-content:center; background:#183e2d; color:#fff3d6; font-weight:600; font-size:.93rem; cursor:pointer; padding-inline:1.4rem; min-height:46px; border-radius:.72rem }
+.home-search button:hover { background:#315b42 }
+.home-search ul { list-style:none; margin:.75rem 0 0; padding:0 }
+.home-search li { border-bottom:1px solid #a8865455 }
+.home-search li a { gap:1rem; min-height:48px; padding:.65rem; color:#253628 }
+.home-search li a:hover, .home-search li a:focus-visible { background:#fff9e69c }
+.home-search li img { width:40px; height:55px; object-fit:cover; border-radius:3px; box-shadow:1px 3px 6px #381e102e }
+.home-search li a svg { margin-left:auto; flex:none }
+.home-search strong { font:600 1.5rem/1.1 var(--font-display), Georgia, serif }
+.home-search small { display:block; color:#5b503e; margin-top:.28rem; line-height:1.5 }
+.home-no-match { margin:1rem 0; color:#634224; line-height:1.6 }
+
+.lesson-page { max-width:1280px }
+.lesson-page .catalog-intro > p:last-child { max-width:76ch }
+.lesson-page .books-navigation { margin-top:1.25rem }
+.lesson-index { display:flex; flex-wrap:wrap; gap:0 1.85rem; margin:.6rem 0 1.1rem }
+.lesson-index a, .lesson-heading > a { color:#f0c384; text-underline-offset:5px; text-decoration:underline; text-decoration-color:#bb865e99 }
+.lesson-index a { display:flex; align-items:center; min-height:44px; font-size:1rem }
+.lesson { display:grid; grid-template-columns:clamp(112px,11vw,150px) minmax(0,1fr) minmax(0,1.2fr); grid-template-areas:"cover title task" "cover history task"; gap:1.15rem clamp(1.4rem,3vw,2.75rem); align-items:start; padding:clamp(1.65rem,3.4vw,3rem) 0; border-block-start:1px solid #d9ae7040; scroll-margin-block-start:6rem }
+.lesson:target { border-color:#edc785 }
+.lesson-cover { grid-area:cover; border-radius:5px 10px 10px 5px; box-shadow:0 12px 26px #0005; width:100%; height:auto; aspect-ratio:5/7; object-fit:cover }
+.lesson-heading { grid-area:title }
+.lesson-heading > a { font-size:.94rem }
+.lesson-heading h2 { margin:.65rem 0; color:#fff2d9; font:600 clamp(2rem,3.1vw,3rem)/1 var(--font-display), Georgia, serif; text-wrap:balance; overflow-wrap:anywhere }
+.lesson-heading p { color:#d2c2a8; font-size:.86rem; line-height:1.6 }
+.lesson-question { grid-area:task; padding-left:clamp(1.3rem,2.8vw,2.5rem); border-left:1px solid #b09a625c }
+.lesson-question h3, .lesson-history span { display:block; color:#d7b47a; font-size:.74rem; font-weight:650; text-transform:uppercase; letter-spacing:.1em }
+.lesson-question p { margin:.72rem 0 1.1rem; font:400 clamp(1rem,1.25vw,1.15rem)/1.78 var(--font-reading), Georgia, serif; color:#f8ecd7 }
+.lesson-read { display:inline-flex; border:1px solid #cfac6a99; border-radius:100px; min-height:44px; padding:.55rem 1.15rem; background:#1d382a; color:#ffe1ae; font-weight:600; font-size:.91rem }
+.lesson-history { grid-area:history; align-self:end }
+.lesson-history strong { display:block; margin-top:.36rem; color:#fae6bf; font-size:.98rem; line-height:1.6; font-weight:500; text-wrap:pretty }
+.lesson-history svg { display:inline-block; vertical-align:middle; margin-left:.25rem }
+.lesson-read:hover { background:#34523e }
+.lesson-page a:hover, .lesson-history:hover strong { color:#fff; text-decoration:underline; text-underline-offset:4px }
+.all-writers { width:fit-content; padding:1rem 0; color:#facd8c }
+@media (max-width:950px) {
+  .lesson { grid-template-columns:118px minmax(0,1fr); grid-template-areas:"cover title" "cover history" "task task" }
+  .lesson-question { margin-top:.4rem; padding:0; border:0 }
+  .home-directory { gap:0 1rem }
+}
+@media (max-width:800px) {
+  .home-directory { margin-top:.75rem }
+  .home-search { margin-top:.65rem }
+  .fox-library .fox-pick-trigger { left:20%; max-width:54%; font-size:.86rem }
+}
+@media (max-width:560px) {
+  .fox-library .fox-pick-trigger { left:28%; font-size:.8rem; padding-inline:.75rem }
+  .home-directory, .catalog-app .books-navigation { column-gap:1rem }
+  .home-directory a { font-size:.87rem }
+  .home-search form { gap:.6rem; padding-left:.75rem }
+  .home-search button { padding:0; width:46px; flex:none }
+  .home-search button span { display:none }
+  .home-search li a { padding:.7rem 0; gap:.65rem }
+  .home-search strong { font-size:1.31rem }
+  .lesson-page .catalog-intro h1 { font-size:clamp(2.35rem,10vw,3rem) }
+  .lesson-index { column-gap:1.1rem }
+  .lesson { grid-template-columns:clamp(70px,21vw,106px) minmax(0,1fr); grid-template-areas:"cover title" "task task" "history history"; gap:1.1rem; padding-block:1.8rem }
+  .lesson-heading h2 { font-size:clamp(1.55rem,6.6vw,2rem); margin-block:.45rem; line-height:1.05 }
+  .lesson-heading p { font-size:.81rem }
+  .lesson-heading > a { font-size:.87rem }
+  .lesson-history { padding:.95rem 0 0; border-top:1px dashed #d9ae7047 }
+  .lesson-question p { font-size:.97rem; line-height:1.72 }
+}
+@media (max-width:360px) {
+  .home-directory, .catalog-app .books-navigation { column-gap:.72rem }
+  .home-directory a, .catalog-app .books-navigation a { font-size:.82rem }
+  .lesson { column-gap:.8rem }
+}

@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/catalog/series",
     "/games",
     "/catalog/books/authors",
+    "/catalog/books/school",
     ...works.map(work => `/work/${work.id}`),
     ...authors.map(author => `/catalog/books/authors/${author.id}`),
   ]

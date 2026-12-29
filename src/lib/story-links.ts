@@ -15,16 +15,14 @@ export function storyHref(work: Work, progress?: WorkProgress) {
     return base + (readingScreens.has(work.id) ? "?tab=path" : "?tab=path#reading-position")
   }
   const filmWorkspace = work.kind === "film" && (work.hasWorld || ["interstellar", "inception"].includes(work.id))
-  if (work.kind === "series" && ["severance", "true-detective", "chernobyl"].includes(work.id) && mark.kind === "episode" && mark.episode > 0) {
-    return base + "?tab=cast#watch-sections"
+  if (work.kind === "series") {
+    return base + (mark.kind === "episode" && mark.episode > 0 ? "?tab=cast#watch-sections" : "#watch-progress")
   }
   if (filmWorkspace && progress?.status === "finished") {
     return base + "#watch-sections"
   }
   if (filmWorkspace && (progress?.status === "in_progress" || (mark.kind === "timecode" && mark.seconds > 0))) return base + "#watch-progress"
-  if (work.kind !== "book" && !filmWorkspace && (progress?.status === "in_progress" ||
-    (mark.kind === "timecode" && mark.seconds > 0) || (mark.kind === "episode" && mark.episode > 0))) {
-    return base + "?tab=bookmark#story-sections"
-  }
+  if (work.kind === "film" && !filmWorkspace && (progress?.status === "in_progress" ||
+    (mark.kind === "timecode" && mark.seconds > 0))) return base + "?tab=bookmark#story-sections"
   return base
 }

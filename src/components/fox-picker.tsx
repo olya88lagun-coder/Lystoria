@@ -12,7 +12,7 @@ import { trackStory } from "@/lib/story-events"
 const icons = { warm: Heart, mystery: Search, reflect: Feather }
 const formats = { any: "Любой", book: "Книга", film: "Фильм", series: "Сериал" }
 
-export function FoxPicker({ initialFormat = "any" }: { initialFormat?: PickFormat } = {}) {
+export function FoxPicker({ initialFormat = "any", label = "Совет лиса" }: { initialFormat?: PickFormat; label?: string } = {}) {
   const { state } = useStore()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -48,7 +48,7 @@ export function FoxPicker({ initialFormat = "any" }: { initialFormat?: PickForma
 
   return <>
     <button className="fox-pick-trigger" type="button" aria-haspopup="dialog" onClick={start}>
-      <Sparkles size={19} aria-hidden />Совет лиса
+      <Sparkles size={19} aria-hidden />{label}
     </button>
     <dialog ref={dialog} className="fox-picker" aria-labelledby="pick-title"
       onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}
