@@ -21,12 +21,22 @@ it("separates available works from upcoming titles and exposes honest card depth
   const html = renderCatalog()
   expect(html).toContain('aria-label="Поиск по названию или автору"')
   expect(html).toContain("Сталкер")
-  expect(html).toContain("Путеводитель, закладка и заметки — бесплатно")
   expect(html).toContain("Личные заметки")
   expect(html.indexOf("Доступные истории")).toBeLessThan(html.indexOf("Сталкер"))
   expect(html.indexOf("Готовим к публикации")).toBeLessThan(html.indexOf("Игра престолов"))
   expect(html).not.toContain(">Закрыт<")
   expect(html).not.toContain("Cursor")
+})
+
+it("shows the complete free Welton world in the film card and its preview", () => {
+  const html = renderCatalog("Общество мёртвых поэтов")
+  expect(html).toContain('aria-label="Что внутри «Общество мёртвых поэтов» (1989)"')
+  expect(html).toContain("Мир создан")
+  expect(html).toContain("Рисованный мир и разбор — бесплатно")
+  expect(html).toContain("Две линии событий")
+  expect(html).toContain("12 иллюстраций · 7 разборов и 6 вопросов после просмотра")
+  expect(html).not.toContain("Путеводитель, закладка и заметки — бесплатно")
+  expect(html).not.toContain("Мир требует отдельного доступа")
 })
 
 it("renders an empty result with a reset instead of unrelated work cards", () => {
