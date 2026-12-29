@@ -19,6 +19,7 @@ describe("public catalog", () => {
     expect(filterCatalog(entries, { readyWorld: true, level: "world" })).toEqual(ready)
     for (const entry of ready) expect(catalogReadinessLabel(entry)).toBe("Мир создан")
     for (const [id, scope] of Object.entries({
+      "dead-souls": "Первый том, 11 глав · 24 сцены",
       friends: "Сезоны 1–4",
       "true-detective": "Сезоны 1–2",
       dark: "26 серий",

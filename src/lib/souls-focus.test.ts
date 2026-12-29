@@ -17,6 +17,9 @@ it("splits the long chapters into scenes with a sourced line and a changing move
   expect(pages).toHaveLength(24)
   expect(soulsOpenedSceneCount(11)).toBe(24)
   expect(new Set(pages.map(page => page.id)).size).toBe(24)
+  expect(new Set(pages.map(page => page.image?.src)).size).toBe(24)
+  expect(pages.find(page => page.id === "checkers")?.image?.alt).toContain("шашк")
+  expect(pages.find(page => page.id === "lost-road")?.observation).toContain("ночлега просит Чичиков")
   expect(new Set(pages.map(page => page.question)).size).toBe(24)
   for (const [index, page] of pages.entries()) {
     expect(page.question).toMatch(/\?$/)
