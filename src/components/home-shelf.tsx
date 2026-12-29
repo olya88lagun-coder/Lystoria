@@ -194,6 +194,10 @@ export function HomeShelf() {
     {ready && <div className="paper-surface">
       <div className="desk-frame">
         {items.length > 0 && <Shelf items={items} />}
+        <nav className="desk-passports" aria-label="Мои истории">
+          <Link href="/passport">Литературный паспорт <ArrowRight size={17} aria-hidden /></Link>
+          <Link href="/stats">Мой портрет <ArrowRight size={17} aria-hidden /></Link>
+        </nav>
         <div className="desk-extras">
           <RoomDiary notes={notes} onPin={id => open({ section: "souvenirs", id })} />
           <DailyWordCard />

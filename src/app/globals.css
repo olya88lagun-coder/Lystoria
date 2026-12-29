@@ -29,6 +29,7 @@
 @import "./reader-paths.css";
 @import "./story-atmosphere.css";
 @import "./second-look.css";
+@import "./reader-passport.css";
 
 @custom-variant dark (&:is(.dark *));
 

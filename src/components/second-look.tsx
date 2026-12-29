@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useId, useRef, useState } from "react"
-import { createPortal } from "react-dom"
+import { createPortal, preload } from "react-dom"
 import { ArrowRight, BookOpen, Clapperboard, Feather, X } from "lucide-react"
 import { useAccess } from "@/lib/access-context"
 import { mediaUrl } from "@/lib/media-url"
@@ -55,6 +55,7 @@ type InvitationProps = { work: Work; mode: Mode; book: Bookmark; film?: Bookmark
 function Invitation(props: InvitationProps) {
   const { mode, compact } = props
   const [open, setOpen] = useState(false)
+  preload("/art/fox-companion.webp", { as: "image" })
   const meeting = mode === "meeting"
   const Icon = meeting ? Clapperboard : BookOpen
   return <>

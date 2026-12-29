@@ -1,13 +1,14 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useRef } from "react"
+import { useMemo, useRef, useState } from "react"
 import { BookCover } from "./book-cover"
 import { kindName } from "@/lib/story-links"
 import { selectNotes } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 import type { WorkKind } from "@/lib/types"
-import { works } from "@/lib/works"
+import { portrait } from "@/lib/reader-portrait"
+import { interests, questions, emptyPreferences, type ReaderPreferences } from "@/lib/reader-preferences"
 
 const kindLabels: Record<WorkKind, string> = {
   book: "Книги",
@@ -26,33 +27,37 @@ function share(values: Record<string, number>) {
     }))
 }
 
-function touchedProgress(
-  progress: ReturnType<ReturnType<typeof useStore>["getProgress"]>
-) {
-  if (progress.status === "in_progress" || progress.status === "finished") {
-    return true
+function PortraitQuestions() {
+  const { state, saveReader } = useStore()
+  const reader = state.reader ?? emptyPreferences
+  const [error, setError] = useState(false)
+  function update(answers: ReaderPreferences["answers"]) {
+    setError(!saveReader({ ...reader, answers }))
   }
-  if (progress.bookmark.kind === "chapter" && progress.bookmark.index > 0) {
-    return true
-  }
-  if (progress.bookmark.kind === "episode" && progress.bookmark.episode > 0) {
-    return true
-  }
-  if (progress.bookmark.kind === "timecode" && progress.bookmark.seconds > 0) {
-    return true
-  }
-  return progress.bookmark.kind === "moment" && progress.bookmark.label.length > 0
+  return <section className="portrait-prompts">
+    <h2>Уточнить портрет</h2>
+    <p>Ответьте на любой вопрос. Повторное нажатие снимает выбор.</p>
+    {questions.map(({ id, title, options }) => <fieldset key={id}>
+      <legend>{title}</legend>
+      <div className="pass-filters">{options.map(([key, label]) =>
+        <button type="button" key={key} aria-pressed={reader.answers[id] === key}
+          onClick={() => update({ ...reader.answers, [id]: reader.answers[id] === key ? undefined : key })}>
+          {label}
+        </button>)}</div>
+    </fieldset>)}
+    {error && <p role="alert">Не получилось сохранить ответ. Проверьте свободное место в браузере.</p>}
+    {Object.keys(reader.answers).length > 0 && <button className="pass-link" type="button"
+      onClick={() => update({})}>Очистить ответы</button>}
+  </section>
 }
 
 export function StatsView() {
-  const { state, ready, resetAll, getProgress } = useStore()
-
+  const { state, ready, resetAll } = useStore()
   const resetDialog = useRef<HTMLDialogElement>(null)
   const stats = useMemo(() => {
-    const touched = works.filter((work) => touchedProgress(getProgress(work.id)))
-    const finished = touched.filter(
-      (work) => getProgress(work.id).status === "finished"
-    )
+    const { stories, themes, suggestions } = portrait(state)
+    const touched = stories.map(item => item.work)
+    const finished = stories.filter(item => item.finished)
     const genres: Record<string, number> = {}
     const countries: Record<string, number> = {}
     const kinds: Record<string, number> = {}
@@ -64,19 +69,13 @@ export function StatsView() {
       kinds[kindKey] = (kinds[kindKey] ?? 0) + 1
     }
 
-    const favorites = share(genres)
-    const blanks = works.filter(work => !touchedProgress(getProgress(work.id)))
-    const suggestions = blanks.map(work => ({
-      work,
-      affinity: (work.genre ? genres[work.genre] ?? 0 : 0) * 3 + (kinds[kindLabels[work.kind]] ?? 0),
-    })).sort((a, b) => b.affinity - a.affinity).slice(0, 3).map(item => item.work)
-
     return {
+      themes,
       touched: touched.length,
       finished: finished.length,
       notes: selectNotes(state.notes).length,
       chats: state.chats.filter((item) => item.role === "user").length,
-      genres: favorites,
+      genres: share(genres),
       countries: share(countries),
       kinds: share(kinds),
       suggestions,
@@ -84,25 +83,54 @@ export function StatsView() {
       streak: state.streak.count,
       sparks: state.sparks,
     }
-  }, [getProgress, state])
+  }, [state])
 
+  const lead = stats.themes[0]
   return <section className="personal-page taste-page paper-surface">
     <div className="taste-body">
-      <p className="story-eyebrow">Моя комната</p>
-      <h1>Мой вкус</h1>
-      <p className="story-subtitle">Здесь собраны истории, которые вы начали или уже закончили в этом браузере.</p>
+      <p className="story-eyebrow">Мой вкус · Читатель и зритель</p>
+      <h1>Мой портрет</h1>
       {!ready ? <p role="status">Собираем ваши истории…</p> : <>
+        <section className="portrait-letter" aria-live="polite">
+          <span className="fox-portrait" data-pose="reading" aria-hidden />
+          <div>
+            <span className="pass-tag">{lead ? `Лис заметил · ${interests[lead.key].label}` : "Слово Лиса"}</span>
+            <h2>{lead ? interests[lead.key].title : "Что вас увлекает в историях?"}</h2>
+            <p>{lead ? interests[lead.key].text : "Оставьте первую закладку или выберите ответ ниже. Я предложу историю и объясню, чем она может вас заинтересовать."}</p>
+            <Link href="/passport">{stats.sample ? "Литературный паспорт" : "Мои герои и штампы"} →</Link>
+          </div>
+        </section>
+        {lead && <section className="portrait-reasons">
+          <h2>Что вас привлекает</h2>
+          <p>Это предположение. У каждой темы можно посмотреть, откуда она взялась.</p>
+          <div>{stats.themes.slice(0, 3).map(({ key, sources }) =>
+            <details key={key}>
+              <summary>{interests[key].label}</summary>
+              <ul>{sources.map((line, index) => <li key={index}>{line}</li>)}</ul>
+            </details>)}</div>
+        </section>}
+        <PortraitQuestions />
+        <p className="folio-note">Ваши ответы и герои остаются в этом браузере. Сильнее всего на портрет влияют ваши ответы и причины выбора героев, затем оценки и закладки. Тексты дневника и бесед с Лисом не анализируются.</p>
+        {stats.suggestions.length > 0 && <section>
+          <h2>Что попробовать дальше</h2>
+          <div className="taste-next">{stats.suggestions.map(({ work, reason }) => <Link key={work.id} href={`/work/${work.id}`}>
+            <BookCover compact title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} />
+            <span><small>{kindName[work.kind]} · {interests[reason].label}</small>{work.title}
+              <small>{interests[reason].reason}</small></span>
+          </Link>)}</div>
+        </section>}
+        <h2>Мои истории в цифрах</h2>
         <dl className="taste-counts">{[
           ["Начато или завершено", stats.touched], ["Завершено", stats.finished],
           ["Заметки", stats.notes], ["Вопросы лису", stats.chats],
         ].map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         {stats.sample ? <div className="taste-empty">
-          <h2>С какой истории начнётся ваш портрет?</h2>
+          <h2>Первая закладка</h2>
           <p>Откройте книгу, фильм или сериал и поставьте первую закладку. Здесь появятся ваши жанры, страны и форматы.</p>
           <Link className="copper-button" href="/catalog">Выбрать историю</Link>
         </div> : <>
           <div className="taste-charts">
-            {([["Форматы", stats.kinds], ["Жанры", stats.genres], ["Страны", stats.countries]] as const)
+            {([["Форматы", stats.kinds], ["Жанры", stats.genres], ["Страны произведений", stats.countries]] as const)
               .map(([title, rows]) => rows.length > 0 && <section key={title}>
                 <h2>{title}</h2>
                 <ul>{rows.map(row => <li key={row.label}>
@@ -111,14 +139,6 @@ export function StatsView() {
                 </li>)}</ul>
               </section>)}
           </div>
-          {stats.suggestions.length > 0 && <section>
-            <h2>На следующую закладку</h2>
-            <p>Сначала показываем близкие вам жанры и форматы.</p>
-            <div className="taste-next">{stats.suggestions.map(work => <Link key={work.id} href={`/work/${work.id}`}>
-              <BookCover compact title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} />
-              <span><small>{kindName[work.kind]}</small>{work.title}</span>
-            </Link>)}</div>
-          </section>}
         </>}
         <div className="taste-footer">
           <span>Дней подряд · {stats.streak}</span><span>Искры · {stats.sparks}</span>
@@ -127,7 +147,7 @@ export function StatsView() {
         </div>
         <dialog className="taste-reset" ref={resetDialog} aria-labelledby="reset-heading" aria-describedby="reset-body">
           <h2 id="reset-heading">Удалить местные записи?</h2>
-          <p id="reset-body">Будут удалены закладки, заметки, письма, переписка и статистика в этом браузере. Отменить это действие нельзя.</p>
+          <p id="reset-body">Будут удалены закладки, заметки, письма, любимые герои, ответы, переписка и статистика в этом браузере. Отменить это действие нельзя.</p>
           <form method="dialog">
             <button type="submit">Оставить всё</button>
             <button type="button" onClick={() => { resetDialog.current?.close(); resetAll() }}>Удалить данные</button>

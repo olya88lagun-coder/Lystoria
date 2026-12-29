@@ -135,6 +135,16 @@ export function JourneysView() {
       visited.toSorted((a, b) => a.eraOrder - b.eraOrder).map((p) => p.era)
     ),
   ]
+  // Keep the focused pin when several stories share a city. All stops stay in the list.
+  const pins: typeof shown = []
+  for (const place of selected ? [selected, ...shown] : shown) {
+    const p = project(place.longitude, place.latitude)
+    if (!pins.some(pin => {
+      const q = project(pin.longitude, pin.latitude)
+      return Math.abs(p.x - q.x) < 21 && Math.abs(p.y - q.y) < 28
+    })) pins.push(place)
+  }
+  const placeCount = new Set(visited.map(place => place.name)).size
   const countries = new Set(visited.map((p) => p.country).filter(Boolean))
   const mapCanvas = (
     <div className="journey-map">
@@ -259,7 +269,7 @@ export function JourneysView() {
             N
           </text>
         </g>
-        {shown.map((place, index) => {
+        {pins.toReversed().map((place, index) => {
           const p = project(place.longitude, place.latitude)
           const selectedPin = place.id === selected?.id
           return (
@@ -285,21 +295,23 @@ export function JourneysView() {
                 fill="url(#pin-copper)"
               />
               <circle cy="-16" r="3" fill="#ffe5ab" />
+              {(selectedPin || pins.length === 1) && <>
               <rect
-                x={place.longitude > 0 ? 14 : -115}
+                x={place.longitude > 0 ? 14 : -Math.max(115, place.name.length * 8 + 28)}
                 y={index % 2 ? 4 : -38}
-                width="105"
+                width={Math.max(105, place.name.length * 8 + 18)}
                 height="24"
                 rx="3"
                 className="pin-label-paper"
               />
               <text
-                x={place.longitude > 0 ? 21 : -108}
+                x={place.longitude > 0 ? 21 : -Math.max(108, place.name.length * 8 + 21)}
                 y={index % 2 ? 21 : -21}
                 className="pin-label"
               >
                 {place.name}
               </text>
+              </>}
             </g>
           )
         })}
@@ -397,7 +409,7 @@ export function JourneysView() {
       )}
       {(!ready || !accessReady) && (
         <p className="map-loading" role="status">
-          Разворачиваем твой атлас…
+          Разворачиваем ваш атлас…
         </p>
       )}
       <span className="map-attribution">
@@ -414,7 +426,7 @@ export function JourneysView() {
             Мои путешествия
           </p>
           <h1>Мои путешествия по историям</h1>
-          <p className="story-subtitle">Места и эпохи из моих историй</p>
+          <p className="story-subtitle"><Link className="pass-link" href="/passport">Литературный паспорт →</Link></p>
         </div>
         <div className="story-toggle" aria-label="Вид атласа">
           <button
@@ -490,8 +502,8 @@ export function JourneysView() {
               <dd>{countries.size}</dd>
             </div>
             <div>
-              <dt>{countForm(visited.length, "место", "места", "мест")}</dt>
-              <dd>{visited.length}</dd>
+              <dt>{countForm(placeCount, "место", "места", "мест")}</dt>
+              <dd>{placeCount}</dd>
             </div>
             <div>
               <dt>{countForm(eras.length, "эпоха", "эпохи", "эпох")}</dt>
@@ -535,8 +547,7 @@ export function JourneysView() {
               ))
             ) : (
               <p>
-                Здесь соберутся места из твоих историй. Всё начинается с первой
-                страницы.
+                Здесь соберутся места из ваших историй. Поставьте первую закладку.
               </p>
             )}
           </div>

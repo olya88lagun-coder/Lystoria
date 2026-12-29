@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react"
+import { readPreferences, type ReaderPreferences } from "./reader-preferences"
 import { defaultState, defaultWorkProgress, loadState, saveState, todayKey } from "@/lib/storage"
 import { changeLetter, placeSouvenir, type LetterAction } from "./room-keepsakes"
 import { getWork } from "./works"
@@ -39,6 +40,7 @@ type StoreValue = {
   ) => ChatMessage
   markActive: () => void
   removePlan: (workId: string) => void
+  saveReader: (reader: ReaderPreferences) => boolean
   resetAll: () => void
 }
 
@@ -180,6 +182,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       },
       markActive,
       removePlan: workId => setState(prev => removePlannedBook(prev, workId)),
+      saveReader: reader => commitRoom({ ...state, reader: readPreferences(reader) }),
       resetAll: () => {
         try {
           for (let chapter = 0; chapter <= 8; chapter++) {

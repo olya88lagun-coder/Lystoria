@@ -227,6 +227,7 @@ export type WorkProgress = {
 }
 
 export type AppState = {
+  reader?: import("./reader-preferences").ReaderPreferences
   progress: Record<string, WorkProgress>
   notes: Note[]
   chats: ChatMessage[]
