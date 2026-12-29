@@ -2,6 +2,18 @@ import { describe, expect, it } from "vitest"
 import { mediaUrl } from "@/lib/media-url"
 
 describe("mediaUrl", () => {
+  it("refreshes the six replaced portraits without invalidating other media", () => {
+    for (const id of ["pulcheria", "katerina", "lizaveta", "lebezyatnikov", "nikolai", "svidrigailov"]) {
+      const path = `portraits/crime-and-punishment/${id}.webp`
+      const url = `/api/media/${path}?v=195`
+      expect(mediaUrl(path)).toBe(url)
+      expect(mediaUrl("/" + path)).toBe(url)
+      expect(mediaUrl(url)).toBe(url)
+    }
+    const unchanged = "/portraits/crime-and-punishment/sonya.webp"
+    expect(mediaUrl(unchanged)).toBe("/api/media" + unchanged)
+  })
+
   it("prefixes public paths with /api/media", () => {
     expect(mediaUrl("/portraits/beartown/ana.jpg")).toBe(
       "/api/media/portraits/beartown/ana.jpg"
