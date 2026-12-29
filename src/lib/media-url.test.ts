@@ -33,3 +33,8 @@ describe("mediaUrl", () => {
     expect(mediaUrl("data:image/png;base64,xx")).toBe("data:image/png;base64,xx")
   })
 })
+
+it("refreshes Jane Eyre portraits independently of the cover and scenes", () => {
+  expect(mediaUrl("/portraits/jane-eyre/jane.webp")).toBe("/api/media/portraits/jane-eyre/jane.webp?v=jane-2")
+  expect(mediaUrl("/places/jane-eyre/header.webp")).toBe("/api/media/places/jane-eyre/header.webp")
+})

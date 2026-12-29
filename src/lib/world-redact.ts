@@ -1,4 +1,5 @@
 import "server-only"
+import { janeCharacterAt } from "./worlds/jane-eyre"
 import { edenCharacterAt } from "./worlds/east-of-eden"
 
 import { isUnlocked } from "@/lib/bookmark"
@@ -55,6 +56,7 @@ export function redactWorldForBookmark(
   const world = scopeAnthologyWorld(source, bookmark)
   const characters = world.characters.map((c) => {
     const visible = redactCharacter(c, bookmark)
+    if (world.workId === "jane-eyre") return janeCharacterAt(visible, bookmark)
     return world.workId === "east-of-eden" ? edenCharacterAt(visible, bookmark) : visible
   })
   const openIds = new Set(
