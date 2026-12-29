@@ -42,7 +42,7 @@ it("offers a mood, an existing story and a school route on the first visit", () 
   expect(html).toContain('href="/catalog/books/authors"')
 })
 
-it("connects each opening question to its full author, book history and chapter route", () => {
+it("connects each opening question to its full author, book history and first chapter lesson", () => {
   const html = renderToStaticMarkup(<SchoolPage />)
   const entries = catalogEntries()
   expect(html.match(/Вопрос к первой главе/g)).toHaveLength(5)
@@ -56,7 +56,8 @@ it("connects each opening question to its full author, book history and chapter 
     expect(html).toContain(`href="/catalog/books/authors/${author.id}"`)
     expect(html).toContain(`href="/catalog/books/authors/${author.id}#history-${id}"`)
     expect(html).toContain(getBookOrigin(id)!.title)
-    expect(html).toContain(`href="/work/${id}?tab=path"`)
+    expect(html).toContain(`href="/catalog/books/school/${id}"`)
+    expect(html).toContain(`aria-label="К первой главе · ${book!.title}"`)
   }
 })
 

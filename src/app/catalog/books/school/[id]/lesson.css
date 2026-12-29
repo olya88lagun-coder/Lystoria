@@ -1,0 +1,89 @@
+.catalog-page.chapter-lesson {
+  max-width: 1250px;
+  padding-block: 1rem 6rem;
+  overflow-wrap: anywhere;
+  --lesson-serif: var(--font-display), Georgia, serif;
+}
+.chapter-lesson :is(a, button, summary) {
+  min-height: 44px;
+  text-underline-offset: .25em;
+}
+.chapter-lesson :is(a, button) { display: inline-flex; align-items: center; gap: .55rem }
+.chapter-lesson :is(a, summary):hover { text-decoration: underline }
+.chapter-lesson :focus-visible { outline: 3px solid #cf9046; outline-offset: 3px }
+.lesson-back, .lesson-mast a { color: #ecc58e }
+.lesson-mast {
+  display: flex; align-items: center; gap: clamp(1rem, 3vw, 2rem);
+  margin: .8rem 0 1.8rem;
+}
+.lesson-mast img {
+  flex: none; width: clamp(78px, 9vw, 105px); aspect-ratio: 5/7; height: auto;
+  object-fit: cover; border-radius: 3px 8px 8px 3px; box-shadow: 0 8px 25px #0006;
+}
+.lesson-mast p { color: #ddceb2; font-size: 1rem }
+.lesson-mast h1 {
+  font: 600 clamp(2.2rem, 5vw, 4.25rem)/1 var(--lesson-serif);
+  color: #fff2d9; text-wrap: balance; margin: .45rem 0 .18rem;
+}
+.lesson-mast a { font-size: .95rem; text-decoration: underline; text-decoration-color: #e2bf8077 }
+.lesson-spread {
+  display: grid; grid-template-columns: 46% minmax(0, 1fr);
+  border-radius: .8rem; overflow: hidden; color: #302818; color-scheme: light;
+  background: #fcf6e9; box-shadow: 0 1.5rem 3rem #020d0966;
+}
+.lesson-spread section { padding: clamp(1.5rem, 3vw, 2.85rem); min-width: 0 }
+.lesson-spread small { display: block; font-size: .86rem; color: #655641; line-height: 1.55 }
+.lesson-spread a, .lesson-task summary { color: #245442; font-weight: 650; text-decoration: underline }
+.lesson-lines {
+  background: linear-gradient(90deg, #efe3c9, #f7efdc 36%, #f7efdc 94%, #e6d7bb);
+  border-right: 1px solid #cbb797;
+}
+.lesson-lines figcaption { font-size: .9rem; font-weight: 650; color: #88512c }
+.lesson-lines blockquote {
+  white-space: pre-line; margin: .7rem 0 0;
+  font: 500 clamp(1.15rem, 1.54vw, 1.34rem)/1.7 var(--font-reading), Georgia, serif;
+}
+.lesson-lines figure + figure { margin-block: 1.55rem; padding-top: 1.55rem; border-top: 1px solid #ccbb9c }
+.lesson-task h2 { margin-bottom: .9rem; font: 600 clamp(1.85rem, 2.7vw, 2.5rem)/1.06 var(--lesson-serif); text-wrap: balance }
+.lesson-task p { line-height: 1.68 }
+.lesson-task details { margin-block: .45rem 1rem }
+.lesson-task summary { cursor: pointer; padding-block: .7rem }
+.lesson-task details p { color: #5c4632; padding-bottom: .45rem }
+.lesson-task label { font-weight: 650 }
+.lesson-task textarea {
+  scroll-margin-block: 8rem;
+  display: block; width: 100%; min-height: 6rem; resize: vertical;
+  border: 1px solid #aa987d; border-radius: .45rem; background: #fffdf6;
+  font: 1rem/1.55 var(--font-sans), sans-serif; color: #251d15;
+  margin: .5rem 0; padding: .85rem 1rem;
+}
+.lesson-task textarea::placeholder { color: #776956 }
+.lesson-actions { margin-top: 1rem; display: flex; align-items: center; flex-wrap: wrap; gap: .35rem 1.2rem }
+.lesson-actions button {
+  scroll-margin-block: 7rem;
+  border-radius: .45rem; padding: .8rem 1.15rem; justify-content: center;
+  color: #fff8e6; background: #143c2e; font-weight: 650;
+}
+.lesson-actions button:hover:enabled { background: #265a45 }
+.lesson-actions button:disabled { background: #dcd6c8; color: #514e42; cursor: default }
+.lesson-task [role=status]:not(:empty) { margin-top: .7rem; color: #744220 }
+.lesson-task .lesson-continue { margin-top: .5rem; font-weight: 500 }
+@media (max-width: 800px) {
+  .lesson-spread { grid-template-columns: 100% }
+  .lesson-lines { border: 0; border-bottom: 1px solid #cbb797; background: #f4ead6 }
+  .lesson-lines figure + figure { margin-block: 1.1rem .8rem; padding-top: 1.1rem }
+  .lesson-mast { margin: .5rem 0 1.25rem }
+}
+@media (max-width: 520px) {
+  .catalog-page.chapter-lesson { padding: .6rem .95rem 6rem }
+  .lesson-mast p, .lesson-mast a { font-size: .86rem }
+  .lesson-mast h1 { font-size: clamp(1.6rem, 7.5vw, 2.25rem) }
+  .lesson-spread section { padding: 1.25rem 1.1rem }
+  .lesson-lines blockquote { font-size: 1.04rem; line-height: 1.62 }
+  .lesson-actions :is(button, a) { width: 100%; justify-content: center }
+}
+@media (max-width: 380px) {
+  .lesson-mast { gap: .65rem }
+  .lesson-mast img { width: 58px }
+  .lesson-mast h1 { font-size: 1.45rem }
+}
