@@ -54,7 +54,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect, o
     : beartown
     ? { eyebrow: "Путеводитель по роману", title: "От катка до лесной дороги", text: "Выберите точку на карте, чтобы вспомнить, кто здесь бывал и что произошло." }
     : harryBook
-    ? { eyebrow: "Путеводитель по роману", title: "От Тисовой улицы к Хогвартсу", text: "Художественная карта связывает дом, Косой переулок, вокзал, замок, Большой зал и Запретный лес. Выберите уже открытое место — увидите связанные события и героев." }
+    ? { eyebrow: "Путеводитель по роману", title: "От Тисовой улицы к Хогвартсу", text: "Выберите точку на рисунке или название в списке, чтобы вспомнить, кто здесь побывал и что произошло." }
     : janeEyre
     ? { eyebrow: "Путеводитель по роману", title: "Путь Джейн: от Ловуда до Ферндина", text: "Нарисованная литературная карта связывает дома, школу и северные пустоши романа. Отмеченные места и их истории открываются по мере чтения." }
     : orwell
@@ -82,7 +82,7 @@ export function SchoolAtlasMap({ workId, places, selectedId, labels, onSelect, o
     : beartown
     ? { rink: { x: 38, y: 22 }, "bear-bar": { x: 45, y: 48 }, "club-office": { x: 74, y: 44 }, "main-street": { x: 26, y: 68 }, "andersson-house": { x: 66, y: 76 }, "forest-road": { x: 82, y: 28 } }
     : harryBook
-    ? { "privet-drive": { x: 14, y: 82 }, "diagon-alley": { x: 68, y: 52 }, platform: { x: 48, y: 72 }, hogwarts: { x: 78, y: 22 }, "great-hall": { x: 86, y: 32 }, forest: { x: 90, y: 48 } }
+    ? { "privet-drive": { x: 14, y: 82 }, "diagon-alley": { x: 82, y: 68 }, platform: { x: 52, y: 67 }, hogwarts: { x: 69, y: 13 }, "great-hall": { x: 78, y: 15 }, forest: { x: 92, y: 12 } }
     : janeEyre
     ? { "p-red-room": { x: 14, y: 22 }, "p-lowood": { x: 56, y: 24 }, "p-library": { x: 44, y: 47 }, "p-garden": { x: 57, y: 52 }, "p-moor-house": { x: 78, y: 73 }, "p-ferndean": { x: 20, y: 77 } }
     : orwell

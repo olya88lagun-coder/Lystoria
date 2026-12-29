@@ -8,6 +8,16 @@ const portraitRevisions = new Set([
   "portraits/crime-and-punishment/svidrigailov.webp",
 ])
 
+const potterBookRevisions = new Set([
+  "portraits/harry-potter-book/petunia.webp",
+  "portraits/harry-potter-book/arthur.webp",
+  "portraits/harry-potter-book/firenze.webp",
+  "portraits/harry-potter-book/quirrell.webp",
+  "portraits/harry-potter-book/james.webp",
+  "portraits/harry-potter-book/lily.webp",
+  "portraits/harry-potter-book/vernon.webp",
+])
+
 const oneginRevisions = new Set([
   "portraits/eugene-onegin/onegin.webp",
   "portraits/eugene-onegin/tatiana.webp",
@@ -38,6 +48,7 @@ export function mediaUrl(path: string | undefined | null): string | undefined {
   if (path.startsWith("/api/media/")) return path
   const normalized = path.startsWith("/") ? path.slice(1) : path
   const revision = portraitRevisions.has(normalized) ? "?v=195"
+    : potterBookRevisions.has(normalized) ? "?v=potter-book-2"
     : oneginRevisions.has(normalized) ? "?v=onegin-2"
     : normalized.startsWith("portraits/nineteen-eighty-four/") ? "?v=orwell-2"
     : normalized.startsWith("portraits/jane-eyre/") ? "?v=jane-2" : ""

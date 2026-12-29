@@ -55,7 +55,7 @@ export const works: Work[] = [
     headerSrc: "/places/harry-potter-book/header.webp",
     author: "Дж. К. Роулинг", year: 1997, country: "Великобритания", genre: "Фэнтези",
     coverTone: "from-[#302435] via-[#73513d] to-[#d0ac65]",
-    synopsis: "Первая книга: Гарри узнаёт о волшебном мире и начинает искать в нём друзей и своё место. Материалы по роману отделены от фильма.", hasWorld: true,
+    synopsis: "В одиннадцать лет Гарри узнаёт, почему его имя знакомо каждому волшебнику. В школе ему предстоит самому решить, кому из новых знакомых доверять.", hasWorld: true,
   },
   {
     id: "the-prestige", kind: "film", title: "Престиж", coverSrc: "/brand/covers/the-prestige.webp", headerSrc: "/places/the-prestige/header.webp",

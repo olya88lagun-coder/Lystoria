@@ -56,6 +56,13 @@ export function redactWorldForBookmark(
   const world = scopeAnthologyWorld(source, bookmark)
   const characters = world.characters.map((c) => {
     const visible = redactCharacter(c, bookmark)
+    if (world.workId === "harry-potter-book" && visible.id === "quirrell" && visible.portrait &&
+        bookmark.kind === "chapter" && bookmark.index >= 5 && bookmark.index < 7) {
+      return { ...visible, portrait: { ...visible.portrait,
+        imageSrc: "/portraits/harry-potter-book/quirrell-pub.webp",
+        description: "Бледный молодой человек с тревожным взглядом. В пабе он заметно нервничает.",
+      } }
+    }
     if (world.workId === "jane-eyre") return janeCharacterAt(visible, bookmark)
     return world.workId === "east-of-eden" ? edenCharacterAt(visible, bookmark) : visible
   })
