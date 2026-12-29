@@ -26,7 +26,7 @@ it('round trips readiness and combines it with search, format and other filters'
   expect(catalogQuery(filters)).toContain('ready=1')
   expect(filterCatalog(catalogEntries(),{...filters,kind:'film'}).map(e=>e.workId)).toEqual(['harry-potter-film'])
   expect(parseCatalogFilters({ready:'false'}).readyWorld).toBeUndefined()
-  expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'}).map(e=>e.workId).sort()).toEqual(['chernobyl','dark','friends','severance','shawshank-redemption','sherlock','true-detective'])
+  expect(filterCatalog(catalogEntries(),{readyWorld:true,kind:'series'}).map(e=>e.workId).sort()).toEqual(['chernobyl','dark','friends','severance','sherlock','true-detective'])
 })
 it('renders explicit readiness independently from access',()=>{
   for (const entry of filterCatalog(catalogEntries(), {readyWorld:true})) {
