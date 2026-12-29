@@ -24,6 +24,7 @@ describe("public catalog", () => {
       "eugene-onegin": "Восемь глав · 32 сцены",
       "nineteen-eighty-four": "Три части, 24 главы и приложение · 9 иллюстраций",
       "harry-potter-book": "Первая книга · 17 глав · 6 иллюстраций",
+      "flowers-for-algernon": "17 отчётов · 5 иллюстраций",
       "pride-and-prejudice": "Три тома · 61 глава · 5 иллюстраций",
       "jane-eyre": "38 глав · 8 иллюстрированных эпизодов",
       friends: "Сезоны 1–4",
