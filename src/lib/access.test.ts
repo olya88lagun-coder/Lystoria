@@ -16,9 +16,15 @@ import {
 
 describe("world access", () => {
   it("treats thin shelf works as free", () => {
-    const resolved = resolveWorldAccess("shawshank-redemption", {})
+    const resolved = resolveWorldAccess("truman-show", {})
     expect(resolved.kind).toBe("free")
     expect(canUseClosedDepth(resolved)).toBe(true)
+  })
+
+  it("keeps Shawshank free through the same guest grant as the other curated films", () => {
+    const grants = personalBetaGrants(false)
+    expect(grants["shawshank-redemption"]?.access).toBe("owned")
+    expect(canUseClosedDepth(resolveWorldAccess("shawshank-redemption", grants))).toBe(true)
   })
 
   it("opens Stalker through the free personal-beta grant", () => {
