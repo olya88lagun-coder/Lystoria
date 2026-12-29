@@ -3,15 +3,21 @@
 import Link from "next/link"
 import { ArrowUpRight, Bookmark, GraduationCap, Search } from "lucide-react"
 import { useStore } from "@/lib/store"
+import { foxWelcome, waitingBook } from "@/lib/fox-welcome"
+import { storyAtmosphere } from "@/lib/story-atmosphere"
+import { FoxVoice } from "./fox-voice"
 import { readerReturn } from "@/lib/reader-return"
 import { trackStory } from "@/lib/story-events"
 import { readingProgress } from "@/lib/reading-progress"
 import { mediaUrl } from "@/lib/media-url"
-import { kindName } from "@/lib/story-links"
+import { kindName, storyHref } from "@/lib/story-links"
 
 export function HomeContinue() {
   const { ready, state } = useStore()
   const entry = ready ? readerReturn(state) : undefined
+  const waiting = entry ? waitingBook(state, Date.now()) : undefined
+  const scene = entry && storyAtmosphere(entry.work, entry.progress)
+  const voice = entry && scene && foxWelcome(entry.work, state, scene.question, waiting)
   const meter = entry && readingProgress(entry.work.id, entry.progress.bookmark)
   const mark = entry?.progress.bookmark
   const position = mark?.kind === "episode" && mark.episode > 0
@@ -21,7 +27,7 @@ export function HomeContinue() {
   const isSeries = entry?.work.kind === "series"
   return <div className="landing-hero-copy">
     {entry ? <div className="room-resume">
-      <p className="story-eyebrow">{entry.last ? "У последней главы" : isFilm ? "Ваш фильм" : isSeries ? "Ваш сериал" : "На вашей закладке"}</p>
+      {voice && <FoxVoice {...voice} />}
       <div className="resume-book">
         <Link href={entry.path} className="resume-cover" aria-label={`К закладке «${entry.work.title}»`}>
           <img src={mediaUrl(entry.work.coverSrc)} alt="" width={144} height={202} />
@@ -36,12 +42,15 @@ export function HomeContinue() {
           </div>}
         </div>
       </div>
-      {entry.last && <p className="landing-lead closing-question">{entry.prompt}</p>}
       <div className="landing-actions">
-        <Link href={entry.href} className="copper-button" onClick={() => trackStory(entry.last ? "fox_open" : "story_resume")}>{isFilm ? "К отметке просмотра" : isSeries ? "К сериалу" : entry.action} <ArrowUpRight size={18} aria-hidden="true" /></Link>
-        {entry.last ? <Link href={entry.path} className="landing-secondary">{entry.progress.letter ? "К письму из прошлого" : "Вернуться к главе"}</Link>
+        <Link href={entry.href} className="copper-button" onClick={() => trackStory(entry.last ? "fox_open" : "story_resume")}>{isFilm && entry.progress.status === "finished" ? "К фильму" : isFilm ? "К отметке просмотра" : isSeries ? "К сериалу" : entry.action} <ArrowUpRight size={18} aria-hidden="true" /></Link>
+        {entry.last ? <Link href={entry.progress.letter ? "/room#letter-" + entry.work.id : entry.path} className="landing-secondary">{entry.progress.letter ? "К письму из прошлого" : "Вернуться к главе"}</Link>
           : <Link href="/room" className="landing-secondary">На мою полку</Link>}
       </div>
+      {waiting && waiting.id !== entry.work.id && !entry.last && <Link className="fox-reminder"
+        href={storyHref(waiting, state.progress[waiting.id])} prefetch={false}>
+        <Bookmark size={15} aria-hidden /> <span>Давно не открывали «{waiting.title}». Вернуться к закладке?</span>
+      </Link>}
     </div> : <div className="room-welcome-copy">
       <p className="story-eyebrow">Ваш спутник в мире историй</p>
       <h1 id="landing-title">У каждой истории<br /><em>есть второй мир</em></h1>

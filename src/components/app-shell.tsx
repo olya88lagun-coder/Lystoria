@@ -11,6 +11,8 @@ import {
   Map,
   NotebookPen,
 } from "lucide-react"
+import { WorkAtmosphere } from "./story-atmosphere"
+import { getWork } from "@/lib/works"
 import { AuthControls } from "@/components/auth-controls"
 import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import { mediaUrl } from "@/lib/media-url"
@@ -32,6 +34,7 @@ const personalLinks = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { ready, state } = useStore()
+  const currentWork = pathname.startsWith("/work/") ? getWork(pathname.split("/")[2]) : undefined
   const personal = personalLinks.some(link => pathname === link.href)
   const illustrated =
     pathname === "/" ||
@@ -78,6 +81,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           ))}
         </nav>
         <div className="story-header-actions">
+          {currentWork && <WorkAtmosphere work={currentWork} />}
           <AuthControls />
           <Link
             href="/stats"
