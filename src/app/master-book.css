@@ -1245,3 +1245,8 @@
     transition: none;
   }
 }
+
+/* Keep the faces in frame when the tall Austen portraits are cropped to circles. */
+.cast-constellation img[src*="/portraits/pride-and-prejudice/"] {
+  object-position: center top;
+}
