@@ -11,7 +11,7 @@ vi.mock("@/lib/work-world-context", () => ({ useWorkWorld: () => ({ ready: true,
 
 it("does not render later characters, levels or answers before confirmation, including legacy links", () => {
   state.progress = { workId: "inception", status: "finished", bookmark: { kind: "timecode", seconds: 8880, label: "На 2 ч 28 мин" } }
-  for (const tab of [undefined, "cast", "atlas", "companion", "confusion", "quiz"]) {
+  for (const tab of [undefined, "cast", "atlas", "companion", "confusion", "quiz", "artwork", "analysis"]) {
     const html = renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab={tab} />)
     expect(html).not.toMatch(/Юсуф|лимб|Браунинг|вертушка|inception-2010.pdf|Вводный путеводитель/i)
     expect(html).not.toContain("внедрил Мол")
@@ -28,6 +28,8 @@ it("renders useful post-view materials and keeps notes on their existing path", 
   const render = (tab: string) => renderToStaticMarkup(<InceptionFilmWorkspace work={getWork("inception")!} initialTab={tab} />)
   const atlas = render("atlas")
   expect(atlas).toContain("Юсуф")
+  expect(render("artwork")).toContain("Пока фургон летит к воде")
+  expect(render("analysis")).toContain("Почему коридор становится невесомым?")
   expect(atlas).toContain("Пока фургон летит к воде")
   expect(atlas).toContain("Открыть разбор сцены")
   expect(atlas).toContain("Разобрать сцену")

@@ -27,7 +27,7 @@ export function InceptionFilmWorkspace({ work, initialTab }: { work: Work; initi
   const progress = getProgress(work.id)
   const bookmark = progress.bookmark
   const complete = ready && progress.status === "finished" && canOpenAnalysis(bookmark)
-  const [section, setSection] = useState<FilmSection>(() => resolveFilmSection(initialTab))
+  const [section, setSection] = useState<FilmSection>(() => resolveFilmSection(initialTab === "artwork" ? "atlas" : initialTab === "analysis" ? "confusion" : initialTab))
   const [worldView, setWorldView] = useState(initialTab === "atlas" || initialTab === "artwork" ? "levels" : "cast")
   const [mode, setMode] = useState<"companion" | "explain" | "quiz">(initialTab === "quiz" ? "quiz" : initialTab === "confusion" || initialTab === "analysis" ? "explain" : "companion")
   const [target, setTarget] = useState<DiscussionTarget | null>(null)
@@ -96,7 +96,7 @@ export function InceptionFilmWorkspace({ work, initialTab }: { work: Work; initi
       }
       const el = panel.current?.querySelector<HTMLElement>(selector)
       el?.scrollIntoView({ block: "center" })
-      el?.querySelector("button.master-primary, button.master-secondary, .master-text-button")?.focus({ preventScroll: true })
+      el?.querySelector<HTMLButtonElement>("button.master-primary, button.master-secondary, button.master-text-button")?.focus({ preventScroll: true })
     })
   }
 
