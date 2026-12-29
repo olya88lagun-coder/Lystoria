@@ -12,6 +12,7 @@ import { kindName } from "@/lib/story-links"
 import type { Work } from "@/lib/types"
 import { DailyWordCard } from "./daily-word-card"
 import { FoxPicker } from "./fox-picker"
+import { RoomKeepsakes, type RoomView } from "./room-keepsakes"
 import { RoomDiary, RoomQuickNote } from "./room-diary"
 
 const stages = [
@@ -32,7 +33,7 @@ function Cover({ work, priority = false }: { work: Work; priority?: boolean }) {
   </span>
 }
 
-function Desk({ items }: { items: ShelfItem[] }) {
+function Desk({ items, open }: { items: ShelfItem[]; open: (view: RoomView) => void }) {
   const [selected, select] = useState("")
   const current = Math.max(0, items.findIndex(item => item.work.id === selected))
   const item = items[current]
@@ -73,7 +74,10 @@ function Desk({ items }: { items: ShelfItem[] }) {
         <div className="desk-actions">
           <Link prefetch={false} className="desk-primary" href={item.href}>{item.action}<ArrowUpRight size={17} aria-hidden /></Link>
           <RoomQuickNote work={work} />
-          {item.finale ? <Link className="desk-link" href={item.path} prefetch={false}>{item.letter ? "К письму из прошлого" : "К последней главе"}</Link>
+          {item.letter ? <button type="button" className="desk-link" aria-haspopup="dialog" onClick={() => open({ section: "letters", id: work.id })}>
+            <Mail size={17} aria-hidden />{item.finale ? "К письму из прошлого" : "К письму"}
+          </button> : null}
+          {item.finale ? <Link className="desk-link" href={item.path} prefetch={false}>К последней главе</Link>
             : item.stage === "active" && work.kind !== "film" && <Link className="desk-link" href={discussionHref(work)} prefetch={false}>Поговорить с лисом</Link>}
         </div>
       </div>
@@ -146,10 +150,11 @@ function Shelf({ items }: { items: ShelfItem[] }) {
 
 export function HomeShelf() {
   const { state, ready } = useStore()
+  const [view, open] = useState<RoomView | null>(null)
   const items = ready ? roomShelf(state) : []
   const notes = ready ? selectNotes(state.notes) : []
   return <div className="reading-room">
-    {items.length ? <Desk items={items} /> :
+    {items.length ? <Desk items={items} open={open} /> :
       <section className="desk-hero desk-start" aria-busy={!ready}>
         <div className="desk-art" aria-hidden="true" />
         <div className="desk-frame">
@@ -164,11 +169,12 @@ export function HomeShelf() {
           </div>
         </div>
       </section>}
+    {ready && <RoomKeepsakes shelf={items.map(item => item.work)} view={view} open={open} />}
     {ready && <div className="paper-surface">
       <div className="desk-frame">
         {items.length > 0 && <Shelf items={items} />}
         <div className="desk-extras">
-          <RoomDiary notes={notes} />
+          <RoomDiary notes={notes} onPin={id => open({ section: "souvenirs", id })} />
           <DailyWordCard />
         </div>
         <p className="desk-local"><Feather size={15} aria-hidden />Полка и личные записи хранятся в этом браузере.</p>

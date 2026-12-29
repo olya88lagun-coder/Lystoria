@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react"
 import { defaultState, defaultWorkProgress, loadState, saveState, todayKey } from "@/lib/storage"
+import { changeLetter, placeSouvenir, type LetterAction } from "./room-keepsakes"
+import { getWork } from "./works"
 import { removePlannedBook } from "./book-shelf"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
 import type { AppState, Bookmark, ChatMessage, Note, WorkProgress } from "@/lib/types"
@@ -21,7 +23,9 @@ type StoreValue = {
   getProgress: (workId: string) => WorkProgress
   setBookmark: (workId: string, bookmark: Bookmark) => void
   patchProgress: (workId: string, patch: Partial<WorkProgress>) => void
-  addNote: (workId: string, bookmark: Bookmark, text: string, origin?: Note["origin"]) => boolean
+  addNote: (workId: string, bookmark: Bookmark, text: string, origin?: Note["origin"], souvenir?: Note["souvenir"]) => boolean
+  setSouvenir: (id: string, souvenir: Note["souvenir"]) => boolean
+  saveLetter: (workId: string, action: LetterAction) => boolean
   editNote: (id: string, text: string) => void
   trashNote: (id: string) => void
   restoreNote: (id: string) => void
@@ -100,6 +104,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     []
   )
 
+  const commitRoom = useCallback((next: AppState | undefined) => {
+    if (!next || !ready) return false
+    try { saveState(next) } catch { return false }
+    setState(next)
+    return true
+  }, [ready])
+
   const value = useMemo<StoreValue>(
     () => ({
       ready,
@@ -124,9 +135,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         })
         markActive()
       },
-      addNote: (workId, bookmark, text, origin) => {
+      setSouvenir: (id, souvenir) => commitRoom(placeSouvenir(state, id, souvenir)),
+      saveLetter: (workId, action) => {
+        const work = getWork(workId)
+        return !!work && commitRoom(changeLetter(state, work, action))
+      },
+      addNote: (workId, bookmark, text, origin, souvenir) => {
         const note: Note = {
           ...(origin ? { origin } : {}),
+          ...(souvenir ? { souvenir } : {}),
           id: crypto.randomUUID(),
           workId,
           bookmark,
@@ -172,7 +189,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setState(defaultState)
       },
     }),
-    [markActive, ready, state, updateProgress]
+    [commitRoom, markActive, ready, state, updateProgress]
   )
 
   return <StoreContext.Provider value={value}>

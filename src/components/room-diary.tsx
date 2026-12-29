@@ -5,7 +5,7 @@ import { useRef, useState } from "react"
 import { ArrowRight, ChevronLeft, ChevronRight, Feather, Image as Picture, X } from "lucide-react"
 import { useStore } from "@/lib/store"
 import { formatBookmark } from "@/lib/bookmark"
-import { noteHref } from "@/lib/notes"
+import { noteHref, noteLabel } from "@/lib/notes"
 import type { Note, Work } from "@/lib/types"
 import { getWork } from "@/lib/works"
 import { Postcard } from "./room-postcard"
@@ -56,19 +56,20 @@ function dateLabel(note: Note) {
   return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
 }
 
-function Memory({ notes }: { notes: Note[] }) {
+function Memory({ notes, onPin }: { notes: Note[]; onPin?: (id: string) => void }) {
   const [index, show] = useState(0)
   const note = notes[index] ?? notes[0]
   const work = getWork(note.workId)
   const date = dateLabel(note)
   return <article className="desk-memory">
     <div aria-live="polite">
-      <p>{[date, formatBookmark(note.bookmark)].filter(Boolean).join(" · ")}</p>
+      <p>{[date, noteLabel(note)].filter(Boolean).join(" · ")}</p>
       <h3>{work?.title ?? "Запись из дневника"}</h3>
       <blockquote>{note.text}</blockquote>
     </div>
     <div className="desk-memory-actions">
       <Link prefetch={false} href={work ? noteHref(note) : "/diary"}>К записи <ArrowRight size={16} aria-hidden /></Link>
+      {onPin && <button type="button" aria-haspopup="dialog" onClick={() => onPin(note.id)}>{note.souvenir ? "Сменить сувенир" : "Оставить сувенир"}</button>}
       {work && <Postcard key={note.id} note={note} work={work} date={date}><Picture size={17} aria-hidden />Сделать открытку</Postcard>}
       {notes.length > 1 && <div className="desk-switch" role="group" aria-label="Листать записи">
         <button type="button" aria-label="Предыдущая запись" onClick={() => show((index + notes.length - 1) % notes.length)}><ChevronLeft size={17} aria-hidden /></button>
@@ -79,13 +80,13 @@ function Memory({ notes }: { notes: Note[] }) {
   </article>
 }
 
-export function RoomDiary({ notes }: { notes: Note[] }) {
+export function RoomDiary({ notes, onPin }: { notes: Note[]; onPin?: (id: string) => void }) {
   return <section className="desk-diary" aria-labelledby="room-diary-title">
     <div className="desk-heading">
       <h2 id="room-diary-title">Из дневника</h2>
       <Link href="/diary">{notes.length ? "Все записи" : "В дневник"} <ArrowRight size={17} aria-hidden /></Link>
     </div>
-    {notes.length ? <Memory notes={notes} key={notes[0].id} /> :
+    {notes.length ? <Memory notes={notes} onPin={onPin} key={notes[0].id} /> :
       <div className="desk-memory">
         <h3>Какая сцена осталась с вами?</h3>
         <p>Запишите пару строк о книге или фильме. Из своей записи можно сделать иллюстрированную открытку.</p>

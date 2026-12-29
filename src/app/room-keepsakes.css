@@ -1,0 +1,120 @@
+/* The desktop and the three objects share a single surface. */
+.keepsake-desk {
+  background:linear-gradient(180deg,#130e0738,transparent 16%,transparent 87%,#180e0638),
+    repeating-linear-gradient(177deg,#f6ca8304 0 1px,transparent 2px 7px),
+    radial-gradient(ellipse at 42% 18%,#633922,#432717 53%,#28180f);
+  border-bottom:3px double #b98c51; box-shadow:inset 0 -5px 18px #1a0c0575;
+}
+.keepsake-row {
+  width:min(1280px,92%); margin-inline:auto; display:grid; grid-template-columns:1fr 1.18fr 1fr;
+}
+.keepsake-row > button {
+  display:flex; align-items:center; justify-content:center; position:relative;
+  gap:clamp(.6rem,1.2vw,1.4rem); padding:.7rem .5rem 1rem; min-height:145px; text-align:left;
+  background:radial-gradient(ellipse at 34% 69%,#f5b45421,transparent 64%); color:#ffefd1;
+}
+.keepsake-row > button + button::before {
+  content:""; position:absolute; top:22%; bottom:22%; left:0; width:1px;
+  background:linear-gradient(transparent,#ffcf8180 25% 75%,transparent);
+}
+.keepsake-row > button:focus-visible { outline-color:#fcdb9d; outline-offset:-4px }
+.keepsake-row strong { display:block; font:600 clamp(1.55rem,2.17vw,1.95rem)/1.15 var(--desk-type); text-shadow:0 2px 3px #230c04 }
+.keepsake-row small { display:flex; align-items:center; gap:.25rem; color:#f8d497; font-size:.88rem; margin-top:.35rem }
+.keepsake-art {
+  display:block; flex:none; width:clamp(88px,8.85vw,132px); aspect-ratio:1;
+  background:url("/art/reading-desk.webp") 0 0 / 300% 200% no-repeat;
+  filter:drop-shadow(0 7px 5px #1a0b087d); pointer-events:none;
+}
+.keepsake-art[data-art="lantern"] { filter:drop-shadow(0 0 16px #ffb33660) drop-shadow(0 7px 4px #1d0d0780) }
+.keepsake-art[data-art="album"] { background-position:50% 0 }
+.keepsake-art[data-art="letter"] { background-position:100% 0 }
+.keepsake-art[data-art="ticket"] { background-position:0 100% }
+.keepsake-art[data-art="watch"] { background-position:50% 100% }
+.keepsake-art[data-art="rose"] { background-position:100% 100% }
+@media (prefers-reduced-motion:no-preference) and (hover:hover) {
+  .keepsake-art { transition:transform .25s ease-out }
+  button:is(:focus-visible,:hover) > .keepsake-art { transform:translateY(-4px) rotate(-3deg) }
+}
+@media (hover:hover) {
+  .keepsake-row button:hover { background-color:#f6b64d0f }
+  .keepsake-row button:hover small, .keepsake-link:hover { text-decoration-thickness:2px; text-decoration-line:underline }
+}
+body:has(.keepsake-window[open]) { overflow:hidden }
+.keepsake-window { width:min(590px,95vw); background:linear-gradient(120deg,#fffaec,#f9e8c8); padding:clamp(1.15rem,2.5vw,2rem) }
+.keepsake-window:has(.letter-sheets) { width:min(870px,95vw) }
+.keepsake-window h2 { margin:.3rem 0 1rem; font-size:clamp(2rem,3.3vw,2.75rem) }
+.keepsake-window h3 { color:var(--desk-ink); font:600 clamp(1.6rem,2.7vw,2rem)/1.12 var(--desk-type); margin:.45rem 0 }
+.keepsake-window select {
+  display:block; color:var(--desk-ink); width:100%; min-width:0; max-width:100%; text-overflow:ellipsis;
+  padding:.55rem .7rem; font-size:1rem; border:1px solid #a88e5b; border-radius:.55rem; min-height:46px;
+  background:#fff9ea; margin-bottom:.55rem;
+}
+.keepsake-window :is(select,button) { cursor:pointer }
+.keepsake-window form label { font:600 1.04rem/1.42 var(--font-reading),Georgia,serif; margin-top:.9rem }
+.keepsake-collection {
+  display:flex; overflow-x:auto; overscroll-behavior-inline:contain; gap:.6rem; padding:.4rem;
+  scrollbar-width:thin; background:#422918; border-radius:.65rem;
+}
+.keepsake-collection button {
+  flex:0 0 110px; max-width:110px; text-align:center; border:1px solid transparent;
+  border-radius:.45rem; font-size:.81rem; color:#ffedc2; padding:.25rem .45rem;
+}
+.keepsake-collection button:is([aria-pressed="true"],:focus-visible) { border-color:#f9cd89; background:#fad88818; outline-color:#ffde91 }
+.keepsake-collection button span:last-child { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.keepsake-collection .keepsake-art { width:66px; margin:0 auto .3rem }
+.keepsake-turn { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:.35rem; margin:.7rem 0 }
+.keepsake-turn button { display:grid; place-items:center; height:44px; border:1px solid var(--desk-edge); border-radius:50% }
+.keepsake-turn select { margin:0; font-size:.94rem }
+.keepsake-page {
+  display:flow-root; margin:.85rem 0 .5rem; padding:clamp(.95rem,2vw,1.35rem); border:1px solid #b8935e77;
+  border-radius:.35rem; background:#fffaf0; box-shadow:0 5px 12px #5436110c;
+}
+.keepsake-page > .keepsake-art { float:right; width:76px; margin:0 0 .65rem .6rem; filter:drop-shadow(0 4px 4px #744d252b) }
+.keepsake-page blockquote {
+  margin:.9rem 0 .25rem; white-space:pre-wrap; font:400 1.05rem/1.65 var(--font-reading),Georgia,serif;
+  max-height:32dvh; overflow:auto; color:#31271d; clear:both; overflow-wrap:anywhere;
+}
+.keepsake-link { min-height:44px; display:inline-flex; align-items:center; gap:.4rem; font-size:.93rem; color:var(--desk-copper); text-decoration:underline; text-underline-offset:4px; font-weight:650 }
+.keepsake-tools { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.25rem .8rem }
+.keepsake-tools + .keepsake-tools { border-top:1px solid var(--desk-edge) }
+.keepsake-pick { min-width:0; margin:.95rem 0 }
+.keepsake-pick legend { font-weight:650; margin-bottom:.65rem }
+.keepsake-pick div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.45rem }
+.keepsake-pick button { display:flex; flex-direction:column; align-items:center; padding:.45rem .15rem; background:#fffbef; border:1px solid #ab905b70; border-radius:.55rem; font-size:.82rem; line-height:1.25 }
+.keepsake-pick button[aria-pressed="true"] { color:#fff2d6; background:#1a3e30; border-color:#ffe2ac; box-shadow:0 0 0 2px #254634 }
+.keepsake-pick .keepsake-art { width:min(79%,80px); margin-bottom:.4rem; filter:drop-shadow(0 4px 3px #48281533) }
+.keepsake-window p.keepsake-local { border-top:1px solid var(--desk-edge); margin-top:1rem; padding-top:.85rem; font-size:.82rem }
+.keepsake-window p.keepsake-notice { margin:.7rem 0; color:#25603a; font-weight:700 }
+.keepsake-window p[role="alert"] { margin:.6rem 0; color:#972711 }
+.letter-invitation { text-align:center; margin:.8rem 0; padding:.4rem .5rem }
+.letter-invitation .keepsake-art { width:118px; margin:0 auto .6rem; filter:drop-shadow(0 6px 7px #70432050) }
+.letter-invitation .desk-primary { margin-top:1.1rem }
+.letter-erase { color:var(--desk-muted); font-size:.86rem }
+.letter-sheets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem }
+.letter-flip,.letter-sheets > article:first-child button { display:none }
+@media(max-width:1140px) {
+  .keepsake-row { width:100%; grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .keepsake-row > button { flex-direction:column; text-align:center; gap:.3rem; padding:.7rem 0 1rem }
+  .keepsake-row small { justify-content:center }
+}
+@media(max-width:660px) {
+  .keepsake-row > button { padding:.75rem 0 .9rem; min-height:0; justify-content:flex-start }
+  .keepsake-row .keepsake-art { width:clamp(72px,20vw,98px) }
+  .keepsake-row strong { font:650 clamp(.78rem,3.18vw,1.02rem)/1.3 var(--font-sans),Arial,sans-serif; letter-spacing:-.02em }
+  .keepsake-row small { font-size:clamp(.72rem,2.94vw,.86rem); margin-top:.22rem }
+  .keepsake-row small svg { display:none }
+  .letter-flip { display:flex; gap:.3rem; margin:.8rem 0 }
+  .letter-flip button { flex:1; min-height:44px; border-radius:.5rem; border:1px solid var(--desk-edge) }
+  .letter-flip [aria-pressed="true"] { background:var(--desk-ink); color:#fff3db }
+  .letter-sheets { display:block }
+  .letter-sheets > article:first-child button { display:inline-flex }
+  .letter-sheets[data-answer="true"] > article:first-child,.letter-sheets[data-answer="false"] > article:last-child { display:none }
+}
+@media(max-width:430px) {
+  .keepsake-pick div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
+  .keepsake-pick button { flex-direction:row; text-align:left; padding:.4rem; gap:.35rem; font-size:.79rem }
+  .keepsake-pick .keepsake-art { width:36%; margin:0 }
+  .keepsake-page > .keepsake-art { width:55px }
+  .keepsake-window { padding:1rem }
+  .keepsake-turn { gap:.25rem }
+}

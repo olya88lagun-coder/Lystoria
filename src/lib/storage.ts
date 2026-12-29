@@ -1,4 +1,5 @@
 import type { AppState, Bookmark, Note, ChatMessage, WorkProgress } from "@/lib/types"
+import { souvenirNames, type Souvenir } from "./types"
 import { getWork } from "@/lib/works"
 
 export const STORAGE_KEY = "echo-state-v2"
@@ -85,10 +86,14 @@ function normalizeProgress(
       status === "in_progress" || status === "finished" || status === "want"
         ? status
         : undefined
-    const letter = item.letter as { chapter?: unknown; text?: unknown } | undefined
+    const letter = item.letter as { chapter?: unknown; text?: unknown; reply?: unknown } | undefined
     const validLetter = typeof letter?.chapter === "number" && Number.isSafeInteger(letter.chapter)
       && letter.chapter > 0 && typeof letter.text === "string" && letter.text.trim() && letter.text.length <= 1200
-      ? { chapter: letter.chapter, text: letter.text.trim() } : null
+      ? {
+          chapter: letter.chapter, text: letter.text.trim(),
+          ...(typeof letter.reply === "string" && letter.reply.trim() && letter.reply.length <= 1200
+            ? { reply: letter.reply.trim() } : {}),
+        } : null
     out[workId] = {
       ...(validLetter ? { letter: validLetter } : {}),
       workId,
@@ -115,7 +120,11 @@ function normalizeNote(raw: unknown): Note | null {
       ? defaultChapterBookmark(item.chapterNumber)
       : null
   if (!bookmark) return null
+  const pin = item.souvenir as { kind?: unknown; placedAt?: unknown } | null
   return {
+    ...(typeof pin?.kind === "string" && Object.hasOwn(souvenirNames, pin.kind)
+      && typeof pin.placedAt === "string" && Number.isFinite(Date.parse(pin.placedAt))
+      ? { souvenir: { kind: pin.kind as Souvenir, placedAt: pin.placedAt } } : {}),
     id: item.id,
     workId,
     bookmark,

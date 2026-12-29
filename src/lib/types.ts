@@ -182,7 +182,16 @@ export type ConfusionNode = {
   unlockedAt: Bookmark
 }
 
+export const souvenirNames = {
+  lantern: "Фонарь",
+  ticket: "Театральный билет",
+  watch: "Карманные часы",
+  rose: "Закладка с розой",
+} as const
+export type Souvenir = keyof typeof souvenirNames
+
 export type Note = {
+  souvenir?: { kind: Souvenir; placedAt: string }
   origin?: "onegin-opening" | "room" | "lesson"
   id: string
   workId: string
@@ -211,7 +220,7 @@ export type WorkProgress = {
   workId: string
   bookmark: Bookmark
   status?: WorkProgressStatus
-  letter?: { chapter: number; text: string }
+  letter?: { chapter: number; text: string; reply?: string }
   rating?: number | null
   liked?: boolean
   lastActiveAt?: string | null

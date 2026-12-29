@@ -42,10 +42,11 @@ export function ChapterLetter({ chapter, finished, letter, save }: Props) {
     {finished && (revealed ? <>
       <p>Вы написали это на отметке {letter.chapter}</p>
       <blockquote>{letter.text}</blockquote>
-      <p>Что вы угадали? К кому изменилось ваше отношение?</p>
+      {letter.reply ? <><p>Ваш ответ после финала</p><blockquote>{letter.reply}</blockquote></> :
+        <p>Что вы угадали? К кому изменилось ваше отношение?</p>}
     </> : <button type="button" onClick={() => { reveal(true); trackStory("letter_opened") }}>Распечатать письмо</button>)}
     {confirm ? <div role="group" aria-label="Удалить письмо без возможности восстановления?">
-      <p>Удалить письмо навсегда?</p>
+      <p>{letter.reply ? "Удалить письмо вместе с ответом навсегда?" : "Удалить письмо навсегда?"}</p>
       <button type="button" onClick={() => { save(undefined); ask(false); reveal(false) }}>Да, удалить</button>
       <button type="button" onClick={() => ask(false)}>Оставить</button>
     </div> : <button type="button" className="letter-remove" onClick={() => ask(true)}>Удалить письмо</button>}
