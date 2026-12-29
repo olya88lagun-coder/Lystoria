@@ -4,7 +4,8 @@ import Link from "next/link"
 import { useId, useRef, useState } from "react"
 import { ArrowUpRight, Bookmark, BookmarkCheck, Check, ChevronRight, X } from "lucide-react"
 import { catalogReadinessLabel, type CatalogEntry } from "@/lib/catalog"
-import { catalogRuntime, catalogVisit, invitations } from "@/lib/catalog-story"
+import { catalogRuntime, catalogScope, catalogVisit, invitations } from "@/lib/catalog-story"
+import { lessons } from "@/lib/school-lessons"
 import { getAuthorForWork } from "@/lib/authors"
 import { getWork } from "@/lib/works"
 import { kindName } from "@/lib/story-links"
@@ -27,6 +28,8 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd, progres
   const titleId = useId()
   const [showArt, setShowArt] = useState(false)
   const author = entry.kind === "book" && entry.workId ? getAuthorForWork(entry.workId) : undefined
+  const scope = catalogScope(entry)
+  const lesson = author && lessons.some(item => item.id === entry.workId)
   const work = entry.workId ? getWork(entry.workId) : undefined
   const visit = catalogVisit(entry, progress)
   const name = `«${entry.title}»${entry.year ? ` (${entry.year})` : ""}`
@@ -34,6 +37,10 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd, progres
   const meta = [kindName[entry.kind], entry.year, catalogRuntime(entry)].filter(Boolean).join(" · ")
   const invite = invitations[entry.workId ?? ""] ?? entry.blurb
   const materials = Array.from(new Set([levelLabels[entry.level], ...entry.materials]))
+  function leavePreview(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.current?.close()
+  }
+
   const open = () => {
     setShowArt(true)
     dialog.current?.showModal()
@@ -46,12 +53,12 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd, progres
       <Link href={visit.href} prefetch={false} className="catalog-open"
         aria-label={`${visit.action} · ${name}`}
         onClick={event => {
-          if (inPreview && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) dialog.current?.close()
+          if (inPreview) leavePreview(event)
           if (visit.action === "Продолжить") trackStory("story_resume")
           if (visit.action === "Обсудить финал") trackStory("fox_open")
         }}>{visit.action}<ArrowUpRight size={17} aria-hidden /></Link>
       {onShelf ? <Link href="/room" prefetch={false} className="tile-saved" aria-label={`${name} на полке. Открыть мою полку`}
-        onClick={() => { if (inPreview) dialog.current?.close() }}><BookmarkCheck size={17} aria-hidden />На полке</Link>
+        onClick={inPreview ? leavePreview : undefined}><BookmarkCheck size={17} aria-hidden />На полке</Link>
         : <button type="button" onClick={onAdd} disabled={!shelfReady} aria-label={`Добавить ${name} на полку`}><Bookmark size={17} aria-hidden />На полку</button>}
     </div>
   }
@@ -66,6 +73,7 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd, progres
         <p className="tile-meta">{meta}</p>
         <h3 data-long={entry.title.length > 18}><Link href={`/work/${entry.workId}`} prefetch={false}>{entry.title}</Link></h3>
         {entry.author && <p className="tile-author">{author ? <Link href={`/catalog/books/authors/${author.id}`}>{entry.author}</Link> : entry.author}</p>}
+        {scope && <p className="tile-scope">{scope}</p>}
         <p className="tile-readiness" data-depth={entry.worldReadiness}>{entry.worldReadiness === "ready" && <Check size={15} aria-hidden />}{catalogReadinessLabel(entry)}</p>
       </div>
     </div>
@@ -92,6 +100,11 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd, progres
         <div className="sheet-text">
           <p className="sheet-intro">{entry.blurb}</p>
           {entry.coverage && <p className="sheet-coverage">{entry.coverage}</p>}
+          {author && <nav className="sheet-reading" aria-label={`Материалы к книге ${name}`}>
+            <Link href={`/catalog/books/authors/${author.id}`} onClick={leavePreview}>Биография</Link>
+            <Link href={`/catalog/books/authors/${author.id}#history-${entry.workId}`} onClick={leavePreview}>История создания</Link>
+            {lesson && <Link href={`/catalog/books/school#${entry.workId}`} onClick={leavePreview}>К уроку</Link>}
+          </nav>}
           <h3>Что внутри</h3>
           <ul>{materials.map(material => <li key={material}><Check size={15} aria-hidden />{material}</li>)}</ul>
           {entry.level === "guide" && <p>Рисованный мир пока не создан.</p>}

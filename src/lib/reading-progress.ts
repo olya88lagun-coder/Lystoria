@@ -1,7 +1,7 @@
 import type { Bookmark } from "./types"
 import { getWork } from "./works"
 
-const chapters: Record<string, number> = {
+export const chapters: Readonly<Record<string, number>> = {
   "anna-karenina": 239,
   "east-of-eden": 55,
   "master-and-margarita": 33,
@@ -16,7 +16,7 @@ const chapters: Record<string, number> = {
   "eugene-onegin": 8,
   beartown: 50,
 }
-const seasons: Record<string, number[]> = {
+export const seasons: Readonly<Record<string, readonly number[]>> = {
   dark: [10, 8, 8],
   sherlock: [3, 3, 3, 3],
   friends: [24, 24, 25, 24],

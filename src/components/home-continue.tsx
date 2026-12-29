@@ -47,10 +47,11 @@ export function HomeContinue() {
       <h1 id="landing-title">У каждой истории<br /><em>есть второй мир</em></h1>
       <p className="landing-lead">Обсуждайте книги, фильмы и сериалы с лисом. Вспомните, кто кому приходится, или разберите сцену, о которой всё ещё думаете.</p>
       <div className="landing-actions">
-        <a href="#story-search" className="copper-button"><Search size={18} aria-hidden />Разобраться в истории</a>
+        <Link href="#story-search" className="copper-button" scroll={false}
+          onNavigate={() => document.getElementById("story-search")?.focus()}><Search size={18} aria-hidden />Разобраться в истории</Link>
         <Link href="/catalog/books/school" className="landing-secondary lesson-entry"><GraduationCap size={21} aria-hidden />Подготовиться к уроку</Link>
       </div>
-      <p className="landing-outside">Чтение и просмотр — вне сайта. <a href="#example">Пример разговора с лисом</a></p>
+      <p className="landing-outside">Чтение и просмотр — вне сайта. <Link href="#example">Пример разговора с лисом</Link></p>
     </div>}
   </div>
 }

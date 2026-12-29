@@ -5,35 +5,13 @@ import { BooksNavigation } from "@/components/books-navigation"
 import { getAuthorForWork } from "@/lib/authors"
 import { getBookOrigin } from "@/lib/book-origins"
 import { catalogEntries } from "@/lib/catalog"
+import { lessons } from "@/lib/school-lessons"
 import { mediaUrl } from "@/lib/media-url"
 
 export const metadata: Metadata = {
   title: "Русская классика к уроку литературы — Листория",
   description: "Вопросы к первой главе, биографии писателей, истории создания и разборы по главам для пяти произведений русской классики.",
 }
-
-const lessons = [
-  {
-    id: "eugene-onegin",
-    question: "Кто говорит о дяде в первой строфе? Найдите во второй строфе слова, по которым слышно, что рассказчик уже смотрит на героя со стороны.",
-  },
-  {
-    id: "dead-souls",
-    question: "Двое напротив гостиницы прикидывают, доедет ли колесо брички до Москвы и до Казани. Что мы к этому моменту знаем о самом пассажире?",
-  },
-  {
-    id: "crime-and-punishment",
-    question: "Раскольникову удалось разминуться с хозяйкой на лестнице. Чего он опасался? Сравните объяснение рассказчика с тем, что герой говорит себе по дороге к мосту.",
-  },
-  {
-    id: "anna-karenina",
-    question: "Стива вспоминает ссору с женой. Какими словами рассказчик описывает его улыбку? Как на неё реагирует Долли?",
-  },
-  {
-    id: "master-and-margarita",
-    question: "На Патриарших прудах стоит жара, а в тени лип никого нет. Найдите в описании аллеи повторы. Какое чувство они у вас вызывают?",
-  },
-]
 
 export default function SchoolPage() {
   const entries = catalogEntries()
@@ -49,7 +27,7 @@ export default function SchoolPage() {
     </header>
     <BooksNavigation active="school" />
     <nav className="lesson-index" aria-label="Выбрать писателя">
-      {lessons.map(({ id }) => <a key={id} href={`#${id}`}>{getAuthorForWork(id)?.sortName}</a>)}
+      {lessons.map(({ id }) => <Link key={id} href={`/catalog/books/school#${id}`}>{getAuthorForWork(id)?.sortName}</Link>)}
     </nav>
     {lessons.map(({ id, question }) => {
       const book = entries.find(item => item.status === "live" && item.workId === id)
