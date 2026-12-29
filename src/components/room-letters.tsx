@@ -9,6 +9,10 @@ import { useStore } from "@/lib/store"
 import { storyHref } from "@/lib/story-links"
 import type { Work } from "@/lib/types"
 
+function chapterName(id: string, index: number) {
+  return id === "flowers-for-algernon" ? `Отчёт ${index}` : `Глава ${index}`
+}
+
 const labels = {
   ready: "Можно открыть", sealed: "Запечатано", write: "Написать письмо",
   finished: "Прочитано", unstarted: "Нет закладки", unavailable: "Нет глав",
@@ -84,11 +88,11 @@ export function RoomLetters({ books, initialId }: { books: Work[]; initialId?: s
         <p>Напишите себе в последнюю главу. Лис вернёт конверт, когда вы дочитаете книгу.</p>
       </> : stage === "ready" ? <>
         <h3>Вам письмо из прошлого</h3>
-        <p>Вы оставили его на отметке {letter?.chapter}. Можно прочесть сейчас или оставить на потом.</p>
+        <p>{letter && chapterName(work.id, letter.chapter)} · Можно прочесть сейчас или оставить на потом.</p>
         <button type="button" className="desk-primary" onClick={() => { reveal(true); ask(false); tell("") }}>Распечатать письмо</button>
       </> : stage === "sealed" ? <>
         <h3>До последней главы</h3>
-        <p>Вы оставили письмо на отметке {letter?.chapter}. Оно откроется, когда вы отметите конец книги.</p>
+        <p>{letter && chapterName(work.id, letter.chapter)} · Лис вернёт письмо, когда вы дочитаете книгу.</p>
         <Link prefetch={false} className="keepsake-link" href={storyHref(work, progress)}>Продолжить чтение</Link>
       </> : stage === "finished" ? <>
         <h3>Книга уже прочитана</h3>
@@ -108,7 +112,7 @@ export function RoomLetters({ books, initialId }: { books: Work[]; initialId?: s
       </div>
       <div className="letter-sheets" data-answer={answer}>
         <article className="keepsake-page">
-          <p>Тогда · отметка {letter.chapter}</p>
+          <p>Тогда · {chapterName(work.id, letter.chapter)}</p>
           <blockquote>{letter.text}</blockquote>
           <button type="button" className="keepsake-link" onClick={() => flip(true)}>{letter.reply ? "Читать ответ" : "Ответить себе"}</button>
         </article>

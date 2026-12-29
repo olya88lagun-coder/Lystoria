@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { normalizeAppState, serializeState } from "./storage"
+import { normalizeAppState } from "./storage"
 import { changeLetter, letterStage, placeSouvenir, roomMemories } from "./room-keepsakes"
 import { chapters } from "./reading-progress"
 import { editNote, noteHref, restoreNote, trashNote } from "./notes"
@@ -28,7 +28,7 @@ describe("desk and album", () => {
     expect(noteHref(next.notes[0])).toBe("/work/eugene-onegin?tab=records#note-1")
     expect(noteHref(next.notes[1])).toBe("/work/the-prestige?tab=diary#note-2")
     expect(state.notes[0].souvenir).toBeUndefined()
-    expect(serializeState(next).match(/У пруда/g)).toHaveLength(2)
+    expect(next.notes.map(note => note.text)).toEqual(state.notes.map(note => note.text))
   })
 
   it("follows edits, trash, restoration, replacement and removal", () => {

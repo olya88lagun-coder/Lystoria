@@ -75,7 +75,7 @@ function Moment({ note, choosing, finish }: { note: Note; choosing: boolean; fin
     <article className="keepsake-page">
       {note.souvenir && <ObjectArt name={note.souvenir.kind} />}
       <p>{[work && kindName[work.kind], noteLabel(note), Number.isFinite(date.getTime()) &&
-        date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })].filter(Boolean).join(" · ")}</p>
+        date.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }).replace(/\s*г\.$/u, "")].filter(Boolean).join(" · ")}</p>
       <h3>{work?.title ?? "Из дневника"}</h3>
       <blockquote>{note.text}</blockquote>
       <Link className="keepsake-link" href={work ? noteHref(note) : "/diary"} prefetch={false}>К записи <ArrowRight size={16} aria-hidden /></Link>

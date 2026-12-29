@@ -17,7 +17,9 @@ export function placeSouvenir(state: AppState, id: string, souvenir: Note["souve
   return { ...state, notes: state.notes.map(note => note === target ? { ...note, souvenir } : note) }
 }
 
-export function letterStage(work: Work, progress?: WorkProgress) {
+export type LetterStage = "unavailable" | "unstarted" | "write" | "sealed" | "ready" | "finished"
+
+export function letterStage(work: Work, progress?: WorkProgress): LetterStage {
   if (work.kind !== "book" || !chapters[work.id]) return "unavailable"
   const last = progress?.status !== "want" && atLastChapter(work, progress)
   if (progress?.letter) return last ? "ready" : "sealed"
