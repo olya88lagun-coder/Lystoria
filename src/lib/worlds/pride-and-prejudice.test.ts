@@ -39,7 +39,8 @@ describe("Pride and Prejudice reading edition", () => {
     for (let i = 1; i <= 61; i++) {
       const current = getUnlockedWorld(id, ch(i))
       const cast = new Set(current.characters.map(c => c.id))
-      for (const link of current.relations) {
+      for (const link of world.relations) {
+        if (link.unlockedAt.kind !== "chapter" || link.unlockedAt.index > i) continue
         expect(cast.has(link.from) && cast.has(link.to)).toBe(true)
       }
     }
