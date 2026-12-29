@@ -221,7 +221,7 @@ export function WorkWorkspace({
         <SeriesWorkspace work={work} initialTab={initialTab} />
       ) : work.id === "arrival" ? (
         <ArrivalFilmWorkspace work={work} initialTab={initialTab} />
-      ) : work.id === "shutter-island" || work.id === "shawshank-redemption" ? (
+      ) : work.id === "shutter-island" || work.id === "shawshank-redemption" || work.id === "truman-show" ? (
         <GuidedFilmWorkspace work={work} initialTab={initialTab} />
       ) : work.id === "stalker" ? (
         <StalkerFilmWorkspace work={work} initialTab={initialTab} />
