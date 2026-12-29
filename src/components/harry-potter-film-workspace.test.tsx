@@ -6,7 +6,20 @@ import { harryCompletedBookmark } from "@/lib/harry-potter-workspace"
 import type { WorkProgress } from "@/lib/types"
 
 const state = vi.hoisted(() => ({ ready: true, book: undefined as WorkProgress | undefined, progress: { workId: "harry-potter-film", status: "want", bookmark: { kind: "timecode", seconds: 0, label: "Начало" } } as WorkProgress }))
-vi.mock("@/lib/store", () => ({ useStore: () => ({ ready: state.ready, getProgress: () => state.progress, state: { progress: { "harry-potter-book": state.book, [state.progress.workId]: state.progress }, notes: [], chats: [] }, patchProgress: vi.fn() }) }))
+vi.mock("@/lib/store", () => ({
+  useStore: () => ({
+    ready: state.ready,
+    getProgress: () => state.progress,
+    state: {
+      progress: {
+        [state.progress.workId]: state.progress,
+        ...(state.book ? { [state.book.workId]: state.book } : {}),
+      },
+      notes: [], chats: [],
+    },
+    patchProgress: vi.fn(),
+  }),
+}))
 vi.mock("@/lib/access-context", () => ({ useAccess: () => ({ canAccessDepth: () => true }) }))
 vi.mock("@/lib/work-world-context", () => ({ useWorkWorld: () => ({ ready: true, payload: null }) }))
 
