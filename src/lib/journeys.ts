@@ -1,4 +1,5 @@
 import { isUnlocked } from "./bookmark"
+import { validTravelMark } from "./travel-mark"
 import { getWork } from "./works"
 import type { Bookmark, WorkKind, WorkProgress } from "./types"
 
@@ -57,7 +58,7 @@ export const journeyPlaces: JourneyPlace[] = [
   {
     id: "sahara",
     name: "Сахара",
-    country: "Алжир",
+    country: null,
     workId: "little-prince",
     longitude: 3,
     latitude: 25,
@@ -65,7 +66,7 @@ export const journeyPlaces: JourneyPlace[] = [
     eraOrder: 1940,
     unlockedAt: { kind: "chapter", index: 1, label: "Глава 1" },
     image: "/covers/little-prince.jpg",
-    note: "Условная точка: точное место в пустыне не названо",
+    note: "Точное место в пустыне не названо. Точка на карте условна.",
   },
   {
     id: "beartown",
@@ -118,7 +119,40 @@ export const journeyPlaces: JourneyPlace[] = [
     image: "/places/harry-potter-film/hogwarts.webp",
     note: "Хогвартс · вымышленный замок, положение на карте условное",
   },
+  ...routes(),
 ]
+
+// Geographic anchors only. An invented town without a known region stays in the passport.
+function routes(): JourneyPlace[] {
+  type Stop = [string, string, string | null, number, number, string, number, number, string?]
+  const stops: Stop[] = [
+    ["anna-karenina", "Москва", "Россия", 37.62, 55.75, "XIX век", 1870, 1],
+    ["east-of-eden", "Долина Салинас", "США", -121.4, 36.4, "XIX–XX века", 1900, 1],
+    ["crime-and-punishment", "Петербург", "Россия", 30.32, 59.94, "XIX век", 1860, 1],
+    ["eugene-onegin", "Петербург", "Россия", 30.32, 59.94, "XIX век", 1820, 1],
+    ["jane-eyre", "Англия", "Великобритания", -1.5, 52.9, "XIX век", 1840, 1, "Гейтсхед — вымышленная усадьба. На карте показана Англия."],
+    ["nineteen-eighty-four", "Лондон", null, -0.12, 51.51, "1980-е", 1984, 1, "Лондон в вымышленной Океании."],
+    ["harry-potter-book", "Суррей", "Великобритания", -0.42, 51.25, "1980-е", 1981, 1, "Литтл Уингинг — вымышленный город. Показано графство Суррей."],
+    ["harry-potter-book", "Лондон", "Великобритания", -0.12, 51.51, "1990-е", 1991, 5],
+    ["pride-and-prejudice", "Хартфордшир", "Великобритания", -0.2, 51.82, "Начало XIX века", 1810, 1],
+    ["flowers-for-algernon", "Нью-Йорк", "США", -74.01, 40.71, "XX век", 1960, 1],
+    ["the-prestige", "Лондон", "Великобритания", -0.12, 51.51, "Конец XIX века", 1890, 1],
+    ["shutter-island", "Бостонская гавань", "США", -70.93, 42.32, "1950-е", 1954, 1, "Остров вымышлен. Показана гавань, в которой он находится по сюжету."],
+    ["shawshank-redemption", "Штат Мэн", "США", -69, 45.4, "XX век", 1947, 1, "Шоушенк — вымышленная тюрьма."],
+    ["dead-poets-society", "Вермонт", "США", -72.6, 44, "1950-е", 1959, 1, "Велтон — вымышленная школа."],
+    ["true-detective", "Луизиана", "США", -91.9, 30.3, "1990-е", 1995, 1, "Первый сезон. Действие начинается на юге штата."],
+    ["dark", "Германия", "Германия", 10.4, 51, "2010-е", 2019, 1, "Город Винден вымышлен. Показана страна действия."],
+    ["sherlock", "Лондон", "Великобритания", -0.12, 51.51, "2010-е", 2010, 1],
+  ]
+  return stops.map(([workId, name, country, longitude, latitude, era, eraOrder, from, note]) => {
+    const work = getWork(workId)!
+    const unlockedAt: Bookmark = work.kind === "book" ? { kind: "chapter", index: from, label: `Глава ${from}` }
+      : work.kind === "series" ? { kind: "episode", season: 1, episode: from, label: "Первая серия" }
+      : { kind: "timecode", seconds: from, label: "Начало" }
+    return { id: `${workId}-${from}`, name, country, workId, longitude, latitude, era, eraOrder,
+      unlockedAt, image: (work.headerSrc || work.coverSrc)!, note }
+  })
+}
 
 export function visitedJourneys(
   progress: Record<string, WorkProgress>,
@@ -126,7 +160,7 @@ export function visitedJourneys(
   kind: WorkKind | "all" = "all"
 ): JourneyPlace[] {
   return journeyPlaces.filter((place) => {
-    const bookmark = progress[place.workId]?.bookmark
+    const bookmark = validTravelMark(place.workId, progress[place.workId])
     return (
       bookmark &&
       canAccess(place.workId) &&

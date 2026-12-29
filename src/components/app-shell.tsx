@@ -35,7 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { ready, state } = useStore()
   const currentWork = pathname.startsWith("/work/") ? getWork(pathname.split("/")[2]) : undefined
-  const personal = personalLinks.some(link => pathname === link.href)
+  const personal = pathname === "/passport" || personalLinks.some(link => pathname === link.href)
   const illustrated =
     pathname === "/" ||
     pathname === "/room" ||
@@ -43,6 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/catalog" ||
     pathname.startsWith("/catalog/") ||
     pathname === "/journeys" ||
+    pathname === "/passport" ||
     pathname === "/games" ||
     pathname === "/diary" ||
     pathname === "/stats" ||
@@ -100,7 +101,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       {personal && <nav className="personal-nav" aria-label="Моя комната — разделы">
-        {personalLinks.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}><Icon size={17} aria-hidden="true" />{label}</Link>)}
+        {personalLinks.map(({ href, label, icon: Icon }) => <Link key={href} href={href} aria-current={pathname === href || (pathname === "/passport" && href === "/journeys") ? "page" : undefined}><Icon size={17} aria-hidden="true" />{label}</Link>)}
       </nav>}
       <main
         id="main-content"

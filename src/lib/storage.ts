@@ -1,3 +1,4 @@
+import { readPreferences } from "./reader-preferences"
 import type { AppState, Bookmark, Note, ChatMessage, WorkProgress } from "@/lib/types"
 import { souvenirNames, type Souvenir } from "./types"
 import { getWork } from "@/lib/works"
@@ -194,6 +195,7 @@ export function normalizeAppState(input: unknown): AppState {
       : defaultState.streak
   return {
     ...defaultState,
+    ...(parsed.reader ? { reader: readPreferences(parsed.reader) } : {}),
     progress: normalizeProgress(parsed.progress as Record<string, unknown> | undefined),
     notes,
     chats,
