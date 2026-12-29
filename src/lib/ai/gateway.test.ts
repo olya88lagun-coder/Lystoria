@@ -31,8 +31,10 @@ describe("runAi gateway", () => {
     expect(early).not.toMatch(/Лазар|Порфирий|подложил|каторг/)
     await runAi({ feature: "companion", workId: "crime-and-punishment", bookmark: { kind: "chapter", index: 41, label: "Эпилог · глава 2" }, message: "Как понимать перемену героя?" })
     const late = JSON.parse(provider.mock.calls[1][1].body).messages[0].content
-    expect(late).toContain("начало будущего обновления")
-    expect(late).toContain("не готовый отчёт")
+    for (const detail of ["Соня по привычке робко протягивает руку", "рассказчик оставляет за пределами романа"]) {
+      expect(early).not.toContain(detail)
+      expect(late).toContain(detail)
+    }
   })
   it("grounds a Crime scene without a study topic and excludes unopened lines", async () => {
     process.env.YANDEX_API_KEY = "test-key"
