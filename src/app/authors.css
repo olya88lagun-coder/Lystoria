@@ -77,3 +77,36 @@
   .author-book-list h3 { font-size: 1.65rem; }
   .author-book-list .author-book-cover h3 { font-size: .7rem; }
 }
+
+/* Ссылки на книгу ведут к нужному очерку даже при закреплённой шапке. */
+.author-jump { display: flex; align-items: center; flex-wrap: wrap; gap: .15rem 1.4rem; margin-top: 1rem; }
+.author-jump a, .author-origin-shortcut, .origin-question a {
+  display: inline-flex; align-items: center; min-height: 44px; gap: .4rem;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .24em;
+  font-size: .92rem; line-height: 1.55; color: #edc98e;
+}
+.author-origin-shortcut { display: flex; width: fit-content; padding-block: .4rem; font-size: .88rem; }
+.author-jump a:hover, .author-origin-shortcut:hover { color: #fff3d6; }
+.author-reading :is(#biography, .book-origin, #author-style-title) { scroll-margin-top: 7rem; }
+.author-reading :is(p:not([class]), li) { font-size: clamp(1rem, 1.15vw, 1.075rem); line-height: 1.78; }
+.author-reading .author-sources { margin-top: 1rem; }
+.author-reading .author-sources :is(li, summary) { font-size: .925rem; line-height: 1.65; }
+.author-sources a { overflow-wrap: anywhere; }
+.author-reading h2 { text-wrap: balance; overflow-wrap: anywhere; }
+.author-reading .book-origin > .story-kicker { font-size: .78rem; line-height: 1.6; letter-spacing: .08em; }
+.origin-question { margin-top: 1.5rem; padding: 1.1rem 1.35rem .7rem; border-inline-start: 3px solid #98602d; background: #c8a57026; }
+.origin-question h3 { font: 600 1.4rem/1.25 var(--font-display),Georgia,serif; margin-bottom: .5rem; }
+.origin-question a { margin-top: .55rem; color: #244936; font-weight: 600; }
+.authors-page :is(a,summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 520px) {
+  .author-profile-hero h1 { font-size: clamp(2rem, 9.4vw, 2.75rem); text-wrap: balance; }
+  .author-profile-hero h1, .author-book-list h3, .author-directory-entry > div { min-width: 0; overflow-wrap: anywhere; }
+  .author-directory-entry { align-items: start; }
+  .author-directory-portrait { margin-top: .4rem; }
+  .author-book-list article > div { min-width: 0; }
+  .author-book-list .copper-button { padding-inline: .75rem; }
+  .author-jump { gap: .1rem 1rem; }
+  .author-reading { padding-inline: 1.1rem; }
+  .author-reading h2 { font-size: 1.65rem; }
+  .origin-question { padding-inline: .9rem; }
+}

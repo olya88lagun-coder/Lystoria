@@ -10,7 +10,7 @@ export function generateStaticParams() { return authors.map(author => ({ id: aut
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const author = getAuthor((await params).id)
   if (!author) return { title: "Автор не найден — Листория" }
-  return { title: `${author.name} — биография и книги в Листории`, description: author.introduction }
+  return { title: `${author.name} — биография и история создания книг · Листория`, description: author.introduction }
 }
 
 export default async function AuthorPage({ params }: Props) {
