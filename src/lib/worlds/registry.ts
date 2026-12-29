@@ -16,6 +16,7 @@ import { getWork } from "@/lib/works"
 import type { Bookmark, EpisodeGuide, World } from "@/lib/types"
 import { beartownWorld } from "@/lib/worlds/beartown"
 import {
+  potterCharacterAt,
   harryPotterBookEducation,
   harryPotterBookStudy,
   harryPotterBookWorld,
@@ -177,7 +178,8 @@ export function getUnlockedWorld(
 
   const characters = world.characters.filter((c) => isUnlocked(c.unlockedAt, bookmark))
   return {
-    characters: workId === "jane-eyre" ? characters.map(c => janeCharacterAt(c, bookmark))
+    characters: workId === "harry-potter-book" ? characters.map(c => potterCharacterAt(c, bookmark))
+      : workId === "jane-eyre" ? characters.map(c => janeCharacterAt(c, bookmark))
       : workId === "east-of-eden" ? characters.map(c => edenCharacterAt(c, bookmark)) : characters,
     places: world.places.filter((p) => isUnlocked(p.unlockedAt, bookmark)),
     timeline: world.timeline.filter((t) => isUnlocked(t.unlockedAt, bookmark)),

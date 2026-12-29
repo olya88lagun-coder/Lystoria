@@ -249,7 +249,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
       .find((row) => seconds >= row.minSeconds)
     return matched?.prompts ?? DEFAULT_COMPANION
   }
-  if (work.id === "east-of-eden" || work.id === "master-and-margarita" || work.id === "little-prince" || work.id === "crime-and-punishment" || work.id === "dead-souls" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") {
+  if (work.id === "east-of-eden" || work.id === "master-and-margarita" || work.id === "little-prince" || work.id === "crime-and-punishment" || work.id === "dead-souls" || work.id === "nineteen-eighty-four" || work.id === "harry-potter-book" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") {
     const topics = getUnlockedWorld(work.id, bookmark).confusionNodes
     if ((work.id === "master-and-margarita" || work.id === "east-of-eden") && topics.length) {
       return topics.slice(-3).reverse().map(topic => topic.title)
@@ -289,7 +289,7 @@ export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
 
 export function confusionPrompts(work: Work, bookmark: Bookmark): string[] {
   if (work.id === "true-detective" || work.id === "master-and-margarita") return companionPrompts(work, bookmark)
-  if (work.id === "east-of-eden" || work.id === "crime-and-punishment" || work.id === "dead-souls" || work.id === "nineteen-eighty-four" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") return companionPrompts(work, bookmark)
+  if (work.id === "east-of-eden" || work.id === "crime-and-punishment" || work.id === "dead-souls" || work.id === "nineteen-eighty-four" || work.id === "harry-potter-book" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "eugene-onegin") return companionPrompts(work, bookmark)
   const unlocked = getUnlockedWorld(work.id, bookmark)
   if (unlocked.confusionNodes.length > 0) {
     return unlocked.confusionNodes.slice(-3).map((node) => node.title)
