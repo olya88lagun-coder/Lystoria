@@ -42,6 +42,9 @@ it("gives each of the 41 chapters one personal step, a sourced line and a changi
 
 it("opens only the steps already read and keeps later voices closed", () => {
   const all = openCrimeFocus(41)
+  expect(all[2].people).toContain("nastasya")
+  expect(payload(2).unlocked.characters.some(person => person.id === "nastasya")).toBe(false)
+  expect(payload(3).unlocked.characters.some(person => person.id === "nastasya")).toBe(true)
   expect(openCrimeFocus(0)).toEqual([])
   expect(openCrimeFocus(42)).toEqual(all)
   for (let chapter = 41; chapter >= 0; chapter--) {
@@ -56,12 +59,12 @@ it("opens only the steps already read and keeps later voices closed", () => {
   expect(payload(38).unlocked.places.map(place => place.id)).not.toContain("office")
 })
 
-it("links each step only to people and places already open, and never repeats the previous picture", () => {
+it("links each step only to people and places already open, and uses 41 distinct chapter pictures", () => {
   const unlockedAt = (id: string, kind: "characters" | "places") => {
     const item = crimeWorld[kind].find(entry => entry.id === id)
     return item?.unlockedAt.kind === "chapter" ? item.unlockedAt.index : 99
   }
-  let previous: string | undefined
+  const seen = new Set<string>()
   for (const page of openCrimeFocus(41)) {
     expect(page.people.length).toBeGreaterThan(0)
     for (const id of page.people) expect(unlockedAt(id, "characters")).toBeLessThanOrEqual(page.chapter)
@@ -69,9 +72,9 @@ it("links each step only to people and places already open, and never repeats th
     const data = payload(page.chapter)
     const image = crimeChapterImage(page.chapter, data)
     expect(image?.src, `chapter ${page.chapter}`).toBeTruthy()
-    expect(image?.src).not.toBe(previous)
+    expect(seen.has(image!.src)).toBe(false)
     expect(existsSync(`content/media${image!.src}`)).toBe(true)
-    previous = image?.src
+    seen.add(image!.src)
     if (page.image) {
       expect(existsSync(`content/media${page.image.src}`)).toBe(true)
       expect(page.image.alt.length).toBeGreaterThan(12)
