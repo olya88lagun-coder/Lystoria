@@ -1,3 +1,5 @@
+import { catalogEntries, catalogReadinessLabel } from "./catalog"
+import { filterCatalog } from "./catalog-search"
 import { expect, it } from "vitest"
 import { arrivalWorld } from "@/lib/worlds/arrival"
 import { arrivalCompletedBookmark, canOpenArrivalAnalysis } from "@/lib/arrival-workspace"
@@ -29,5 +31,32 @@ it("opens the illustrated cast, places, analyses and quiz only after full viewin
   }
   for (const place of arrivalWorld.places) {
     expect(resolveDiscussionTarget(arrivalWorld, full, { kind: "place", id: place.id })?.label).toBe(place.name)
+  }
+})
+
+it("finds Arrival with each world filter and shows the actual scope", () => {
+  for (const filters of [{ readyWorld: true }, { level: "world" as const }, { readyWorld: true, level: "world" as const }]) {
+    const entry = filterCatalog(catalogEntries(), { ...filters, kind: "film" }).find(item => item.workId === "arrival")
+    expect(catalogReadinessLabel(entry!)).toBe("Мир создан")
+    expect(entry?.coverage).toContain("13 иллюстраций")
+    expect(entry?.materials).toContain("Две линии событий")
+  }
+})
+
+it("keeps the two sequences distinct and connects all questions to scenes", () => {
+  const { timeline, characters, places, confusionNodes, understandingCheck } = arrivalWorld
+  expect(timeline.filter(e => e.axis === "chronology")).toHaveLength(9)
+  expect(timeline.filter(e => e.axis === "film-order")).toHaveLength(7)
+  expect(new Set(timeline.map(e => e.id)).size).toBe(timeline.length)
+  for (const event of timeline) {
+    for (const id of event.characterIds ?? []) expect(characters.some(c => c.id === id)).toBe(true)
+    for (const id of event.placeIds ?? []) expect(places.some(p => p.id === id)).toBe(true)
+  }
+  const questions = understandingCheck!.questions
+  expect(questions.filter(q => q.kind === "reflection")).toHaveLength(2)
+  for (const q of questions) {
+    expect(confusionNodes.some(node => node.id === q.topicId)).toBe(true)
+    if (q.kind === "reflection") expect(q).not.toHaveProperty("correctId")
+    else expect(q.options.map(o => o.id)).toContain(q.correctId)
   }
 })

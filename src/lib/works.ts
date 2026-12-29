@@ -85,7 +85,7 @@ export const works: Work[] = [
     id: "arrival", kind: "film", title: "Прибытие", coverSrc: "/brand/covers/arrival.webp", headerSrc: "/places/arrival/header.webp",
     author: "Дени Вильнёв", year: 2016, durationMinutes: 116, country: "США", genre: "Научная фантастика",
     coverTone: "from-[#303c3e] via-[#6d7974] to-[#bcb798]",
-    synopsis: "После появления загадочных кораблей лингвист Луиза Бэнкс ищет способ установить контакт. История о языке, доверии и понимании.", hasWorld: true,
+    synopsis: "Над Землёй зависли двенадцать кораблей. Чтобы спросить пришельцев о цели визита, лингвисту Луизе Бэнкс сначала придётся научиться задавать им вопросы.", hasWorld: true,
   },
   {
     id: "dead-poets-society", kind: "film", title: "Общество мёртвых поэтов", coverSrc: "/brand/covers/dead-poets-society.webp",
