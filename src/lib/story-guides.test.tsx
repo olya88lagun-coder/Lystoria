@@ -27,7 +27,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       expect(isGuestFreeWorld(id)).toBe(false)
       continue
     }
-    if (id === "arrival" || id === "jane-eyre" || id === "shawshank-redemption" || id === "shutter-island" || id === "flowers-for-algernon" || id === "stalker" || id === "eugene-onegin" || id === "pride-and-prejudice") {
+    if (id === "arrival" || id === "jane-eyre" || id === "truman-show" || id === "shawshank-redemption" || id === "shutter-island" || id === "flowers-for-algernon" || id === "stalker" || id === "eugene-onegin" || id === "pride-and-prejudice") {
       expect(getWork(id)?.hasWorld).toBe(true)
       expect(isGuestFreeWorld(id)).toBe(true)
       continue
@@ -49,6 +49,21 @@ it("renders editorial material immediately without a subscription gate", () => {
     expect(html).toContain("Сохранить мысль")
     expect(html).not.toContain("Купить")
   }
+})
+
+it("opens Truman on a safe introduction with full-film sections", () => {
+  const work = getWork("truman-show")!
+  const render = (tab?: string) => renderToStaticMarkup(
+    <StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab={tab} /></AccessProvider></StoreProvider>
+  )
+  const html = render()
+  expect(html).toContain("Что упало с неба?")
+  expect(html.match(/role="tab"/g)).toHaveLength(4)
+  expect(html).not.toMatch(/Бесплатный путеводитель|Кристоф|выход из студии|sylvia.webp/i)
+  for (const tab of ["world", "quiz", "analysis", "companion"]) {
+    expect(render(tab)).toMatch(/Сначала досмотрите фильм|Открываем материалы до сохранённой границы/)
+  }
+  expect(render("diary")).toContain("Личные заметки")
 })
 
 it("opens Shawshank on a safe introduction with full-film sections", () => {

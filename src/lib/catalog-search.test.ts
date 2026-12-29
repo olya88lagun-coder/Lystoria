@@ -19,6 +19,7 @@ describe("public catalog", () => {
     expect(filterCatalog(entries, { readyWorld: true, level: "world" })).toEqual(ready)
     for (const entry of ready) expect(catalogReadinessLabel(entry)).toBe("Мир создан")
     for (const [id, scope] of Object.entries({
+      "truman-show": "Вводная часть до просмотра · полный разбор после фильма",
       "shawshank-redemption": "Вводная часть до просмотра · полный разбор после фильма",
       "shutter-island": "Вводная часть до просмотра · полный разбор после фильма",
       "the-prestige": "Вводная часть до просмотра · полный разбор после фильма",
@@ -47,7 +48,7 @@ describe("public catalog", () => {
 
   it("keeps introductions and announcements out of the ready selection", () => {
     const entries = catalogEntries()
-    for (const id of ["truman-show", "dead-poets-society"]) {
+    for (const id of ["dead-poets-society"]) {
       const entry = entries.find(item => item.workId === id)!
       expect(catalogReadinessLabel(entry)).toBe("Пока путеводитель")
       expect(filterCatalog([entry], { readyWorld: true })).toHaveLength(0)

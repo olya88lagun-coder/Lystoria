@@ -76,10 +76,10 @@ export const works: Work[] = [
     synopsis: "Банкира Энди Дюфрейна приговаривают к двум пожизненным срокам. Во дворе Шоушенка его замечает Ред. Он готов поспорить на десять сигарет, что ночью Энди заплачет первым.", hasWorld: true,
   },
   {
-    id: "truman-show", kind: "film", title: "Шоу Трумана", coverSrc: "/brand/covers/truman-show.webp",
+    id: "truman-show", kind: "film", title: "Шоу Трумана", coverSrc: "/brand/covers/truman-show.webp", headerSrc: "/places/truman-show/header.webp",
     author: "Питер Уир", year: 1998, durationMinutes: 104, country: "США", genre: "Сатирическая драма",
     coverTone: "from-[#244448] via-[#648985] to-[#d0c39a]",
-    synopsis: "Привычный мир Трумана выглядит безупречно. Небольшие несоответствия заставляют присмотреться к тому, как устроена эта повседневность.", hasWorld: false,
+    synopsis: "Каждое утро Труман здоровается с соседями и едет на работу. Однажды рядом с его машиной падает с неба прожектор.", hasWorld: true,
   },
   {
     id: "arrival", kind: "film", title: "Прибытие", coverSrc: "/brand/covers/arrival.webp", headerSrc: "/places/arrival/header.webp",

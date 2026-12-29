@@ -16,7 +16,7 @@ import {
 
 describe("world access", () => {
   it("treats thin shelf works as free", () => {
-    const resolved = resolveWorldAccess("truman-show", {})
+    const resolved = resolveWorldAccess("dead-poets-society", {})
     expect(resolved.kind).toBe("free")
     expect(canUseClosedDepth(resolved)).toBe(true)
   })

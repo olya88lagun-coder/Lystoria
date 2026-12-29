@@ -11,6 +11,7 @@ import {
 } from "@/lib/http-limits"
 import { canReadMediaPath } from "@/lib/media-access"
 import { canOpenArrivalAnalysis, requiresArrivalFullView } from "@/lib/arrival-workspace"
+import { canOpenTrumanAnalysis, requiresTrumanFullView } from "@/lib/truman-workspace"
 import { canOpenShawshankAnalysis, requiresShawshankFullView } from "@/lib/shawshank-workspace"
 import {
   canOpenShutterIslandAnalysis,
@@ -91,11 +92,12 @@ export async function GET(
     if (
       requiresPrestigeFullView(parts) ||
       requiresArrivalFullView(parts) ||
+      requiresTrumanFullView(parts) ||
       requiresShawshankFullView(parts) ||
       requiresShutterIslandFullView(parts) ||
       requiresStalkerFullView(parts)
     ) {
-      const workId = requiresShawshankFullView(parts) ? "shawshank-redemption" : requiresStalkerFullView(parts)
+      const workId = requiresTrumanFullView(parts) ? "truman-show" : requiresShawshankFullView(parts) ? "shawshank-redemption" : requiresStalkerFullView(parts)
         ? "stalker"
         : requiresShutterIslandFullView(parts)
           ? "shutter-island"
@@ -113,7 +115,7 @@ export async function GET(
         const open =
           workId === "stalker"
             ? canOpenStalkerAnalysis
-            : workId === "shawshank-redemption" ? canOpenShawshankAnalysis : workId === "shutter-island"
+            : workId === "truman-show" ? canOpenTrumanAnalysis : workId === "shawshank-redemption" ? canOpenShawshankAnalysis : workId === "shutter-island"
               ? canOpenShutterIslandAnalysis
               : workId === "arrival"
                 ? canOpenArrivalAnalysis

@@ -104,7 +104,7 @@ describe("buildWorldPayload", () => {
   })
 
   it("keeps thin works without curated graphs", () => {
-    const payload = buildWorldPayload("truman-show", { kind: "timecode", seconds: 0, label: "Начало" }, {})
+    const payload = buildWorldPayload("dead-poets-society", { kind: "timecode", seconds: 0, label: "Начало" }, {})
     expect(payload.depth).toBe(false)
     expect(payload.world).toBeNull()
     expect(payload.dossierSummary).toMatch(/тонкий слой/i)

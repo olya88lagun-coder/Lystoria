@@ -7,6 +7,7 @@ import {
 import type { StoredGrant } from "@/lib/access-server"
 import { getWork } from "@/lib/works"
 import { isArrivalHeaderPath } from "@/lib/arrival-workspace"
+import { isTrumanHeaderPath } from "@/lib/truman-workspace"
 import { isShawshankHeaderPath } from "@/lib/shawshank-workspace"
 import { isShutterIslandHeaderPath } from "@/lib/shutter-island-workspace"
 import { isStalkerHeaderPath } from "@/lib/stalker-workspace"
@@ -68,6 +69,7 @@ export function canReadMediaPath(
   if (
     (workId === "the-prestige" && isPrestigeHeaderPath(parts)) ||
     (workId === "arrival" && isArrivalHeaderPath(parts)) ||
+    isTrumanHeaderPath(parts) ||
     isShawshankHeaderPath(parts) ||
     (workId === "shutter-island" && isShutterIslandHeaderPath(parts)) ||
     (workId === "stalker" && isStalkerHeaderPath(parts))

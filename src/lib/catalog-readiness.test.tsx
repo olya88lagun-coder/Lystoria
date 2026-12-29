@@ -12,7 +12,7 @@ it('separates completed pages, partial worlds and introductions',()=>{
     'east-of-eden','eugene-onegin','flowers-for-algernon','friends','harry-potter-book',
     'harry-potter-film','inception','interstellar','jane-eyre','little-prince','master-and-margarita',
     'nineteen-eighty-four','pride-and-prejudice','severance','shawshank-redemption','sherlock','shutter-island','stalker',
-    'the-prestige','true-detective',
+    'the-prestige','true-detective','truman-show',
   ])
   expect(entries.filter(e=>e.worldReadiness==='partial')).toHaveLength(0)
   const partial = { ...ready[0]!, worldReadiness: 'partial' as const }
