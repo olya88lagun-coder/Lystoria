@@ -30,8 +30,14 @@ export function readingRoute(tab?: string, from?: string | null): { screen: Scre
 export function openReadingView(tab: string, item?: string) {
   const url = new URL(window.location.href)
   const parent = readingRoute(url.searchParams.get("tab") ?? undefined, url.searchParams.get("from"))
-  if (readingRoute(tab).detail && parent.screen !== "cover") url.searchParams.set("from", parent.screen)
+  const detail = readingRoute(tab).detail
+  const pathItem = parent.screen === "path" ? url.searchParams.get(parent.detail ? "pathItem" : "item") : null
+  if (detail && parent.screen !== "cover") url.searchParams.set("from", parent.screen)
   else url.searchParams.delete("from")
+  // A reader can revisit an earlier stanza without moving the saved chapter.
+  if (detail && pathItem) url.searchParams.set("pathItem", pathItem)
+  else url.searchParams.delete("pathItem")
+  if (tab === "path" && parent.detail && !item && pathItem) item = pathItem
   url.searchParams.set("tab", tab)
   if (item) url.searchParams.set("item", item)
   else url.searchParams.delete("item")

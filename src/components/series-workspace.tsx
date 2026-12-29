@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { BookCover } from "./book-cover"
 import { WorkDiary } from "./work-diary"
 import { WorkAiChat } from "./work-ai-chat"
+import { useDiscussionDrawer } from "./discussion-drawer"
+import { SeriesDiscussion } from "./series-discussion"
 import { InceptionUnderstandingCheck } from "./inception-understanding-check"
 import { useStore } from "@/lib/store"
 import { useAccess } from "@/lib/access-context"
@@ -143,6 +145,13 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const [mode, setMode] = useState<Mode>(
     initialTab === "quiz" ? "quiz" : ["analysis", "confusion"].includes(initialTab ?? "") ? "explain" : "companion"
   )
+  const inPlace = work.id === "severance"
+  const drawer = useDiscussionDrawer<DiscussionTarget>(inPlace ? work.id : undefined)
+  useEffect(() => {
+    if (drawer.request && (section !== "world" || !open || !resolveDiscussionTarget(world, bookmark, drawer.request))) {
+      drawer.close()
+    }
+  }, [section, open, world, bookmark, drawer.request, drawer.close])
   const [target, setTarget] = useState<DiscussionTarget | null>(null)
   const [topicId, setTopicId] = useState(shell.episodeScenes ? "" : seasonConfusion[0]?.id ?? "")
   const [eventId, setEventId] = useState(world?.timeline[0]?.id ?? "")
@@ -260,6 +269,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   }
 
   function discuss(next: DiscussionTarget | null = null) {
+    if (inPlace && next && section === "world") {
+      drawer.open(next)
+      return
+    }
     setTarget(next)
     setMode("companion")
     navigate("discuss", worldView, "companion")
@@ -1296,6 +1309,10 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
           </details>
         </div>
       </div>
+      {drawer.request && section === "world" && open && world && (
+        <SeriesDiscussion work={work} world={world} bookmark={bookmark}
+          target={drawer.request} close={drawer.close} />
+      )}
     </article>
   )
 }

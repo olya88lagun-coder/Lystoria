@@ -123,9 +123,9 @@
   }
 }
 
-html:has(dialog.moon-drawer[open]) { overflow: hidden; }
 .school-book:is(.moon-edition,[data-edition="eugene-onegin"],.crime-edition) {
   & .moon-drawer {
+    --return-bg: #14223c;
     background: var(--moon-paper); color: var(--moon-ink);
     position: fixed; inset: 0 0 0 auto; margin: 0;
     padding: 0; width: min(31rem, 100vw); height: 100dvh; max-width: none; max-height: none;
@@ -133,14 +133,6 @@ html:has(dialog.moon-drawer[open]) { overflow: hidden; }
     --school-sticky-offset: 60px;
   }
   & .moon-drawer::backdrop { background: #08102061; }
-  & .moon-drawer > div { min-height: 100%; }
-  & .moon-drawer-bar {
-    position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between;
-    background: #14223c; color: #f8ebcd; padding: .3rem 1rem .3rem 1.45rem; border-bottom: 1px solid var(--moon-gold);
-  }
-  & .moon-drawer-bar span { font: italic 600 1.25rem/1.2 var(--moon-serif); }
-  & .moon-drawer-bar button { display: grid; place-items: center; width: 44px; height: 44px; }
-  & .moon-drawer-bar button:focus-visible { outline-color: #e1b373; outline-offset: -1px; }
   & .moon-conversation { max-width: 46rem; margin-inline: auto; overflow-wrap: anywhere; }
   & .moon-conversation header {
     display: flex; gap: 1rem; align-items: center; color: #fdf2d9; background: linear-gradient(115deg, #14223c, #263a57);

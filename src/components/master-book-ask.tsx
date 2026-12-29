@@ -1,7 +1,7 @@
 "use client"
 
-import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react"
-import { X } from "lucide-react"
+import { createContext, useContext, useState, type ReactNode } from "react"
+import { DiscussionDrawer, discussionReturnLabel, useDiscussionDrawer } from "./discussion-drawer"
 import { trackStory } from "@/lib/story-events"
 import type { Bookmark, Work } from "@/lib/types"
 import type { DiscussionTarget } from "@/lib/discussion-target"
@@ -18,34 +18,17 @@ export function MoonAsk({ target, recap, children, className }: Request & { chil
   }}>{children}</button>
 }
 
-function FoxDrawer({ work, bookmark, request, close, clear }: {
-  work: Work; bookmark: Bookmark; request: Request; close: () => void; clear: () => void
+function FoxDrawer({ work, bookmark, request, close }: {
+  work: Work; bookmark: Bookmark; request: Request; close: () => void
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    const el = dialog.current!
-    const trigger = document.activeElement
-    el.showModal()
-    return () => {
-      el.close()
-      if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true })
-    }
-  }, [])
-  function dismiss() {
-    dialog.current?.close()
-    close()
-  }
-  return <dialog ref={dialog} aria-label="Беседа с лисом" className="moon-drawer"
-    onCancel={dismiss} onClick={event => { if (event.target === event.currentTarget) dismiss() }}>
+  const [general, setGeneral] = useState(false)
+  return <DiscussionDrawer className="moon-drawer"
+    label={request.target ? discussionReturnLabel(request.target.kind) : "К книге"} close={close}>
     <div>
-      <div className="moon-drawer-bar">
-        <span>{work.title}</span>
-        <button type="button" onClick={dismiss} aria-label="Закрыть беседу"><X size={22} /></button>
-      </div>
-      <WorkCompanion work={work} bookmark={bookmark} discussionTarget={request.target}
-        recap={request.recap} onClearSubject={clear} />
+      <WorkCompanion work={work} bookmark={bookmark} discussionTarget={general ? undefined : request.target}
+        recap={!general && request.recap} onClearSubject={() => setGeneral(true)} />
     </div>
-  </dialog>
+  </DiscussionDrawer>
 }
 
 // Keep the calling screen (including unsaved reflections and the map) mounted.
@@ -53,13 +36,14 @@ type Discuss = (target?: DiscussionTarget | null) => void
 export function MoonDesk({ work, bookmark, children }: {
   work: Work; bookmark: Bookmark; children: ReactNode | ((discuss: Discuss) => ReactNode)
 }) {
-  const [request, setRequest] = useState<Request | null>(null)
-  return <AskContext.Provider value={setRequest}>
+  const pilot = work.id === "master-and-margarita" || work.id === "eugene-onegin"
+  const { request, open, close } = useDiscussionDrawer<Request>(pilot ? work.id : undefined)
+  return <AskContext.Provider value={open}>
     {typeof children === "function" ? children(target => {
       trackStory("fox_open")
-      setRequest({ target: target ?? undefined })
+      open({ target: target ?? undefined })
     }) : children}
     {request && <FoxDrawer work={work} bookmark={bookmark} request={request}
-      clear={() => setRequest({})} close={() => setRequest(null)} />}
+      close={close} />}
   </AskContext.Provider>
 }

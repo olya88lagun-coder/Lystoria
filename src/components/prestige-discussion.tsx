@@ -1,7 +1,7 @@
 "use client"
 
-import { useEffect, useRef } from "react"
-import { ArrowRight, MessageCircle, X } from "lucide-react"
+import { DiscussionDrawer, discussionReturnLabel } from "./discussion-drawer"
+import { ArrowRight, MessageCircle } from "lucide-react"
 import { useAccess } from "@/lib/access-context"
 import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import { mediaUrl } from "@/lib/media-url"
@@ -19,23 +19,15 @@ type Conversation = {
 }
 
 export function PrestigeConversation({ work, bookmark, world, target, close }: Conversation) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const { guest, status } = useAccess()
   const subject = target && resolveDiscussionTarget(world, bookmark, target)
   const scene = subject?.kind === "scene"
   const topics = world.confusionNodes.filter(node => !target || (scene
     ? node.id === subject?.id : subject?.prompts.includes(node.title))).slice(0, 2)
-  useEffect(() => {
-    const element = dialog.current
-    if (!element) return
-    element.showModal()
-    return () => element.close()
-  }, [])
   const content = <div className="pf-fox">
     <div className="pf-fox-heading">
       <img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} alt="" width={64} height={64} />
       <div><p>«Престиж» · весь фильм</p><h2>Беседа с лисом</h2></div>
-      {close && <button aria-label="Закрыть беседу" onClick={close}><X size={23} /></button>}
     </div>
     <div className="pf-dialogue">
       <h3>{subject?.label ?? "Какая деталь не даёт вам покоя?"}</h3>
@@ -52,10 +44,10 @@ export function PrestigeConversation({ work, bookmark, world, target, close }: C
     </div>
   </div>
   if (!close) return content
-  return <dialog className="pf-drawer" ref={dialog} aria-label="Беседа с лисом"
-    onCancel={close} onClick={event => { if (event.target === event.currentTarget) close() }}>
+  return <DiscussionDrawer className="pf-drawer" close={close}
+    label={target ? discussionReturnLabel(target.kind) : "К фильму"}>
     {content}
-  </dialog>
+  </DiscussionDrawer>
 }
 
 const shortTitles: Record<string, string> = {

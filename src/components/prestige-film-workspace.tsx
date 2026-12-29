@@ -6,6 +6,7 @@ import { WorkTrail } from "./work-shelf-button"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { BookCover } from "./book-cover"
 import { WorkDiary } from "./work-diary"
+import { useDiscussionDrawer } from "./discussion-drawer"
 import { PrestigeConversation, PrestigeAnalysis } from "./prestige-discussion"
 import { PrestigeWorld } from "./prestige-world"
 import "./prestige-world.css"
@@ -35,7 +36,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   const [section, setSection] = useState(() => resolvePrestigeFilmSection(initialTab))
   const [view, setView] = useState(() => prestigeView(initialTab))
   const [mode, setMode] = useState<Mode>(initialTab === "quiz" ? "quiz" : ["analysis", "confusion", "ending"].includes(initialTab ?? "") ? "explain" : "companion")
-  const [conversation, setConversation] = useState<{ target?: DiscussionTarget } | null>(null)
+  const conversation = useDiscussionDrawer<{ target?: DiscussionTarget }>(work.id)
   const [topicId, setTopicId] = useState(initialTab === "ending" ? "ending" : "three-parts")
   const [editing, setEditing] = useState(initialTab === "bookmark")
   const viewingStatus = complete ? "finished" : bookmark.kind === "timecode" && bookmark.seconds > 0 ? "watching" : "new"
@@ -49,8 +50,8 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   const tabs = useRef<(HTMLButtonElement | null)[]>([])
   const panel = useRef<HTMLElement>(null)
   useEffect(() => {
-    if (!open) setConversation(null)
-  }, [open])
+    if (!open && conversation.request) conversation.close()
+  }, [open, conversation.request, conversation.close])
   useEffect(() => { if (editing) statusSelect.current?.focus() }, [editing])
   useEffect(() => {
     if (!storeReady || editorHydrated.current) return
@@ -84,7 +85,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
     navigate(next, { about: "guide", world: "world", discuss: "companion", records: "diary" }[next], false)
   }
   function ask(target?: DiscussionTarget) {
-    setConversation({ target })
+    conversation.open({ target })
   }
   function editProgress() {
     setDraft(complete ? "finished" : bookmark.kind === "timecode" && bookmark.seconds > 0 ? "watching" : "new")
@@ -150,7 +151,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
         {section === "records" && <><h2>Что осталось после фильма</h2><p className="master-records-intro">Записи сохраняются в этом браузере с исходной привязкой к просмотру.</p><WorkDiary work={work} bookmark={bookmark} title="Личные заметки" /></>}
       </section><details className="film-sources"><summary>О разборе и источниках</summary><p>Основной источник — фильм Кристофера Нолана 2006 года. Литературный первоисточник и реальная история Теслы не подменяют экранные события. Изображения — авторский взгляд на фильм.</p><ul><li><a href="https://d23.com/a-to-z/prestige-the-film/" target="_blank" rel="noreferrer">Disney D23: о фильме</a></li><li><a href="https://www.bbfc.co.uk/release/the-prestige-q29sbgvjdglvbjpwwc00mtm3mzg" target="_blank" rel="noreferrer">BBFC: версии и длительность</a></li></ul></details></div>
     </div>
-    {open && world && conversation && <PrestigeConversation work={work} world={world} bookmark={bookmark}
-      target={conversation.target} close={() => setConversation(null)} />}
+    {open && world && conversation.request && <PrestigeConversation work={work} world={world} bookmark={bookmark}
+      target={conversation.request.target} close={conversation.close} />}
   </article>
 }
