@@ -32,10 +32,10 @@ export function discussionHref(work: Work) {
 }
 
 export function readerReturn(state: AppState) {
-  // Preserve an active story first. If none remain, invite reflection on a completed book.
+  // Preserve an active story first. If none remain, invite reflection on a completed story.
   const work = resumeWork(state) ?? personalShelf(state).find(item => {
     const saved = state.progress[item.id]
-    return saved?.status === "finished" && atLastChapter(item, saved)
+    return saved?.status === "finished" && (item.kind !== "book" || atLastChapter(item, saved))
   })
   if (!work) return undefined
   const progress = state.progress[work.id]

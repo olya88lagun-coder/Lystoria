@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { ArrowRight, ArrowUpRight, Bookmark, Check, ChevronLeft, ChevronRight, Feather, Mail, Plus, Search, X } from "lucide-react"
 import { useStore } from "@/lib/store"
 import { mediaUrl } from "@/lib/media-url"
@@ -10,6 +10,8 @@ import { filterShelf, roomShelf, type ShelfFilter, type ShelfItem } from "@/lib/
 import { discussionHref } from "@/lib/reader-return"
 import { kindName } from "@/lib/story-links"
 import type { Work } from "@/lib/types"
+import { storyAtmosphere } from "@/lib/story-atmosphere"
+import { DeskAtmosphere } from "./story-atmosphere"
 import { DailyWordCard } from "./daily-word-card"
 import { FoxPicker } from "./fox-picker"
 import { RoomKeepsakes, type RoomView } from "./room-keepsakes"
@@ -39,7 +41,9 @@ function Desk({ items, open }: { items: ShelfItem[]; open: (view: RoomView) => v
   const item = items[current]
   const { work } = item
   const [failed, markFailed] = useState("")
-  const painting = work.headerSrc || work.coverSrc
+  const { state } = useStore()
+  const scene = storyAtmosphere(work, state.progress[work.id])
+  const painting = scene?.image || work.headerSrc || work.coverSrc
   function move(step: number) {
     select(items[(current + step + items.length) % items.length].work.id)
   }
@@ -81,6 +85,7 @@ function Desk({ items, open }: { items: ShelfItem[]; open: (view: RoomView) => v
             : item.stage === "active" && work.kind !== "film" && <Link className="desk-link" href={discussionHref(work)} prefetch={false}>Поговорить с лисом</Link>}
         </div>
       </div>
+      {scene && <DeskAtmosphere key={work.id + scene.title} work={work} scene={scene} />}
     </div>
   </section>
 }
@@ -152,6 +157,19 @@ export function HomeShelf() {
   const { state, ready } = useStore()
   const [view, open] = useState<RoomView | null>(null)
   const items = ready ? roomShelf(state) : []
+  useEffect(() => {
+    if (!ready) return
+    function showLetter() {
+      const id = window.location.hash.match(/^#letter-([a-z0-9-]+)$/)?.[1]
+      if (id && roomShelf(state).some(item => item.work.id === id && item.finale && item.letter)) {
+        open({ section: "letters", id })
+        window.history.replaceState(window.history.state, "", location.pathname + location.search)
+      }
+    }
+    showLetter()
+    window.addEventListener("hashchange", showLetter)
+    return () => window.removeEventListener("hashchange", showLetter)
+  }, [ready, state])
   const notes = ready ? selectNotes(state.notes) : []
   return <div className="reading-room">
     {items.length ? <Desk items={items} open={open} /> :
