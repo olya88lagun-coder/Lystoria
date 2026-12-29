@@ -103,13 +103,12 @@
     margin: 0; padding: 0; border: 0; color: #203a2c; background: var(--pf-paper); overscroll-behavior: contain;
   }
   & .pf-drawer::backdrop { background: #05191391; }
-  & .pf-fox { max-width: 42rem; margin: auto; min-height: 100%; }
+  & .pf-fox { max-width: 42rem; margin: auto; }
   & .pf-fox-heading { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.4rem; background: #123126; color: #ffedcd; border-radius: .5rem .5rem 0 0; }
-  & .pf-drawer .pf-fox-heading { position: sticky; top: 0; z-index: 2; border-radius: 0; }
+  & .pf-drawer .pf-fox-heading { border-radius: 0; }
   & .pf-fox-heading img { border-radius: 50%; border: 1px solid #cb9f63; }
   & .pf-fox-heading p { font-size: .87rem; color: #f7d79f; }
   & .pf-fox-heading h2 { margin: .25rem 0 0; font: 600 1.9rem/1.1 var(--pf-serif); }
-  & .pf-fox-heading button { margin-left: auto; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
   & .pf-dialogue { padding: 1.35rem 1.4rem calc(1.6rem + env(safe-area-inset-bottom)); background: var(--pf-paper); }
   & .pf-dialogue h3 { font-size: 1.55rem; }
   & .pf-dialogue details { padding: .8rem 0; border-top: 1px solid var(--pf-line); }
@@ -128,7 +127,6 @@
   & .pf-dialogue .work-ai-history > div { margin: 0 0 .5rem; padding: .6rem; }
 }
 
-html:has(.pf-drawer[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .prestige-exemplar .pf-art { transition: transform .35s ease; }
