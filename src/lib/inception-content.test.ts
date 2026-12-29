@@ -22,9 +22,9 @@ it("keeps the complete illustrated film discoverable and free", () => {
     const entry = hits.find(e => e.workId === work.id)!
     expect(entry).toBeDefined()
     expect(catalogReadinessLabel(entry)).toBe("Мир создан")
-    expect(entry).toMatchObject({ freeMaterials: true, coverage: "8 портретов · 5 мест · 9 разборов и 6 вопросов после просмотра" })
+    expect(entry).toMatchObject({ freeMaterials: true, coverage: "8 портретов · 5 мест · 9 разборов и 6 вопросов после полного просмотра" })
     expect(entry.materials).toContain("Проверка понимания")
-    expect(entry.materials).toContain("Схема снов и событий")
+    expect(entry.materials).toContain("Уровни сна и события")
   }
 })
 
