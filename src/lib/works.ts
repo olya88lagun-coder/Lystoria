@@ -67,7 +67,7 @@ export const works: Work[] = [
     id: "shutter-island", kind: "film", title: "Остров проклятых", coverSrc: "/brand/covers/shutter-island.webp", headerSrc: "/places/shutter-island/header.webp",
     author: "Мартин Скорсезе", year: 2010, durationMinutes: 138, country: "США", genre: "Психологический триллер",
     coverTone: "from-[#1e3037] via-[#4b6064] to-[#a6a58d]",
-    synopsis: "Федеральный маршал приезжает в изолированную лечебницу расследовать исчезновение пациентки. Наблюдения и догадки всё труднее разделить.", hasWorld: true,
+    synopsis: "1954 год. Два федеральных маршала прибывают на остров, где из запертой палаты исчезла пациентка. Пока они ищут её, к берегу приближается шторм.", hasWorld: true,
   },
   {
     id: "shawshank-redemption", kind: "film", title: "Побег из Шоушенка", coverSrc: "/brand/covers/shawshank-redemption.webp",

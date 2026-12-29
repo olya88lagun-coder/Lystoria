@@ -40,6 +40,27 @@ describe("shutter-island world", () => {
     expect(full.timeline.filter((e) => e.axis === "film-order")).toHaveLength(4)
   })
 
+  it("does not reveal the ending from a timecode alone", () => {
+    const time = { ...shutterIslandCompletedBookmark(), label: "2:18:00" }
+    expect(canOpenShutterIslandAnalysis(time)).toBe(false)
+    const payload = buildWorldPayload(id, time, { [id]: { access: "owned", source: "test" } })
+    expect(payload.unlocked.characters).toEqual([])
+    expect(payload.unlocked.timeline).toEqual([])
+    expect(payload.unlocked.confusionNodes).toEqual([])
+    expect(JSON.stringify(payload.world)).not.toMatch(/Лэддис|Лестер Шиэн|Andrew Laeddis/)
+  })
+
+  it("connects every answer to a scene and leaves both interpretations ungraded", () => {
+    const world = getWorld(id)!
+    const questions = world.understandingCheck!.questions
+    expect(questions.filter(q => q.kind === "reflection")).toHaveLength(2)
+    for (const q of questions) {
+      expect(world.confusionNodes.some(node => node.id === q.topicId)).toBe(true)
+      if (q.kind === "reflection") expect(q).not.toHaveProperty("correctId")
+      else expect(q.options.map(option => option.id)).toContain(q.correctId)
+    }
+  })
+
   it("resolves discussion targets after viewing", () => {
     const world = getWorld(id)!
     const subject = resolveDiscussionTarget(world, shutterIslandCompletedBookmark(), {
