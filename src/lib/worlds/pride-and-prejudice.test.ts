@@ -25,6 +25,26 @@ describe("Pride and Prejudice reading edition", () => {
     expect(later.confusionNodes.some(n => n.id === "letter-reading")).toBe(true)
   })
 
+  it("keeps the reading guide and reveals in chapter order", () => {
+    const world = getWorld(id)!
+    expect(new Set(world.chapterGuides?.map(g => g.hint)).size).toBe(61)
+    expect(world.characters).toHaveLength(16)
+    expect(getUnlockedWorld(id, ch(6)).confusionNodes.some(n => n.id === "inheritance")).toBe(false)
+    expect(getUnlockedWorld(id, ch(7)).confusionNodes.some(n => n.id === "inheritance")).toBe(true)
+    expect(getUnlockedWorld(id, ch(27)).places.some(p => p.id === "hunsford")).toBe(false)
+    expect(getUnlockedWorld(id, ch(28)).places.some(p => p.id === "hunsford")).toBe(true)
+    expect(readingEdition(id).chapterCovers?.map(c => c.index)).toEqual([1, 3, 34, 43, 58])
+    expect(getUnlockedWorld(id, ch(57)).timeline.some(t => t.id === "open-talk")).toBe(false)
+    expect(getUnlockedWorld(id, ch(58)).timeline.some(t => t.id === "open-talk")).toBe(true)
+    for (let i = 1; i <= 61; i++) {
+      const current = getUnlockedWorld(id, ch(i))
+      const cast = new Set(current.characters.map(c => c.id))
+      for (const link of current.relations) {
+        expect(cast.has(link.from) && cast.has(link.to)).toBe(true)
+      }
+    }
+  })
+
   it("links portraits and chapter scenes to artwork", () => {
     const world = getWorld(id)!
     expect(world.characters.every(c => c.portrait?.imageSrc?.endsWith(".png"))).toBe(true)
