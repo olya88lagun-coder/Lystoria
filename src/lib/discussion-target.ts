@@ -107,22 +107,23 @@ const soulsTopics: Record<string, string[]> = {
 }
 
 const janeEyreTopics: Record<string, string[]> = {
+  "character:c-mary": ["moor-door", "legacy"],
   "character:c-reed": ["red-room"],
   "character:c-brocklehurst": ["lowood-accusation"],
   "character:c-helen": ["helen-faith", "lowood-accusation"],
-  "character:c-jane": ["governess-place", "garden-promise", "leaving-thornfield", "duty-feeling", "ferndean-return"],
+  "character:c-jane": ["red-room", "helen-faith", "governess-place", "garden-promise", "leaving-thornfield", "duty-feeling", "ferndean-return"],
   "character:c-fairfax": ["governess-place"],
   "character:c-adele": ["governess-place"],
   "character:c-rochester": ["first-meeting", "night-alarm", "garden-promise", "wedding-interrupt", "ferndean-return"],
   "character:c-blanche": ["blanche-contrast"],
   "character:c-bertha": ["wedding-interrupt"],
-  "character:c-st-john": ["duty-feeling"],
-  "character:c-diana": ["duty-feeling"],
+  "character:c-st-john": ["moor-door", "legacy", "duty-feeling"],
+  "character:c-diana": ["moor-door", "legacy", "duty-feeling"],
   "place:p-red-room": ["red-room"],
   "place:p-lowood": ["helen-faith", "lowood-accusation"],
   "place:p-library": ["governess-place", "first-meeting"],
   "place:p-garden": ["garden-promise", "blanche-contrast"],
-  "place:p-moor-house": ["duty-feeling"],
+  "place:p-moor-house": ["moor-door", "duty-feeling"],
   "place:p-ferndean": ["ferndean-return"],
 }
 

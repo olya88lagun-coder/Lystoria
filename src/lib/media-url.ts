@@ -38,6 +38,7 @@ export function mediaUrl(path: string | undefined | null): string | undefined {
   if (path.startsWith("/api/media/")) return path
   const normalized = path.startsWith("/") ? path.slice(1) : path
   const revision = portraitRevisions.has(normalized) ? "?v=195"
-    : oneginRevisions.has(normalized) ? "?v=onegin-2" : ""
+    : oneginRevisions.has(normalized) ? "?v=onegin-2"
+    : normalized.startsWith("portraits/jane-eyre/") ? "?v=jane-2" : ""
   return `/api/media/${normalized}${revision}`
 }

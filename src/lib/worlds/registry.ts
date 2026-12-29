@@ -35,7 +35,7 @@ import { prestigeWorld } from "@/lib/worlds/prestige"
 import { edenCharacterAt, edenWorld } from "@/lib/worlds/east-of-eden"
 import { orwellWorld } from "@/lib/worlds/nineteen-eighty-four"
 import { arrivalWorld } from "@/lib/worlds/arrival"
-import { janeEyreWorld } from "@/lib/worlds/jane-eyre"
+import { janeCharacterAt, janeEyreWorld } from "@/lib/worlds/jane-eyre"
 import { shutterIslandWorld } from "@/lib/worlds/shutter-island"
 import { flowersForAlgernonWorld } from "@/lib/worlds/flowers-for-algernon"
 import { stalkerWorld } from "@/lib/worlds/stalker"
@@ -177,7 +177,8 @@ export function getUnlockedWorld(
 
   const characters = world.characters.filter((c) => isUnlocked(c.unlockedAt, bookmark))
   return {
-    characters: workId === "east-of-eden" ? characters.map(c => edenCharacterAt(c, bookmark)) : characters,
+    characters: workId === "jane-eyre" ? characters.map(c => janeCharacterAt(c, bookmark))
+      : workId === "east-of-eden" ? characters.map(c => edenCharacterAt(c, bookmark)) : characters,
     places: world.places.filter((p) => isUnlocked(p.unlockedAt, bookmark)),
     timeline: world.timeline.filter((t) => isUnlocked(t.unlockedAt, bookmark)),
     confusionNodes: world.confusionNodes.filter((n) =>

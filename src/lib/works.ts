@@ -41,7 +41,7 @@ export const works: Work[] = [
     headerSrc: "/places/jane-eyre/header.webp",
     author: "Шарлотта Бронте", year: 1847, country: "Великобритания", genre: "Роман взросления",
     coverTone: "from-[#34283b] via-[#6a5663] to-[#bda391]",
-    synopsis: "История взросления сироты, которая учится отстаивать достоинство и искать своё место в мире.", hasWorld: true,
+    synopsis: "Джейн растёт в доме тёти, где даже за чтение чужой книги можно поплатиться. Много лет спустя она сама расскажет, как научилась решать, где жить и с кем.", hasWorld: true,
   },
   {
     id: "nineteen-eighty-four", kind: "book", title: "1984", coverSrc: "/brand/covers/nineteen-eighty-four.webp",

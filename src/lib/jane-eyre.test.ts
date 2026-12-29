@@ -73,24 +73,24 @@ it("grounds companion prompts in unlocked material", () => {
   }
 })
 
-it("ships the approved images including three parity portraits and preserves cover outside the world set", () => {
+it("checks the art registry, both Jane portraits and the untouched cover", () => {
   const manifest = JSON.parse(readFileSync("docs/art/2026-12-07-jane-eyre-art-manifest.json", "utf8"))
-  expect(manifest.assets).toHaveLength(18)
+  expect(manifest.assets).toHaveLength(20)
   for (const a of manifest.assets) {
     expect(createHash("sha256").update(readFileSync(a.output)).digest("hex")).toBe(a.sha256)
   }
   const world = getWorld(id)!
   const paths = new Set(
-    [world.atmosphere!.imageSrc, ...world.characters.map((c) => c.portrait?.imageSrc), ...world.places.map((p) => p.imageSrc)].filter(Boolean)
+    [world.atmosphere!.imageSrc, ...payload(10).unlocked.characters.map(c => c.portrait?.imageSrc), ...world.characters.map((c) => c.portrait?.imageSrc), ...world.places.map((p) => p.imageSrc)].filter(Boolean)
   )
-  expect(paths.size).toBe(18)
+  expect(paths.size).toBe(20)
   expect([...paths].every((p) => manifest.assets.some((a: { output: string }) => a.output === `content/media${p}`))).toBe(true)
   expect(getWork(id)?.coverSrc).toBe("/brand/covers/jane-eyre.webp")
 })
 
 it("illustrates the full cast and opens mixed education practice at the finale", () => {
   const finale = payload(38)
-  expect(finale.unlocked.characters).toHaveLength(11)
+  expect(finale.unlocked.characters).toHaveLength(12)
   for (const character of finale.unlocked.characters) {
     expect(character.portrait?.imageSrc, character.id).toMatch(/\/portraits\/jane-eyre\/.+\.webp$/)
   }
@@ -98,4 +98,33 @@ it("illustrates the full cast and opens mixed education practice at the finale",
   expect(finale.education?.activities.length).toBeGreaterThan(0)
   expect(finale.education?.glossary.length).toBeGreaterThan(0)
   expect(payload(1).education?.quiz).toBeNull()
+})
+
+it("changes the portrait and names at the same boundaries for the reader and the fox", () => {
+  for (const index of [1, 9, 10, 11, 28, 29, 33, 38, 28, 1]) {
+    const result = payload(index)
+    for (const cast of [result.world!.characters.filter(c => c.name), result.unlocked.characters]) {
+      expect(cast.find(c => c.id === "c-jane")?.portrait?.imageSrc).toBe(
+        index < 10 ? "/portraits/jane-eyre/jane-child.webp" : "/portraits/jane-eyre/jane.webp"
+      )
+      const mary = cast.find(c => c.id === "c-mary")
+      if (index < 28) expect(mary).toBeUndefined()
+      else expect(mary?.name).toBe(index === 28 ? "Мэри" : "Мэри Риверс")
+    }
+  }
+  expect(payload(5).unlocked.characters.some(c => c.id === "c-helen")).toBe(false)
+  expect(payload(6).unlocked.characters.some(c => c.id === "c-helen")).toBe(true)
+  expect(JSON.stringify(payload(27).education)).not.toMatch(/Ферндин|возвращается уже свободным/)
+  expect(JSON.stringify(payload(28).unlocked)).not.toContain("Риверс")
+  expect(payload(32).unlocked.confusionNodes.some(c => c.id === "legacy")).toBe(false)
+})
+
+it("links each chapter only to people and places already known", () => {
+  const world = getWorld(id)!
+  expect(world.timeline).toHaveLength(38)
+  for (const [i, event] of world.timeline.entries()) {
+    const { characters, places } = payload(i + 1).unlocked
+    for (const key of event.characterIds ?? []) expect(characters.some(c => c.id === key)).toBe(true)
+    for (const key of event.placeIds ?? []) expect(places.some(p => p.id === key)).toBe(true)
+  }
 })
