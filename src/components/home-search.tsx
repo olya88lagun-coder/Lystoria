@@ -4,7 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { ArrowRight, Search } from "lucide-react"
 import { catalogEntries } from "@/lib/catalog"
-import { filterCatalog } from "@/lib/catalog-search"
+import { catalogQuery, filterCatalog, suggestCatalogQuery } from "@/lib/catalog-search"
 import { mediaUrl } from "@/lib/media-url"
 import { storyHref, kindName } from "@/lib/story-links"
 import { useStore } from "@/lib/store"
@@ -18,6 +18,9 @@ export function HomeSearch() {
   const { ready, state } = useStore()
   const query = value.trim()
   const matches = /[\p{L}\p{N}]/u.test(query) ? filterCatalog(entries, { query }) : []
+  const empty = Boolean(query && !matches.length)
+  const soon = empty && filterCatalog(entries, { query, status: "soon" }).length > 0
+  const correction = empty && !soon ? suggestCatalogQuery(entries, query) : undefined
   return <div className="home-search">
     <form action="/catalog" role="search" aria-label="Найти историю">
       <Search size={21} aria-hidden />
@@ -26,8 +29,11 @@ export function HomeSearch() {
         value={value} onChange={e => setValue(e.target.value)} />
       <button type="submit" aria-label="Искать в каталоге"><span>Найти</span><ArrowRight size={20} aria-hidden /></button>
     </form>
-    <p role="status" className={query && !matches.length ? "home-no-match" : "sr-only"}>
-      {query && (matches.length ? `Найдено историй: ${matches.length}` : "Совпадений нет. Попробуйте часть названия или фамилию автора.")}
+    <p role="status" className={empty ? "home-no-match" : "sr-only"}>
+      {query && (matches.length ? `Найдено историй: ${matches.length}` :
+        soon ? <Link href={"/catalog" + catalogQuery({ query })}>Посмотреть в планах каталога</Link> :
+        correction ? <>Возможно, вы искали <Link href={"/catalog" + catalogQuery({ query: correction })}>«{correction}»</Link>?</> :
+        "Совпадений нет. Попробуйте часть названия или фамилию автора.")}
     </p>
     {matches.length > 0 && <ul aria-label="Найденные истории">
       {matches.slice(0, 4).map(entry => {

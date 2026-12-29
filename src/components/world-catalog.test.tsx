@@ -92,3 +92,16 @@ it("keeps a selected theme in format links and excludes announcements", () => {
   expect(html).not.toContain("Готовим к публикации")
   expect(html).not.toContain("Игра престолов")
 })
+
+it("keeps a correction optional and does not link to another empty search", () => {
+  const html = renderCatalog("Онегни")
+  expect(html).toContain("Искать «Онегин»")
+  expect(html).toContain('value="Онегни"')
+  expect(html).not.toContain('class="story-tile"')
+  const film = (q: string) => renderToStaticMarkup(<StoreProvider><AccessProvider>
+    <WorldCatalog kind="film" initialFilters={parseCatalogFilters({ q }, "film")} />
+  </AccessProvider></StoreProvider>)
+  expect(film("Онегин")).toContain("Искать во всех форматах")
+  expect(film("выдуманное название")).not.toContain("Искать во всех форматах")
+  expect(renderCatalog("Игра престолов")).toContain("Ниже есть совпадения в планах")
+})

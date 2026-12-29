@@ -11,7 +11,7 @@ import { CatalogCard, levelLabels } from "./catalog-card"
 import { useAccess } from "@/lib/access-context"
 import { useStore } from "@/lib/store"
 import { catalogEntries } from "@/lib/catalog"
-import { catalogFormatFilters, catalogFormatQuery, catalogQuery, collections, filterCatalog, parseCatalogFilters, type CatalogFilters } from "@/lib/catalog-search"
+import { catalogFormatFilters, catalogQuery, catalogSearchHelp, collections, filterCatalog, parseCatalogFilters, type CatalogFilters } from "@/lib/catalog-search"
 import { personalShelf } from "@/lib/personal-shelf"
 import type { WorkKind } from "@/lib/types"
 
@@ -36,6 +36,7 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
   const available = filterCatalog(entries, { ...filters, kind })
   // Content filters describe published materials; upcoming entries have no such materials yet.
   const upcoming = selectedCount ? [] : filterCatalog(entries, { query: filters.query, kind, status: "soon" })
+  const help = !available.length && !upcoming.length ? catalogSearchHelp(entries, filters, kind) : undefined
   const genres = [...new Set(scope.map(entry => entry.genre).filter((value): value is string => Boolean(value)))].sort((a, b) => a.localeCompare(b, "ru"))
   const moods = [...new Set(scope.map(entry => entry.mood).filter((value): value is string => Boolean(value)))]
   const levels = [...new Set(scope.map(entry => entry.level))]
@@ -186,7 +187,17 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
             patchProgress(entry.workId!, { status: "want" })
             trackStory("catalog_add")
           }
-        }} />)}</div> : <div className="catalog-empty"><BookOpen size={35} strokeWidth={1.3} aria-hidden="true" /><h3>Истории не найдены</h3><p>{upcoming.length ? "Ниже есть совпадения в планах каталога. Отметьте интерес, чтобы мы знали, чего вы ждёте." : "Попробуйте часть названия или фамилию автора. Если выбрана подборка, уберите её, чтобы расширить поиск."}</p><button type="button" onClick={() => updateFilters(parseCatalogFilters())} className="copper-button">Сбросить поиск и фильтры</button>{kind && filters.query && <Link href={"/catalog" + catalogFormatQuery(filters)} className="story-text-link">Искать во всех форматах</Link>}</div>}
+        }} />)}</div> : <div className="catalog-empty">
+          <BookOpen size={35} strokeWidth={1.3} aria-hidden="true" />
+          <h3>Истории не найдены</h3>
+          <p>{upcoming.length ? "Ниже есть совпадения в планах каталога. Отметьте интерес, чтобы мы знали, чего вы ждёте."
+            : help && help.filters.query !== filters.query ? "Возможно, в запросе опечатка."
+            : help ? "Попробуйте расширить поиск." : "Попробуйте часть названия или фамилию автора."}</p>
+          {help && (help.allFormats
+            ? <Link href={"/catalog" + catalogQuery(help.filters)} className="copper-button">{help.label}</Link>
+            : <button type="button" className="copper-button" onClick={() => updateFilters(help.filters)}>{help.label}</button>)}
+          <button type="button" onClick={() => updateFilters(parseCatalogFilters())} className={help ? "index-reset" : "copper-button"}>Сбросить поиск и фильтры</button>
+        </div>}
       </section>
 
       {upcoming.length > 0 && <section className="catalog-upcoming" aria-labelledby="upcoming-title"><div className="catalog-upcoming-heading"><p className="story-kicker">Планы каталога</p><h2 id="upcoming-title">Готовим к публикации</h2><p>Эти истории пока в планах. Отметьте те, которые вы хотели бы увидеть в Листории.</p></div><div className="catalog-upcoming-list">{upcoming.map(entry => <article key={entry.id} className="catalog-upcoming-card"><BookCover title={entry.title} tone={entry.coverTone} compact /><div><span className="catalog-soon">Планируем</span><h3>{entry.title}</h3><p>{entry.author}</p><button type="button" disabled={!ready || waitlist.includes(entry.id) || pendingSoon !== null} onClick={() => void onWaitlist(entry.id)}>{waitlist.includes(entry.id) ? "Интерес сохранён" : pendingSoon === entry.id ? "Сохраняем…" : "Мне интересно"}</button></div></article>)}</div></section>}

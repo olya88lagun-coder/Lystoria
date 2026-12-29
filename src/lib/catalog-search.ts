@@ -1,19 +1,31 @@
 import { catalogEntries, type CatalogEntry } from "./catalog"
 import type { WorkKind } from "./types"
 
-// A work can belong to several editorial selections. The catalog still owns publication status.
+// The first matching work supplies the cover in each format. Publication status stays in the catalog.
 export const collections = [
   {
     id: "mystery", title: "Тайны и улики",
-    ids: ["the-prestige", "sherlock", "crime-and-punishment", "harry-potter-book", "shutter-island", "true-detective", "dark", "harry-potter-film"],
+    ids: ["the-prestige", "true-detective", "crime-and-punishment", "harry-potter-book", "shutter-island", "sherlock", "dark", "harry-potter-film"],
   },
   {
     id: "family", title: "Семья и выбор",
-    ids: ["anna-karenina", "east-of-eden", "pride-and-prejudice", "beartown", "interstellar", "dead-poets-society", "dark"],
+    ids: ["anna-karenina", "east-of-eden", "pride-and-prejudice", "beartown", "dead-poets-society", "interstellar", "dark"],
   },
   {
     id: "memory", title: "Память и время",
     ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark"],
+  },
+  {
+    id: "love", title: "Любовь и разлука",
+    ids: ["jane-eyre", "eugene-onegin", "master-and-margarita", "anna-karenina", "interstellar", "friends", "severance"],
+  },
+  {
+    id: "friendship", title: "Дружба и верность",
+    ids: ["little-prince", "shawshank-redemption", "sherlock", "friends", "harry-potter-book", "harry-potter-film", "dead-poets-society"],
+  },
+  {
+    id: "truth", title: "Правда и иллюзии",
+    ids: ["truman-show", "dead-souls", "chernobyl", "stalker", "nineteen-eighty-four", "inception", "severance"],
   },
 ] as const
 
@@ -38,11 +50,42 @@ function normalized(value: string) {
   return value.normalize("NFKC").toLocaleLowerCase("ru").replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim()
 }
 
+// Public names and common forms only. Do not search descriptions, private notes or plot details.
+const variants: Record<string, string> = {
+  "eugene-onegin": "Евгения Онегина Сергеевич Пушкина",
+  "crime-and-punishment": "Преступления наказания Михайлович Достоевского",
+  "master-and-margarita": "Мастера Маргариту Маргариты Афанасьевич Булгакова",
+  "dead-souls": "Мёртвых душ Васильевич Гоголя",
+  "anna-karenina": "Анны Анну Карениной Каренину Николаевич Толстого",
+  "little-prince": "Маленького принца",
+  "harry-potter-book": "Поттера философского камня Harry Potter",
+  "harry-potter-film": "Поттера философского камня Harry Potter",
+  "pride-and-prejudice": "Гордости предубеждения",
+  "beartown": "Медвежьего угла Бакмана",
+  "sherlock": "Шерлока",
+  "flowers-for-algernon": "Цветов Киза",
+  "nineteen-eighty-four": "Оруэлла",
+}
+
+const formats: Record<string, WorkKind> = {
+  книга: "book", книги: "book", фильм: "film", фильмы: "film", сериал: "series", сериалы: "series",
+}
+
+function matchesWords(entry: CatalogEntry, tokens: string[]) {
+  if (!tokens.length) return true
+  const names = normalized(`${entry.title} ${entry.author ?? ""} ${variants[entry.workId ?? ""] ?? ""}`)
+  return tokens.every(token => {
+    if (Object.hasOwn(formats, token)) return entry.kind === formats[token]
+    return names.includes(token) || token === String(entry.year ?? "")
+  })
+}
+
 export function filterCatalog(entries: CatalogEntry[], filters: Partial<CatalogFilters> & { kind?: WorkKind; status?: CatalogEntry["status"] } = {}) {
-  const tokens = normalized(filters.query ?? "").split(" ").filter(Boolean)
+  const query = filters.query?.trim() ?? ""
+  const tokens = normalized(query).split(" ").filter(Boolean)
+  if (query && !tokens.length) return []
   const selection: readonly string[] | undefined = collections.find(c => c.id === filters.collection)?.ids
   const results = entries.filter(entry => {
-    const haystack = normalized(`${entry.title} ${entry.author ?? ""}`)
     return entry.status === (filters.status ?? "live") &&
       (!selection || (entry.workId && selection.includes(entry.workId))) &&
       (!filters.readyWorld || entry.worldReadiness === "ready") &&
@@ -50,7 +93,7 @@ export function filterCatalog(entries: CatalogEntry[], filters: Partial<CatalogF
       (!filters.genre || entry.genre === filters.genre) &&
       (!filters.mood || entry.mood === filters.mood) &&
       (!filters.level || entry.level === filters.level) &&
-      tokens.every(token => haystack.includes(token))
+      matchesWords(entry, tokens)
   })
   if (filters.order === "title") results.sort((a, b) => a.title.localeCompare(b.title, "ru", { numeric: true }))
   if (filters.order === "newest" || filters.order === "oldest") {
@@ -85,4 +128,65 @@ export function catalogQuery(filters: Partial<CatalogFilters>) {
   if (filters.order) params.set("sort", filters.order)
   const value = params.toString()
   return value ? `?${value}` : ""
+}
+
+// One missing, extra, substituted or transposed letter. Never change a query on the reader's behalf.
+function oneEdit(a: string, b: string) {
+  if (Math.abs(a.length - b.length) > 1 || a === b) return false
+  let i = 0
+  while (a[i] === b[i]) i++
+  if (a.length !== b.length) return a.length > b.length
+    ? a.slice(i + 1) === b.slice(i)
+    : b.slice(i + 1) === a.slice(i)
+  return a.slice(i + 1) === b.slice(i + 1) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
+}
+
+export function suggestCatalogQuery(entries: CatalogEntry[], query: string): string | undefined {
+  if (!query.trim() || query.length > 200 || filterCatalog(entries, { query }).length ||
+    filterCatalog(entries, { query, status: "soon" }).length) return
+  const suggestions = new Set<string>()
+  for (const entry of entries) {
+    if (entry.status !== "live") continue
+    const words = [entry.title, entry.author].join(" ").match(/\p{L}{4,}/gu) ?? []
+    for (const { 0: word, index } of query.matchAll(/\p{L}{5,}/gu)) {
+      for (const candidate of words) {
+        if (!oneEdit(normalized(word), normalized(candidate))) continue
+        const corrected = query.slice(0, index) + candidate + query.slice(index + word.length)
+        if (corrected.length <= 200 && filterCatalog([entry], { query: corrected }).length) suggestions.add(corrected)
+        if (suggestions.size > 1) return
+      }
+    }
+  }
+  return [...suggestions][0]
+}
+
+type SearchHelp = { label: string; filters: CatalogFilters; allFormats?: boolean }
+
+// Try one change first. Only offer an action if its destination contains a match.
+export function catalogSearchHelp(entries: CatalogEntry[], filters: CatalogFilters, kind?: WorkKind): SearchHelp | undefined {
+  const { query, order, collection, genre, mood, level, readyWorld } = filters
+  const change = [
+    { active: collection, label: "Искать без подборки", filters: { ...filters, collection: undefined } },
+    { active: genre, label: "Искать в любом жанре", filters: { ...filters, genre: "" } },
+    { active: mood, label: "Искать с любым настроением", filters: { ...filters, mood: "" } },
+    { active: level, label: "Показать любое наполнение", filters: { ...filters, level: "" as const } },
+    { active: readyWorld, label: "Убрать фильтр «С готовым миром»", filters: { ...filters, readyWorld: false } },
+  ].find(item => item.active && filterCatalog(entries, { ...item.filters, kind }).length)
+  if (change) return { label: change.label, filters: change.filters }
+  if (kind && filterCatalog(entries, filters).length) return { label: "Искать во всех форматах", filters, allFormats: true }
+  if (!query.trim()) return
+
+  const unrestricted = { query, order, genre: "", mood: "", level: "" as const }
+  if (filterCatalog(entries, unrestricted).length) {
+    const allFormats = !filterCatalog(entries, { ...unrestricted, kind }).length
+    return { label: allFormats ? "Убрать фильтры и искать во всех форматах" : "Убрать фильтры и оставить запрос", filters: unrestricted, allFormats }
+  }
+  if (filterCatalog(entries, { query, status: "soon" }).length) {
+    return { label: "Посмотреть в планах каталога", filters: unrestricted, allFormats: Boolean(kind) }
+  }
+  const correction = suggestCatalogQuery(entries, query)
+  if (correction && filterCatalog(entries, { ...filters, kind, query: correction }).length) {
+    return { label: `Искать «${correction}»`, filters: { ...filters, query: correction } }
+  }
 }
