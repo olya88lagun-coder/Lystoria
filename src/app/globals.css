@@ -28,6 +28,7 @@
 @import "./master-book-world.css";
 @import "./reader-paths.css";
 @import "./story-atmosphere.css";
+@import "./second-look.css";
 
 @custom-variant dark (&:is(.dark *));
 
