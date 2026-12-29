@@ -325,11 +325,11 @@ const arrivalTopics: Record<string, string[]> = {
   "character:shang": ["shang-call", "weapon-gift"],
   "character:heptapod": ["first-question", "language-time", "weapon-gift"],
   "place:lecture-hall": ["first-question"],
-  "place:field-camp": ["first-question", "weapon-gift"],
-  "place:contact-chamber": ["first-question", "language-time", "shang-call"],
+  "place:field-camp": ["shang-call", "weapon-gift", "science-boundary"],
+  "place:contact-chamber": ["first-question", "language-time", "weapon-gift"],
   "place:linguistics-desk": ["language-time", "science-boundary"],
   "place:lakeside-house": ["louise-choice", "memory-future"],
-  "place:ship-passage": ["science-boundary", "language-time"],
+  "place:ship-passage": ["first-question", "language-time"],
 }
 
 const interstellarTopics: Record<string, string[]> = {
