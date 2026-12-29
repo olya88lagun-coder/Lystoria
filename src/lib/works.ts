@@ -147,7 +147,7 @@ export const works: Work[] = [
     id: "interstellar", kind: "film", title: "Интерстеллар", coverSrc: "/brand/covers/interstellar.webp", headerSrc: "/places/interstellar/header.webp",
     author: "Кристофер Нолан", year: 2014, durationMinutes: 168, country: "США / Великобритания", genre: "Научная фантастика",
     coverTone: "from-[#101f32] via-[#3c5267] to-[#c5a471]",
-    synopsis: "Космическая экспедиция и семейная история о времени, ответственности и будущем человечества.", hasWorld: false,
+    synopsis: "После пыльной бури на полу в комнате Мёрф остаются странные полосы. Вместе с отцом она пытается понять, откуда они взялись.", hasWorld: false,
   },
   {
     id: "inception", kind: "film", title: "Начало", coverSrc: "/brand/covers/inception.webp",

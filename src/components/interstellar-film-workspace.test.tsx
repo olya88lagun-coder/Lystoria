@@ -16,19 +16,23 @@ it('does not expose full-view art, answers or time map through legacy links',()=
     const html=render(tab)
     expect(html).not.toContain('/api/media/portraits/interstellar/')
     expect(html).not.toContain('/api/media/places/interstellar/miller.webp')
-    expect(html).not.toContain('ТАРС получает необходимые квантовые данные')
+    expect(html).not.toMatch(/квантовые данные|тессеракт|секундной стрелки|планета Манна|interstellar-2014.pdf|Бесплатный путеводитель/i)
     expect(html).not.toContain('id="time-map-detail"')
   }
 })
 it('renders time comparison, all portraits and age distinction after completion',()=>{
   state.progress={workId:'interstellar',status:'finished',bookmark:interstellarCompletedBookmark()}
-  expect(render('atlas')).toContain('Один путь — разное прожитое время')
+  expect(render('atlas')).toContain('Сколько времени прошло для каждого?')
   expect(render('atlas')).toContain('23 года, 4 месяца и 8 дней')
   expect(render('cast')).toContain('/api/media/portraits/interstellar/murph-young.webp')
   expect(render('cast')).toContain('Другие участники истории')
   expect(render('cast')).not.toContain('/portraits/interstellar/tom.webp')
-  expect(render('quiz')).toContain('Почему короткая высадка стоит экипажу многих лет разлуки?')
-  expect(render('confusion')).toContain('Конкретные условия планеты')
+  expect(render('quiz')).toContain('Почему Ромилли постарел сильнее Купера и Амелии?')
+  expect(render('confusion')).toContain('Почему Ромилли ждал больше 23 лет?')
+  expect(render('atlas')).toContain('Открыть разбор сцены')
+  expect(render('cast').match(/Обсудить · /g)).toHaveLength(24)
+  expect(render('guide')).toContain('8 портретов, 5 мест, 8 разборов')
+  expect(render('guide')).toContain('interstellar-2014.pdf')
   expect(render('diary')).toContain('Что хочется сохранить')
 })
 it('waits for local progress before mounting the editor',()=>{
