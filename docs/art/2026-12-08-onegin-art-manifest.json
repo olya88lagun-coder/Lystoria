@@ -2,7 +2,7 @@
   "workId": "eugene-onegin",
   "title": "Евгений Онегин",
   "date": "2026-12-08",
-  "processing": "Original WebP copied without re-encoding",
+  "processing": "Original WebP except four portraits updated 2026-12-29 (cropped and encoded as WebP)",
   "displayPolicy": "EO header/atmosphere before reading; portraits and places unlock by chapter; cover brand/covers/eugene-onegin.webp preserved",
   "coverUntouched": "content/media/brand/covers/eugene-onegin.webp",
   "files": [
@@ -53,18 +53,18 @@
     },
     {
       "path": "content/media/portraits/eugene-onegin/lenskii.webp",
-      "bytes": 284194,
-      "sha256": "5b7acf9bc636db38aed8ab311b1e099b16c04c262670bbcebc69cf0c84059151"
+      "bytes": 91302,
+      "sha256": "7054690a52e69c73a3607c0d23a5fb9c32b598ebc9fc568a789e2ba24acf392a"
     },
     {
       "path": "content/media/portraits/eugene-onegin/olga.webp",
-      "bytes": 302676,
-      "sha256": "48cd16daa0485a9a43b42b2b96e59a9d8f5b4c9e507c6647eda46045decd5b29"
+      "bytes": 116420,
+      "sha256": "2d4041b994455847e114e8afa8268c62c98696e5d417f9c5fafc3e7547ce3c6b"
     },
     {
       "path": "content/media/portraits/eugene-onegin/onegin.webp",
-      "bytes": 278068,
-      "sha256": "cdecbccac700b01800a4afe4898e7b0a88252500c351b876deacb918f43a954c"
+      "bytes": 88396,
+      "sha256": "ef372ff0e06b51144c9a67c342ed3380b13db1b0dc1073153909830e26434d37"
     },
     {
       "path": "content/media/portraits/eugene-onegin/silhouette.webp",
@@ -73,8 +73,8 @@
     },
     {
       "path": "content/media/portraits/eugene-onegin/tatiana.webp",
-      "bytes": 345726,
-      "sha256": "7cd22e83d09686e5c67fa0ca29a8173029fb223f37eaf4f4d4c11bb074f2df86"
+      "bytes": 116484,
+      "sha256": "206c354a434ab72c173bd1d3b99ca1ff3d6d981cd1310a1b144de36db6d811a8"
     }
   ]
 }

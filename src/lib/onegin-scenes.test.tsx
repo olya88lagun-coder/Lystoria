@@ -52,6 +52,16 @@ describe("Onegin stanza scenes", () => {
     }
   })
 
+  it("keeps the two letters apart and the last conversation in chapter eight", () => {
+    const throughSeven = scenes(7)
+    expect(throughSeven.find(s => s.id === "iii-letter")?.line).toContain("Я к вам пишу")
+    expect(throughSeven.some(s => s.id.startsWith("viii-"))).toBe(false)
+    const all = scenes(8)
+    expect(new Set(all.map(s => s.image.src)).size).toBe(32)
+    expect(all.find(s => s.id === "viii-letter")?.line).toContain("в вашей воле")
+    expect(all.find(s => s.id === "viii-answer")?.locator).toContain("XLVII")
+  })
+
   it("keeps the voice shift inside the bookmark and out of the zero chapter", () => {
     const early = JSON.stringify(payload(1))
     expect(early).not.toMatch(/другому отдана|Убит|письмо Татьяны|Я к вам пишу/)

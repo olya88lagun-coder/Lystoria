@@ -1,4 +1,4 @@
-// Replaced in #195 under the same filenames. The private media cache lasts seven days.
+// Replaced files keep their paths on disk. Refresh only those cached URLs.
 const portraitRevisions = new Set([
   "portraits/crime-and-punishment/pulcheria.webp",
   "portraits/crime-and-punishment/katerina.webp",
@@ -6,6 +6,22 @@ const portraitRevisions = new Set([
   "portraits/crime-and-punishment/lebezyatnikov.webp",
   "portraits/crime-and-punishment/nikolai.webp",
   "portraits/crime-and-punishment/svidrigailov.webp",
+])
+
+const oneginRevisions = new Set([
+  "portraits/eugene-onegin/onegin.webp",
+  "portraits/eugene-onegin/tatiana.webp",
+  "portraits/eugene-onegin/lenskii.webp",
+  "portraits/eugene-onegin/olga.webp",
+  "places/eugene-onegin/scenes/ii-friends.webp",
+  "places/eugene-onegin/scenes/iii-night.webp",
+  "places/eugene-onegin/scenes/iv-refuse.webp",
+  "places/eugene-onegin/scenes/v-revenge.webp",
+  "places/eugene-onegin/scenes/vi-poem.webp",
+  "places/eugene-onegin/scenes/vi-shot.webp",
+  "places/eugene-onegin/scenes/vii-moscow.webp",
+  "places/eugene-onegin/scenes/viii-changed.webp",
+  "places/eugene-onegin/scenes/viii-answer.webp",
 ])
 
 /** Rewrite `/public` paths through the authenticated media route for hosted apps. */
@@ -21,6 +37,7 @@ export function mediaUrl(path: string | undefined | null): string | undefined {
   }
   if (path.startsWith("/api/media/")) return path
   const normalized = path.startsWith("/") ? path.slice(1) : path
-  const revision = portraitRevisions.has(normalized) ? "?v=195" : ""
+  const revision = portraitRevisions.has(normalized) ? "?v=195"
+    : oneginRevisions.has(normalized) ? "?v=onegin-2" : ""
   return `/api/media/${normalized}${revision}`
 }
