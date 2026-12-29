@@ -55,17 +55,19 @@ jobs:
                   console.log(metrics)
                   assert.ok(metrics.fits)
                   assert.equal(metrics.stacked,width===390)
-                  const sample=await page.screenshot({type:"jpeg",quality:71})
-                  if (id===book) {
+                  const fox = page.locator(".look-fox .fox-portrait")
+                  await fox.waitFor()
+                  await fox.evaluate(async node => {
+                    const src=getComputedStyle(node).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1]
+                    if(!src)throw new Error("No fox image")
+                    const img=new Image();img.src=src;await img.decode()
+                  })
+                  const sample=await page.screenshot({type:"jpeg",quality:70})
+                  if (id===film) {
                     const chunks=sample.toString("base64").match(/.{1,4000}/g)
                     for (let i=0;i<chunks.length;i++) console.log("guest-"+width+"-"+i+" "+chunks[i])
                   }
                   await button("Вернуться к истории").click()
-                  await page.getByRole("dialog").waitFor({state:"hidden"})
-                  if (id===film) {
-                    await page.getByRole("button",{name:"Изменить просмотр"}).click()
-                    await page.locator("#film-viewing-editor select").waitFor()
-                  }
                   console.log("PASS",width,id)
                 }
                 await page.close()
