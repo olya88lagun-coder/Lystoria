@@ -25,7 +25,7 @@ const reflections: Record<number, Omit<ChapterReflection, "chapter">> = {
   3: {
     placeId: "patriarch-ponds",
     question: "Что теперь кажется страшнее?",
-    context: "Иван вспоминает слова о разлитом масле. У бытовой случайности вдруг появляется второе объяснение.",
+    context: "Берлиоз уже нашёл объяснение странным словам профессора. Через несколько минут сбывается его предсказание.",
     choices: [
       { label: "Что всё было решено заранее", response: "Профессор знал исход. Но есть ли в сцене доказательство, что именно он его устроил?" },
       { label: "Что достаточно одной случайности", response: "От большого спора о судьбе мы приходим к скользкой дорожке. Как изменился бы эпизод без предсказания?" },
@@ -86,7 +86,7 @@ const reflections: Record<number, Omit<ChapterReflection, "chapter">> = {
     ],
   },
   10: {
-    placeId: "moscow-day",
+    placeId: "variety-theatre",
     question: "Чему верить, если факты несовместимы?",
     context: "Судя по телеграммам, Стёпа в Ялте. Как же он совсем недавно звонил из Москвы?",
     choices: [
@@ -131,7 +131,7 @@ const reflections: Record<number, Omit<ChapterReflection, "chapter">> = {
     ],
   },
   15: {
-    placeId: "variety-theatre",
+    placeId: "clinic",
     question: "Зачем во сне понадобился театр?",
     context: "Никанор Иванович видит сцену, публику и ведущего. В программе — сдача валюты.",
     choices: [
@@ -167,9 +167,9 @@ const reflections: Record<number, Omit<ChapterReflection, "chapter">> = {
     ],
   },
   19: {
-    placeId: "master-basement",
+    placeId: "moscow-day",
     question: "Почему Маргарита решается на встречу?",
-    context: "На скамейке незнакомец произносит слова из романа, который Маргарита знает почти наизусть.",
+    context: "На скамейке незнакомец произносит слова из романа, страницы которого Маргарита перечитывала перед прогулкой.",
     choices: [
       { label: "У неё появилась надежда", response: "Что именно ей обещают вслух, а что она сама достраивает из нескольких знакомых слов?" },
       { label: "Ей уже нечего терять", response: "В начале главы рассказчик перечисляет всё, что у неё есть. Зачем этот перечень перед рискованным решением?" },
@@ -212,7 +212,7 @@ const reflections: Record<number, Omit<ChapterReflection, "chapter">> = {
     ],
   },
   24: {
-    placeId: "master-basement",
+    placeId: "apartment",
     question: "Что заставляет Маргариту сдержать слово?",
     context: "Когда можно просить за себя, она вспоминает о Фриде.",
     choices: [
