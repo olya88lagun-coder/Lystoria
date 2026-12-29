@@ -4,7 +4,7 @@ import { readingProgress } from "./reading-progress"
 import { readingScreens, storyHref } from "./story-links"
 import { formatBookmark } from "./bookmark"
 
-const closingQuestions: Record<string, string> = {
+export const closingQuestions: Record<string, string> = {
   "jane-eyre": "В какой момент Джейн стала по-настоящему свободной?",
   "anna-karenina": "Кто из героев ближе всего подошёл к своему представлению о счастье?",
   "east-of-eden": "Какой выбор героя вы вспоминали ещё долго после чтения?",
