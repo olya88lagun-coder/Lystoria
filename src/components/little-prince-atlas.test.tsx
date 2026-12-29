@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { existsSync } from "node:fs"
+import { SchoolVisualGallery } from "./school-book-chrome"
 import { WorkAtlas } from "./work-atlas"
 import { buildWorldPayload } from "@/lib/world-payload"
 import { getWork } from "@/lib/works"
@@ -22,8 +23,9 @@ it("reuses the illustrated book atlas with contextual people and no future pictu
   const early = render(2)
   expect(early).toContain("master-atlas")
   expect(early).toContain("school-atlas-map")
-  expect(early).toContain("/places/little-prince/map.png")
-  expect(early).toContain("От Б-612 к колодцу")
+  expect(early).not.toContain("/places/little-prince/map.png")
+  expect(early).toContain("Путь Маленького принца")
+  expect(early).not.toContain("колодцу")
   expect(early).toContain("Обсудить это место с лисом")
   expect(early).toContain("Открыть героя: Лётчик")
   expect(early).not.toMatch(/b612.jpg|rose-garden.jpg|well.jpg|wheat-field.jpg/)
@@ -31,7 +33,10 @@ it("reuses the illustrated book atlas with contextual people and no future pictu
   expect(render(20)).not.toContain("wheat-field.jpg")
   expect(render(21)).toContain("wheat-field.jpg")
   expect(render(23)).not.toContain("well.jpg")
+  expect(render(23)).not.toContain("/places/little-prince/map.png")
   expect(render(24)).toContain("well.jpg")
+  expect(render(24)).toContain("/places/little-prince/map.png")
+  expect(render(2)).not.toContain("/places/little-prince/map.png")
   expect(render(2)).not.toMatch(/b612.jpg|rose-garden.jpg|well.jpg|wheat-field.jpg/)
 })
 
@@ -51,4 +56,21 @@ it("shows the first chapter memory even before the first illustrated place opens
   expect(html).toContain("Первые места ещё впереди")
   expect(html).not.toContain("Отметьте первую прочитанную главу")
   expect(html).not.toContain("desert.jpg")
+})
+
+it("shows only scenes reached by the bookmark, including on reread", () => {
+  function gallery(chapter: number) {
+    render(chapter)
+    return renderToStaticMarkup(<SchoolVisualGallery workId={id} chapter={chapter} />)
+  }
+  expect(gallery(1)).not.toContain("chapter-01-art.png")
+  expect(gallery(2)).toContain("chapter-01-art.png")
+  expect(gallery(8)).toContain("chapter-08-art.png")
+  expect(gallery(8)).not.toContain("b612.jpg")
+  expect(gallery(9)).toContain("b612.jpg")
+  expect(gallery(23)).not.toContain("map.png")
+  expect(gallery(24)).toContain("map.png")
+  expect(gallery(24)).not.toContain("chapter-25-art.png")
+  expect(gallery(25)).toContain("chapter-25-art.png")
+  expect(gallery(2)).not.toMatch(/map.png|chapter-25-art.png/)
 })

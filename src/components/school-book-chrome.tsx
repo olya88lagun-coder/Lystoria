@@ -174,9 +174,13 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
   useEffect(() => {
     const dialog = coverDialog.current
     if (!dialog) return
+    if (isLittlePrince && selectedCover && selectedCover.index > chapter) {
+      setSelectedCover(null)
+      return
+    }
     if (selectedCover && !dialog.open) dialog.showModal()
     else if (!selectedCover && dialog.open) dialog.close()
-  }, [selectedCover])
+  }, [selectedCover, isLittlePrince, chapter])
 
   useEffect(() => {
     if ((!usesServerArt && !isAnna) || !selectedCover) return
@@ -197,7 +201,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
     : false
 
   const isMaster = workId === "master-and-margarita"
-  const covers = chapterCovers.filter(cover => !isMaster || cover.index <= chapter).map(cover => {
+  const covers = chapterCovers.filter(cover => (!isMaster && !isLittlePrince) || cover.index <= chapter).map(cover => {
     const group = edition.groups.find(item => cover.index >= item.start && cover.index <= item.end) ?? edition.groups[0]
     const label = "label" in cover && cover.label ? cover.label : readingUnitLabel(workId, cover.index)
     const read = isAnna || isOnegin || isJaneEyre || usesServerArt || isAlgernon || isLittlePrince || isBeartown || isAusten ? cover.index <= chapter : Boolean(group && group.end <= chapter)
@@ -209,7 +213,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
       groupEnd: group?.end ?? cover.index,
       status: isBeartown
         ? !read ? "Знакомство с городом" : cover.index === chapter ? "Ваша закладка" : "Прочитано"
-        : isMaster ? read ? "Прочитано" : "Сейчас читаю" : read ? "Вы уже здесь" : next ? "Следующий шаг" : "Дальше по роману",
+        : isMaster ? read ? "Прочитано" : "Сейчас читаю" : read ? "Вы уже здесь" : next ? "Следующий шаг" : isLittlePrince ? "Дальше по сказке" : "Дальше по роману",
     }
   })
 
@@ -219,7 +223,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
     <header className="school-visual-gallery-heading">
       <div>
         <p className="school-eyebrow">История в образах</p>
-        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "От пустыни к колодцу" : isBeartown ? "Город вокруг арены" : isAusten ? "От первого взгляда к разговору" : isHarryBook ? "Герои и сцены романа" : "Посмотрите на мир книги"}</h3>
+        <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "Шесть сцен из сказки" : isBeartown ? "Город вокруг арены" : isAusten ? "От первого взгляда к разговору" : isHarryBook ? "Герои и сцены романа" : "Посмотрите на мир книги"}</h3>
         <p>{isOnegin
           ? "Иллюстрации появляются по мере чтения. Выберите сцену, чтобы рассмотреть её и прочитать пояснение."
           : isJaneEyre ? "Первая картина уже открыта. Остальные появятся, когда вы отметите соответствующую главу. Нажмите на картину, чтобы увидеть её целиком."
@@ -231,9 +235,9 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
           : isHarryBook ? "Шесть иллюстраций к первому году Гарри в Хогвартсе. Отмечайте прочитанные главы, чтобы увидеть новые места."
           : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
       </div>
-      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isMaster ? covers.length === 1 ? "заставка" : "заставки" : isOnegin ? "из 8 глав" : isOrwell ? "из 9 иллюстраций" : isJaneEyre || isAusten ? "глав в образах" : isBeartown ? "иллюстрации" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isLittlePrince ? "из 6 иллюстраций" : isMaster ? covers.length === 1 ? "заставка" : "заставки" : isOnegin ? "из 8 глав" : isOrwell ? "из 9 иллюстраций" : isJaneEyre || isAusten ? "глав в образах" : isBeartown ? "иллюстрации" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
     </header>
-    {isLittlePrince && <figure className="little-prince-map">
+    {isLittlePrince && chapter >= 24 && <figure className="little-prince-map">
       <img src={mediaUrl("/places/little-prince/map.png")} alt="Карта маршрута от астероида Б-612 через планеты к Земле; отмечены пустыня, сад роз, пшеничное поле и колодец." loading="lazy" decoding="async" />
       <figcaption><strong>Маршрут Маленького принца</strong><span>От Б-612 через планеты и встречи — к Земле.</span></figcaption>
     </figure>}
@@ -250,7 +254,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
       <figcaption><strong>Карта мест романа</strong><span>Художественный маршрут Элизабет, а не географический план Англии. Названия служат ориентиром для чтения.</span><ul><li>Лонгборн</li><li>Меритон</li><li>Незерфилд</li><li>Розингс</li><li>Пемберли</li></ul></figcaption>
     </figure>}
     <div className="school-visual-gallery-grid">
-      {covers.filter(cover => isBeartown ? cover.index === 2 || cover.index <= chapter : isAlgernon || isLittlePrince || isAusten ? cover.index <= chapter + 1 : !isJaneEyre || cover.index === 1 || cover.index <= chapter).map((cover, index) => <button
+      {covers.filter(cover => isBeartown ? cover.index === 2 || cover.index <= chapter : isAlgernon || isAusten ? cover.index <= chapter + 1 : !isJaneEyre || cover.index === 1 || cover.index <= chapter).map((cover, index) => <button
         key={cover.index}
         type="button"
         className={"school-visual-card" + (cover.status === "Вы уже здесь" || (isBeartown && cover.index <= chapter) ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
