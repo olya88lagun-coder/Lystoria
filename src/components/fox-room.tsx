@@ -86,7 +86,7 @@ export function FoxRoom() {
   return <>
     <div className="room-scene" ref={scene} data-moving={motion === true && visible}>
       <RoomPainting />
-      <FoxPicker />
+      <FoxPicker label="Выбрать на вечер" />
     </div>
     <div className="room-controls" role="group" aria-label="Атмосфера комнаты">
       <button type="button" aria-label="Звук дождя" aria-pressed={playing}

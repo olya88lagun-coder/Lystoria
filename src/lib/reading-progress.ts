@@ -17,6 +17,8 @@ const chapters: Record<string, number> = {
   beartown: 50,
 }
 const seasons: Record<string, number[]> = {
+  dark: [10, 8, 8],
+  sherlock: [3, 3, 3, 3],
   friends: [24, 24, 25, 24],
   chernobyl: [5],
   severance: [9, 10],

@@ -5,6 +5,7 @@ import { DailyWordCard } from "./daily-word-card"
 import { FoxRoom } from "./fox-room"
 import { mediaUrl } from "@/lib/media-url"
 import { FoxSample } from "./fox-sample"
+import { HomeSearch } from "./home-search"
 import { HomeContinue } from "./home-continue"
 import { catalogEntries } from "@/lib/catalog"
 import { getWork } from "@/lib/works"
@@ -26,7 +27,12 @@ export function HomeLanding() {
       </section>
       <div className="landing-body">
         <section className="landing-formats room-formats" aria-labelledby="formats-title">
-          <div className="landing-section-heading"><div><p className="story-kicker">Каталог Листории</p><h2 id="formats-title">Что откроем сегодня?</h2></div><Link href="/catalog" className="story-text-link">Весь каталог</Link></div>
+          <div className="landing-section-heading"><div><p className="story-kicker">Каталог Листории</p><h2 id="formats-title">Найдите свою историю</h2></div><nav aria-label="Разделы каталога" className="home-directory">
+            <Link href="/catalog/books/school">К уроку</Link>
+            <Link href="/catalog/books/authors">Авторы</Link>
+            <Link href="/catalog">Весь каталог <ArrowUpRight size={16} aria-hidden /></Link>
+          </nav></div>
+          <HomeSearch />
           <div className="landing-format-list">
             {formats.map(({ kind, href, title, description, workId, Icon }) => <Link href={href} className="landing-format" key={kind}>
               <img className="shelf-backdrop" src={mediaUrl(getWork(workId)?.coverSrc)} alt="" loading="lazy" />
@@ -43,10 +49,10 @@ export function HomeLanding() {
         </section>
 
         <section className="landing-features" aria-labelledby="features-title">
-          <div><p className="story-kicker">Больше, чем прочитать или посмотреть</p><h2 id="features-title">Останьтесь с историей<br />ещё немного</h2><Link href="/about" className="story-text-link">Как устроена Листория</Link></div>
+          <div><p className="story-kicker">Мир произведения</p><h2 id="features-title">Останьтесь с историей<br />ещё немного</h2><Link href="/about" className="story-text-link">Как устроена Листория</Link></div>
           <div className="landing-feature-list">
-            <article><MessagesSquare aria-hidden="true" /><div><h3>Обсудить с лисом</h3><p>Задавайте вопросы, делитесь впечатлениями и разбирайте мотивы героев в подготовленных историях.</p></div></article>
-            <article><Users aria-hidden="true" /><div><h3>Разобраться в истории</h3><p>Герои, их связи, места и пояснения открываются по мере продвижения в подготовленном мире.</p></div></article>
+            <article><MessagesSquare aria-hidden="true" /><div><h3>Обсудить с лисом</h3><p>Поделитесь впечатлением или спросите, почему герой так поступил.</p></div></article>
+            <article><Users aria-hidden="true" /><div><h3>Разобраться в истории</h3><p>Герои, их связи, места и пояснения открываются по мере чтения или просмотра.</p></div></article>
             <article><NotebookPen aria-hidden="true" /><div><h3>Сохранить своё</h3><p>Оставляйте закладки и заметки. Собирайте личную полку книг, фильмов и сериалов.</p></div></article>
           </div>
         </section>

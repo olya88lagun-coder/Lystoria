@@ -25,6 +25,7 @@
 @import "./story-library.css";
 @import "./reading-room.css";
 @import "./master-book-world.css";
+@import "./reader-paths.css";
 
 @custom-variant dark (&:is(.dark *));
 
