@@ -81,3 +81,28 @@ it("links each step only to people and places already open, and never repeats th
     }
   }
 })
+
+it("continues the numbering across parts and keeps the epilogue at bookmark 33", () => {
+  expect(moonChapters).toHaveLength(33)
+  expect(moonChapters[18]).toMatchObject({ chapter: 19, index: 19, label: "Часть вторая · глава 19" })
+  expect(moonChapters[31].label).toBe("Часть вторая · глава 32")
+  expect(moonChapters[32]).toMatchObject({ index: 33, label: "Эпилог" })
+})
+
+it("links every chapter to a timeline entry without revealing locked content", () => {
+  for (const { index } of moonChapters) {
+    const { characters, places, timeline } = payload(index).unlocked
+    const entries = timeline.filter(item => item.unlockedAt.kind === "chapter" && item.unlockedAt.index === index)
+    expect(entries.length, String(index)).toBeGreaterThan(0)
+    for (const entry of entries) {
+      for (const id of entry.characterIds ?? []) expect(characters.some(c => c.id === id)).toBe(true)
+      for (const id of entry.placeIds ?? []) expect(places.some(p => p.id === id)).toBe(true)
+    }
+  }
+  for (const [id, start] of [["behemoth", 4], ["azazello", 7], ["levi", 16], ["hella", 18]] as const) {
+    expect(payload(start - 1).unlocked.characters.some(c => c.id === id)).toBe(false)
+    const character = payload(start).unlocked.characters.find(c => c.id === id)
+    expect(character?.portrait?.imageSrc).toBeTruthy()
+    expect(existsSync(`content/media${character?.portrait?.imageSrc}`)).toBe(true)
+  }
+})
