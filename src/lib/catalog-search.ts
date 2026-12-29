@@ -1,8 +1,25 @@
 import { catalogEntries, type CatalogEntry } from "./catalog"
 import type { WorkKind } from "./types"
 
+// A work can belong to several editorial selections. The catalog still owns publication status.
+export const collections = [
+  {
+    id: "mystery", title: "Тайны и улики",
+    ids: ["the-prestige", "sherlock", "crime-and-punishment", "harry-potter-book", "shutter-island", "true-detective", "dark", "harry-potter-film"],
+  },
+  {
+    id: "family", title: "Семья и выбор",
+    ids: ["anna-karenina", "east-of-eden", "pride-and-prejudice", "beartown", "interstellar", "dead-poets-society", "dark"],
+  },
+  {
+    id: "memory", title: "Память и время",
+    ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark"],
+  },
+] as const
+
+export type CollectionId = typeof collections[number]["id"]
 export type CatalogOrder = "title" | "newest" | "oldest"
-export type CatalogFilters = { order?: CatalogOrder; query: string; genre: string; mood: string; level: "" | CatalogEntry["level"]; readyWorld?: boolean }
+export type CatalogFilters = { collection?: CollectionId; order?: CatalogOrder; query: string; genre: string; mood: string; level: "" | CatalogEntry["level"]; readyWorld?: boolean }
 export type CatalogSearchParams = Record<string, string | string[] | undefined>
 
 const first = (value: string | string[] | undefined) => Array.isArray(value) ? value[0] ?? "" : value ?? ""
@@ -11,9 +28,10 @@ export function parseCatalogFilters(params: CatalogSearchParams = {}, kind?: Wor
   const level = first(params.level)
   const order = first(params.sort)
   const entries = catalogEntries().filter(entry => entry.status === "live" && (!kind || entry.kind === kind))
+  const collection = collections.find(item => item.id === first(params.collection))
   const genre = first(params.genre)
   const mood = first(params.mood)
-  return { ...(order === "title" || order === "newest" || order === "oldest" ? { order } : {}), ...(first(params.ready) === "1" ? { readyWorld: true } : {}), query: first(params.q).slice(0, 200), genre: entries.some(entry => entry.genre === genre) ? genre : "", mood: entries.some(entry => entry.mood === mood) ? mood : "", level: (level === "card" || level === "guide" || level === "world") && entries.some(entry => entry.level === level) ? level : "" }
+  return { ...(collection && { collection: collection.id }), ...(order === "title" || order === "newest" || order === "oldest" ? { order } : {}), ...(first(params.ready) === "1" ? { readyWorld: true } : {}), query: first(params.q).slice(0, 200), genre: entries.some(entry => entry.genre === genre) ? genre : "", mood: entries.some(entry => entry.mood === mood) ? mood : "", level: (level === "card" || level === "guide" || level === "world") && entries.some(entry => entry.level === level) ? level : "" }
 }
 
 function normalized(value: string) {
@@ -22,9 +40,11 @@ function normalized(value: string) {
 
 export function filterCatalog(entries: CatalogEntry[], filters: Partial<CatalogFilters> & { kind?: WorkKind; status?: CatalogEntry["status"] } = {}) {
   const tokens = normalized(filters.query ?? "").split(" ").filter(Boolean)
+  const selection: readonly string[] | undefined = collections.find(c => c.id === filters.collection)?.ids
   const results = entries.filter(entry => {
     const haystack = normalized(`${entry.title} ${entry.author ?? ""}`)
     return entry.status === (filters.status ?? "live") &&
+      (!selection || (entry.workId && selection.includes(entry.workId))) &&
       (!filters.readyWorld || entry.worldReadiness === "ready") &&
       (!filters.kind || entry.kind === filters.kind) &&
       (!filters.genre || entry.genre === filters.genre) &&
@@ -43,9 +63,15 @@ export function filterCatalog(entries: CatalogEntry[], filters: Partial<CatalogF
   return results
 }
 
+export function catalogFormatFilters(filters: CatalogFilters, kind?: WorkKind) {
+  return parseCatalogFilters({
+    q: filters.query, sort: filters.order, collection: filters.collection,
+    genre: filters.genre, mood: filters.mood, level: filters.level, ready: filters.readyWorld ? "1" : undefined,
+  }, kind)
+}
+
 export function catalogFormatQuery(filters: CatalogFilters, kind?: WorkKind) {
-  const params = Object.fromEntries(new URLSearchParams(catalogQuery(filters)))
-  return catalogQuery(parseCatalogFilters(params, kind))
+  return catalogQuery(catalogFormatFilters(filters, kind))
 }
 
 export function catalogQuery(filters: Partial<CatalogFilters>) {
@@ -55,6 +81,7 @@ export function catalogQuery(filters: Partial<CatalogFilters>) {
   if (filters.mood) params.set("mood", filters.mood)
   if (filters.level) params.set("level", filters.level)
   if (filters.readyWorld) params.set("ready", "1")
+  if (filters.collection) params.set("collection", filters.collection)
   if (filters.order) params.set("sort", filters.order)
   const value = params.toString()
   return value ? `?${value}` : ""

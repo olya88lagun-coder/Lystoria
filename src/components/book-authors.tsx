@@ -84,11 +84,11 @@ export function AuthorProfile({ author }: { author: Author }) {
       <p className="author-meta">{author.country}</p>
       <p className="author-profile-lead">{author.introduction}</p>
       <nav className="author-jump" aria-label="На странице автора">
-        <a href="#biography">Биография</a>
-        {books.map(book => getBookOrigin(book.id) && <a key={book.id} href={`#history-${book.id}`}>
+        <Link href="#biography">Биография</Link>
+        {books.map(book => getBookOrigin(book.id) && <Link key={book.id} href={`#history-${book.id}`}>
           История создания{books.length > 1 && ` «${book.title}»`}
-        </a>)}
-        <a href="#author-style-title">Вопросы к тексту</a>
+        </Link>)}
+        <Link href="#author-style-title">Вопросы к тексту</Link>
       </nav>
       </div>
       <figure><AuthorPortrait author={author} eager zoomable /><figcaption>Художественный портрет Листории · нажмите, чтобы увеличить</figcaption></figure>

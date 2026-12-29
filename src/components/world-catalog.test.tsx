@@ -2,6 +2,8 @@ import { expect, it } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
 import { AccessProvider } from "@/lib/access-context"
 import { StoreProvider } from "@/lib/store"
+import { catalogEntries } from "@/lib/catalog"
+import { lessons } from "@/lib/school-lessons"
 import { parseCatalogFilters } from "@/lib/catalog-search"
 import { WorldCatalog } from "./world-catalog"
 
@@ -67,4 +69,26 @@ it("opens on search and a compact list with optional detail and filters", () => 
   expect(html).toContain('<dialog class="story-sheet"')
   expect(html).toContain('aria-label="Сортировка"')
   expect(html).toContain('class="catalog-open"')
+})
+
+it("separates scope, readiness and book resources on each published card", () => {
+  const html = renderCatalog()
+  const ready = catalogEntries().filter(item => item.status === "live" && item.worldReadiness === "ready")
+  expect(html.match(/class="tile-scope"/g)).toHaveLength(ready.length)
+  expect(html.match(/>Мир создан<\/p>/g)).toHaveLength(ready.length)
+  const books = ready.filter(item => item.kind === "book")
+  expect(html.match(/class="sheet-reading"/g)).toHaveLength(books.length)
+  for (const book of books) expect(html).toContain(`#history-${book.workId}"`)
+  expect(html.match(/href="\/catalog\/books\/school#/g)).toHaveLength(lessons.length)
+  for (const lesson of lessons) expect(html).toContain(`href="/catalog/books/school#${lesson.id}"`)
+})
+
+it("keeps a selected theme in format links and excludes announcements", () => {
+  const initialFilters = parseCatalogFilters({ collection: "memory" })
+  const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorldCatalog initialFilters={initialFilters} /></AccessProvider></StoreProvider>)
+  expect(html).toContain('href="/catalog/films?collection=memory"')
+  expect(html).toContain("Память и время")
+  expect(html).toContain("Цветы для Элджернона")
+  expect(html).not.toContain("Готовим к публикации")
+  expect(html).not.toContain("Игра престолов")
 })

@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
 import { catalogEntries, catalogReadinessLabel, liveClosedWorldIds } from "./catalog"
-import { filterCatalog, parseCatalogFilters } from "./catalog-search"
+import { catalogFormatQuery, collections, filterCatalog, parseCatalogFilters } from "./catalog-search"
+import { catalogScope } from "./catalog-story"
+import { seasons } from "./reading-progress"
+import { getSeriesShell } from "./series-shell"
 import { works } from "./works"
 
 describe("public catalog", () => {
@@ -45,6 +48,46 @@ describe("public catalog", () => {
       expect(ready.find(entry => entry.workId === id)?.freeMaterials).toBe(true)
       expect(liveClosedWorldIds()).not.toContain(id)
     }
+  })
+
+  it("shows the published units and uses the same episode counts as the series pages", () => {
+    const entries = catalogEntries()
+    const scopes = new Map(entries.map(entry => [entry.workId, catalogScope(entry)]))
+    expect(scopes.get("beartown")).toBe("50 глав")
+    expect(scopes.get("dead-souls")).toBe("Первый том · 11 глав")
+    expect(scopes.get("nineteen-eighty-four")).toBe("24 главы и приложение")
+    expect(scopes.get("flowers-for-algernon")).toBe("17 отчётов")
+    expect(scopes.get("friends")).toBe("Сезоны 1–4 · 97 серий")
+    expect(scopes.get("severance")).toBe("Сезоны 1–2 · 19 серий")
+    for (const entry of filterCatalog(entries, { kind: "series" })) {
+      const id = entry.workId!
+      const counts = getSeriesShell(id)!.seasons.map(season => season.episodeCount)
+      expect(seasons[id]).toEqual(counts)
+      expect(scopes.get(id)).toContain(String(counts.reduce((n, count) => n + count, 0)))
+    }
+    for (const entry of entries.filter(item => item.status === "soon")) expect(catalogScope(entry)).toBe("")
+  })
+
+  it("keeps each collection live and searchable with both world filters", () => {
+    const entries = catalogEntries()
+    for (const { id, ids } of collections) {
+      const selected = filterCatalog(entries, { collection: id })
+      expect(selected.map(item => item.workId).sort()).toEqual([...ids].sort())
+      expect(filterCatalog(entries, { collection: id, status: "soon" })).toEqual([])
+      expect(filterCatalog(entries, { collection: id, readyWorld: true })).toEqual(selected)
+      expect(filterCatalog(entries, { collection: id, level: "world" })).toEqual(selected)
+      expect(filterCatalog(entries, { collection: id, level: "world", readyWorld: true })).toEqual(selected)
+    }
+    expect(parseCatalogFilters({ collection: "unknown" }).collection).toBeUndefined()
+  })
+
+  it("preserves compatible filters between formats, including the book and film with the same title", () => {
+    const filters = parseCatalogFilters({ collection: "mystery", q: "Гарри", ready: "1", level: "world", sort: "newest" })
+    expect(filterCatalog(catalogEntries(), filters).map(entry => entry.workId)).toEqual(["harry-potter-film", "harry-potter-book"])
+    const href = catalogFormatQuery({ ...filters, genre: "Ситком" }, "film")
+    const next = parseCatalogFilters(Object.fromEntries(new URLSearchParams(href)), "film")
+    expect(next).toEqual(filters)
+    expect(filterCatalog(catalogEntries(), { ...next, kind: "film" }).map(entry => entry.workId)).toEqual(["harry-potter-film"])
   })
 
   it("keeps introductions and announcements out of the ready selection", () => {

@@ -2,16 +2,16 @@
 
 import Link from "next/link"
 import { trackStory } from "@/lib/story-events"
-import { BooksNavigation } from "./books-navigation"
+import { mediaUrl } from "@/lib/media-url"
 import { useEffect, useState } from "react"
-import { ArrowDownUp, BookOpen, Search, SlidersHorizontal, X } from "lucide-react"
+import { ArrowDownUp, BookOpen, Check, Feather, GraduationCap, Search, SlidersHorizontal, X } from "lucide-react"
 import { FoxPicker } from "./fox-picker"
 import { BookCover } from "./book-cover"
 import { CatalogCard, levelLabels } from "./catalog-card"
 import { useAccess } from "@/lib/access-context"
 import { useStore } from "@/lib/store"
 import { catalogEntries } from "@/lib/catalog"
-import { catalogFormatQuery, catalogQuery, filterCatalog, parseCatalogFilters, type CatalogFilters } from "@/lib/catalog-search"
+import { catalogFormatFilters, catalogFormatQuery, catalogQuery, collections, filterCatalog, parseCatalogFilters, type CatalogFilters } from "@/lib/catalog-search"
 import { personalShelf } from "@/lib/personal-shelf"
 import type { WorkKind } from "@/lib/types"
 
@@ -27,7 +27,8 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
   const { state, ready: shelfReady, patchProgress } = useStore()
   const [filters, setFilters] = useState(initialFilters)
   const [filtersOpen, setFiltersOpen] = useState(false)
-  const selectedCount = [filters.genre, filters.mood, filters.level, filters.readyWorld].filter(Boolean).length
+  const collection = collections.find(item => item.id === filters.collection)
+  const selectedCount = [filters.genre, filters.mood, filters.level, filters.readyWorld, collection].filter(Boolean).length
   const [pendingSoon, setPendingSoon] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const entries = catalogEntries()
@@ -40,12 +41,13 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
   const levels = [...new Set(scope.map(entry => entry.level))]
   const onShelf = new Set(shelfReady ? personalShelf(state).map(work => work.id) : [])
   const chips = [
+    { label: collection?.title, clear: { collection: undefined } },
     { label: filters.genre, clear: { genre: "" } },
     { label: filters.mood, clear: { mood: "" } },
     { label: filters.level && levelLabels[filters.level], clear: { level: "" as const } },
     { label: filters.readyWorld ? "С готовым миром" : "", clear: { readyWorld: false } },
   ]
-  const activeFilters = Boolean(filters.query || filters.genre || filters.mood || filters.level || filters.readyWorld)
+  const activeFilters = Boolean(filters.query || selectedCount)
 
   useEffect(() => {
     function restoreFilters() {
@@ -77,7 +79,7 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
     setMessage(null)
     try {
       const result = await followSoon(catalogId)
-      setMessage(result.ok ? "Интерес сохранён. История остаётся в разделе «Готовим»." : "Не удалось сохранить интерес. Попробуйте ещё раз позже.")
+      setMessage(result.ok ? "Интерес сохранён. История остаётся в планах каталога." : "Не удалось сохранить интерес. Попробуйте ещё раз позже.")
     } catch {
       setMessage("Не удалось сохранить интерес. Попробуйте ещё раз позже.")
     } finally {
@@ -95,11 +97,21 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
         </div>
       </header>
 
-      <nav className="catalog-tabs" aria-label="Разделы каталога">
-        {formats.map(format => <Link key={format.href} href={format.href + catalogFormatQuery(filters, format.kind)} aria-current={kind === format.kind ? "page" : undefined}>{format.label}<span>{entries.filter(entry => entry.status === "live" && (!format.kind || entry.kind === format.kind)).length}</span></Link>)}
-      </nav>
-
-      {kind === "book" && <BooksNavigation active="books" />}
+      <div className="index-sections">
+        <nav className="catalog-tabs" aria-label="Разделы каталога">
+          {formats.map(format => {
+            const target = catalogFormatFilters(filters, format.kind)
+            const count = filterCatalog(entries, { ...target, kind: format.kind }).length
+            return <Link key={format.href} href={format.href + catalogQuery(target)} aria-current={kind === format.kind ? "page" : undefined}>
+              {format.label}<span>{count}</span>
+            </Link>
+          })}
+        </nav>
+        {(!kind || kind === "book") && <nav className="index-reading" aria-label="Материалы к книгам">
+          <Link href="/catalog/books/authors"><Feather size={17} aria-hidden />Авторы</Link>
+          <Link href="/catalog/books/school"><GraduationCap size={21} aria-hidden />К уроку</Link>
+        </nav>}
+      </div>
 
       <section className="catalog-controls" aria-label="Поиск и фильтры каталога">
         <form className="catalog-search" onSubmit={event => event.preventDefault()} role="search">
@@ -110,6 +122,9 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
         <div id="catalog-filter-panel" hidden={!filtersOpen}>
         <label className="catalog-ready-filter"><input type="checkbox" checked={Boolean(filters.readyWorld)} onChange={event => updateFilters({ ...filters, readyWorld: event.target.checked })} aria-controls="catalog-results" /><span>С готовым миром<small>Иллюстрации, герои и подготовленный разбор</small></span></label>
         <div className="catalog-selects">
+          <label>Подборка<select value={filters.collection ?? ""} onChange={event => updateFilters({
+            ...filters, collection: collections.find(item => item.id === event.target.value)?.id,
+          })}><option value="">Все подборки</option>{collections.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}</select></label>
           {genres.length > 1 && <label>Жанр<select value={filters.genre} onChange={event => updateFilters({ ...filters, genre: event.target.value })}><option value="">Все жанры</option>{genres.map(genre => <option key={genre}>{genre}</option>)}</select></label>}
           {moods.length > 1 && <label>Настроение<select value={filters.mood} onChange={event => updateFilters({ ...filters, mood: event.target.value })}><option value="">Любое настроение</option>{moods.map(mood => <option key={mood}>{mood}</option>)}</select></label>}
           {levels.length > 0 && <label>Наполнение<select value={filters.level} onChange={event => updateFilters({ ...filters, level: event.target.value as CatalogFilters["level"] })}><option value="">Все материалы</option>{levels.map(level => <option key={level} value={level}>{levelLabels[level]}</option>)}</select></label>}
@@ -120,6 +135,22 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
         }}>Показать результаты ({available.length})</button>
         </div>
       </section>
+
+      {!filters.query && !filtersOpen && selectedCount === (collection ? 1 : 0) &&
+        <div className="index-collections" role="group" aria-label="Тематические подборки">
+          {collections.map(item => {
+            const picks = filterCatalog(scope, { collection: item.id })
+            if (!picks.length) return null
+            const cover = item.ids.map(id => picks.find(entry => entry.workId === id)?.coverSrc).find(Boolean)
+            const selected = collection?.id === item.id
+            return <button key={item.id} type="button" aria-pressed={selected} aria-controls="catalog-results"
+              onClick={() => updateFilters({ ...filters, collection: selected ? undefined : item.id })}>
+              {cover && <img alt="" src={mediaUrl(cover)} />}
+              <span>{item.title}</span>
+              {selected ? <Check size={20} aria-hidden /> : <small>{picks.length}</small>}
+            </button>
+          })}
+        </div>}
 
       {activeFilters && <div className="index-applied">
         {chips.map(({ label, clear }) => label ? <button type="button" key={label}
@@ -155,12 +186,12 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
             patchProgress(entry.workId!, { status: "want" })
             trackStory("catalog_add")
           }
-        }} />)}</div> : <div className="catalog-empty"><BookOpen size={35} strokeWidth={1.3} aria-hidden="true" /><h3>Истории не найдены</h3><p>{upcoming.length ? "Ниже есть совпадения в планах каталога. Отметьте интерес, чтобы мы знали, чего вы ждёте." : "Попробуйте другое название, имя автора или уберите часть фильтров."}</p><button type="button" onClick={() => updateFilters(parseCatalogFilters())} className="copper-button">Сбросить поиск и фильтры</button>{kind && filters.query && <Link href={"/catalog" + catalogQuery({ query: filters.query, readyWorld: filters.readyWorld })} className="story-text-link">Искать во всех форматах</Link>}</div>}
+        }} />)}</div> : <div className="catalog-empty"><BookOpen size={35} strokeWidth={1.3} aria-hidden="true" /><h3>Истории не найдены</h3><p>{upcoming.length ? "Ниже есть совпадения в планах каталога. Отметьте интерес, чтобы мы знали, чего вы ждёте." : "Попробуйте часть названия или фамилию автора. Если выбрана подборка, уберите её, чтобы расширить поиск."}</p><button type="button" onClick={() => updateFilters(parseCatalogFilters())} className="copper-button">Сбросить поиск и фильтры</button>{kind && filters.query && <Link href={"/catalog" + catalogFormatQuery(filters)} className="story-text-link">Искать во всех форматах</Link>}</div>}
       </section>
 
-      {upcoming.length > 0 && <section className="catalog-upcoming" aria-labelledby="upcoming-title"><div className="catalog-upcoming-heading"><p className="story-kicker">Планы каталога</p><h2 id="upcoming-title">Готовим к публикации</h2><p>Эти произведения ещё не доступны для исследования. Можно отметить интерес, чтобы помочь нам выбрать очередь подготовки.</p></div><div className="catalog-upcoming-list">{upcoming.map(entry => <article key={entry.id} className="catalog-upcoming-card"><BookCover title={entry.title} tone={entry.coverTone} compact /><div><span className="catalog-soon">Планируем</span><h3>{entry.title}</h3><p>{entry.author}</p><button type="button" disabled={!ready || waitlist.includes(entry.id) || pendingSoon !== null} onClick={() => void onWaitlist(entry.id)}>{waitlist.includes(entry.id) ? "Интерес сохранён" : pendingSoon === entry.id ? "Сохраняем…" : "Мне интересно"}</button></div></article>)}</div></section>}
+      {upcoming.length > 0 && <section className="catalog-upcoming" aria-labelledby="upcoming-title"><div className="catalog-upcoming-heading"><p className="story-kicker">Планы каталога</p><h2 id="upcoming-title">Готовим к публикации</h2><p>Эти истории пока в планах. Отметьте те, которые вы хотели бы увидеть в Листории.</p></div><div className="catalog-upcoming-list">{upcoming.map(entry => <article key={entry.id} className="catalog-upcoming-card"><BookCover title={entry.title} tone={entry.coverTone} compact /><div><span className="catalog-soon">Планируем</span><h3>{entry.title}</h3><p>{entry.author}</p><button type="button" disabled={!ready || waitlist.includes(entry.id) || pendingSoon !== null} onClick={() => void onWaitlist(entry.id)}>{waitlist.includes(entry.id) ? "Интерес сохранён" : pendingSoon === entry.id ? "Сохраняем…" : "Мне интересно"}</button></div></article>)}</div></section>}
       {message && <p className="catalog-feedback" role="status">{message}</p>}
-      <aside className="catalog-explainer"><h2>У каждой истории — своя глубина</h2><p>Базовая карточка помогает сохранить закладку и мысли. Подготовленный путеводитель дополняет историю пояснениями. В избранных рисованных мирах есть герои, их связи и места действия.</p><p>Наличие материалов и доступ к ним обозначаются отдельно. Платную подписку мы пока не запускаем.</p><Link href="/about" className="story-text-link">Как устроена Листория</Link></aside>
+      <aside className="catalog-explainer"><h2>Что означает «Мир создан»?</h2><p>У истории уже есть иллюстрации, герои и разборы. На карточке указано, какие главы или сезоны мы подготовили. Например, у «Друзей» можно пройти первые четыре сезона.</p><p>Нажмите «Что внутри», чтобы узнать, какие материалы доступны вам. Чтобы избежать спойлеров, отмечайте прочитанные главы и просмотренные серии.</p><Link href="/about" className="story-text-link">Как устроена Листория</Link></aside>
     </div>
   )
 }

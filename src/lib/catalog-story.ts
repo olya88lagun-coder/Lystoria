@@ -4,7 +4,7 @@ import { getWork } from "./works"
 import { storyHref } from "./story-links"
 import { atLastChapter, discussionHref } from "./reader-return"
 import { formatBookmark } from "./bookmark"
-import { readingProgress } from "./reading-progress"
+import { chapters, readingProgress, seasons } from "./reading-progress"
 
 // Public invitations based on the premise alone. Keep book and film versions distinct.
 export const invitations: Record<string, string> = {
@@ -63,4 +63,39 @@ export function catalogRuntime(entry: CatalogEntry) {
   const h = Math.floor(work.durationMinutes / 60)
   const m = work.durationMinutes % 60
   return [h && `${h} ч`, m && `${m} мин`].filter(Boolean).join(" ")
+}
+
+const plurals = new Intl.PluralRules("ru")
+function counted(n: number, one: string, few: string, many: string) {
+  const form = plurals.select(n)
+  return `${n} ${form === "one" ? one : form === "few" ? few : many}`
+}
+
+/** What the companion covers, independent of the reader's access or bookmark. */
+export function catalogScope(entry: CatalogEntry) {
+  const id = entry.workId
+  if (!id || entry.status !== "live" || entry.level !== "world") return ""
+  if (entry.kind === "film") return id === "harry-potter-film"
+    ? "Первый фильм · разбор после просмотра" : "Разбор после просмотра"
+  if (entry.kind === "series") {
+    const lengths = seasons[id]
+    if (!lengths?.length) return entry.coverage
+    const total = lengths.reduce((sum, n) => sum + n, 0)
+    const range = lengths.length === 1 ? "Мини-сериал" : `Сезоны 1–${lengths.length}`
+    const episodes = id === "sherlock" ? `${total} основных серий` : counted(total, "серия", "серии", "серий")
+    return `${range} · ${episodes}`
+  }
+  const total = chapters[id]
+  if (!total) return entry.coverage
+  const units = counted(total, "глава", "главы", "глав")
+  switch (id) {
+    case "dead-souls": return `Первый том · ${units}`
+    case "harry-potter-book": return `Первая книга · ${units}`
+    case "nineteen-eighty-four": return `${total - 1} главы и приложение`
+    case "master-and-margarita": return `${total - 1} главы и эпилог`
+    case "crime-and-punishment": return "Шесть частей и эпилог · " + units
+    case "flowers-for-algernon": return counted(total, "отчёт", "отчёта", "отчётов")
+    case "pride-and-prejudice": return `Три тома · ${units}`
+    default: return units
+  }
 }
