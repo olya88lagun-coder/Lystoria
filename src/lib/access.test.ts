@@ -15,10 +15,10 @@ import {
 } from "@/lib/plans"
 
 describe("world access", () => {
-  it("treats thin shelf works as free", () => {
-    const resolved = resolveWorldAccess("dead-poets-society", {})
-    expect(resolved.kind).toBe("free")
-    expect(canUseClosedDepth(resolved)).toBe(true)
+  it("opens Dead Poets Society with the free guest grant", () => {
+    const id = "dead-poets-society"
+    expect(canUseClosedDepth(resolveWorldAccess(id, {}))).toBe(false)
+    expect(canUseClosedDepth(resolveWorldAccess(id, personalBetaGrants(false)))).toBe(true)
   })
 
   it("keeps Shawshank free through the same guest grant as the other curated films", () => {

@@ -37,6 +37,7 @@ import { edenCharacterAt, edenWorld } from "@/lib/worlds/east-of-eden"
 import { orwellWorld } from "@/lib/worlds/nineteen-eighty-four"
 import { arrivalWorld } from "@/lib/worlds/arrival"
 import { janeCharacterAt, janeEyreWorld } from "@/lib/worlds/jane-eyre"
+import { poetsWorld } from "@/lib/worlds/poets"
 import { trumanWorld } from "@/lib/worlds/truman"
 import { shawshankWorld } from "@/lib/worlds/shawshank"
 import { shutterIslandWorld } from "@/lib/worlds/shutter-island"
@@ -69,6 +70,7 @@ const worldsByWorkId: Record<string, World> = {
   "nineteen-eighty-four": orwellWorld,
   arrival: arrivalWorld,
   "jane-eyre": janeEyreWorld,
+  "dead-poets-society": poetsWorld,
   "truman-show": trumanWorld,
   "shawshank-redemption": shawshankWorld,
   "shutter-island": shutterIslandWorld,
