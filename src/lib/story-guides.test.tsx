@@ -92,5 +92,5 @@ it("uses a report bookmark for the Algernon novel", () => {
   const work = getWork("flowers-for-algernon")!
   const html = renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab="bookmark" /></AccessProvider></StoreProvider>)
   expect(html).toContain("прочитанный отчёт")
-  expect(html).toContain("Семнадцать отчётов")
+  expect(html).toContain("Роман · 1966 · 17 отчётов")
 })
