@@ -30,7 +30,7 @@ import { HarryPotterFilmWorkspace } from "./harry-potter-film-workspace"
 import { InceptionFilmWorkspace } from "./inception-film-workspace"
 import { PrestigeFilmWorkspace } from "./prestige-film-workspace"
 import { ArrivalFilmWorkspace } from "./arrival-film-workspace"
-import { ShutterIslandFilmWorkspace } from "./shutter-island-film-workspace"
+import { GuidedFilmWorkspace } from "./shutter-island-film-workspace"
 import { StalkerFilmWorkspace } from "./stalker-film-workspace"
 import { SeriesWorkspace } from "./series-workspace"
 import { getSeriesShell } from "@/lib/series-shell"
@@ -221,8 +221,8 @@ export function WorkWorkspace({
         <SeriesWorkspace work={work} initialTab={initialTab} />
       ) : work.id === "arrival" ? (
         <ArrivalFilmWorkspace work={work} initialTab={initialTab} />
-      ) : work.id === "shutter-island" ? (
-        <ShutterIslandFilmWorkspace work={work} initialTab={initialTab} />
+      ) : work.id === "shutter-island" || work.id === "shawshank-redemption" ? (
+        <GuidedFilmWorkspace work={work} initialTab={initialTab} />
       ) : work.id === "stalker" ? (
         <StalkerFilmWorkspace work={work} initialTab={initialTab} />
       ) : work.id === "the-prestige" ? (

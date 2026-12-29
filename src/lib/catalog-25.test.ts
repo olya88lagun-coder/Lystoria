@@ -17,7 +17,7 @@ it("contains the approved works with separate book and screen editions", () => {
 })
 
 it("offers prepared material for every work and only the explicitly curated book worlds", () => {
-  expect([...liveClosedWorldIds()].sort()).toEqual(["anna-karenina", "arrival", "beartown", "chernobyl", "crime-and-punishment", "dead-souls", "east-of-eden", "eugene-onegin", "flowers-for-algernon", "friends", "harry-potter-book", "harry-potter-film", "jane-eyre", "little-prince", "master-and-margarita", "nineteen-eighty-four", "pride-and-prejudice", "severance", "shutter-island", "stalker", "the-prestige", "true-detective"])
+  expect([...liveClosedWorldIds()].sort()).toEqual(["anna-karenina", "arrival", "beartown", "chernobyl", "crime-and-punishment", "dead-souls", "east-of-eden", "eugene-onegin", "flowers-for-algernon", "friends", "harry-potter-book", "harry-potter-film", "jane-eyre", "little-prince", "master-and-margarita", "nineteen-eighty-four", "pride-and-prejudice", "severance", "shawshank-redemption", "shutter-island", "stalker", "the-prestige", "true-detective"])
   for (const work of works.filter(w => !w.hasWorld)) {
     const guide = getStoryGuide(work.id)
     expect(guide, work.id).toBeDefined()

@@ -5,7 +5,7 @@ export function WorkGuide({ guide, onWrite }: { guide: StoryGuide; onWrite: () =
     <section className="story-guide" aria-labelledby="story-guide-title">
       <header className="story-guide-intro">
         <p className="story-kicker">Бесплатный путеводитель</p>
-        <h2 id="story-guide-title">{guide.heading ?? "Присмотритесь к истории"}</h2>
+        <h2 id="story-guide-title">Присмотритесь к истории</h2>
         <p>{guide.intro}</p>
         <p className="story-guide-coverage">{guide.coverage}. Здесь — только завязка и ориентиры для размышления, без раскрытия дальнейших событий.</p>
       </header>

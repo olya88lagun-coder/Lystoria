@@ -242,13 +242,6 @@ const STONE_FILM_COMPANION_BY_STAGE: {
 ]
 
 export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
-  if (work.id === "shawshank-redemption") {
-    return [
-      "Как меняется наше впечатление об Энди от суда до тюремного двора?",
-      "Зачем Ред рассказывает о своём пари?",
-      "Как в первых сценах звук передаёт ощущение несвободы?",
-    ]
-  }
   if (work.id === "harry-potter-film") {
     const seconds = bookmark.kind === "timecode" ? bookmark.seconds : 0
     const matched = [...STONE_FILM_COMPANION_BY_STAGE]

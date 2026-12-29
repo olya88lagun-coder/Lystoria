@@ -70,10 +70,10 @@ export const works: Work[] = [
     synopsis: "1954 год. Два федеральных маршала прибывают на остров, где из запертой палаты исчезла пациентка. Пока они ищут её, к берегу приближается шторм.", hasWorld: true,
   },
   {
-    id: "shawshank-redemption", kind: "film", title: "Побег из Шоушенка", coverSrc: "/brand/covers/shawshank-redemption.webp",
+    id: "shawshank-redemption", kind: "film", title: "Побег из Шоушенка", coverSrc: "/brand/covers/shawshank-redemption.webp", headerSrc: "/places/shawshank-redemption/header.webp",
     author: "Фрэнк Дарабонт", year: 1994, durationMinutes: 142, country: "США", genre: "Драма",
     coverTone: "from-[#273d3e] via-[#5d7471] to-[#c4b48c]",
-    synopsis: "Банкира Энди Дюфрейна приговаривают к двум пожизненным срокам. Во дворе Шоушенка его замечает Ред. Он готов поспорить на десять сигарет, что ночью Энди заплачет первым.", hasWorld: false,
+    synopsis: "Банкира Энди Дюфрейна приговаривают к двум пожизненным срокам. Во дворе Шоушенка его замечает Ред. Он готов поспорить на десять сигарет, что ночью Энди заплачет первым.", hasWorld: true,
   },
   {
     id: "truman-show", kind: "film", title: "Шоу Трумана", coverSrc: "/brand/covers/truman-show.webp",

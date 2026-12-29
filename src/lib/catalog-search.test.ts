@@ -19,6 +19,7 @@ describe("public catalog", () => {
     expect(filterCatalog(entries, { readyWorld: true, level: "world" })).toEqual(ready)
     for (const entry of ready) expect(catalogReadinessLabel(entry)).toBe("Мир создан")
     for (const [id, scope] of Object.entries({
+      "shawshank-redemption": "Вводная часть до просмотра · полный разбор после фильма",
       "shutter-island": "Вводная часть до просмотра · полный разбор после фильма",
       "the-prestige": "Вводная часть до просмотра · полный разбор после фильма",
       "little-prince": "27 глав · 6 иллюстраций к главам",
@@ -46,21 +47,12 @@ describe("public catalog", () => {
 
   it("keeps introductions and announcements out of the ready selection", () => {
     const entries = catalogEntries()
-    for (const id of ["shawshank-redemption", "truman-show", "dead-poets-society"]) {
+    for (const id of ["truman-show", "dead-poets-society"]) {
       const entry = entries.find(item => item.workId === id)!
       expect(catalogReadinessLabel(entry)).toBe("Пока путеводитель")
       expect(filterCatalog([entry], { readyWorld: true })).toHaveLength(0)
     }
     expect(filterCatalog(entries, { status: "soon", readyWorld: true })).toHaveLength(0)
-  })
-
-  it("keeps Shawshank in guides only and reports the available material", () => {
-    const entries = catalogEntries()
-    const query = "Побег из Шоушенка"
-    const guides = filterCatalog(entries, { query, kind: "film", level: "guide" })
-    expect(guides.map(entry => entry.workId)).toEqual(["shawshank-redemption"])
-    expect(guides[0].coverage).toBe("Первые сцены фильма · 2 героя и 3 вопроса для себя")
-    expect(filterCatalog(entries, { query, level: "world" })).toEqual([])
   })
 
   it("searches creator names regardless of case, punctuation or е/ё", () => {

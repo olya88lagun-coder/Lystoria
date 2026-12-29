@@ -27,7 +27,7 @@ it("publishes free guides without inventing illustrated worlds or grants", () =>
       expect(isGuestFreeWorld(id)).toBe(false)
       continue
     }
-    if (id === "arrival" || id === "jane-eyre" || id === "shutter-island" || id === "flowers-for-algernon" || id === "stalker" || id === "eugene-onegin" || id === "pride-and-prejudice") {
+    if (id === "arrival" || id === "jane-eyre" || id === "shawshank-redemption" || id === "shutter-island" || id === "flowers-for-algernon" || id === "stalker" || id === "eugene-onegin" || id === "pride-and-prejudice") {
       expect(getWork(id)?.hasWorld).toBe(true)
       expect(isGuestFreeWorld(id)).toBe(true)
       continue
@@ -51,17 +51,19 @@ it("renders editorial material immediately without a subscription gate", () => {
   }
 })
 
-it("opens Shawshank on the spoiler-free guide with its own heading", () => {
+it("opens Shawshank on a safe introduction with full-film sections", () => {
   const work = getWork("shawshank-redemption")!
-  const guide = getStoryGuide(work.id)!
-  expect(guide.characters.map(person => person.name)).toEqual(["Энди Дюфрейн", "Ред"])
-  expect(guide.questions).toHaveLength(3)
-  const html = renderToStaticMarkup(
-    <StoreProvider><AccessProvider><WorkWorkspace work={work} /></AccessProvider></StoreProvider>
+  const render = (tab?: string) => renderToStaticMarkup(
+    <StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab={tab} /></AccessProvider></StoreProvider>
   )
+  const html = render()
   expect(html).toContain("Пари на десять сигарет")
-  expect(html).toContain(guide.coverage)
-  expect(html).not.toMatch(/Зиуатанехо|туннел|тоннел|Рэндалл Стивенс|Мир создан/i)
+  expect(html.match(/role="tab"/g)).toHaveLength(4)
+  expect(html).not.toMatch(/Бесплатный путеводитель|Бакстон|тоннел|Рэндалл Стивенс|andy.webp/i)
+  for (const tab of ["world", "quiz", "analysis", "companion"]) {
+    expect(render(tab)).toMatch(/Сначала досмотрите фильм|Открываем материалы до сохранённой границы/)
+  }
+  expect(render("diary")).toContain("Личные заметки")
 })
 
 it("routes Arrival to the film workspace with four sections and a safe intro", () => {
