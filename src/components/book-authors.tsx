@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { getBookOrigin } from "@/lib/book-origins"
 import { authors, authorBooks, type Author } from "@/lib/authors"
 import { BooksNavigation } from "./books-navigation"
 import { BookCover } from "./book-cover"
@@ -38,10 +39,10 @@ export function AuthorsDirectory() {
     <header className="catalog-intro">
       <p className="story-eyebrow">За каждой книгой — человек</p>
       <h1>Авторы</h1>
-      <p>Познакомьтесь с писателями, чьи книги есть в Листории. Краткая биография и несколько наблюдений помогут внимательнее прочитать знакомую историю.</p>
+      <p>Откуда взялся замысел книги? Загляните в письма, рукописи и первые издания. У каждого автора есть биография, история создания книги и вопросы для чтения.</p>
     </header>
     <BooksNavigation active="authors" />
-    <p className="authors-count">Писателей в каталоге: {authors.length} · По алфавиту фамилий</p>
+    <p className="authors-count">{authors.length} авторов · По алфавиту фамилий</p>
     <div className="authors-grid">{authors.map(author => {
       return <article className="author-directory-entry" key={author.id}>
         <div>
@@ -50,11 +51,25 @@ export function AuthorsDirectory() {
           <h2><Link href={`/catalog/books/authors/${author.id}`}>{author.name}</Link></h2>
           <p>{author.introduction}</p>
           <Link href={`/catalog/books/authors/${author.id}`} className="author-read-link" aria-label={`Об авторе: ${author.name}`}>Биография и книги <span aria-hidden="true">↗</span></Link>
+          {authorBooks(author.id).map(book => getBookOrigin(book.id) && (
+            <Link key={book.id} className="author-origin-shortcut" href={`/catalog/books/authors/${author.id}#history-${book.id}`}>
+              Как создавалась книга «{book.title}»
+            </Link>
+          ))}
         </div>
         <Link href={`/catalog/books/authors/${author.id}`} className="author-directory-portrait" aria-label={`Портрет и биография: ${author.name}`}><AuthorPortrait author={author} /></Link>
       </article>
     })}</div>
   </div>
+}
+
+function Sources({ label, items }: { label: string; items: Author["sources"] }) {
+  return <details className="author-sources">
+    <summary>{label}</summary>
+    <ul>{items.map(source => <li key={source.url}>
+      <a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
+    </li>)}</ul>
+  </details>
 }
 
 export function AuthorProfile({ author }: { author: Author }) {
@@ -68,19 +83,44 @@ export function AuthorProfile({ author }: { author: Author }) {
       <p className="author-lifespan author-lifespan-hero" aria-label={`Годы жизни: ${author.years}`}>{author.years}</p>
       <p className="author-meta">{author.country}</p>
       <p className="author-profile-lead">{author.introduction}</p>
+      <nav className="author-jump" aria-label="На странице автора">
+        <a href="#biography">Биография</a>
+        {books.map(book => getBookOrigin(book.id) && <a key={book.id} href={`#history-${book.id}`}>
+          История создания{books.length > 1 && ` «${book.title}»`}
+        </a>)}
+        <a href="#author-style-title">Вопросы к тексту</a>
+      </nav>
       </div>
       <figure><AuthorPortrait author={author} eager zoomable /><figcaption>Художественный портрет Листории · нажмите, чтобы увеличить</figcaption></figure>
     </header>
     <BooksNavigation active="authors" />
     <div className="author-reading paper-surface">
-      <section aria-labelledby="author-bio-title">
+      <section id="biography" aria-labelledby="author-bio-title">
         <p className="story-kicker">Человек за страницами</p>
         <h2 id="author-bio-title">Биография</h2>
         <p className="author-lifespan author-lifespan-bio">{author.years} · {author.country}</p>
         {author.biography.map(paragraph => <p key={paragraph.slice(0, 48)}>{paragraph}</p>)}
+        <Sources label="Источники биографии" items={author.sources} />
       </section>
-      <section aria-labelledby="author-style-title"><h2 id="author-style-title">На что обратить внимание при чтении</h2><ul>{author.readingNotes.map(note => <li key={note}>{note}</li>)}</ul><p className="author-editorial-note">Наблюдения редакции Листории — ориентиры для собственного чтения.</p></section>
-      <details className="author-sources"><summary>Источники биографии</summary><ul>{author.sources.map(source => <li key={source.url}><a href={source.url} target="_blank" rel="noreferrer">{source.label}</a></li>)}</ul></details>
+      {books.map(book => {
+        const origin = getBookOrigin(book.id)
+        if (!origin) return null
+        return <section key={book.id} id={`history-${book.id}`} className="book-origin" aria-labelledby={`title-${book.id}`}>
+          <p className="story-kicker">История создания · «{book.title}»</p>
+          <h2 id={`title-${book.id}`}>{origin.title}</h2>
+          {origin.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+          <div className="origin-question">
+            <h3>Вопрос к тексту</h3>
+            <p>{origin.question}</p>
+            <Link href={`/work/${book.id}`}>Открыть «{book.title}» <span aria-hidden="true">↗</span></Link>
+          </div>
+          <Sources label="Источники об истории книги" items={origin.sources} />
+        </section>
+      })}
+      <section aria-labelledby="author-style-title">
+        <h2 id="author-style-title">На что обратить внимание при чтении</h2>
+        <ul>{author.readingNotes.map(note => <li key={note}>{note}</li>)}</ul>
+      </section>
     </div>
     <section className="author-books" aria-labelledby="author-books-title"><div><p className="story-eyebrow">Продолжить знакомство</p><h2 id="author-books-title">Книги в Листории</h2><p>Здесь только произведения, уже представленные в нашем каталоге.</p></div>
       <div className="author-book-list">{books.map(book => <article key={book.id}>
