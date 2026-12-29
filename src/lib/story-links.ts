@@ -26,3 +26,7 @@ export function storyHref(work: Work, progress?: WorkProgress) {
     (mark.kind === "timecode" && mark.seconds > 0))) return base + "?tab=bookmark#story-sections"
   return base
 }
+
+export function lessonHref(id: string) {
+  return `/catalog/books/school/${id}`
+}

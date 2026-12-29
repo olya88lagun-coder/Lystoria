@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useStore } from "@/lib/store"
-import { formatBookmark } from "@/lib/bookmark"
 import { getWork } from "@/lib/works"
-import { noteHref } from "@/lib/notes"
+import { lessonHref } from "@/lib/story-links"
+import { noteHref, noteLabel } from "@/lib/notes"
 import type { Note } from "@/lib/types"
 
 export function NoteCard({ note, active = true, showWork = false, onChange, children, initiallyConcealed = false }: {
@@ -34,7 +34,7 @@ export function NoteCard({ note, active = true, showWork = false, onChange, chil
     <button type="button" className="reading-link" onClick={() => { setConcealed(false); article.current?.focus() }}>Показать запись</button>
   </article>
   return <article id={`note-${note.id}`} ref={article} tabIndex={-1} className="note-card">
-    <p className="note-meta">{showWork && <>{getWork(note.workId)?.title ?? "Произведение"} · </>}{formatBookmark(note.bookmark)}</p>
+    <p className="note-meta">{showWork && <>{getWork(note.workId)?.title ?? "Произведение"} · </>}{noteLabel(note)}</p>
     <p className="note-date"><time dateTime={note.createdAt}>{new Date(note.createdAt).toLocaleDateString("ru-RU")}</time>{note.updatedAt && " · изменено"}</p>
     {editing ? <form className="note-editor" onSubmit={event => {
       event.preventDefault(); if (!draft.trim()) return
@@ -51,6 +51,7 @@ export function NoteCard({ note, active = true, showWork = false, onChange, chil
           <button type="button" onClick={beginEdit}>Изменить запись</button>
           <button type="button" onClick={() => { trashNote(note.id); onChange?.("Запись перемещена в корзину. Её можно восстановить.") }}>В корзину</button>
         </>}
+        {note.origin === "lesson" && !note.deletedAt && <Link href={lessonHref(note.workId)}>К вопросу</Link>}
         {showWork && !note.deletedAt && <Link href={noteHref(note)}>Открыть в произведении</Link>}
       </div>
     </>}

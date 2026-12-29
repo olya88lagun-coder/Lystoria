@@ -6,6 +6,7 @@ import { getAuthorForWork } from "@/lib/authors"
 import { getBookOrigin } from "@/lib/book-origins"
 import { catalogEntries } from "@/lib/catalog"
 import { lessons } from "@/lib/school-lessons"
+import { lessonHref } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 
 export const metadata: Metadata = {
@@ -23,7 +24,7 @@ export default function SchoolPage() {
     <header className="catalog-intro">
       <p className="story-eyebrow">К уроку литературы</p>
       <h1>Русская классика</h1>
-      <p>Откройте первую главу в своей книге. Выберите две-три строки, которые помогут ответить на вопрос, и объясните свой выбор. А если интересно, с чего начинал сам писатель, загляните в историю создания.</p>
+      <p>Выберите книгу и сравните два отрывка из первой главы. Сформулируйте ответ своими словами и сохраните его в дневнике. Закладка останется на месте.</p>
     </header>
     <BooksNavigation active="school" />
     <nav className="lesson-index" aria-label="Выбрать писателя">
@@ -35,7 +36,7 @@ export default function SchoolPage() {
       const origin = getBookOrigin(id)
       if (!book || !author || !origin) return null
       const profile = `/catalog/books/authors/${author.id}`
-      const path = `/work/${id}?tab=path`
+      const path = lessonHref(id)
       return <article key={id} id={id} className="lesson" aria-labelledby={`lesson-${id}`}>
         <img className="lesson-cover" src={mediaUrl(book.coverSrc)} alt="" width={140} height={196} loading="lazy" />
         <div className="lesson-heading">
@@ -46,7 +47,7 @@ export default function SchoolPage() {
         <div className="lesson-question">
           <h3>Вопрос к первой главе</h3>
           <p>{question}</p>
-          <Link className="lesson-read" href={path} aria-label={`К главам · ${book.title}`}><BookOpen size={18} aria-hidden />К главам</Link>
+          <Link className="lesson-read" href={path} aria-label={`К первой главе · ${book.title}`}><BookOpen size={18} aria-hidden />К первой главе</Link>
         </div>
         <Link className="lesson-history" href={`${profile}#history-${id}`}>
           <span>История создания</span>

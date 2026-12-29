@@ -31,7 +31,7 @@ export function journalText(mode: Mode, draft: string) {
 
 export function impressions(notes: Note[], data?: WorldClientPayload) {
   // Editing an early note must not turn it into the latest impression.
-  const entries = notes.filter(note => !note.deletedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+  const entries = notes.filter(note => !note.deletedAt && note.origin !== "lesson").sort((a, b) => a.createdAt.localeCompare(b.createdAt))
   const thoughts = entries.filter(({ text }) => !quotation(text) && !text.startsWith(ending) &&
     !text.startsWith("Проверка понимания «") && !text.includes("\n\nОпора: своё издание,") &&
     !text.startsWith("Мой взгляд · "))

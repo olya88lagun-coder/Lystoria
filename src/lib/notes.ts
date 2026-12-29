@@ -3,12 +3,18 @@ import type { Note } from "./types"
 import { getWork } from "./works"
 import { formatBookmark } from "./bookmark"
 
+export const lessonLabel = "К уроку · Глава 1"
+
+export function noteLabel(note: Note) {
+  return note.origin === "lesson" ? lessonLabel : formatBookmark(note.bookmark)
+}
+
 const normalize = (text: string) => text.toLocaleLowerCase("ru").replaceAll("ё", "е").replace(/\s+/g, " ").trim()
 export function selectNotes(notes: Note[], options: { workId?: string; query?: string; trash?: boolean } = {}) {
   const query = normalize(options.query ?? "")
   return notes.filter(note => Boolean(note.deletedAt) === Boolean(options.trash) &&
     (!options.workId || note.workId === options.workId) &&
-    (!query || normalize([note.text, getWork(note.workId)?.title ?? "", formatBookmark(note.bookmark)].join(" ")).includes(query)))
+    (!query || normalize([note.text, getWork(note.workId)?.title ?? "", noteLabel(note)].join(" ")).includes(query)))
     .sort((a, b) => (b.updatedAt ?? b.createdAt).localeCompare(a.updatedAt ?? a.createdAt))
 }
 export function editNote(notes: Note[], id: string, text: string, now: string) {
