@@ -21,6 +21,7 @@ describe("public catalog", () => {
     for (const [id, scope] of Object.entries({
       "dead-souls": "Первый том, 11 глав · 24 сцены",
       "crime-and-punishment": "Шесть частей и эпилог · 41 глава",
+      "eugene-onegin": "Восемь глав · 32 сцены",
       friends: "Сезоны 1–4",
       "true-detective": "Сезоны 1–2",
       dark: "26 серий",

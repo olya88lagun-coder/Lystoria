@@ -14,6 +14,14 @@ describe("mediaUrl", () => {
     expect(mediaUrl(unchanged)).toBe("/api/media" + unchanged)
   })
 
+  it("refreshes replaced Onegin art and keeps the unchanged plates cached", () => {
+    for (const path of ["/portraits/eugene-onegin/lenskii.webp", "/places/eugene-onegin/scenes/viii-answer.webp"]) {
+      expect(mediaUrl(path)).toBe(`/api/media${path}?v=onegin-2`)
+    }
+    const path = "/places/eugene-onegin/scenes/i-road.webp"
+    expect(mediaUrl(path)).toBe(`/api/media${path}`)
+  })
+
   it("prefixes public paths with /api/media", () => {
     expect(mediaUrl("/portraits/beartown/ana.jpg")).toBe(
       "/api/media/portraits/beartown/ana.jpg"

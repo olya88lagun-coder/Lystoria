@@ -128,7 +128,7 @@ export function OneginOpening({ chapter, lesson, notes, onSave, onRecords, promp
         }}>{label} · {index ? "сравнить с собой" : "найти аргумент"}</button>)}
       </> : <>
         <p>{route === 0 ? scene?.prompt ?? (reading ? `${question} Найдите подтверждение в тексте и одно возможное возражение.` : "Когда начнёте читать, выпишите одну мысль героя и одно его действие. Согласуются ли они? Укажите строфу, которая помогла вам решить.") :
-          reading?.personal ?? "Вспомните случай, когда вы подумали одно, а сделали другое. По чему вы хотели бы, чтобы о вас судили?"}</p>
+          reading?.personal ?? "Вспомните случай, когда вы подумали одно, а сделали другое. Как вы хотели бы, чтобы о вас судили в тот момент?"}</p>
         <label>{routes[route]} · моя мысль
           <textarea rows={3} placeholder={route === 0 ? "Сначала кажется, что… Но одна деталь…" : "Я думаю, что…"} value={draft} onChange={event => updateDraft(event.target.value)} />
         </label>
