@@ -153,7 +153,7 @@ export const works: Work[] = [
     id: "inception", kind: "film", title: "Начало", coverSrc: "/brand/covers/inception.webp",
     author: "Кристофер Нолан", year: 2010, durationMinutes: 148, country: "США / Великобритания", genre: "Фантастический триллер",
     coverTone: "from-[#142d35] via-[#3e6971] to-[#b98660]",
-    synopsis: "Задание в мире сновидений, где чужая идея может стать собственной уверенностью.", hasWorld: false,
+    synopsis: "Кобб умеет красть секреты спящих людей. На этот раз ему предлагают подбросить человеку мысль так, чтобы тот счёл её своей.", hasWorld: false,
   },
   {
     id: "sherlock", kind: "series", title: "Шерлок", coverSrc: "/brand/covers/sherlock.webp", headerSrc: "/places/sherlock/baker.webp",
