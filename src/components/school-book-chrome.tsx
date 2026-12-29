@@ -223,7 +223,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
         <p>{isOnegin
           ? "Иллюстрации появляются по мере чтения. Выберите сцену, чтобы рассмотреть её и прочитать пояснение."
           : isJaneEyre ? "Первая картина уже открыта. Остальные появятся, когда вы отметите соответствующую главу. Нажмите на картину, чтобы увидеть её целиком."
-          : isOrwell ? "От тайного дневника до кафе после заключения. Карта сцен открывается по мере чтения, без забегания в будущие главы."
+          : isOrwell ? "Девять иллюстраций к роману и приложению. По мере чтения к ним добавляются подробности сцен."
           : isAlgernon ? "От первого отчёта до поздних вопросов. Следующая сцена открывается вместе с вашей закладкой."
           : isLittlePrince ? "Пустыня, астероиды и встречи, меняющие взгляд на дом. Открывайте сцены по мере чтения."
           : isBeartown ? "Посмотрите, как близко здесь всё друг к другу. С трибуны можно за несколько минут дойти до дома, где уже горит свет на кухне."
@@ -231,7 +231,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
           : isHarryBook ? "Карта пути Гарри, галерея героев и шесть ключевых сцен. Портреты открываются по ходу чтения, чтобы сохранить интригу."
           : "Откройте иллюстрацию, чтобы рассмотреть её крупно и увидеть, что стоит за сценой."}</p>
       </div>
-      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isMaster ? covers.length === 1 ? "заставка" : "заставки" : isOnegin ? "из 8 глав" : isJaneEyre || isOrwell || isAusten ? "глав в образах" : isBeartown ? "иллюстрации" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
+      <span className="school-visual-gallery-count"><b>{covers.length}</b><small>{isMaster ? covers.length === 1 ? "заставка" : "заставки" : isOnegin ? "из 8 глав" : isOrwell ? "из 9 иллюстраций" : isJaneEyre || isAusten ? "глав в образах" : isBeartown ? "иллюстрации" : isAlgernon ? "отчётов в образах" : "иллюстраций"}</small></span>
     </header>
     {isLittlePrince && <figure className="little-prince-map">
       <img src={mediaUrl("/places/little-prince/map.png")} alt="Карта маршрута от астероида Б-612 через планеты к Земле; отмечены пустыня, сад роз, пшеничное поле и колодец." loading="lazy" decoding="async" />

@@ -22,6 +22,7 @@ describe("public catalog", () => {
       "dead-souls": "Первый том, 11 глав · 24 сцены",
       "crime-and-punishment": "Шесть частей и эпилог · 41 глава",
       "eugene-onegin": "Восемь глав · 32 сцены",
+      "nineteen-eighty-four": "Три части, 24 главы и приложение · 9 иллюстраций",
       "jane-eyre": "38 глав · 8 иллюстрированных эпизодов",
       friends: "Сезоны 1–4",
       "true-detective": "Сезоны 1–2",

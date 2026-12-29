@@ -48,7 +48,7 @@ export const works: Work[] = [
     headerSrc: "/places/nineteen-eighty-four/header.webp",
     author: "Джордж Оруэлл", year: 1949, country: "Великобритания", genre: "Антиутопия",
     coverTone: "from-[#27292c] via-[#65514b] to-[#b88b71]",
-    synopsis: "Уинстон Смит живёт в обществе тотального надзора. Язык, память и повседневные привычки становятся вопросами личной свободы.", hasWorld: true,
+    synopsis: "В Лондоне Уинстон Смит переписывает старые газеты по указанию партии. Дома он открывает чистую тетрадь, чтобы хоть раз написать то, что думает.", hasWorld: true,
   },
   {
     id: "harry-potter-book", kind: "book", title: "Гарри Поттер и философский камень", coverSrc: "/brand/covers/harry-potter-book.webp",
