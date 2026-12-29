@@ -19,6 +19,7 @@ describe("public catalog", () => {
     expect(filterCatalog(entries, { readyWorld: true, level: "world" })).toEqual(ready)
     for (const entry of ready) expect(catalogReadinessLabel(entry)).toBe("Мир создан")
     for (const [id, scope] of Object.entries({
+      "the-prestige": "Вводная часть до просмотра · полный разбор после фильма",
       "little-prince": "27 глав · 6 иллюстраций к главам",
       "master-and-margarita": "Две части · 32 главы и эпилог",
       "dead-souls": "Первый том, 11 глав · 24 сцены",
