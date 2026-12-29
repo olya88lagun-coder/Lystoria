@@ -61,7 +61,7 @@ export function playSoundscape(context: AudioContext, sound: Sound = "rain", pac
       const pitch = (i % 2 ? 810 : 1100) * (kind === "rails" ? .11 : 1)
       for (let j = 0; j < length * rate && start + j < data.length; j++) {
         const t = j / rate
-        const pulse = kind === "garden" ? .023 * Math.sin(2 * Math.PI * (1770 + 4600 * t) * t)
+        const pulse = kind === "garden" ? .036 * Math.sin(2 * Math.PI * (1770 + 4600 * t) * t)
           : kind === "fire" ? .14 * (Math.random() - .5)
           : .085 * Math.sin(2 * Math.PI * pitch * t) + .042 * (Math.random() - .5)
         data[start + j] += pulse * Math.min(1, 800 * t) * Math.exp(-6 * t / length)
@@ -88,9 +88,10 @@ export function playSoundscape(context: AudioContext, sound: Sound = "rain", pac
       layer(3.9, 370, 580, .16, 7, .8)
       break
     case "space":
-      tone(130.81, .035, 13)
-      tone(196, .018, 17)
-      tone(523.25, .009, 9)
+      layer(4.8, 55, 320, .26, 8, .44)
+      tone(98, .024, 13)
+      tone(146.83, .019, 17)
+      tone(293.66, .006, 6)
       break
     case "hum":
       layer(3.7, 45, 350, .42, 10)
@@ -98,12 +99,16 @@ export function playSoundscape(context: AudioContext, sound: Sound = "rain", pac
       break
     default:
       if (sound === "rails") layer(4.4, 60, 350, .56, 5)
-      else if (sound === "garden") layer(5.2, 240, 1700, .19, 8, .54)
+      else if (sound === "garden") layer(5.2, 150, 1200, .16, 8, .54)
       else if (sound === "fire") layer(4.6, 90, 920, .33, 4, .53)
       else layer(3.8, 90, 680, .12, 6)
       accents(sound)
   }
-  volume.gain.linearRampToValueAtTime(.26, context.currentTime + 1.15)
+  // Keep the intermittent clock audible without letting the continuous rain dominate.
+  const gain: Record<Sound, number> = {
+    rain: .15, waves: .16, wind: .19, rails: .24, clock: .52, fire: .25, hum: .24, space: .24, garden: .29,
+  }
+  volume.gain.linearRampToValueAtTime(gain[sound], context.currentTime + 1.15)
   return () => {
     if (context.state === "closed") return
     if (volume.gain.cancelAndHoldAtTime) volume.gain.cancelAndHoldAtTime(context.currentTime)

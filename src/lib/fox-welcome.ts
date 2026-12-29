@@ -9,7 +9,7 @@ const week = 7 * 24 * 60 * 60 * 1000
 // A new note or chat also counts as a visit. Only dates are needed here.
 export function waitingBook(state: AppState, now: number) {
   const activity = shelfActivity(state)
-  return personalShelf(state).find(work => {
+  return personalShelf(state, activity).find(work => {
     const saved = state.progress[work.id]
     return work.kind === "book" && saved && saved.status !== "want" && saved.status !== "finished"
       && hasBookmark(saved) && !atLastChapter(work, saved)

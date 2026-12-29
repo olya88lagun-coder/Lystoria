@@ -5,7 +5,7 @@ import { catalogEntries } from "@/lib/catalog"
 import { defaultWorkProgress } from "@/lib/storage"
 import { StoreProvider } from "@/lib/store"
 import { HomeLanding } from "./home-landing"
-import { playRoomRain } from "@/lib/room-rain"
+import { playSoundscape } from "@/lib/room-rain"
 
 it("provides one editorial invitation per published work and none from the waiting list", () => {
   const published = catalogEntries().filter(item => item.status === "live").map(item => item.workId).sort()
@@ -64,31 +64,34 @@ it("renders an accessible, silent room while retaining the guest routes", () => 
   expect(html).not.toContain("autoplay")
 })
 
-it("fades out and releases the sound context on stop", () => {
-  vi.useFakeTimers()
-  vi.stubGlobal("window", { setTimeout })
-  try {
-    const close = vi.fn(async () => {})
-    const sources: { start: ReturnType<typeof vi.fn> }[] = []
-    const node = () => ({
-      connect: vi.fn().mockReturnThis(), start: vi.fn(),
-      gain: { value: 1, linearRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(), setTargetAtTime: vi.fn() },
-      frequency: { value: 0 },
-    })
-    const fake = {
-      createGain: node, createOscillator: node, createBiquadFilter: node,
-      createBufferSource: () => { const source = node(); sources.push(source); return source },
-      createBuffer: () => ({ getChannelData: () => new Float32Array(64) }),
-      close, currentTime: 0, sampleRate: 100, state: "running",
+it.each(["rain", "wind", "waves", "rails", "clock", "fire", "hum", "space", "garden"] as const)(
+  "fades out and releases the %s sound context on stop", sound => {
+    vi.useFakeTimers()
+    vi.stubGlobal("window", { setTimeout })
+    try {
+      const close = vi.fn(async () => {})
+      const sources: { start: ReturnType<typeof vi.fn> }[] = []
+      const node = () => ({
+        connect: vi.fn().mockReturnThis(), start: vi.fn(),
+        gain: { value: 1, linearRampToValueAtTime: vi.fn(), cancelScheduledValues: vi.fn(), setTargetAtTime: vi.fn() },
+        frequency: { value: 0 },
+      })
+      const fake = {
+        createGain: node, createOscillator: node, createBiquadFilter: node,
+        createBufferSource: () => { const source = node(); sources.push(source); return source },
+        createBuffer: () => ({ getChannelData: () => new Float32Array(64) }),
+        close, currentTime: 0, sampleRate: 100, state: "running",
+      }
+      const stop = playSoundscape(fake as unknown as AudioContext, sound)
+      if (sound === "rain") expect(sources).toHaveLength(2)
+      else expect(sources.length).toBeGreaterThan(0)
+      expect(sources.every(s => s.start.mock.calls.length === 1)).toBe(true)
+      stop()
+      vi.advanceTimersByTime(200)
+      expect(close).toHaveBeenCalledOnce()
+    } finally {
+      vi.unstubAllGlobals()
+      vi.useRealTimers()
     }
-    const stop = playRoomRain(fake as unknown as AudioContext)
-    expect(sources).toHaveLength(2)
-    expect(sources.every(s => s.start.mock.calls.length === 1)).toBe(true)
-    stop()
-    vi.advanceTimersByTime(200)
-    expect(close).toHaveBeenCalledOnce()
-  } finally {
-    vi.unstubAllGlobals()
-    vi.useRealTimers()
-  }
-})
+  },
+)

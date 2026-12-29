@@ -57,6 +57,7 @@ export function DeskAtmosphere({ work, scene }: SceneProps) {
 function WorkScene({ work, scene }: SceneProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [opened, setOpened] = useState(false)
+  const [picture, setPicture] = useState(scene.image)
   const { state } = useStore()
   const controls = useAtmosphere()
   const saved = state.progress[work.id]
@@ -76,9 +77,9 @@ function WorkScene({ work, scene }: SceneProps) {
       onClick={event => { if (event.target === event.currentTarget) dialog.current?.close() }}>
       <div className="scene-paper">
         <div className="scene-picture">
-          {opened && scene.image && (
+          {opened && picture && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={mediaUrl(scene.image)} alt="" />
+            <img src={mediaUrl(picture)} alt="" onError={() => setPicture(picture === work.coverSrc ? undefined : work.coverSrc)} />
           )}
           <Light scene={scene} moving={controls.moving} />
           <button type="button" className="scene-dismiss" aria-label="Закрыть" onClick={() => dialog.current?.close()}>
@@ -90,8 +91,8 @@ function WorkScene({ work, scene }: SceneProps) {
         {letter && <Link className="scene-letter" href={"/room#letter-" + work.id}>К письму из прошлого</Link>}
         <Controls scene={scene} controls={controls} />
         <p className="scene-hint" role="status">{controls.playing
-          ? "Можно закрыть окно. Звук останется до выхода из этой истории."
-          : "Нажмите на название, чтобы включить звук."}</p>
+          ? "Звук продолжится и после закрытия этого окна."
+          : "Нажмите на динамик, чтобы включить звук."}</p>
       </div>
     </dialog>
   </>

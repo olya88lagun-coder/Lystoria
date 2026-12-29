@@ -66,6 +66,17 @@ describe("Fox at the reader's bookmark", () => {
       .toContain("Татьяне")
   })
 
+  it("returns to a finished film when no story is active and never resumes a plan", () => {
+    const film = getWork("the-prestige")!
+    const finished: WorkProgress = { workId: film.id, status: "finished", lastActiveAt: old,
+      bookmark: { kind: "timecode", seconds: 7800, label: "Фильм просмотрен" } }
+    const shelf: AppState = { ...state, progress: {
+      [id]: { ...saved, status: "want", lastActiveAt: recent }, [film.id]: finished,
+    } }
+    expect(readerReturn(shelf)?.href).toBe("/work/the-prestige#watch-sections")
+    expect(foxWelcome(film, shelf, "?").label).toBe("После титров")
+  })
+
   it("changes the anthology location with its saved season", () => {
     const work = getWork("true-detective")!
     const second = { workId: work.id, bookmark: { kind: "episode" as const, episode: 1, season: 2, label: "S02E01" } }

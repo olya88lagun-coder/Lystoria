@@ -29,7 +29,7 @@ const scenes: Partial<Record<string, Scenery>> = {
   },
   "eugene-onegin": {
     title: "Часы в гостиной", light: "sparks", sound: "clock", pace: 1,
-    question: "В какой строчке вы впервые услышали усмешку рассказчика?",
+    question: "В какой строке вы впервые услышали усмешку рассказчика?",
   },
   "jane-eyre": {
     title: "Дождь за шторой", light: "rain", sound: "rain", pace: 1.15,
@@ -37,11 +37,11 @@ const scenes: Partial<Record<string, Scenery>> = {
   },
   "nineteen-eighty-four": {
     title: "Гул телекрана", light: "mist", sound: "hum", pace: .87,
-    question: "Какая мелочь в доме Уинстона вас насторожила?",
+    question: "Какая деталь в доме Уинстона вас насторожила?",
   },
   "harry-potter-book": {
     title: "Огонь в камине", light: "sparks", sound: "fire", pace: 1.17,
-    question: "Какую странность на Тисовой улице вы заметили первой?",
+    question: "Что на Тисовой улице первым привлекло ваше внимание?",
   },
   "the-prestige": {
     title: "Часовой механизм", light: "sparks", sound: "clock", pace: .68,

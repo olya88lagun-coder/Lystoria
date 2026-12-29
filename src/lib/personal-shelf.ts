@@ -23,8 +23,7 @@ export function shelfActivity(state: AppState) {
 }
 
 /** Only actual local activity belongs on a personal shelf. */
-export function personalShelf(state: AppState) {
-  const activity = shelfActivity(state)
+export function personalShelf(state: AppState, activity = shelfActivity(state)) {
   return works.filter(work => activity.has(work.id)).sort((a, b) =>
     (activity.get(b.id) ?? "").localeCompare(activity.get(a.id) ?? "")
   )
