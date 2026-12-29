@@ -61,7 +61,7 @@ export const works: Work[] = [
     id: "the-prestige", kind: "film", title: "Престиж", coverSrc: "/brand/covers/the-prestige.webp", headerSrc: "/places/the-prestige/header.webp",
     author: "Кристофер Нолан", year: 2006, durationMinutes: 130, country: "США / Великобритания", genre: "Драматический триллер",
     coverTone: "from-[#252438] via-[#59465d] to-[#ae966b]",
-    synopsis: "Два иллюзиониста соперничают за внимание публики. История о мастерстве, одержимости и цене чужого признания.", hasWorld: true,
+    synopsis: "Лондон, конец XIX века. Два иллюзиониста начинают за кулисами одного театра. Вскоре каждый готов сорвать выступление другого, лишь бы разгадать его секрет.", hasWorld: true,
   },
   {
     id: "shutter-island", kind: "film", title: "Остров проклятых", coverSrc: "/brand/covers/shutter-island.webp", headerSrc: "/places/shutter-island/header.webp",
