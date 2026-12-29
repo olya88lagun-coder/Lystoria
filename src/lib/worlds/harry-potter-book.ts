@@ -2,7 +2,7 @@ import "server-only"
 import { harryPotterBookQuiz } from "./harry-potter-book-quiz"
 import type { ClassicEducation } from "@/lib/classic-education"
 import type { LiteraryStudy, StudySource } from "@/lib/literary-study"
-import type { Bookmark, World } from "@/lib/types"
+import type { Bookmark, Character, World } from "@/lib/types"
 
 const chapter = (index: number): Bookmark => ({ kind: "chapter", index, label: `Глава ${index}` })
 const source = (index: number): StudySource => ({
@@ -10,11 +10,35 @@ const source = (index: number): StudySource => ({
   url: "https://www.hp-lexicon.org/source/the-harry-potter-novels/ps/ps" + String(index) + "/",
 })
 
+// Both the cast and the companion receive the version for this bookmark.
+export function potterCharacterAt(person: Character, bookmark: Bookmark): Character {
+  if (!person.name || bookmark.kind !== "chapter") return person
+  if (person.id === "quirrell" && person.portrait && bookmark.index >= 5 && bookmark.index < 7) {
+    return {
+      ...person,
+      portrait: {
+        ...person.portrait,
+        imageSrc: "/portraits/harry-potter-book/quirrell-pub.webp",
+        description: "Бледный молодой человек с тревожным взглядом. В пабе он заметно нервничает.",
+      },
+    }
+  }
+  if (person.id === "harry" && bookmark.index >= 4) {
+    return {
+      ...person,
+      role: bookmark.index < 7
+        ? "В день своего одиннадцатилетия Гарри узнаёт, что зачислен в школу волшебства. Почему там о нём уже столько знают?"
+        : "Первокурсник Гриффиндора. Гарри всё ещё привыкает к тому, что незнакомые люди узнают его по шраму.",
+    }
+  }
+  return person
+}
+
 const readings = [
   ["Странности на Тисовой улице", "Как Вернон объясняет себе кошку с картой? А что заставляет его всё-таки заговорить с женой о Поттерах?"],
   ["Исчезнувшее стекло", "Удав в зоопарке ни разу не был в Бразилии. Что он узнаёт о змее из таблички у стекла?"],
   ["Письма без ответа", "Гарри переезжает из чулана в спальню. Как меняется адрес на следующем конверте?"],
-  ["Встреча с Хагридом", "Хагрид удивлён не меньше Гарри. Чего, по его мнению, Гарри уже должен был знать?"],
+  ["Встреча с Хагридом", "Хагрид удивлён не меньше Гарри. Что, по его мнению, мальчик уже должен был знать?"],
   ["Покупки в Косом переулке", "Сначала Гарри знакомится с мальчиком в магазине мантий, потом выбирает палочку. Что узнаёт о себе Гарри за день покупок?"],
   ["Дорога в школу", "Почему Гарри так хочется угостить Рона? Вспомните, с кем ему до сих пор приходилось делить еду."],
   ["Распределение", "Пока все ждут решения Шляпы, Гарри повторяет про себя одну просьбу. Откуда у него такое мнение о Слизерине?"],
@@ -45,7 +69,7 @@ export const harryPotterBookWorld: World = {
     { index: 15, src: "forest.webp", alt: "Сумерки в густом лесу", description: "На земле видны серебристые пятна. Кто-то ранил единорога.", unlockedAt: chapter(15) },
   ],
   characters: [
-    { id: "harry", name: "Гарри Поттер", role: "На Тисовую улицу Гарри попадает совсем маленьким. О том, как у него на лбу появился шрам, знают даже незнакомые ему люди.", portrait: { imageSrc: "/portraits/harry-potter-book/harry.webp", description: "Так выглядит Гарри в школьные годы. Из-под чёрной чёлки видны круглые очки и зелёные глаза.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(1) },
+    { id: "harry", name: "Гарри Поттер", role: "На Тисовую улицу Гарри попадает совсем маленьким. Пока он спит на пороге, по всей стране волшебники поднимают за него бокалы.", portrait: { imageSrc: "/portraits/harry-potter-book/harry.webp", description: "Так выглядит Гарри в школьные годы. Из-под чёрной чёлки видны круглые очки и зелёные глаза.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(1) },
     { id: "petunia", name: "Петуния Дурсль", role: "Тётя Гарри. Даже дома Петуния старается не упоминать свою сестру Лили.", portrait: { imageSrc: "/portraits/harry-potter-book/petunia.webp", description: "Светлые волосы уложены волнами. Нитка жемчуга подчёркивает длинную шею.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(1) },
     { id: "hagrid", name: "Рубеус Хагрид", role: "Привозит спящего Гарри на летающем мотоцикле. У самой двери не выдерживает и разражается плачем.", portrait: { imageSrc: "/portraits/harry-potter-book/hagrid.webp", description: "Из-под густых чёрных волос и окладистой бороды едва видно лицо.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(1) },
     { id: "dumbledore", name: "Альбус Дамблдор", role: "Оставляет Дурслям письмо. Уверен, что вдали от собственной славы Гарри будет легче расти.", portrait: { imageSrc: "/portraits/harry-potter-book/dumbledore.webp", description: "Серебристая борода спускается на лиловую мантию. Профессор смотрит поверх очков.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(1) },
@@ -70,7 +94,7 @@ export const harryPotterBookWorld: World = {
     { id: "filch", name: "Аргус Филч", role: "Смотритель школы. Через Дамблдора напоминает ученикам о запретах.", portrait: { imageSrc: "/portraits/harry-potter-book/filch.webp", description: "У пояса связка ключей, рядом выглядывает кошка миссис Норрис.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(7) },
     { id: "nick", name: "Почти Безголовый Ник", role: "Привидение Гриффиндора. За праздничным столом показывает первокурсникам, откуда взялось его прозвище.", portrait: { imageSrc: "/portraits/harry-potter-book/nearly-headless-nick.webp", description: "Сквозь голубоватую фигуру в пышном воротнике просвечивает фон.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(7) },
     { id: "wood", name: "Оливер Вуд", role: "Капитан команды Гриффиндора. Макгонагалл забирает его с урока, чтобы познакомить с новым ловцом.", portrait: { imageSrc: "/portraits/harry-potter-book/wood.webp", description: "Улыбающийся школьник держит метлу за древко.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(9) },
-    { id: "seamus", name: "Шеймус Финниган", role: "Первокурсник Гриффиндора. За ужином рассказывает, как отец узнал, что женился на ведьме.", portrait: { imageSrc: "/portraits/harry-potter-book/seamus.webp", description: "Улыбчивый мальчик с растрёпанной чёлкой и веснушками.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(7) },
+    { id: "seamus", name: "Шеймус Финниган", role: "Первокурсник Гриффиндора. За ужином рассказывает, как отец узнал, что женился на ведьме.", portrait: { imageSrc: "/portraits/harry-potter-book/seamus.webp", description: "Мальчик с растрёпанной чёлкой чуть запрокинул голову и улыбается.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(7) },
     { id: "dean", name: "Дин Томас", role: "Один из пяти мальчиков, которые делят спальню первокурсников Гриффиндора.", portrait: { imageSrc: "/portraits/harry-potter-book/dean.webp", description: "Темнокожий мальчик в школьной форме задумчиво подпирает подбородок.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(7) },
     { id: "firenze", name: "Флоренц", role: "Кентавр, который выручает Гарри на лесной поляне и позволяет ему сесть к себе на спину.", portrait: { imageSrc: "/portraits/harry-potter-book/firenze.webp", description: "Очень светлые волосы, голубые глаза и золотистая лошадиная спина.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(15) },
     { id: "flamel", name: "Николас Фламель", role: "Алхимик, о котором друзья читают в старой книге Гермионы. Лично с ним они не встречаются.", portrait: { imageSrc: "/portraits/harry-potter-book/flamel.webp", description: "На рисунке алхимик седой, в очках. В книге друзья узнают его возраст, а представить его внешность читатель может сам.", accent: "ink", motif: "cloak" }, unlockedAt: chapter(13) },
@@ -106,7 +130,7 @@ export const harryPotterBookWorld: World = {
     { id: "shopping", label: "В лавке Олливандера палочка выбирает Гарри", axis: "home", placeIds: ["diagon-alley"], characterIds: ["harry","hagrid","ollivander"], unlockedAt: chapter(5) },
     { id: "crossing", label: "Через барьер к поезду, через озеро к замку", axis: "school", placeIds: ["platform","hogwarts"], characterIds: ["harry","ron","hermione","molly","neville"], unlockedAt: chapter(6) },
     { id: "sorting", label: "Шляпа отправляет Гарри в Гриффиндор", axis: "school", placeIds: ["great-hall"], characterIds: ["harry","ron","hermione","mcgonagall","neville"], unlockedAt: chapter(7) },
-    { id: "lesson", label: "Снейп снимает с Гриффиндора первые очки", axis: "school", placeIds: ["hogwarts"], characterIds: ["harry","snape","neville"], unlockedAt: chapter(8) },
+    { id: "lesson", label: "На уроке Снейпа Гриффиндор теряет два очка", axis: "school", placeIds: ["hogwarts"], characterIds: ["harry","snape","neville"], unlockedAt: chapter(8) },
     { id: "flight", label: "Погоня за напоминалкой приводит Гарри в команду", axis: "school", placeIds: ["hogwarts"], characterIds: ["harry","draco","neville","mcgonagall","wood"], unlockedAt: chapter(9) },
     { id: "halloween", label: "После встречи с троллем Гермиона выгораживает мальчиков", axis: "school", placeIds: ["hogwarts"], characterIds: ["harry","ron","hermione"], unlockedAt: chapter(10) },
     { id: "match", label: "В первом матче Гарри едва удерживается на метле", axis: "school", placeIds: ["hogwarts"], characterIds: ["harry","ron","hermione","snape"], unlockedAt: chapter(11) },
@@ -147,7 +171,7 @@ export const harryPotterBookStudy: LiteraryStudy = {
       b: {
         chapter: 17,
         label: "Объяснение Квиррелла",
-        observation: "Квиррелл рассказывает, что Снейп всё это время мешал ему сбросить Гарри с метлы.",
+        observation: "Квиррелл признаётся, что хотел сбросить Гарри с метлы. Снейп пытался защитить Гарри и для этого произносил контрзаклятие.",
         source: source(17),
       },
     },

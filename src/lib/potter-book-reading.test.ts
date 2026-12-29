@@ -16,6 +16,7 @@ it("shows Quirrell as Harry sees him before school and changes back on rewind", 
   for (const n of [5, 6, 7, 17, 5]) {
     const path = portrait(n)?.imageSrc
     expect(path).toBe(`/portraits/harry-potter-book/quirrell${n < 7 ? "-pub" : ""}.webp`)
+    expect(read(n).unlocked.characters.find(c => c.id === "quirrell")?.portrait?.imageSrc).toBe(path)
     expect(existsSync("content/media" + path)).toBe(true)
   }
 })
