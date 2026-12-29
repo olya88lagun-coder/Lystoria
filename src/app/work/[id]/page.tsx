@@ -13,7 +13,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!["eugene-onegin", "master-and-margarita"].includes(id)) {
     const entry = catalogEntries().find(item => item.workId === id)
     const label = work.kind === "book" ? "книге" : work.kind === "film" ? "фильму" : "сериалу"
-    const title = `${work.title} — путеводитель по ${label} · Листория`
+    const title = work.kind === "film" && entry?.worldReadiness === "ready"
+      ? `${work.title} — мир фильма · Листория`
+      : `${work.title} — путеводитель по ${label} · Листория`
     const description = [work.author, entry?.blurb, entry?.coverage].filter(Boolean).join(" · ")
     const url = `https://lystoria.ru/work/${id}`
     const cover = mediaUrl(work.coverSrc)
