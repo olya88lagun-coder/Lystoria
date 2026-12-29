@@ -52,7 +52,7 @@ export function CharacterPortraitImage({
     ) ?? silhouetteSrc
   const imgClassName = cn(
     "object-cover",
-    size !== "hero" && src.includes("/portraits/jane-eyre/") && "object-top",
+    size !== "hero" && (src.includes("/portraits/jane-eyre/") || src.includes("/portraits/nineteen-eighty-four/")) && "object-top",
     size === "hero" ? "rounded-2xl" : "rounded-full",
     sizeClass[size],
     active && "ring-2 ring-[#d4a05a] ring-offset-2 ring-offset-[#07140f]",

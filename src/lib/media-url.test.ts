@@ -35,6 +35,7 @@ describe("mediaUrl", () => {
 })
 
 it("refreshes Jane Eyre portraits independently of the cover and scenes", () => {
+  expect(mediaUrl("/portraits/nineteen-eighty-four/winston.webp")).toBe("/api/media/portraits/nineteen-eighty-four/winston.webp?v=orwell-2")
   expect(mediaUrl("/portraits/jane-eyre/jane.webp")).toBe("/api/media/portraits/jane-eyre/jane.webp?v=jane-2")
   expect(mediaUrl("/places/jane-eyre/header.webp")).toBe("/api/media/places/jane-eyre/header.webp")
 })
