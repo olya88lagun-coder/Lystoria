@@ -222,7 +222,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
         <h3 id="school-visual-gallery-title">{isOnegin ? "Пройдите роман через сцены" : isJaneEyre ? "Путь Джейн в образах" : isOrwell ? "Уинстон: путь под надзором" : isAlgernon ? "Путь Чарли в отчётах" : isLittlePrince ? "От пустыни к колодцу" : isBeartown ? "Город вокруг арены" : isAusten ? "От первого взгляда к разговору" : isHarryBook ? "Герои и сцены романа" : "Посмотрите на мир книги"}</h3>
         <p>{isOnegin
           ? "Иллюстрации появляются по мере чтения. Выберите сцену, чтобы рассмотреть её и прочитать пояснение."
-          : isJaneEyre ? "От красной комнаты до Ферндина. Новые сцены появляются по мере чтения; нажмите на изображение, чтобы рассмотреть его крупно."
+          : isJaneEyre ? "Первая картина уже открыта. Остальные появятся, когда вы отметите соответствующую главу. Нажмите на картину, чтобы увидеть её целиком."
           : isOrwell ? "От тайного дневника до кафе после заключения. Карта сцен открывается по мере чтения, без забегания в будущие главы."
           : isAlgernon ? "От первого отчёта до поздних вопросов. Следующая сцена открывается вместе с вашей закладкой."
           : isLittlePrince ? "Пустыня, астероиды и встречи, меняющие взгляд на дом. Открывайте сцены по мере чтения."
@@ -250,7 +250,7 @@ export function SchoolVisualGallery({ workId, chapter }: { workId: string; chapt
       <figcaption><strong>Карта мест романа</strong><span>Художественный маршрут Элизабет, а не географический план Англии. Названия служат ориентиром для чтения.</span><ul><li>Лонгборн</li><li>Меритон</li><li>Незерфилд</li><li>Розингс</li><li>Пемберли</li></ul></figcaption>
     </figure>}
     <div className="school-visual-gallery-grid">
-      {covers.filter(cover => isBeartown ? cover.index === 2 || cover.index <= chapter : isAlgernon || isLittlePrince || isAusten ? cover.index <= chapter + 1 : !isJaneEyre || (cover.index <= chapter + 1 && (![23, 26, 37].includes(cover.index) || cover.index <= chapter))).map((cover, index) => <button
+      {covers.filter(cover => isBeartown ? cover.index === 2 || cover.index <= chapter : isAlgernon || isLittlePrince || isAusten ? cover.index <= chapter + 1 : !isJaneEyre || cover.index === 1 || cover.index <= chapter).map((cover, index) => <button
         key={cover.index}
         type="button"
         className={"school-visual-card" + (cover.status === "Вы уже здесь" || (isBeartown && cover.index <= chapter) ? " is-read" : cover.status === "Следующий шаг" ? " is-next" : "")}
