@@ -1,15 +1,15 @@
 import { catalogEntries, type CatalogEntry } from "./catalog"
 import type { WorkKind } from "./types"
 
-// A work can belong to several editorial selections. The catalog still owns publication status.
+// The first matching work supplies the cover in each format. Publication status stays in the catalog.
 export const collections = [
   {
     id: "mystery", title: "Тайны и улики",
-    ids: ["the-prestige", "sherlock", "crime-and-punishment", "harry-potter-book", "shutter-island", "true-detective", "dark", "harry-potter-film"],
+    ids: ["the-prestige", "true-detective", "crime-and-punishment", "harry-potter-book", "shutter-island", "sherlock", "dark", "harry-potter-film"],
   },
   {
     id: "family", title: "Семья и выбор",
-    ids: ["anna-karenina", "east-of-eden", "pride-and-prejudice", "beartown", "interstellar", "dead-poets-society", "dark"],
+    ids: ["anna-karenina", "east-of-eden", "pride-and-prejudice", "beartown", "dead-poets-society", "interstellar", "dark"],
   },
   {
     id: "memory", title: "Память и время",
@@ -17,11 +17,11 @@ export const collections = [
   },
   {
     id: "love", title: "Любовь и разлука",
-    ids: ["eugene-onegin", "jane-eyre", "master-and-margarita", "anna-karenina", "interstellar", "severance"],
+    ids: ["jane-eyre", "eugene-onegin", "master-and-margarita", "anna-karenina", "interstellar", "friends", "severance"],
   },
   {
     id: "friendship", title: "Дружба и верность",
-    ids: ["friends", "little-prince", "shawshank-redemption", "sherlock", "harry-potter-book", "harry-potter-film", "dead-poets-society"],
+    ids: ["little-prince", "shawshank-redemption", "sherlock", "friends", "harry-potter-book", "harry-potter-film", "dead-poets-society"],
   },
   {
     id: "truth", title: "Правда и иллюзии",
