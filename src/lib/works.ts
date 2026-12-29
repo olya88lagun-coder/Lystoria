@@ -73,7 +73,7 @@ export const works: Work[] = [
     id: "shawshank-redemption", kind: "film", title: "Побег из Шоушенка", coverSrc: "/brand/covers/shawshank-redemption.webp",
     author: "Фрэнк Дарабонт", year: 1994, durationMinutes: 142, country: "США", genre: "Драма",
     coverTone: "from-[#273d3e] via-[#5d7471] to-[#c4b48c]",
-    synopsis: "Энди Дюфрейн оказывается в тюрьме Шоушенк. Повседневная жизнь заключённых становится разговором о надежде, дружбе и достоинстве.", hasWorld: false,
+    synopsis: "Банкира Энди Дюфрейна приговаривают к двум пожизненным срокам. Во дворе Шоушенка его замечает Ред. Он готов поспорить на десять сигарет, что ночью Энди заплачет первым.", hasWorld: false,
   },
   {
     id: "truman-show", kind: "film", title: "Шоу Трумана", coverSrc: "/brand/covers/truman-show.webp",

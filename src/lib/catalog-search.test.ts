@@ -54,6 +54,15 @@ describe("public catalog", () => {
     expect(filterCatalog(entries, { status: "soon", readyWorld: true })).toHaveLength(0)
   })
 
+  it("keeps Shawshank in guides only and reports the available material", () => {
+    const entries = catalogEntries()
+    const query = "Побег из Шоушенка"
+    const guides = filterCatalog(entries, { query, kind: "film", level: "guide" })
+    expect(guides.map(entry => entry.workId)).toEqual(["shawshank-redemption"])
+    expect(guides[0].coverage).toBe("Первые сцены фильма · 2 героя и 3 вопроса для себя")
+    expect(filterCatalog(entries, { query, level: "world" })).toEqual([])
+  })
+
   it("searches creator names regardless of case, punctuation or е/ё", () => {
     expect(filterCatalog(catalogEntries(), { query: "  ТАРКОВСКИЙ " }).map(entry => entry.workId)).toEqual(["stalker"])
     expect(filterCatalog(catalogEntries(), { query: "сент экзюпери" }).map(entry => entry.workId)).toEqual(["little-prince"])

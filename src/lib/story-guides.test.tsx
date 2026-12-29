@@ -51,6 +51,19 @@ it("renders editorial material immediately without a subscription gate", () => {
   }
 })
 
+it("opens Shawshank on the spoiler-free guide with its own heading", () => {
+  const work = getWork("shawshank-redemption")!
+  const guide = getStoryGuide(work.id)!
+  expect(guide.characters.map(person => person.name)).toEqual(["Энди Дюфрейн", "Ред"])
+  expect(guide.questions).toHaveLength(3)
+  const html = renderToStaticMarkup(
+    <StoreProvider><AccessProvider><WorkWorkspace work={work} /></AccessProvider></StoreProvider>
+  )
+  expect(html).toContain("Пари на десять сигарет")
+  expect(html).toContain(guide.coverage)
+  expect(html).not.toMatch(/Зиуатанехо|туннел|тоннел|Рэндалл Стивенс|Мир создан/i)
+})
+
 it("routes Arrival to the film workspace with four sections and a safe intro", () => {
   const work = getWork("arrival")!
   const render = (tab?: string) => renderToStaticMarkup(<StoreProvider><AccessProvider><WorkWorkspace work={work} initialTab={tab} /></AccessProvider></StoreProvider>)
