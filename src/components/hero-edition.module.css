@@ -32,6 +32,11 @@
 .book .next {margin-top:28px;padding-top:24px;border-top:1px solid var(--rim)}
 .book .next>button {margin:0 8px 10px 0}
 .book .shelves button {align-self:start}
+.book .portraits button[aria-pressed=true] {background:transparent;color:#24544e}
+.book .portraits img {background:#e9dfce}
+.book .portraits button[aria-pressed=true] img {outline:3px solid #42756e;outline-offset:3px}
+.book .portraits button span {padding:3px 0 7px}
+.book :global(.master-discussion-subject) span {color:#e0dccc}
 .book .atlas {margin-inline:auto}
 .anchor {scroll-margin-top:96px}
 .book .bio {display:grid;grid-template-columns:minmax(140px,260px) minmax(0,1fr);gap:clamp(20px,4vw,50px);align-items:start;margin:16px 0 36px}

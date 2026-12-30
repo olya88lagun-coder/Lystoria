@@ -33,6 +33,8 @@ it("serves complete distinct scenes only through the named bookmark and handles 
   const data = full.heroEdition!
   expect(data.glossary).toHaveLength(20)
   expect(data.more).toHaveLength(8)
+  expect(data.readings.filter(p => p.recall)).toHaveLength(23)
+  expect(new Set(data.readings.map(p => p.perspective)).size).toBe(25)
   expect(data.check).toHaveLength(15)
   expect(full.unlocked.characters).toHaveLength(18)
   expect(full.unlocked.places).toHaveLength(7)
@@ -58,6 +60,8 @@ it("serves complete distinct scenes only through the named bookmark and handles 
     expect(p.perspective).toBeTruthy()
     expect(!!at.heroEdition?.sequence).toBe(p.chapter === 25)
     expect(at.unlocked.timeline).toHaveLength(p.chapter)
+    expect(at.heroEdition?.readings.at(-1)?.chapter).toBe(p.chapter)
+    expect(at.unlocked.confusionNodes.at(-1)?.summary).toContain(p.line)
     expect(at.world!.chapterIllustrations).toHaveLength(p.chapter)
   }
   for (const q of data.check) {
