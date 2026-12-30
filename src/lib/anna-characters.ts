@@ -24,7 +24,7 @@ export const annaPeople: AnnaPerson[] = [
     first: at(1, 2), label: "Телеграмма сестры",
     sketch: "Анны ещё нет в Москве, а в доме Облонских уже надеются на её приезд. Стива сообщает новость Матвею прямо во время бритья.",
     passages: [
-      [at(1, 18), "У дверей вагона", "Вронский уступает даме дорогу и не сразу узнаёт её. Что заставляет его обернуться?"],
+      [at(1, 18), "У дверей вагона", "Вронский пропускает незнакомую даму у входа в купе. Почему ему хочется ещё раз взглянуть на неё?"],
       [at(1, 19), "Наедине с Долли", "Анна знает о ссоре со слов брата. С чего она начинает разговор, чтобы Долли могла рассказать свою историю?"],
       [at(4, 19), "В детской", "Дочь Анны тоже назвали Анной. Пока мать больна, о девочке заботится Каренин."],
     ],
@@ -70,7 +70,7 @@ export const annaPeople: AnnaPerson[] = [
     passages: [
       [at(1, 9), "На катке", "Кити всё крепче сжимает руку Левина, пока они набирают скорость. Что каждый из них вкладывает в этот жест?"],
       [at(4, 13), "Мелок и сукно", "Кити угадывает целую фразу по начальным буквам. Почему Левин просит её расшифровать именно букву «н»?"],
-      [at(8, 6), "В детской у Левиных", "Для Кити даже движение маленькой руки Мити требует объяснения. Что она видит в сыне такого, чего пока не замечают другие?"],
+      [at(8, 6), "В детской у Левиных", "Агафья Михайловна уверена, что Митя уже узнаёт её. Почему Кити возражает, хотя в душе с ней согласна?"],
     ],
   },
   {
@@ -183,7 +183,7 @@ export const annaTies: CharacterTie[] = [
   ["dolly", "kitty", at(1, 5), "Сестра", "Сестра"],
   ["dolly", "natalie", at(1, 6), "Младшая сестра", "Старшая сестра"],
   ["kitty", "natalie", at(1, 6), "Старшая сестра", "Младшая сестра"],
-  ["levin", "koznyshhev", at(1, 5), "Старший брат по матери", "Младший брат по матери"],
+  ["levin", "koznyshhev", at(1, 5), "Брат по матери", "Брат по матери"],
   ["levin", "nikolai", at(1, 8), "Родной старший брат", "Родной младший брат"],
   ["nikolai", "koznyshhev", at(1, 8), "Брат по матери", "Брат по матери"],
   ["stiva", "vronsky", at(1, 11), "Знакомый по Твери", "Знакомый по Твери"],
@@ -217,12 +217,16 @@ export const annaTies: CharacterTie[] = [
 ]
 
 export function findAnnaPeople(query: string, chapter: number) {
-  return searchCharacters(annaPeople, query, chapter, person => {
+  const matches = searchCharacters(annaPeople, query, chapter, person => {
     const extra = [person.aliases]
     if (person.id === "betsy" && (!chapter || chapter >= at(2, 4))) extra.push("Вронская")
     if (person.id === "kitty" && chapter >= at(5, 6)) extra.push("Левина")
     return extra.join(" ")
   })
+  if (chapter < at(5, 6)) return matches
+  return matches.map(person => person.id === "kitty"
+    ? { ...person, names: person.names + " · В замужестве Левина" }
+    : person)
 }
 
 export function annaLinks(id: string, chapter: number) {
@@ -245,6 +249,10 @@ export function annaLinks(id: string, chapter: number) {
     if (chapter >= at(5, 8)) {
       if (id === "anna" && other === "vronsky") return { ...link, role: "Отец её дочери" }
       if (id === "vronsky" && other === "anna") return { ...link, role: "Мать его дочери" }
+    }
+    if (!chapter || chapter >= at(1, 7)) {
+      if (id === "levin" && other === "koznyshhev") return { ...link, role: "Старший брат по матери" }
+      if (id === "koznyshhev" && other === "levin") return { ...link, role: "Младший брат по матери" }
     }
     if (!chapter || chapter >= at(1, 6)) {
       if (id === "kitty" && other === "dolly") return { ...link, role: "Старшая сестра" }

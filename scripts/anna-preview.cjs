@@ -29,7 +29,20 @@ async function check(browser,width) {
       assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),"https://lystoria.ru"+path)
       await page.locator('.character-index img').evaluateAll(imgs=>Promise.all(imgs.map(x=>{x.loading='eager';return x.decode()})))
       await fits()
+      const contrast=async()=> {
+        const min=await page.locator('.cp-tools label, .cp-tools input, .cp-card header h2, .cp-card header p, .cp-card > p, .cp-card summary, .cp-card details button, .cp-card details button span, .cp-card .cp-refs a,.cp-card .cp-refs span,.cp-card .cp-detail').evaluateAll(items=>{
+          function luminance(s) { const rgb=s.match(/[0-9]+/g).slice(0,3).map(v=>v/255).map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722 }
+          return Math.min(...items.map(el=>(luminance(el.closest('.cp-tools')?'245 231 202':'247 236 215')+.05)/(luminance(getComputedStyle(el).color)+.05)))
+        })
+        console.log('Minimum contrast',width,min)
+        assert.ok(min>=4.5)
+      }
+      await contrast()
       if([390,1366,320].includes(width))await snap(id)
+      if([1366,390].includes(width)){
+        await page.locator('#portrait-anna').evaluate(el=>el.scrollIntoView({block:'start'}))
+        await snap('start')
+      }
       const select=page.locator('.ak-position select').first()
       const chapter=page.locator('.ak-position select').last()
       await page.locator('.ak-families summary').click()
@@ -45,7 +58,8 @@ async function check(browser,width) {
       await page.locator('.cp-fields input').fill(q)
       await page.waitForFunction(()=>document.querySelectorAll('.cp-card').length===1)
       await cards.locator('summary').click()
-      await cards.scrollIntoViewIfNeeded()
+      await contrast()
+      await cards.evaluateAll(els=>els[0].scrollIntoView({block:'start'}))
       await fits()
       if([390,1366].includes(width))await snap(id+'-card')
       await cards.locator('details button').first().click()
@@ -59,6 +73,15 @@ async function check(browser,width) {
       assert.ok(!(await page.locator('#portrait-levin').textContent()).includes('ЖенаЕкатерина'))
       await chapter.selectOption('130')
       assert.ok((await page.locator('#portrait-levin').textContent()).includes('ЖенаЕкатерина'))
+      if(width===390||width===1366){
+        await page.locator('.cp-fields input').fill('Кити Левина')
+        assert.equal(await cards.count(),1)
+        await page.locator('.cp-tools').evaluate(el=>el.scrollIntoView({block:'start'}))
+        await snap('married')
+        await chapter.selectOption('129')
+        assert.equal(await cards.count(),0)
+        await page.locator('.cp-count button').click()
+      }
       await select.selectOption('0')
       await fits()
       assert.equal(await page.locator('.ak-families li').count(),5)
@@ -105,5 +128,5 @@ async function check(browser,width) {
   const map=await (await fetch(base+'/sitemap.xml')).text()
   console.log('SITEMAP',map.match(/https:\/\/lystoria.ru\/catalog\/books\/[\w-]+\/characters/g))
   const browser=await chromium.launch({channel:'chrome',headless:true})
-  try{for(const w of [390,1366,320,720,721,768,1131])await check(browser,w).catch(e=>{console.log('ERR',w,e.message);process.exitCode=1})}finally{await browser.close()}
+  try{for(const w of [390,1366,320,360,720,721,768,1131])await check(browser,w).catch(e=>{console.log('ERR',w,e.message);process.exitCode=1})}finally{await browser.close()}
 })()

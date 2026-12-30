@@ -4,6 +4,8 @@
   --copper: #803748;
   --rule: #cfb598;
 }
+.ak-people .cp-card > p, .ak-people .cp-detail { color: var(--ink) }
+.ak-families { scroll-margin-top: 7rem }
 .ak-people .cp-mast { background: #321b25; padding-inline: clamp(1rem, 3vw, 2.6rem) }
 .ak-people .cp-mast::before {
   background: linear-gradient(90deg, #321b25 26%, #321b25ba 47%, #321b2510 78%),
