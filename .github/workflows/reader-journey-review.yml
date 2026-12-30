@@ -1,4 +1,4 @@
-name: Confirm public response and active version
+name: Check live Lystoria catalog and Tolstoy editions
 on:
   push:
     branches: [codex/catalog-238-release-verification]
@@ -16,4 +16,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: node scripts/reader-journey-review.cjs
+      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Verify release marker and public guest journeys
+        run: |
+          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/reader-journey-review.cjs
