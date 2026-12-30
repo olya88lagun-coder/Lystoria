@@ -262,9 +262,9 @@ function Practice({ quiz, themes, index, journal }: { themes: NonNullable<WorldC
     if (!addNote("war-and-peace", warMark(index), ["Сочинение · " + (topic?.title ?? ""), ...draft].map(d => d.trim()).filter(Boolean).join("\n\n"), "diary")) return report(noteSaveError)
     report("Черновик сохранён в дневнике этого браузера.")
   }
-  return <><h2>К уроку</h2><p><Link href={lessonHref("war-and-peace")}>Два отрывка из первой главы <ArrowUpRight size={16} /></Link></p>
+  return <><p><Link href={lessonHref("war-and-peace")}>Два отрывка из первой главы <ArrowUpRight size={16} /></Link></p>
     <section className={s.panel}>
-      <h3>Проверить себя</h3>
+      <h2>Проверить себя</h2>
       <p><a href="#essay-studio">К мастерской сочинения ↓</a></p>
       <div className={s.actions} aria-label="Вопросы по томам">
         {[...new Set(quiz.map(q => warChapters[Number(q.topicId)-1].volume)),0].map(v =>
@@ -292,7 +292,7 @@ function Practice({ quiz, themes, index, journal }: { themes: NonNullable<WorldC
       }}>Пройти ещё раз</button>}
     </section>
     <section className={s.panel}>
-      <h3 id="essay-studio">Мастерская сочинения</h3>
+      <h2 id="essay-studio">Мастерская сочинения</h2>
       <label>Тема<select aria-label="Тема сочинения" value={topic?.n} onChange={e => { choose(+e.target.value); report("") }}>
         {themes.map(t => <option value={t.n} key={t.n}>{t.title}</option>)}
       </select></label>
@@ -553,8 +553,8 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
               {data.warGlossary?.filter(g => matchesTerm(g.term,wordSearch)).map(g => <p key={g.index}><strong>{g.term}.</strong> {g.meaning} {textLink(g.index, "В тексте")}</p>)}
             </details>
           </>}
-          {mainTab === "world" && tab !== "world" && <button onClick={() => go("world")}>К полкам мира</button>}
-          <div hidden={tab !== "practice"}><Practice themes={data.warThemes ?? []} quiz={data.warCheck ?? []} index={index} journal={() => go("diary")}/></div>
+          <div className={s.practice} hidden={tab !== "practice"}><Practice themes={data.warThemes ?? []} quiz={data.warCheck ?? []} index={index} journal={() => go("diary")}/></div>
+          {mainTab === "world" && tab !== "world" && <button onClick={() => go("world")}>Вернуться в мир книги</button>}
         </div>}
       </>}
   </article>

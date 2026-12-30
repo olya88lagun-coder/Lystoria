@@ -1,4 +1,4 @@
-name: Verify the published lesson and Tolstoy biography links
+name: War and Peace lesson layout
 on:
   push:
     branches: [codex/war-241-verification]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
         with:
@@ -19,4 +19,10 @@ jobs:
       - run: |
           npm ci --no-audit --no-fund
           npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          npm run assets:og-registry
+          npx next build --webpack
+      - name: Lesson layout and anchors
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
           NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/reading-review.cjs

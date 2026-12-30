@@ -9,67 +9,83 @@ async function frame(p,name,w){
  const pic=await sharp(await p.screenshot()).resize({width:Math.min(w,800)}).jpeg({quality:74}).toBuffer()
  for(let line of pic.toString('base64').match(/.{1,4000}/g))console.log('FRAME',name+'_'+w,line)
 }
-async function createGuest(browser,options){
- const ctx=await browser.newContext(options)
- await ctx.route(/https?:\/\/[^/]*(?:yandex\.|yastatic\.|metrika)/,r=>r.abort())
- return ctx
+async function measure(browser){
+ const ctx=await browser.newContext({viewport:{width:390,height:840},isMobile:true,hasTouch:true,locale:"ru-RU"})
+ try{
+ const p=await ctx.newPage()
+ await p.addInitScript(()=>{window.loadedAt=0; new PerformanceObserver(list=>{window.loadedAt=list.getEntries().at(-1)?.startTime || 0}).observe({type:"largest-contentful-paint",buffered:true})})
+ await p.goto("http://127.0.0.1:4317/work/war-and-peace")
+ const start=p.getByRole('button',{name:"Начать путь",exact:true})
+ await start.waitFor()
+ await p.locator('article header img').first().evaluate(el=>el.decode())
+ await p.waitForTimeout(550)
+ const result=await p.evaluate(()=>({lcp:Math.round(window.loadedAt),fcp:Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime??0),transferKB:Math.round([...performance.getEntriesByType("navigation"),...performance.getEntriesByType("resource")].reduce((sum,e)=>sum+e.transferSize,0)/1024)}))
+ const begin=Date.now()
+ await start.click()
+ await p.getByRole('button',{name:'Первая глава прочитана',exact:true}).waitFor()
+ console.log("MEASURE 390 cold production",result,'start-to-controls ms',Date.now()-begin)
+ }finally{await ctx.close()}
 }
-const root='https://lystoria.ru'
-const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-;(async()=>{
- const sha="8936b45ed57b7331a8a98aefe65fc8d44f0be060"
- for(let i=0;i<50;i++){
- const a=await fetch(root+'/api/health',{cache:'no-store',signal:AbortSignal.timeout(14000)}).then(r=>r.json()).catch(e=>{console.log('Fetch error',e.message,e.cause?.code);return null})
- console.log("LIVE",a?.sha,a?.status)
- if(a?.sha===sha && a.status==='ok')break
- if(i===49)throw Error('Release not available')
- await sleep(14000)
+async function test(browser,w) {
+ const ctx=await browser.newContext({viewport:{width:w,height:w<700?840:970},isMobile:w<700,hasTouch:w<700,locale:'ru-RU'})
+ const p=await ctx.newPage(), root="http://127.0.0.1:4317",url=root+'/work/war-and-peace'
+ p.setDefaultTimeout(26000)
+ const errs=[]
+ p.on('pageerror',e=>errs.push(e.message))
+ const click=name=>p.getByRole("button",{name,exact:true}).first().click(), wait=async()=>{await p.waitForTimeout(240);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))}
+ const section=p.locator('[aria-label="Вопрос к главе"]')
+ const mark=async (v,part,n)=>{
+  await click('Обложка');await click('Моя закладка')
+  const selects=p.locator('#reading-position select')
+  for(const [i,a] of [v,part,n].entries())await selects.nth(i).selectOption(String(a))
+  await click('Прочитано до этой главы')
+  await section.waitFor()
+  await wait()
  }
- const browser=await chromium.launch({channel:'chrome',headless:true})
  try{
+ await p.goto(url);await wait()
+ await p.getByRole('button',{name:'Начать путь'}).waitFor()
+ await p.locator('article header img').first().evaluate(i=>i.decode())
+ if([320,390,1440].includes(w))await frame(p,'cover',w)
+ await click("Мир книги");await wait()
+ await p.getByText(/После первой отметки/).waitFor()
+ assert.equal(await p.getByRole('button',{name:'Герои',exact:true}).count(),0)
+ await click('Обложка')
+ await click("Начать путь");await click("Первая глава прочитана")
+ await section.waitFor();await wait()
+ await click("Мир книги");await wait()
+ if([390,1440].includes(w))await frame(p,'world',w)
+ await click("Карта");await wait()
+ assert.equal(await p.getByRole("button",{name:"6. Бородино"}).count(),0)
+ await click('Мир книги');await click('Лис');await wait()
+ await p.getByRole('heading',{name:"Разговор с Лисом"}).waitFor()
+ await p.locator('summary').filter({hasText:'Подсказка без входа'}).click()
+ await p.getByText("Сверить с текстом",{exact:true}).first().waitFor()
+ await click('Мир книги');await click('К уроку');await wait()
+ await p.getByRole('heading',{name:'Проверить себя'}).waitFor()
+ const lesson=p.getByRole('link',{name:/Два отрывка из первой главы/})
+ await lesson.waitFor()
 
- for(const w of [390,1440]){
- const ctx=await createGuest(browser,{viewport:{width:w,height:w===390?844:960},isMobile:w===390,hasTouch:w===390,locale:'ru-RU'})
- const tab=await ctx.newPage()
- const errs=[];tab.on('pageerror',e=>errs.push(e.message))
- tab.setDefaultTimeout(25000)
- const layout=async n=>{await tab.waitForTimeout(400);await frame(tab,n,w);assert(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));console.log('PASS',n,w)}
- const book='/work/war-and-peace',cast='/catalog/books/war-and-peace/characters',lesson='/catalog/books/school/war-and-peace',history='/catalog/books/authors/leo-tolstoy#history-war-and-peace'
- const link=(path,inContainer=tab)=>inContainer.locator('a[href="'+path+'"]').first()
- try{
- await tab.goto(root+'/catalog/books/school')
- await tab.locator('article#war-and-peace').waitFor()
- const total=await tab.locator('article.lesson').count()
- console.log('School list',total)
- assert.equal(total,6)
- await tab.locator('article#war-and-peace a.lesson-read').click()
- await tab.locator('.lesson-lines').waitFor()
- assert.equal(await tab.locator('.lesson-lines figure blockquote').count(),2)
- await link(cast).waitFor()
- await layout('school')
- await tab.locator('.lesson-response summary').first().click()
- assert((await tab.locator('.lesson-response details p').first().innerText()).length>16)
- await link(history).click()
- const origin=tab.locator('#history-war-and-peace')
- await origin.waitFor();await origin.evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
- assert.equal(await tab.locator('section.book-origin').count(),2)
- await link(lesson,origin).waitFor()
- await link(book,origin).waitFor()
- await layout('author')
- await link(cast,origin).click()
- await tab.getByRole('heading',{name:/Герои «Войны и мира»/}).waitFor()
- await tab.getByText(/Открыто 2 из 24/).waitFor()
- await layout('heroes')
- await link(lesson).click()
- await tab.locator('.lesson-lines').waitFor()
- await link(book).click()
- await tab.getByRole('button',{name:"Начать путь",exact:true}).waitFor()
- await link(lesson).waitFor()
- await link(history).waitFor()
- await layout('return')
+ assert.equal(await p.getByRole('heading',{name:'К уроку',exact:true}).count(),1)
+ assert.equal(await p.locator('h2:visible').filter({hasText:'Проверить себя'}).count(),1)
+ assert.equal(await p.locator('h2:visible').filter({hasText:'Мастерская сочинения'}).count(),1)
+ await wait()
+ if([320,390,1440].includes(w))await frame(p,'lesson',w)
+ await p.getByRole('link',{name:/К мастерской сочинения/}).click()
+ const title=p.getByRole('heading',{name:'Мастерская сочинения'})
+ await title.waitFor()
+ await wait()
+ if(w===390)await frame(p,"studio",w)
+ await click('Вернуться в мир книги')
+ await p.getByRole('heading',{name:'Мир книги',exact:true}).waitFor()
+ await wait()
  assert.deepEqual(errs,[])
- }catch(e){await frame(tab,'problem',w);console.log('FAILED',tab.url(),String(e).slice(0,350),errs);throw e}
- finally{await ctx.close()}
- }
- }finally{await browser.close()}
-})().catch(e=>{console.error(e);process.exit(1)})
+ console.log("PASS",w)
+ }catch(e){
+ console.log("FAILED",w,String(e).slice(0,580), (await p.locator("body").innerText()).slice(0,900),errs)
+ await frame(p,'error',w)
+ throw e
+ }finally{await ctx.close()}
+}
+
+;(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{for(const w of [390,1440,320])await test(browser,w)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)})
