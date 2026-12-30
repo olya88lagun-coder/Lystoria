@@ -44,8 +44,14 @@
 .mm-voices a svg { display: inline }
 .mm-voices button { font-size: .94rem }
 @media (max-width: 720px) {
+  .mm-people .cp-mast { padding-bottom: 1.1rem }
+  .mm-people .cp-mast p { margin: .5rem 0 .4rem }
+  .mm-people .cp-tools { padding-block: .85rem }
+  .mm-people .cp-fields { gap: .55rem }
+  .mm-people .cp-help { margin-top: .55rem; line-height: 1.38 }
+  .mm-people .cp-count { margin-block: .45rem .15rem }
   .mm-people .cp-mast::before { background: linear-gradient(20deg, #0f192e 10%, #0f192eb5 65%, #0f192e29) }
-  .mm-people .cp-groups { margin-block: 1rem .7rem; font-size: .92rem }
+  .mm-people .cp-groups { margin-block: .7rem .55rem; font-size: .92rem }
   .mm-voices summary { font-size: 1.13rem }
   .mm-voices summary svg { flex-shrink: 0 }
 }

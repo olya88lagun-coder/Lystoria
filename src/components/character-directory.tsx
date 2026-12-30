@@ -54,7 +54,8 @@ export function CharacterDirectory<T extends CharacterEntry>({ workId, count, pl
   const [query, setQuery] = useState("")
   const search = useRef<HTMLInputElement>(null)
   const [group, setGroup] = useState(0)
-  const matches = find(query, chapter)
+  const choices = groups && find("", chapter)
+  const matches = choices && !query.trim() ? choices : find(query, chapter)
   const filter = groups?.[group - 1]
   const results = filter ? matches.filter(filter.includes) : matches
 
@@ -106,7 +107,7 @@ export function CharacterDirectory<T extends CharacterEntry>({ workId, count, pl
       <button type="button" aria-pressed={!group} onClick={() => setGroup(0)}>Все</button>
       {groups.map(({ label, includes }, i) =>
         <button key={label} type="button" aria-pressed={group === i + 1}
-          disabled={!find("", chapter).some(includes)} onClick={() => setGroup(i + 1)}>{label}</button>)}
+          disabled={!choices?.some(includes)} onClick={() => setGroup(i + 1)}>{label}</button>)}
     </div>}
     {Guide && !query.trim() && <Guide chapter={chapter} follow={follow} />}
     <div className="cp-count">

@@ -40,7 +40,7 @@ async function check(browser,width) {
       await contrast()
       if([390,1366,320].includes(width))await snap(id)
       if([1366,390].includes(width)){
-        await page.locator('#portrait-anna').evaluate(el=>el.scrollIntoView({block:'start'}))
+        await page.locator('#portrait-ivan').evaluate(el=>el.scrollIntoView({block:'start'}))
         await snap('start')
       }
       const select=page.locator('.cp-tools select')
@@ -110,11 +110,17 @@ async function check(browser,width) {
           await page.waitForLoadState('load')
           await page.locator('a[href="'+path+'"]').first().waitFor({state:'attached'})
           await fits()
-          if(route.startsWith('/work/'))await snap('cover')
+          if(route.startsWith('/work/')){
+            await page.locator('.moon-shortcuts').waitFor()
+            await snap('cover')
+            await page.locator('.moon-shortcuts a[href="'+path+'"]').click()
+            await page.locator('.cp-grid').waitFor()
+            await fits()
+          }
           console.log('links',route,await page.locator('a[href="'+path+'"]').count())
         }
       }
-    }catch(e){console.log('CHECK',width,id,e.message.slice(0,400));process.exitCode=1}
+    }catch(e){console.log('CHECK',width,id,e.stack.slice(0,600));process.exitCode=1}
   }
   if(![390,1366].includes(width)){await page.close();return}
   for(const filters of ['ready=1','level=world','level=world&ready=1']){
