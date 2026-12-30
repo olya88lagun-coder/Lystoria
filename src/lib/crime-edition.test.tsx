@@ -23,6 +23,7 @@ it("opens Crime and Punishment as a collector edition with four screens", () => 
   expect(html).toContain("Фёдор Достоевский")
   expect(html).toContain(`href="/catalog/books/authors/${getAuthorForWork("crime-and-punishment")!.id}"`)
   expect(html).toContain("Начать путь")
+  expect(html).toContain('href="/catalog/books/crime-and-punishment/characters"')
   expect(html).toContain("Что человек говорит вслух")
   expect(html).not.toContain("Человек больше своей идеи.")
   expect(html).not.toMatch(/Лазар|Порфирий|контор/)

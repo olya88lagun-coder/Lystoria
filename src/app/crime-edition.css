@@ -88,6 +88,12 @@
   & .crime-cover p { max-width: 21em; margin: auto auto 2rem; font: 400 clamp(1.2rem,1.75vw,1.65rem)/1.32 var(--crime-serif); text-wrap: balance; }
   & .crime-cover .crime-action { background: #e2c48a; color: #14241c; gap: 1.35rem; padding-inline: 1.9rem; }
   & .crime-cover .crime-action:hover { background: #f7ecd2; }
+  & .crime-cover .crime-people-link {
+    display: flex; align-items: center; justify-content: center; gap: .45rem;
+    min-height: 44px; width: fit-content; margin: .4rem auto 0;
+    color: #f6daa1; text-decoration: underline; text-underline-offset: .25em;
+  }
+  & .crime-cover .crime-people-link + span { margin-top: .2rem; }
   & .crime-cover span { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: .8rem; color: #d9cbb0; margin-top: 1.25rem; }
 
   & .crime-position { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 2rem; }

@@ -8,7 +8,7 @@ import { getAuthorForWork } from "@/lib/authors"
 import { mediaUrl } from "@/lib/media-url"
 import { publicMetadata } from "@/lib/public-metadata"
 import { lessons } from "@/lib/school-lessons"
-import { lessonHref } from "@/lib/story-links"
+import { crimeCharactersHref, lessonHref } from "@/lib/story-links"
 import { getWork } from "@/lib/works"
 import "./lesson.css"
 
@@ -65,6 +65,9 @@ export default async function LessonPage({ params }: Props) {
           <span className="sr-only">в новой вкладке</span>
         </a>
         <small>{lesson.source}</small>
+        {id === "crime-and-punishment" && <div><Link href={crimeCharactersHref}>
+          Герои романа и их связи <ArrowUpRight size={17} aria-hidden />
+        </Link></div>}
         {id === "eugene-onegin" && <CopyInvitation destination="onegin_lesson" />}
       </section>
       <section className="lesson-task" aria-labelledby="lesson-title">
