@@ -9,149 +9,6 @@ async function frame(p,name,w){
  const pic=await sharp(await p.screenshot()).resize({width:Math.min(w,800)}).jpeg({quality:74}).toBuffer()
  for(let line of pic.toString('base64').match(/.{1,4000}/g))console.log('FRAME',name+'_'+w,line)
 }
-async function measure(browser){
- const ctx=await createGuest(browser,{viewport:{width:390,height:840},isMobile:true,hasTouch:true,locale:"ru-RU"})
- try{
- const p=await ctx.newPage()
- await p.addInitScript(()=>{window.loadedAt=0; new PerformanceObserver(list=>{window.loadedAt=list.getEntries().at(-1)?.startTime || 0}).observe({type:"largest-contentful-paint",buffered:true})})
- await p.goto("https://lystoria.ru/work/war-and-peace")
- const start=p.getByRole('button',{name:"Начать путь",exact:true})
- await start.waitFor()
- await p.locator('article header img').first().evaluate(el=>el.decode())
- await p.waitForTimeout(550)
- const result=await p.evaluate(()=>({lcp:Math.round(window.loadedAt),fcp:Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime??0),transferKB:Math.round([...performance.getEntriesByType("navigation"),...performance.getEntriesByType("resource")].reduce((sum,e)=>sum+e.transferSize,0)/1024)}))
- const begin=Date.now()
- await start.click()
- await p.getByRole('button',{name:'Первая глава прочитана',exact:true}).waitFor()
- console.log("MEASURE 390 cold production",result,'start-to-controls ms',Date.now()-begin)
- }finally{await ctx.close()}
-}
-async function test(browser,w) {
- const ctx=await createGuest(browser,{viewport:{width:w,height:w<700?840:970},isMobile:w<700,hasTouch:w<700,locale:'ru-RU'})
- const p=await ctx.newPage(), root="https://lystoria.ru",url=root+'/work/war-and-peace'
- p.setDefaultTimeout(26000)
- const errs=[]
- p.on('pageerror',e=>errs.push(e.message))
- const click=name=>p.getByRole("button",{name,exact:true}).first().click(), wait=async()=>{await p.waitForTimeout(240);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))}
- const section=p.locator('[aria-label="Вопрос к главе"]')
- const mark=async (v,part,n)=>{
-  await click('Обложка');await click('Моя закладка')
-  const selects=p.locator('#reading-position select')
-  for(const [i,a] of [v,part,n].entries())await selects.nth(i).selectOption(String(a))
-  await click('Прочитано до этой главы')
-  await section.waitFor()
-  await wait()
- }
- try{
- for (const filter of ['ready=1','level=world']) {
- await p.goto(root+'/catalog/books?q='+encodeURIComponent('Война и мир')+'&'+filter)
- const tile=p.locator('article.story-tile').filter({has:p.locator('a[href="/work/war-and-peace"]')})
- await tile.locator('.tile-readiness').filter({hasText:'Мир создан'}).waitFor()
- await tile.locator('.tile-scope').filter({hasText:'Четыре тома и эпилог · 361 глава'}).waitFor()
- await wait()
- await tile.getByRole('button',{name:/Что внутри/}).click()
- const sheet=p.getByRole('dialog')
- await sheet.getByRole('heading',{name:'Что внутри'}).waitFor()
- await sheet.getByRole('link',{name:'История создания'}).waitFor()
- const characters=sheet.getByRole('link',{name:'Герои и связи'})
- assert.equal(await characters.getAttribute('href'),'/catalog/books/war-and-peace/characters')
- if([390,1440].includes(w)&&filter==="ready=1")await frame(p,"card",w)
- if(filter==="ready=1"){
- await characters.click()
- await p.getByRole('heading',{name:/Герои «Войны и мира»/}).waitFor()
- }else{
- await p.keyboard.press('Escape')
- await tile.locator('h3 a').first().click()
- await p.waitForURL(/work\/war-and-peace/)
- }}
- console.log('PASS catalog', w)
- await p.goto(url);await wait()
- await p.getByRole('button',{name:'Начать путь'}).waitFor()
- await p.locator('article header img').first().evaluate(i=>i.decode())
- if([320,390,1440].includes(w))await frame(p,'cover',w)
- await click("Мир книги");await wait()
- await p.getByText(/После первой отметки/).waitFor()
- assert.equal(await p.getByRole('button',{name:'Герои',exact:true}).count(),0)
- await click('Обложка')
- await click("Начать путь");await click("Первая глава прочитана")
- await section.waitFor();await wait()
- const checkReading=async (phrase,shot)=>{
- const target=section.locator('details').filter({hasText:'На что обратил внимание Лис'})
- await target.locator("summary").click()
- await target.getByText(phrase,{exact:false}).waitFor()
- await target.evaluate(el=>el.scrollIntoView({block:'center'}))
- await wait()
- if([320,390,1440].includes(w)&&shot)await frame(p,shot,w)
- await target.locator("summary").click()
- }
- await checkReading("Переставьте приветствие","commentary")
- const scenes=p.getByRole('group',{name:"Эпизоды главы"})
- const thought=section.locator('textarea')
- await scenes.locator('button').last().click()
- await section.getByRole('heading',{name:/Что вы услышали в словах князя/}).waitFor()
- await scenes.evaluate(el=>window.scrollTo({top:scrollY+el.getBoundingClientRect().top-90,behavior:"instant"}));await wait()
- if([320,390,1440].includes(w))await frame(p,"scene",w)
- await click('У меня другой ответ')
- await thought.fill("Расчёт князя")
- await scenes.locator('button').first().click()
- await click('У меня другой ответ')
- assert.equal(await thought.inputValue(),"")
- await scenes.locator('button').last().click()
- await thought.waitFor()
- assert.equal(await thought.inputValue(),"Расчёт князя")
- await click("Сохранить в дневник")
- await click("К записям")
- await p.locator('summary').filter({hasText:"Князь Василий Курагин"}).click()
- await p.getByText(/Расчёт князя/).first().waitFor()
- await click("Мой путь")
- await scenes.locator('button').first().click()
- const start=await section.locator("h3").innerText()
- await section.locator('[role=group] button').first().click()
- const field=section.locator('textarea')
- const choice=await field.inputValue()
- assert(choice.length>3)
- await p.reload();await field.waitFor();assert.equal(await field.inputValue(),choice)
- await click('У меня другой ответ');await field.fill('Моя первая мысль')
- await p.reload();await field.waitFor();assert.equal(await field.inputValue(),'Моя первая мысль')
- await click("Сохранить в дневник");await click("Отменить сохранение")
- await field.fill("Первая мысль после правки");await click("Сохранить в дневник");await click("К записям")
- await p.getByText(/Первая мысль после правки/).first().waitFor()
- await click("Мир книги");await wait()
- if([390,1440].includes(w))await frame(p,'world',w)
- await click("Карта");await wait()
- assert.equal(await p.getByRole("button",{name:"6. Бородино"}).count(),0)
- await click('Мир книги');await click('Лис');await wait()
- await p.getByRole('heading',{name:"Разговор с Лисом"}).waitFor()
- await p.locator('summary').filter({hasText:'Подсказка без входа'}).click()
- await p.getByText("Сверить с текстом",{exact:true}).first().waitFor()
- await click('Мир книги');await click('К уроку');await wait()
- await p.getByRole('heading',{name:'Проверить себя'}).waitFor()
- const lesson=p.getByRole('link',{name:/Два отрывка из первой главы/})
- await lesson.waitFor()
- if([390,1440].includes(w))await frame(p,'lesson',w)
- await p.goto(root+'/catalog/books/war-and-peace/characters')
- await p.getByText(/Открыто 2 из 24/).waitFor()
- await p.getByRole('button',{name:/Изменить главу/}).click()
- await p.locator('#reading-position select').nth(2).selectOption("9")
- await click('Показать героев')
- await p.getByText(/Открыто 14 из 24|Открыто 13 из 24/).first().waitFor()
- await click('Ростовы')
- await wait()
- if([390,1440].includes(w))await frame(p,'cast',w)
- await p.getByRole('button',{name:'Вера Ростова',exact:true}).click()
- await p.getByRole('dialog').getByText(/старшая дочь Ильи Андреевича/).waitFor()
- await p.keyboard.press('Escape')
- await p.goto(url+'?tab=path')
- await section.waitFor()
- assert.equal(await section.locator('h3').innerText(),start)
- assert.deepEqual(errs,[])
- console.log("PASS",w)
- }catch(e){
- console.log("FAILED",w,String(e).slice(0,580), (await p.locator("body").innerText()).slice(0,900),errs)
- await frame(p,'error',w)
- throw e
- }finally{await ctx.close()}
-}
 async function createGuest(browser,options){
  const ctx=await browser.newContext(options)
  await ctx.route(/https?:\/\/[^/]*(?:yandex\.|yastatic\.|metrika)/,r=>r.abort())
@@ -159,27 +16,6 @@ async function createGuest(browser,options){
 }
 const root='https://lystoria.ru'
 const sleep=ms=>new Promise(r=>setTimeout(r,ms))
-async function checkStatic(){
- const xml=await fetch(root+'/sitemap.xml',{signal:AbortSignal.timeout(25000)}).then(r=>r.text())
- for(const path of ['/catalog/books/war-and-peace/characters','/work/war-and-peace'])assert(xml.includes(path),path+' missing from sitemap')
- console.log('PASS live sitemap')
- const files=Object.entries(media)
- await Promise.all([1,2,3].map(async()=>{
- while(files.length){
- const [file,hash]=files.shift()
- for(let k=0;k<3;k++){
- try{
- const r=await fetch(root+'/api/media/'+file,{signal:AbortSignal.timeout(25000)})
- assert.equal(r.status,200,file)
- const bytes=Buffer.from(await r.arrayBuffer())
- assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),hash,file)
- break
- }catch(e){if(k===2)throw e;await sleep(2100)}
- }
- }
- }))
- console.log('PASS live media',Object.keys(media).length)
-}
 ;(async()=>{
  const sha="8936b45ed57b7331a8a98aefe65fc8d44f0be060"
  for(let i=0;i<50;i++){
@@ -191,8 +27,49 @@ async function checkStatic(){
  }
  const browser=await chromium.launch({channel:'chrome',headless:true})
  try{
- await measure(browser)
- const results=await Promise.allSettled([checkStatic(),(async()=>{for(const w of [390,1440,320,768,1024]){await test(browser,w)}})()])
- for(const r of results)if(r.status==="rejected")throw r.reason
+
+ for(const w of [390,1440]){
+ const ctx=await createGuest(browser,{viewport:{width:w,height:w===390?844:960},isMobile:w===390,hasTouch:w===390,locale:'ru-RU'})
+ const tab=await ctx.newPage()
+ const errs=[];tab.on('pageerror',e=>errs.push(e.message))
+ tab.setDefaultTimeout(25000)
+ const layout=async n=>{await tab.waitForTimeout(400);await frame(tab,n,w);assert(await tab.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));console.log('PASS',n,w)}
+ const book='/work/war-and-peace',cast='/catalog/books/war-and-peace/characters',lesson='/catalog/books/school/war-and-peace',history='/catalog/books/authors/leo-tolstoy#history-war-and-peace'
+ const link=(path,inContainer=tab)=>inContainer.locator('a[href="'+path+'"]').first()
+ try{
+ await tab.goto(root+'/catalog/books/school')
+ await tab.locator('article#war-and-peace').waitFor()
+ const total=await tab.locator('article.lesson').count()
+ console.log('School list',total)
+ assert.equal(total,6)
+ await tab.locator('article#war-and-peace a.lesson-read').click()
+ await tab.locator('.lesson-lines').waitFor()
+ assert.equal(await tab.locator('.lesson-lines figure blockquote').count(),2)
+ await link(cast).waitFor()
+ await layout('school')
+ await tab.locator('.lesson-response summary').first().click()
+ assert((await tab.locator('.lesson-response details p').first().innerText()).length>16)
+ await link(history).click()
+ const origin=tab.locator('#history-war-and-peace')
+ await origin.waitFor();await origin.evaluate(el=>el.scrollIntoView({block:"start",behavior:"instant"}))
+ assert.equal(await tab.locator('section.book-origin').count(),2)
+ await link(lesson,origin).waitFor()
+ await link(book,origin).waitFor()
+ await layout('author')
+ await link(cast,origin).click()
+ await tab.getByRole('heading',{name:/Герои «Войны и мира»/}).waitFor()
+ await tab.getByText(/Открыто 2 из 24/).waitFor()
+ await layout('heroes')
+ await link(lesson).click()
+ await tab.locator('.lesson-lines').waitFor()
+ await link(book).click()
+ await tab.getByRole('button',{name:"Начать путь",exact:true}).waitFor()
+ await link(lesson).waitFor()
+ await link(history).waitFor()
+ await layout('return')
+ assert.deepEqual(errs,[])
+ }catch(e){await frame(tab,'problem',w);console.log('FAILED',tab.url(),String(e).slice(0,350),errs);throw e}
+ finally{await ctx.close()}
+ }
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})

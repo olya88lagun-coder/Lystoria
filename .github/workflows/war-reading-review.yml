@@ -1,4 +1,4 @@
-name: War and Peace public release check
+name: Verify the published lesson and Tolstoy biography links
 on:
   push:
     branches: [codex/war-241-verification]
