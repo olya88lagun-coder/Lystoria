@@ -27,7 +27,14 @@ jobs:
           npx next build
       - name: Check covers, lessons, bookmarks and catalog on the local build
         run: |
-          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
-          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
-          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/school-path-preview.cjs
+          for size in 390,844,0 1366,900,0 390,844,1 1366,900,1 320,640,0 360,800,0 375,667,0 768,1024,0 820,1080,0 320,640,1 375,667,1 1366,768,0; do
+            node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
+            server=$!
+            curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
+            echo
+            NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/school-path-preview.cjs "$size" || failed=yes
+            kill "$server"
+            wait "$server" || true
+          done
           test "$tests" = yes
+          test "$failed" != yes

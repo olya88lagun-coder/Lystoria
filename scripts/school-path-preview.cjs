@@ -6,7 +6,8 @@ const query=["Онегин","Чичиков","Раскольников","Сти�
 const coverage=["Восемь глав · 32 сцены","Первый том, 11 глав · 24 сцены по мере чтения","Шесть частей и эпилог · 41 глава","Восемь частей · 239 глав","Две части · 32 главы и эпилог"]
 async function test(browser,width,height,saved){
   const page=await browser.newPage({viewport:{width,height},isMobile:width<768,hasTouch:width<768,reducedMotion:"reduce"})
-  const full=[390,1366].includes(width)
+  const full=height===844||height===900
+  const bad=[];page.on("response",r=>{if(r.status()>=400&&r.url().startsWith(base+"/api/"))bad.push([r.status(),r.url().split("?")[0]])})
   page.setDefaultTimeout(5200)
   if(saved)await page.addInitScript(ids=>{
     if(!localStorage.getItem('echo-state-v2'))localStorage.setItem('echo-state-v2',JSON.stringify({progress:Object.fromEntries(ids.map(workId=>[workId,{workId,status:'in_progress',bookmark:{kind:"chapter",index:3,label:"Глава 3"}}]))}))
@@ -39,7 +40,9 @@ async function test(browser,width,height,saved){
     await page.waitForLoadState('load')
     const size=await cover.locator(".school-cover-links a").evaluateAll(els=>els.map(el=>{let b=el.getBoundingClientRect();return [Math.round(b.top),Math.round(b.bottom),Math.round(b.width),Math.round(b.height)]}))
     console.log("POSITION",width,saved,id,JSON.stringify(size),saved?'':(await bounds(pair)).join('-'))
-    if((width===390&&(!saved||k===3))||(width===1366&&(!saved&&[0,2,3].includes(k)||saved&&k===4))||(width===320&&[0,2,3].includes(k))||(width===768&&k===2))await snap((saved?'saved-':'')+id)
+    if((width===390&&[2,3].includes(k))||(width===1366&&(k===3||saved&&k===4))||(width===320&&[0,2,3].includes(k))||(width===375&&k===3)||(width===768&&k===2))await snap((saved?'saved-':'')+id+'x'+height+'-')
+    if(size.some(a=>a[1]>height-(width<768?67:0))) console.log('LOW LINKS',width,height,saved,id)
+    if(size.some(a=>a[0]!==size[0][0])) console.log('WRAP',width,height,saved,id)
     assert.equal(size.length,2)
     assert.ok(size.every(a=>a[3]>=44))
     assert.equal(await first.getAttribute('href'),lesson)
@@ -84,7 +87,7 @@ async function test(browser,width,height,saved){
     await page.evaluate(()=>document.fonts.ready)
     await fits()
     console.log("PROMPT",width,saved,id,(await bounds(prompt)).join('-'),(await bounds(page.locator(".lesson-prompt p"))).join('-'))
-    if(!saved&&((width===390&&[0,2].includes(k))||(width===1366&&k===3)||(width===320&&k===2)))await snap('task'+k)
+    if(!saved&&full&&k===3)await snap('task'+k)
     assert.ok((await bounds(prompt))[1]<height-(width<768?65:0))
     assert.equal(await page.locator(".lesson-lines figure").count()>=1,true)
     assert.equal(await page.locator("textarea#lesson-answer").count(),1)
@@ -131,11 +134,13 @@ async function test(browser,width,height,saved){
       console.log("OK FILTER",width,filters)
     }
   }
+  console.log("HTTP",width,height,saved,bad.length,JSON.stringify(bad.slice(0,4)))
+  assert.equal(bad.filter(b=>b[0]===429||b[0]>=500).length,0)
   await page.close()
 }
 ;(async()=>{
   const browser=await chromium.launch({channel:"chrome",headless:true})
   try{
-    for(const [w,h,s] of [[390,844,0],[1366,900,0],[390,844,1],[1366,900,1],[320,640,0],[360,800,0],[375,667,0],[768,1024,0],[820,1080,0]])await test(browser,w,h,s).catch(e=>{console.log("ERR outer",w,s,e.stack.slice(0,420));process.exitCode=1})
+    const [w,h,s]=process.argv[2].split(",").map(Number);await test(browser,w,h,s).catch(e=>{console.log("ERR outer",w,s,e.stack.slice(0,420));process.exitCode=1})
   }finally{await browser.close()}
 })()

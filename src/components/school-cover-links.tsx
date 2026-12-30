@@ -30,7 +30,7 @@ export function SchoolCoverLinks({ workId, chapter, ready, children }: Props) {
     </nav>
     {ready && !chapter && people && example && <Link className="school-cover-pair"
       href={people + "#portrait-" + example[0]}>
-      {example[1]} <ArrowUpRight size={15} aria-hidden />
+      {example[1]}&nbsp;<ArrowUpRight size={15} aria-hidden />
     </Link>}
     {!chapter && children}
   </>
