@@ -30,6 +30,7 @@
 @import "./story-atmosphere.css";
 @import "./second-look.css";
 @import "./reader-passport.css";
+@import "./game-room.css";
 
 @custom-variant dark (&:is(.dark *));
 

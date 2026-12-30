@@ -53,6 +53,7 @@ export function JourneysView() {
   const [expanded, setExpanded] = useState(false)
   const dialogRef = useRef<HTMLDialogElement>(null)
   const mapRef = useRef<SVGSVGElement>(null)
+  const mapArea = useRef<HTMLElement>(null)
   const drag = useRef<{ id: number; x: number; y: number } | null>(null)
   const expandButton = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -447,6 +448,7 @@ export function JourneysView() {
       </div>
       <div className="journey-grid">
         <section
+          ref={mapArea}
           className="journey-map-area"
           aria-label={
             mode === "places" ? "Карта путешествий" : "Эпохи моих историй"
@@ -537,6 +539,11 @@ export function JourneysView() {
                   onClick={() => {
                     selectPlace(place.id)
                     setMode("places")
+                    // On a stacked layout the map may be entirely above the list.
+                    const area = mapArea.current
+                    if (area && area.getBoundingClientRect().top < 0) {
+                      area.scrollIntoView({ block: "center" })
+                    }
                   }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
