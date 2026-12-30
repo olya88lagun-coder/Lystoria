@@ -1,0 +1,25 @@
+name: Reader journey review
+on:
+  push:
+    branches: [codex/reader-return-four-worlds]
+    paths: ['.github/workflows/reader-journey-review.yml', 'scripts/reader-journey-review.cjs']
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 1366]
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Check release, school routes, guest notes and catalog
+        run: NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/reader-journey-review.cjs ${{ matrix.width }}
