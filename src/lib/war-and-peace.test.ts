@@ -32,6 +32,8 @@ it("redacts the opening, forward jumps and a return from the epilogue for guests
   expect(full.warCheck).toHaveLength(40)
   expect(full.warGlossary).toHaveLength(40)
   expect(full.warThemes).toHaveLength(14)
+  expect(full.warHistory?.dates).toHaveLength(17)
+  expect(full.warHistory?.threads).toHaveLength(3)
   expect(new Set(full.warCheck?.map(q => q.id)).size).toBe(40)
   for (const question of full.warCheck!) {
     expect(question.options.filter(o => o.id === question.correctId)).toHaveLength(1)
@@ -85,6 +87,9 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     expect(new Set(step.views).size).toBe(2)
     expect(step.views.every(view => view.length > 3)).toBe(true)
     expect(data.warWitnesses).toHaveLength(index)
+    expect(data.warHistory?.dates.every(d => d.n <= index)).toBe(true)
+    expect(data.warHistory?.threads.every(t => data.unlocked.characters.some(c => c.id === t.person) &&
+      t.chapters.every(n => n <= index && data.unlocked.chapterGuides[n-1].hint))).toBe(true)
     expect(data.warThemes?.every(t => t.n <= index && t.passages.every(n => n <= t.n))).toBe(true)
     expect(data.warCheck?.every(q => Number(q.topicId) <= index)).toBe(true)
     expect(data.warGlossary?.every(g => g.index <= index)).toBe(true)
