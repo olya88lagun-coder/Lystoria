@@ -4,7 +4,7 @@ import { trackStory } from "@/lib/story-events"
 import Link from "next/link"
 import { useState } from "react"
 import { Feather } from "lucide-react"
-import { lessonLabel, noteHref } from "@/lib/notes"
+import { lessonLabelFor, noteHref } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 
 export function LessonClubLink({ children }: { children: React.ReactNode }) {
@@ -24,7 +24,7 @@ export function LessonAnswer({ workId }: { workId: string }) {
     if (!ready || !draft.trim()) return
     // The public excerpts may be read before any chapter is marked complete.
     // The answer must remain accessible even at the start of the book.
-    if (!addNote(workId, { kind: "chapter", index: 0, label: lessonLabel }, draft, "lesson")) {
+    if (!addNote(workId, { kind: "chapter", index: 0, label: lessonLabelFor(workId) }, draft, "lesson")) {
       setMessage("Не удалось сохранить запись. Скопируйте ответ перед уходом со страницы.")
       return
     }

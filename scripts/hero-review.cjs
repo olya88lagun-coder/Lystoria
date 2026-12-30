@@ -30,24 +30,34 @@ async function test(browser,w){
    assert.deepEqual(state[2],[])
  }
  async function move(n){await c('Изменить закладку');await p.locator('select[name=chapter]').selectOption(''+n);await c('Поставить закладку')}
+ const attempt=async(task)=>{try{await task()}catch(e){console.log('ISSUE',w,stage,String(e).slice(0,500),JSON.stringify(errors));console.log('VIEW',(await p.locator('body').innerText()).slice(-820));process.exitCode=1}}
  try{
-   await nav('/work/'+id);await btn('Начать путь').waitFor();await check('cover',true)
-   await c('Начать путь');await see('Предисловие прочитано');await check('entry')
+   await attempt(async()=>{
+   await nav('/work/'+id);await btn(/Начать путь|Продолжить чтение/).waitFor();await check('cover',w===390)
+   if(await btn('Продолжить чтение').isVisible()){
+     await c('Моя закладка');await p.locator('select[name=chapter]').selectOption('0');await c('Поставить закладку')
+   } else await c('Начать путь')
+   await see('Предисловие прочитано');await check('entry')
    await c('Предисловие прочитано');await see('Чей портрет');await check('first')
-   await move(6);await see('Стакан у источника');await check('path',true)
+   await c(/Прочитано · Бэла/);await see('Право уйти');await move(5);await see('В темноте');await c(/Прочитано · Княжна Мери/);await see('Стакан у источника');await check('path',w===390)
    await c(/Печорин остужает/);await see('Княжна помогает Грушницкому')
-   await p.getByLabel('Моя мысль',{exact:true}).fill('Мой пример у источника')
+   await p.locator('article textarea').first().fill('Мой пример у источника')
    await c('Сохранить мысль');await see('Сохранено в дневнике')
-   await c('Дневник');await see('Мой пример у источника');await p.reload();await see('Мой пример у источника');await check('diary')
+   await c('Дневник');await p.getByText('Мой пример у источника').last().waitFor();await p.reload();await p.getByText('Мой пример у источника').last().waitFor();await check('diary')
    await c('Мой путь');await c(/Княжна Мери ↗/);await see('Детали портрета');await check('person',w===390)
    await c('Вернуться к сцене');await c(/Пятигорск на карте/);await see('Обсудить место');await check('map')
    await c('Вернуться к сцене');await c('Обсудить сцену с Лисом');await see('Стакан у источника');await check('fox')
+   const result=p.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes('/api/ai'),{timeout:19000}).catch(()=>null)
+   await p.locator('.fox-suggestions button').first().click()
+   const response=await result;console.log('REPLY',w,response?.status(),(await response?.text())?.slice(0,165))
    await c('Вернуться к сцене');await c('Кто это видел?');await see('Сравнить с разбором');await check('voices')
-   await c('Мой путь');await move(25);await see('Сомнение и поступок');await check('end')
+   })
+   await attempt(async()=>{
+   await nav('/work/'+id+'?tab=path');await move(24);await see('Время рассказа');await c(/Прочитано · Фаталист/);await see('Сомнение и поступок');await check('end')
    await c('Мир книги');await see('Герои и связи');await check('world',w===390)
    await c(/^Карта/);await c('7. Казачья станица');await check('atlas',w===1366)
    await c('Мир книги');await c(/^События и словарь/);await see('Время Печорина')
-   await p.getByText('Словарь · 20').click();await p.getByLabel('Поиск по словарю').fill('Повествователь');await check('glossary')
+   await p.getByText('Словарь · 20').click();await p.getByLabel('Поиск по словарю').fill('Фатализм');await check('glossary')
    await c('Мир книги');await c(/^Галерея/);await p.locator('figure').first().waitFor();assert.equal(await p.locator('article figure').count(),33);await check('gallery')
    await c('Мир книги');await c(/^К уроку/);await see('Проверить понимание');await check('study',w===390)
    await p.getByText('Мастерская сочинения').click()
@@ -63,11 +73,27 @@ async function test(browser,w){
    await c('Дневник');await see('Мои мысли о книге')
    assert.doesNotMatch(await p.locator('article').first().innerText(),/Мой пример у источника|Черновик о сомнении|Вулич|Весь роман/)
    await check('rollback')
+   })
+   await attempt(async()=>{
+   for(let filter of ['ready=1','level=world']){
+     await nav('/catalog?q=Печорин&'+filter)
+     const tile=p.locator('article.story-tile').filter({hasText:'Герой нашего времени'}).first()
+     await tile.locator('.tile-readiness').waitFor()
+     assert.match(await tile.innerText(),/Мир создан/)
+     await tile.scrollIntoViewIfNeeded()
+     await check('tile',false)
+     await tile.getByRole('button',{name:/Что внутри/}).click()
+     await tile.locator('dialog[open]').waitFor()
+     assert.match(await tile.locator('dialog[open]').innerText(),/25 остановок/)
+     await check('sheet',filter==='ready=1'&&w===390)
+   }
+   })
+   await attempt(async()=>{
    await nav('/catalog/books/'+id+'/characters?chapter=25');await see('Печорин и его окружение')
-   await p.getByLabel('Найти героя').fill('Вулич');await see('Поручик Вулич');await check('directory')
+   await p.locator('article input[type=search]').fill('Вулич');await p.getByRole('heading',{name:'Поручик Вулич'}).waitFor();await check('directory')
    await nav('/catalog/books/school/'+id);await see('Читать предисловие');await check('lesson')
    await nav('/catalog/books/authors/mikhail-lermontov');await see('Как пять повестей стали одним романом');await check('author')
-   await nav('/catalog/books');await check('catalog')
+   })
    console.log('FINISHED',w,JSON.stringify(errors));assert.equal(errors.length,0)
  }catch(e){console.log('ISSUE',w,stage,String(e).slice(0,520),JSON.stringify(errors));console.log('VIEW',(await p.locator('body').innerText()).slice(-1200));process.exitCode=1}
  finally{await ctx.close()}

@@ -100,7 +100,7 @@ function Reflect({ page, earlier, index, name }: { page: Step; earlier?: Step; i
       </div>}
     </details>
     <label>{previous.length ? "Дополнить мнение" : "Моя мысль"}
-      <textarea rows={3} value={draft} onChange={e => {write(e.target.value); notify("")}}/>
+      <textarea className="ym-disable-keys" rows={3} value={draft} onChange={e => {write(e.target.value); notify("")}}/>
     </label>
     <button disabled={!draft.trim()} onClick={() => {
       const saved = addNote(heroId, heroMark(index), readingNote(page.question, draft, name ?? "Автор предисловия"), "diary")
@@ -276,9 +276,10 @@ export function HeroEdition({ work, initialTab }: {work: Work; initialTab?: stri
     </button>}
     <button onClick={() => go("path",true)}>{index ? "Изменить закладку" : "Выбрать закладку"}</button>
   </div>
+  const portrait = opened?.characters.at(-1)?.portrait?.imageSrc
   const shelves: [Tab, string, string][] = [
     ["voices",art("scene-" + index),"Слова очевидца и его догадки"],
-    ["cast",opened?.characters.at(-1)?.portrait?.imageSrc ? mediaUrl(opened.characters.at(-1)!.portrait!.imageSrc)! : art("start"),
+    ["cast",portrait ? mediaUrl(portrait)! : art("start"),
       opened?.characters.length ? "Портреты · " + opened.characters.length : "После «Бэлы»"],
     ["atlas",art("atlas"),"Места на Кавказе · " + (opened?.places.length ?? 0)],
     ["events",art("start"),"Порядок рассказа и значения слов"],
