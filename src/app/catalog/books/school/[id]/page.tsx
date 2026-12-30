@@ -67,7 +67,7 @@ export default async function LessonPage({ params }: Props) {
         </a>
         <small>{lesson.source}</small>
         {people && <div><Link href={people}>
-          Герои романа и их связи <ArrowUpRight size={17} aria-hidden />
+          {id === "dead-souls" ? "Герои поэмы и их связи" : "Герои романа и их связи"} <ArrowUpRight size={17} aria-hidden />
         </Link></div>}
         {id === "eugene-onegin" && <CopyInvitation destination="onegin_lesson" />}
       </section>
