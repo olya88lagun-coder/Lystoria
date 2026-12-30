@@ -310,12 +310,29 @@ async function account(browser,w){
  const fresh=await browser.newContext({viewport:{width:w,height:900},storageState:{cookies:await ctx.cookies(),origins:[]}})
  try{
  const copy=await fresh.newPage()
+ const writes=[]
+ copy.on('request',r=>{if(r.url().endsWith('/api/progress'))writes.push(r.postDataJSON()?.bookmark?.index)})
  await copy.goto(url)
- await copy.getByRole('button',{name:"Мой путь",exact:true}).click()
+ await copy.getByRole('button',{name:"Продолжить чтение",exact:true}).click()
  const title=copy.locator('[aria-label="Вопрос к главе"] h3')
  await title.waitFor()
  assert.equal(await title.innerText(),expectedQuestion)
+ assert(!writes.includes(0))
  console.log('PASS fresh storage with same session',w)
+ stage="explicit reset"
+ const onCopy=name=>copy.getByRole('button',{name,exact:true}).first().click()
+ await onCopy("Изменить закладку")
+ await onCopy("Вернуться к началу и скрыть все главы")
+ await onCopy("Оставить закладку")
+ assert(!writes.includes(0))
+ await onCopy("Вернуться к началу и скрыть все главы")
+ const reset=copy.waitForResponse(r=>r.url().endsWith("/api/progress")&&r.request().postDataJSON()?.bookmark?.index===0)
+ await onCopy("Скрыть главы и начать заново")
+ assert.equal((await (await reset).json()).bookmark.index,0)
+ await copy.reload()
+ await copy.getByRole('button',{name:"Первая глава прочитана",exact:true}).waitFor()
+ assert.equal(await title.count(),0)
+ console.log('PASS explicit reset',w)
  }finally{await fresh.close()}
  console.log("PASS signed-in path",w,opened)
  }catch(e){console.log("FAILED sign-in",stage,w,opened,e.name,e.message.slice(0,270).replace(/\d{6}/g,"..."));throw new Error("Signed-in exercise failed at "+stage)}

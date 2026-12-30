@@ -32,12 +32,13 @@ vi.mock("@/lib/ai/gateway", async importActual => {
   return { ...real, runAi: (input: AiRequest) => real.runAi({ ...input, preparedOnly: true }) }
 })
 
-function request(n: number, message?: string) {
+function request(n: number, message?: string, restore = false) {
   return new Request("https://example.com/api", {method: "POST",
-    body: JSON.stringify({workId: "war-and-peace", bookmark: warMark(n), feature: "companion", message})})
+    body: JSON.stringify({workId: "war-and-peace", bookmark: warMark(n), feature: "companion", message, restore})})
 }
 
 it("loads a signed-in reader's chapter for both the edition and the prepared conversation after moving back", async () => {
+  db.clear()
   expect((await world(request(1))).status).toBe(409)
   for (const n of [27, 229, 3]) {
     const page = warReading(n)!
@@ -58,4 +59,16 @@ it("loads a signed-in reader's chapter for both the edition and the prepared con
       expect(other.reply).toContain(page.second.commentary)
     }
   }
+})
+
+it("opens a clean browser at the account position and respects a deliberate return to zero", async () => {
+  db.clear()
+  const recover = async () => (await world(request(361, undefined, true))).json()
+  expect((await recover()).warReading).toBeUndefined()
+  expect(db.size).toBe(0)
+  expect((await progress(request(229))).ok).toBe(true)
+  expect((await recover()).warReading.chapter).toBe(229)
+  expect((await progress(request(0))).ok).toBe(true)
+  expect((await recover()).warReading).toBeUndefined()
+  expect(db.get("reader/war-and-peace/preview")).toEqual(warMark(0))
 })
