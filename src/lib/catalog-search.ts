@@ -13,15 +13,15 @@ export const collections = [
   },
   {
     id: "memory", title: "Память и время",
-    ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark"],
+    ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark", "war-and-peace"],
   },
   {
     id: "love", title: "Любовь и разлука",
-    ids: ["jane-eyre", "eugene-onegin", "master-and-margarita", "anna-karenina", "interstellar", "friends", "severance", "war-and-peace"],
+    ids: ["jane-eyre", "eugene-onegin", "master-and-margarita", "anna-karenina", "interstellar", "friends", "severance"],
   },
   {
     id: "friendship", title: "Дружба и верность",
-    ids: ["little-prince", "shawshank-redemption", "sherlock", "friends", "harry-potter-book", "harry-potter-film", "dead-poets-society"],
+    ids: ["little-prince", "shawshank-redemption", "sherlock", "friends", "harry-potter-book", "harry-potter-film", "dead-poets-society", "war-and-peace"],
   },
   {
     id: "truth", title: "Правда и иллюзии",
@@ -52,11 +52,11 @@ function normalized(value: string) {
 
 // Public names and common forms only. Do not search descriptions, private notes or plot details.
 const variants: Record<string, string> = {
+  "war-and-peace": "Войны Войну мире мира Войне миром Толстого Николаевич Пьер Безухов Пьера Наташа Наташи Ростова Ростовы Андрей Болконский Болконского Болконские Кутузов Бородино Каратаев Шерер Соня Курагины Андрей Болконскому Наташу Наташе Ростовой эпилог к уроку герои история создания",
   "eugene-onegin": "Евгения Онегина Сергеевич Пушкина Татьяна Таня Ларина Ларины Ольга Владимир Ленский Ленской Филипьевна Зарецкий Трике Гильо",
   "crime-and-punishment": "Преступления наказания Михайлович Достоевского Родя Родион Раскольников Соня Мармеладова Разумихин Дуня Свидригайлов Порфирий Лужин",
   "master-and-margarita": "Мастера Маргариту Маргариты Афанасьевич Булгакова Воланд Бездомный Иван Понырев Берлиоз Коровьев Фагот Бегемот Гелла Азазелло Лиходеев Стравинский Аннушка Понтий Пилат Иешуа Га-Ноцри Левий Матвей Ершалаим Каифа Афраний Варенуха Бенгальский Босой Латунский Могарыч Фрида Римский Низа Крысобой Иуда Банга Вар-равван",
   "dead-souls": "Мёртвых душ Васильевич Гоголя Чичиков Манилов Коробочка Ноздрёв Собакевич Плюшкин Селифан Петрушка Копейкин",
-  "war-and-peace": "Войны Войну мире мира войнаимир Толстого Николаевич Пьер Безухов Пьера Наташа Наташи Ростова Ростовы Андрей Болконский Болконского Болконские Кутузов Бородино Каратаев эпилог к уроку герои история создания",
   "anna-karenina": "Анны Анну Карениной Каренину Николаевич Толстого Вронский Вронская Каренин Левин Лёвин Кити Китти Щербацкая Щербацкие Натали Львова Долли Стива Облонский Облонская Кознышев Серёжа Бетси Тверская Варенька Весловский",
   "little-prince": "Маленького принца",
   "harry-potter-book": "Поттера философского камня Harry Potter",

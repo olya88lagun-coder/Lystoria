@@ -60,7 +60,7 @@ const portraits: [number, string, string, string, string][] = [
     "Невысокий гусар с красным лицом и чёрными усами ерошит густые волосы."],
   [38, "p19", "Михаил Кутузов",
     "Главнокомандующий в изображении Толстого. На прощание с Багратионом его лицо вдруг смягчается.",
-    "Полное лицо, орлиный нос, старый шрам на виске и повреждённый глаз."],
+    "Полное лицо, орлиный нос, шрам на виске и повреждённый глаз."],
   [41, "p20", "Капитан Тушин",
     "Артиллерист. Андрей впервые замечает его без сапог перед начальником, а затем слышит, как он рассуждает о смерти.",
     "Маленький офицер с добрыми умными глазами и трубочкой в углу рта."],
@@ -78,23 +78,26 @@ const portraits: [number, string, string, string, string][] = [
     "Круглая голова, большие карие глаза, борода без седины, улыбка и картошка в руках."],
 ]
 
+const featured = ["p03","p06","p11","p17"]
+const rank = (id: string) => featured.includes(id) ? featured.indexOf(id) : featured.length
+
 const links: [number, string, string, string][] = [
   [1, "p01", "p02", "Хозяйка принимает первого гостя и предлагает заняться устройством его сына."],
-  [2, "p02", "p04", "Князь Василий приходится отцом Элен."],
+  [2, "p02", "p04", "Князь Василий — отец Элен."],
   [3, "p03", "p06", "Старые друзья. При виде Пьера лицо Андрея оживает."],
   [3, "p06", "p05", "Лиза и Андрей женаты. В гостиной их настроение совсем разное."],
   [4, "p07", "p02", "Княгиня просит князя Василия о помощи в служебных делах сына."],
-  [6, "p03", "p08", "Пьер наблюдает пари Долохова и хочет повторить его выходку."],
+  [6, "p03", "p08", "Пьер становится свидетелем пари Долохова и хочет повторить его выходку."],
   [7, "p09", "p10", "Муж и жена принимают гостей на именинах."],
   [7, "p10", "p07", "Подруги с юности. Анна Михайловна доверяет графине свои заботы."],
-  [8, "p09", "p11", "Илья Андреевич приходится Наташе отцом."],
+  [8, "p09", "p11", "Илья Андреевич — отец Наташи."],
   [8, "p10", "p11", "Мать и дочь носят одно имя и вместе празднуют именины."],
   [8, "p09", "p12", "Николай — старший сын графа."],
   [8, "p10", "p12", "Графиня тревожится из-за решения сына стать военным."],
   [8, "p11", "p12", "Брат и сестра прибегают к взрослым из детских комнат."],
   [9, "p09", "p13", "Соня приходится графу племянницей и растёт в его доме."],
   [9, "p12", "p13", "Николай и Соня — двоюродные брат и сестра."],
-  [9, "p11", "p13", "Наташа и Соня — кузины и подруги."],
+  [9, "p11", "p13", "Наташа и Соня — двоюродные сёстры и подруги."],
   [9, "p14", "p11", "Вера — старшая сестра Наташи."],
   [9, "p10", "p14", "Вера — старшая дочь графини."],
   [9, "p14", "p12", "Вера и Николай — сестра и брат."],
@@ -383,6 +386,11 @@ const questions = tests.map(([index, title, a, first, b, second, right]) => ({
   options: [{ id: "0", text: a, feedback: first }, { id: "1", text: b, feedback: second }],
 }))
 
+export function warGlossary(index: number) {
+  return moments.filter(([n]) => n <= index)
+    .map(([n, , , , , term, meaning]) => ({ index: n, term, meaning }))
+}
+
 // Slice the exercises before serializing. A reader can practise at each stop.
 export function warCheck(index: number) {
   return questions.filter(q => Number(q.topicId) <= index)
@@ -391,7 +399,7 @@ export function warCheck(index: number) {
 export const warAndPeace: World = {
   workId: "war-and-peace",
   chapterGuides: warGuides,
-  characters: portraits.map(([n, id, name, role, description]) => ({
+  characters: [...portraits].sort((a,b) => rank(a[1]) - rank(b[1])).map(([n, id, name, role, description]) => ({
     id, name, role, unlockedAt: warMark(n),
     portrait: { description, imageSrc: "/portraits/war-and-peace/" + id + ".webp", accent: "ochre", motif: "quill" },
   })),
@@ -403,8 +411,8 @@ export const warAndPeace: World = {
     id: "m" + i, name, map: { x, y }, note, unlockedAt: warMark(n),
   })),
   timeline: moments.map(([n, axis, label]) => ({ id: "s" + n, axis, label, unlockedAt: warMark(n) })),
-  confusionNodes: moments.map(([n, , shortTitle, title, summary, term, meaning]) => ({
-    id: "s" + n, title, shortTitle, summary, discussionQuestion: term + " — " + meaning,
+  confusionNodes: moments.map(([n, , shortTitle, title, summary]) => ({
+    id: "s" + n, title, shortTitle, summary, 
     unlockedAt: warMark(n),
   })),
   understandingCheck: { unlockedAt: warMark(361), questions },

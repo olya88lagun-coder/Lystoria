@@ -242,6 +242,12 @@ const STONE_FILM_COMPANION_BY_STAGE: {
 ]
 
 export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
+  if (work.id === "war-and-peace" && bookmark.kind === "chapter") {
+    const here = getUnlockedWorld(work.id, bookmark)
+    const scene = here.confusionNodes.at(-1)
+    if (!scene) return ["Как устроены тома и части?", "Как читать французские реплики?"]
+    return [scene.title, "На какую деталь этой главы стоит обратить внимание?", "Чьими глазами мы видим происходящее?"]
+  }
   if (work.id === "harry-potter-film") {
     const seconds = bookmark.kind === "timecode" ? bookmark.seconds : 0
     const matched = [...STONE_FILM_COMPANION_BY_STAGE]

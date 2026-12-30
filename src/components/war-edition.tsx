@@ -12,15 +12,18 @@ import { closingQuestions } from "@/lib/reader-return"
 import { lessonHref } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 import { noteSaveError } from "@/lib/notes"
+import { ChapterLetter } from "./chapter-letter"
+import { WorkShelfButton } from "./work-shelf-button"
+import { WorkCompanion } from "./work-companion"
 import { WorkDiary } from "./work-diary"
 import s from "./war-edition.module.css"
 
-const tabs = { cover: "Обложка", path: "Мой путь", cast: "Герои", atlas: "Карта", events: "События", practice: "К уроку", diary: "Дневник" }
+const tabs = { cover: "Обложка", path: "Мой путь", cast: "Герои", atlas: "Карта", events: "События", practice: "К уроку", companion: "Лис", diary: "Дневник" }
 type Tab = keyof typeof tabs
 const section = (name?: string | null): Tab =>
   name && Object.hasOwn(tabs, name) ? name as Tab :
     name === "records" || name === "notes" ? "diary" :
-    name === "bookmark" || name === "confusion" || name === "companion" ? "path" : name === "world" ? "cast" : "cover"
+    name === "bookmark" || name === "confusion" ? "path" : name === "world" ? "cast" : "cover"
 const numberOf = (b: Bookmark) => b.kind === "chapter" ? b.index : 0
 const textLink = (index: number, text = "Открыть главу у Толстого") =>
   <a href={chapterSource(index)} target="_blank" rel="noreferrer">{text} <ArrowUpRight size={15} aria-hidden /></a>
@@ -70,7 +73,7 @@ function Portraits({ people, links }: { people: Character[]; links: World["relat
     <div className={s.line}><h2>Герои и связи</h2>
       <input type="search" aria-label="Найти героя" placeholder="Имя или фамилия" value={query} onChange={e => search(e.target.value)} />
     </div>
-    <p>Уже знакомы с {people.length} из 24. Нажмите на портрет, чтобы увидеть связи.</p>
+    <p>Открыто {people.length} из 24 · Нажмите на портрет, чтобы увидеть связи.</p>
     {!shown.length && <p>Среди открытых героев совпадений нет. <button onClick={() => search("")}>Сбросить поиск</button></p>}
     <div className={s.grid}>{shown.map(c => <button key={c.id} onClick={() => open(c)} aria-haspopup="dialog">
       <img src={mediaUrl(c.portrait?.imageSrc)} alt="" loading="lazy" width={551} height={691} />
@@ -197,7 +200,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
     <button onClick={() => go("path",true)}>{index ? "Изменить закладку" : "Выбрать главу"}</button>
   </div>
   return <article className={s.edition} ref={top}>
-    <div className={s.crumb}><Link href="/catalog/books">Книги</Link> / Лев Толстой</div>
+    <div className={s.trail}><div className={s.crumb}><Link href="/catalog/books">Книги</Link> / <Link href="/catalog/books/authors/leo-tolstoy">Лев Толстой</Link></div><WorkShelfButton work={work} /></div>
     {tab === "cover" && !editing ? <header className={s.hero}>
       <img src={mediaUrl(work.headerSrc)} alt="Петербургский салон в июльский вечер" />
       <div>
@@ -220,7 +223,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
         <div className={s.tiles}>
           <button onClick={() => go("cast")}><span>24 портрета</span><strong>Кто кому родня?</strong>Перейти от героя к его близким</button>
           <button onClick={() => go("atlas")}><span>Литературная карта</span><strong>Города и усадьбы</strong>Проследить путь героев</button>
-          <Link href={lessonHref(work.id)}><span>К уроку</span><strong>Как заведённые часы</strong>Прочитать две реплики и ответить</Link>
+          <Link href={lessonHref(work.id)}><span>К уроку</span><strong>Как заведённые часы</strong>Сопоставить два отрывка и ответить</Link>
         </div>
         <div className={s.line}><p>Четыре тома и эпилог · 361 глава</p>
           <Link href="/catalog/books/authors/leo-tolstoy#history-war-and-peace">Как Толстой пришёл к 1805 году <ArrowUpRight size={16} /></Link>
@@ -229,7 +232,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
       </> : !ready ? <p role="status">Открываем мир до закладки…</p> :
       !data ? <div role="alert"><p>{error || "Не удалось открыть материалы до закладки."}</p><button onClick={() => void refresh()}>Повторить</button></div> :
       <>
-        {tab === "diary" && <WorkDiary work={work} bookmark={warMark(index)} title="Мои мысли о книге" />}
+        {tab === "diary" && <div className={s.tools}><WorkDiary work={work} bookmark={warMark(index)} title="Мои мысли о книге" /></div>}
         {tab !== "diary" && !index && <div className={s.start}>
           <img src={mediaUrl(work.coverSrc)} alt="Всадник на холме над рекой на рассвете" />
           <div><span className={s.kicker}>Том 1 · Часть 1 · Глава 1</span>
@@ -253,16 +256,19 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
                 {controls}
               </div>
             </div>
-            {last && <details className={s.panel}><summary>Спросить Лиса · {last.title}</summary>
+            {last && <details className={s.panel}><summary>Лис о сцене · {last.title}</summary>
               <p>{last.unlockedAt.label} · {last.shortTitle}</p>
               <p>{last.summary}</p><p>{textLink(numberOf(last.unlockedAt), "Вернуться к эпизоду")}</p>
               <button onClick={() => go("diary")}>Записать своё прочтение</button>
             </details>}
             <div className={s.actions}>
+              <button onClick={() => go("companion")}>Обсудить с Лисом</button>
               <button onClick={() => go("cast")}>Герои и связи · {opened.characters.length}</button>
               <button onClick={() => go("practice")}>Проверить себя</button>
               <button onClick={() => go("events")}>Все разборы и словарь</button>
             </div>
+            <div className={s.tools}><ChapterLetter chapter={index} finished={index === warChapters.length} letter={progress.letter}
+              save={letter => patchProgress(work.id,{letter})} /></div>
             <details className={s.panel}><summary>Прочитанные главы · {index}</summary>
               <div className={s.past}>{[...opened.chapterGuides].reverse().map(g =>
                 <div key={g.index}>{textLink(g.index, g.label + " · " + g.hint)}</div>
@@ -273,6 +279,11 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
                 <img loading="lazy" src={mediaUrl(a.src)} alt={a.alt} /><figcaption>{textLink(a.index,a.description)}</figcaption>
               </figure>)}</div>
             </details>
+          </>}
+          {tab === "companion" && <>
+            <h2>Разговор с Лисом</h2>
+            <p>{index === 361 ? closingQuestions[work.id] : here.label}</p>
+            <div className={s.tools}><WorkCompanion work={work} bookmark={warMark(index)} /></div>
           </>}
           {tab === "cast" && <Portraits people={opened.characters} links={data.world?.relations ?? []}/>}
           {tab === "atlas" && <Atlas places={opened.places}/>}
@@ -289,8 +300,8 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
                 <p>{scene.summary}</p>{textLink(numberOf(event.unlockedAt),event.label)}
               </details>
             })}
-            <details className={s.panel}><summary>Словарь · {scenes.length}</summary>
-              {scenes.map(c => <p key={c.id}>{c.discussionQuestion}</p>)}
+            <details className={s.panel}><summary>Словарь · {data.warGlossary?.length}</summary>
+              {data.warGlossary?.map(g => <p key={g.index}><strong>{g.term}.</strong> {g.meaning} {textLink(g.index, "В тексте")}</p>)}
             </details>
           </>}
           <div hidden={tab !== "practice"}><Practice quiz={data.warCheck ?? []} index={index} journal={() => go("diary")}/></div>

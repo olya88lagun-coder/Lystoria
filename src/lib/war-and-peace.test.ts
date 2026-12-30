@@ -30,6 +30,11 @@ it("redacts the opening, forward jumps and a return from the epilogue for guests
   expect(open(0).unlocked.characters).toHaveLength(0)
   const full = open(361)
   expect(full.warCheck).toHaveLength(17)
+  expect(full.warGlossary).toHaveLength(23)
+  for (const question of full.warCheck!) {
+    expect(question.options.filter(o => o.id === question.correctId)).toHaveLength(1)
+    expect(question.options.every(o => o.feedback.trim())).toBe(true)
+  }
   expect(full.unlocked.characters).toHaveLength(24)
   expect(full.world?.chapterIllustrations).toHaveLength(8)
   expect(full.world?.relations).toHaveLength(49)
@@ -38,6 +43,7 @@ it("redacts the opening, forward jumps and a return from the epilogue for guests
   const first = open(1)
   expect(first.unlocked.characters).toHaveLength(2)
   expect(first.warCheck).toHaveLength(1)
+  expect(first.warGlossary?.map(g => g.term)).toEqual(["Фрейлина"])
   expect(first.world?.chapterIllustrations).toHaveLength(1)
   expect(first.chapterGuides[1].hint).toBe("")
   expect(JSON.stringify(first)).not.toMatch(/Безухов|Аустерлиц|Каратаев|p03\.webp|Коперник/)
