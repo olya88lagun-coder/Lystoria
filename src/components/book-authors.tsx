@@ -116,7 +116,7 @@ export function AuthorProfile({ author }: { author: Author }) {
             <p>{origin.question}</p>
             <Link href={`/work/${book.id}`}>Открыть «{book.title}» <span aria-hidden="true">↗</span></Link>
             {people && <div><Link href={people}>
-              Герои романа и их связи <span aria-hidden="true">↗</span>
+              {book.id === "dead-souls" ? "Герои поэмы и их связи" : "Герои романа и их связи"} <span aria-hidden="true">↗</span>
             </Link></div>}
           </div>
           <Sources label="Источники об истории книги" items={origin.sources} />

@@ -80,7 +80,11 @@
   & .souls-cover p { max-width: 21em; margin: auto auto 2rem; font: 400 clamp(1.2rem,1.75vw,1.65rem)/1.32 var(--souls-serif); text-wrap: balance; }
   & .souls-cover .souls-action { background: #e2c48a; color: #14241c; gap: 1.35rem; padding-inline: 1.9rem; }
   & .souls-cover .souls-action:hover { background: #f7ecd2; }
-  & .souls-cover span { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: .8rem; color: #d9cbb0; margin-top: 1.25rem; }
+  & .souls-people-link {
+    display: flex; align-items: center; gap: .4rem; min-height: 44px; width: fit-content;
+    margin: .45rem auto 0; color: #f5d9a7; text-decoration: underline; text-underline-offset: .22em;
+  }
+  & .souls-cover span { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: .8rem; color: #d9cbb0; margin-top: .25rem; }
 
   & .souls-position { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 2rem; }
   & .souls-position > div { display: flex; align-items: center; gap: .55rem; font-weight: 600; color: var(--souls-wine); }
@@ -172,7 +176,6 @@
     & .reading-pages > .master-sheet { padding-bottom: 6.5rem; }
     & .souls-cover h1::after { margin: .75rem auto .55rem; font-size: 1.1rem; }
     & .souls-cover p { font-size: 1.15rem; margin-bottom: 1.2rem; }
-    & .souls-cover span { margin-top: .85rem; }
     & .reading-pages h2 { font-size: clamp(2rem,8.8vw,3.2rem); margin-bottom: 1rem; }
     & .souls-position { gap: .25rem; justify-content: space-between; font-size: .83rem; margin-bottom: 1.25rem; }
     & .souls-position .souls-link { font-size: .8rem; }

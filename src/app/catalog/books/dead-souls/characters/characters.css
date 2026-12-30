@@ -1,0 +1,47 @@
+.souls-people {
+  --ivory: #fff2d9;
+  --ink: #38291f;
+  --copper: #833e20;
+  --rule: #d1b68e;
+}
+.souls-people .cp-mast { background: #322217; padding-left: clamp(1rem, 2.5vw, 2rem) }
+.souls-people .cp-mast img { object-position: 56% 9% }
+.souls-people .cp-mast::before {
+  background: linear-gradient(90deg, #302117 23%, #302117b0 42%, transparent 77%),
+    linear-gradient(0deg, #1b180c75, transparent 63%);
+}
+.souls-people .cp-card > p, .souls-people .cp-detail { color: var(--ink) }
+.souls-people .cp-card header:has(.souls-emblem) { grid-template-columns: auto 1fr }
+.souls-emblem {
+  width: 3.25rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: #543725; color: #ffe4b5; outline: 1px solid #b79055; outline-offset: 2px;
+}
+.souls-passage { border-top: 1px solid var(--rule); padding-bottom: 1rem }
+.souls-passage p.cp-detail { margin-top: 0 }
+.estate-route { margin-top: .8rem; border-block: 1px solid #c8a46c61; color: #f3d199 }
+.estate-route summary {
+  display: flex; align-items: center; gap: .75rem; padding: .8rem .2rem; font: 500 1.4rem/1.2 var(--print);
+}
+.estate-route summary::-webkit-details-marker { display: none }
+.estate-route summary::after { content: "+"; margin-left: auto; font-size: 1.7rem }
+.estate-route[open] summary::after { content: "−" }
+.estate-route p { color: var(--ivory); font-size: .95rem; line-height: 1.45 }
+.estate-route ol { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 1.1rem 0; list-style: none; padding: 0 }
+.estate-route li { padding: .15rem 1rem; border-left: 1px solid #c8a46c61 }
+.estate-route button { text-align: left; color: inherit; font: 600 1.3rem/1.2 var(--print); min-height: 48px }
+.estate-route button span { display: block; font: 500 .85rem/1.5 var(--font-sans), sans-serif; color: #ebdfcf }
+.estate-route button svg { display: inline; vertical-align: middle }
+.estate-route li p { margin-top: .35rem }
+@media (max-width: 980px) {
+  .estate-route ol { grid-template-columns: 1fr; gap: .95rem }
+  .estate-route li { display: grid; grid-template-columns: minmax(8rem, 25%) 1fr; align-items: center; padding-inline: .9rem 0; gap: .75rem }
+  .estate-route li p { margin-top: 0 }
+}
+@media (max-width: 720px) {
+  .souls-people .cp-mast::before { background: linear-gradient(15deg, #281b10 5%, #302117d9 51%, #17100838) }
+  .estate-route summary { font-size: 1.18rem }
+}
+@media (max-width: 490px) {
+  .estate-route li { display: block }
+  .estate-route li p { margin-top: .25rem }
+}

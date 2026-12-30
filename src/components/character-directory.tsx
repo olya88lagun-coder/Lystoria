@@ -36,13 +36,14 @@ export function CharacterCard({ person, follow, ties, art, detail, children }: {
   </article>
 }
 
-export function CharacterDirectory<T extends CharacterEntry>({ workId, count, placeholder, options, find, Card }: {
+export function CharacterDirectory<T extends CharacterEntry>({ workId, count, placeholder, options, find, Card, Guide }: {
   workId: string
   count: number
   placeholder: string
   options: ReactNode
   find: (query: string, chapter: number) => T[]
   Card: ComponentType<CardProps<T>>
+  Guide?: ComponentType<Pick<CardProps<T>, "chapter" | "follow">>
 }) {
   const { ready, getProgress } = useStore()
   const bookmark = getProgress(workId).bookmark
@@ -90,6 +91,7 @@ export function CharacterDirectory<T extends CharacterEntry>({ workId, count, pl
         </button>}
       </div>
     </section>
+    {Guide && !query.trim() && <Guide chapter={chapter} follow={follow} />}
     <div className="cp-count">
       <p role="status">Герои · {results.length} из {count}</p>
       {query && <button type="button" onClick={clearName}>Очистить поиск</button>}
