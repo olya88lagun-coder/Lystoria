@@ -56,6 +56,7 @@ const SOON: CatalogEntry[] = [
 ]
 
 const publicDetails: Record<string, { blurb: string; mood: string; coverage?: string }> = {
+  "hero-of-our-time": { blurb: "Сначала о Печорине рассказывает попутчик. Как изменится ваш взгляд, когда слово возьмёт сам герой?", mood: "Разобраться в смыслах", coverage: "Две части · 5 повестей · 25 остановок" },
   "war-and-peace": { blurb: "Анна Павловна успевает пригрозить гостю разрывом дружбы ещё до того, как с ним поздоровается. Кто здесь задаёт правила?", mood: "Понаблюдать за отношениями", coverage: "Четыре тома и эпилог · 361 глава" },
   "anna-karenina": { blurb: "Утро Стивы Облонского начинается с воспоминания о ссоре. Как меняется одна и та же сцена, если увидеть её глазами Долли?", mood: "Понаблюдать за отношениями", coverage: "Восемь частей · 239 глав" },
   "east-of-eden": { blurb: "Один сын дарит отцу складной нож, другой приносит щенка. Спустя годы братья всё ещё помнят, как отец принял эти подарки.", mood: "Разобраться в смыслах", coverage: "Четыре части, 55 глав · тест после последней главы" },
@@ -88,7 +89,7 @@ const publicDetails: Record<string, { blurb: string; mood: string; coverage?: st
 
 // Editorial approval applies to the edition or seasons described in coverage.
 const readyWorldIds = new Set([
-  "war-and-peace",
+  "hero-of-our-time", "war-and-peace",
   "anna-karenina", "beartown", "crime-and-punishment", "dead-souls", "east-of-eden",
   "eugene-onegin", "flowers-for-algernon", "harry-potter-book", "jane-eyre", "little-prince",
   "master-and-margarita", "nineteen-eighty-four", "pride-and-prejudice",
@@ -97,7 +98,7 @@ const readyWorldIds = new Set([
 ])
 
 const freeMaterialIds = new Set([
-  "war-and-peace",
+  "hero-of-our-time", "war-and-peace",
   "arrival", "dark", "eugene-onegin", "flowers-for-algernon", "harry-potter-film",
   "inception", "interstellar", "jane-eyre", "sherlock", "dead-poets-society", "truman-show", "shawshank-redemption", "shutter-island", "stalker",
 ])
@@ -126,7 +127,7 @@ export function catalogEntries(): CatalogEntry[] {
         level: work.hasWorld || readyWorldIds.has(work.id) ? "world" : getStoryGuide(work.id) ? "guide" : "card",
         worldReadiness: readyWorldIds.has(work.id) ? "ready" : work.hasWorld ? "partial" : undefined,
         freeMaterials: freeMaterialIds.has(work.id),
-        materials: work.id === "war-and-peace"
+        materials: work.id === "hero-of-our-time" || work.id === "war-and-peace"
           ? ["Рисованный мир", "Герои и связи", "Карта и события", "Разбор сцен", "Словарь", "К уроку", "Проверка понимания", "Личные заметки"]
           : work.id === "friends" ? ["Сцены первых четырёх сезонов", "Герои и связи", "Места и события", "Вопросы после каждого сезона", "Личные заметки"] : work.id === "east-of-eden" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "true-detective" ? ["Идея и создание", "Рисованный мир", "Герои и связи", "Карта расследования", "Улики и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "severance" ? ["Идея и создание", "Рисованный мир", "Герои и связи", "Этаж · снаружи · компания", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "chernobyl" ? ["Идея и создание", "Рисованный мир", "Герои и связи", "АЭС · Припять · власть", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "interstellar" ? ["Рисованный мир", "Герои и связи", "Время и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "harry-potter-film" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "inception" ? ["Рисованный мир", "Герои и связи", "Уровни сна и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "the-prestige" || work.id === "arrival" || work.id === "dead-poets-society" || work.id === "truman-show" || work.id === "shawshank-redemption" || work.id === "shutter-island" ? ["Рисованный мир", "Герои и связи", "Две линии событий", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "stalker" ? ["Рисованный мир", "Герои и связи", "Путь по Зоне", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.id === "eugene-onegin" ? ["Герои и связи", "Карта и галерея", "Словарь и разбор строфы", "Мастерская сочинения", "Проверка понимания", "Личные заметки"] : work.id === "pride-and-prejudice" || work.id === "jane-eyre" || work.id === "flowers-for-algernon" || work.id === "nineteen-eighty-four" || work.id === "crime-and-punishment" ? ["Рисованный мир", "Герои и связи", "Места и события", "Разбор сцен", "Проверка понимания", "Личные заметки"] : work.hasWorld
           ? ["Рисованный мир", "Герои и связи", "Места и время", "Пояснения"]

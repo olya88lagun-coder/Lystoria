@@ -49,7 +49,8 @@ it("connects each opening question to its full author, book history and first ch
   const html = renderToStaticMarkup(<SchoolPage />)
   const entries = catalogEntries()
   expect(html.match(/Вопрос к первой главе/g)).toHaveLength(6)
-  for (const id of ["eugene-onegin", "dead-souls", "crime-and-punishment", "anna-karenina", "master-and-margarita", "war-and-peace"]) {
+  expect(html).toContain("Вопрос к предисловию")
+  for (const id of ["eugene-onegin", "dead-souls", "crime-and-punishment", "anna-karenina", "master-and-margarita", "war-and-peace", "hero-of-our-time"]) {
     const book = entries.find(item => item.workId === id)
     expect(book?.status).toBe("live")
     expect(book?.worldReadiness).toBe("ready")
@@ -60,7 +61,7 @@ it("connects each opening question to its full author, book history and first ch
     expect(html).toContain(`href="/catalog/books/authors/${author.id}#history-${id}"`)
     expect(html).toContain(getBookOrigin(id)!.title)
     expect(html).toContain(`href="/catalog/books/school/${id}"`)
-    expect(html).toContain(`aria-label="К первой главе · ${book!.title}"`)
+    expect(html).toContain(`aria-label="${id === "hero-of-our-time" ? "К предисловию" : "К первой главе"} · ${book!.title}"`)
   }
 })
 

@@ -40,6 +40,7 @@ export type WorldClientPayload = {
   guideWorld?: World
   reflection?: ChapterReflection
   leaves?: OpenLeaf[]
+  heroEdition?: ReturnType<typeof import("./worlds/hero-of-our-time").heroEditionAt>
   warWitnesses?: (string | null)[]
   warReading?: ReturnType<typeof import("./worlds/war-reading").warReading>
   warHistory?: ReturnType<typeof import("./worlds/war-and-peace").warHistory>

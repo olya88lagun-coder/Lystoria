@@ -13,7 +13,7 @@ import { mediaUrl } from "@/lib/media-url"
 export const metadata = publicMetadata({
   path: "/catalog/books/school",
   title: "Русская классика к уроку литературы — Листория",
-  description: "Вопросы к первой главе, биографии писателей, истории создания и разборы по главам для шести произведений русской классики.",
+  description: "Вопросы к началу книги, биографии писателей, истории создания и разборы по главам для семи произведений русской классики.",
   work: getWork("eugene-onegin"),
 })
 
@@ -27,7 +27,7 @@ export default function SchoolPage() {
     <header className="catalog-intro">
       <p className="story-eyebrow">К уроку литературы</p>
       <h1>Русская классика</h1>
-      <p>Выберите книгу и сравните два отрывка из первой главы. Сформулируйте ответ своими словами и сохраните его в дневнике. Закладка останется на месте.</p>
+      <p>Выберите книгу и сравните два отрывка из её начала. Сформулируйте ответ своими словами и сохраните его в дневнике. Закладка останется на месте.</p>
     </header>
     <BooksNavigation active="school" />
     <nav className="lesson-index" aria-label="Выбрать произведение">
@@ -40,6 +40,7 @@ export default function SchoolPage() {
       if (!book || !author || !origin) return null
       const profile = `/catalog/books/authors/${author.id}`
       const path = lessonHref(id)
+      const jump = id === "hero-of-our-time" ? "К предисловию" : "К первой главе"
       return <article key={id} id={id} className="lesson" aria-labelledby={`lesson-${id}`}>
         <img className="lesson-cover" src={mediaUrl(book.coverSrc)} alt="" width={140} height={196} loading="lazy" />
         <div className="lesson-heading">
@@ -48,9 +49,9 @@ export default function SchoolPage() {
           <p>{book.coverage}</p>
         </div>
         <div className="lesson-question">
-          <h3>Вопрос к первой главе</h3>
+          <h3>Вопрос {jump.toLowerCase()}</h3>
           <p>{question}</p>
-          <Link className="lesson-read" href={path} aria-label={`К первой главе · ${book.title}`}><BookOpen size={18} aria-hidden />К первой главе</Link>
+          <Link className="lesson-read" href={path} aria-label={`${jump} · ${book.title}`}><BookOpen size={18} aria-hidden />{jump}</Link>
         </div>
         <Link className="lesson-history" href={`${profile}#history-${id}`}>
           <span>История создания</span>

@@ -6,8 +6,10 @@ import { formatBookmark } from "./bookmark"
 export const noteSaveError = "Не удалось сохранить запись. Скопируйте текст перед уходом со страницы."
 export const lessonLabel = "К уроку · Глава 1"
 
+export const lessonLabelFor = (id: string) => id === "hero-of-our-time" ? "К уроку · Предисловие" : lessonLabel
+
 export function noteLabel(note: Note) {
-  return note.origin === "lesson" ? lessonLabel : formatBookmark(note.bookmark)
+  return note.origin === "lesson" ? lessonLabelFor(note.workId) : formatBookmark(note.bookmark)
 }
 
 const normalize = (text: string) => text.toLocaleLowerCase("ru").replaceAll("ё", "е").replace(/\s+/g, " ").trim()

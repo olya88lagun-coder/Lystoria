@@ -11,6 +11,10 @@ export type Scenery = {
 
 // Only public, opening details. No plot points, even if the mark moves back.
 const scenes: Partial<Record<string, Scenery>> = {
+  "hero-of-our-time": {
+    title: "Ветер над перевалом", light: "mist", sound: "wind", pace: .8,
+    question: "Какой рассказ короче всего сделал бы для вас долгую дорогу?",
+  },
   "war-and-peace": {
     title: "Июльский вечер в Петербурге", light: "sparks", sound: "clock", pace: .95,
     question: "К какому разговору в гостиной Шерер вы бы прислушались?",

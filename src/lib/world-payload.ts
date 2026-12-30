@@ -24,6 +24,7 @@ import {
 import { redactWorldForBookmark } from "@/lib/world-redact"
 import { masterReflection } from "@/lib/worlds/master-reflections"
 import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
+import { heroEditionAt } from "./worlds/hero-of-our-time"
 import { warReading, warWitnesses } from "@/lib/worlds/war-reading"
 import { warCheck, warGlossary, warThemes, warHistory } from "@/lib/worlds/war-and-peace"
 import { openAnnaFocus } from "@/lib/worlds/anna-focus"
@@ -147,6 +148,7 @@ export function buildWorldPayload(
   return {
     workId,
     depth: true,
+    ...(workId === "hero-of-our-time" && bookmark.kind === "chapter" && { heroEdition: heroEditionAt(bookmark.index) }),
     ...(workId === "war-and-peace" && bookmark.kind === "chapter" && {
       warReading: warPage, warWitnesses: warWitnesses(bookmark.index),
       warHistory: warHistory(bookmark.index),

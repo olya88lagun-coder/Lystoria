@@ -72,7 +72,7 @@ export function WorkWorldProvider({
 }) {
   const { ready: storeReady, state } = useStore()
   // An empty browser has no position to push. Explicit resets have a local record.
-  const restore = work.id === "war-and-peace" && bookmark.kind === "chapter" &&
+  const restore = (work.id === "hero-of-our-time" || work.id === "war-and-peace") && bookmark.kind === "chapter" &&
     bookmark.index === 0 && !state.progress[work.id]
   const [payload, setPayload] = useState<WorldClientPayload | null>(null)
   const [ready, setReady] = useState(false)
