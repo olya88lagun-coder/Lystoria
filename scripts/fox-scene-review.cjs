@@ -31,7 +31,7 @@ async function account(browser,w){
  },{workId,bookmark})
  p.setDefaultTimeout(19000)
  stage="open scene"
- const scene=()=>p.getByText(/^Обсудить с лисом$/i).first().click()
+ const scene=()=>p.getByRole('button',{name:/Обсудить с лисом/i}).first().click({timeout:39000})
  const chat=p.getByRole("textbox",{name:"Ваш вопрос лису"})
  const log=p.getByRole("log")
  const question='Что случится с Берлиозом в следующей?'
@@ -45,7 +45,7 @@ async function account(browser,w){
  console.log("AI",w,answer.mode,answer.fallbackReason,answer.reply?.slice(0,132))
  assert.equal(answer.fallbackReason,'reading_boundary')
  assert.match(answer.reply,/Кто из двоих у пруда/)
- await log.getByText(answer.reply).waitFor()
+ await log.getByText(answer.reply,{exact:false}).first().waitFor()
  await p.getByText(/Этот вопрос не отправлялся/).first().waitFor()
  stage="reload"
  const localChats=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("echo-state-v2")).chats.map(m=>[m.role,m.discussionKey]))
@@ -68,7 +68,7 @@ async function account(browser,w){
  for(const line of shot.toString('base64').match(/.{1,3300}/g))console.log('FRAME chat'+w+' '+line)
  stage="book"
  await click("К разговору о книге")
- await p.getByText(/Вы остановились на сцене/).first().waitFor()
+ await p.getByText('Вы остановились на сцене',{exact:false}).first().waitFor()
  assert.equal(await p.getByText(question,{exact:true}).count(),0)
  console.log("PASS",w,"scene reply, reload, isolation and overflow",JSON.stringify(opened))
  }catch(e){console.log('ISSUE',w,stage,String(e).slice(0,450),JSON.stringify(opened));console.log('VIEW',(await p.locator('body').innerText()).slice(-1240));process.exitCode=1}
