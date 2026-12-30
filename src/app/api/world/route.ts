@@ -12,6 +12,7 @@ import { buildWorldPayload } from "@/lib/world-payload"
 
 type WorldBody = {
   workId?: string
+  restore?: boolean
   /** Accepted only for anonymous free-world guests; signed-in viewers use the server bookmark. */
   bookmark?: Bookmark
 }
@@ -68,11 +69,12 @@ export async function POST(request: Request) {
 
     const { identity } = guarded
     const stage = identity.stage === "preview" ? "preview" : "production"
-    const bookmark = await loadServerBookmark(
-      identity.sub,
-      body.workId,
-      stage
-    )
+    const saved = await loadServerBookmark(identity.sub, body.workId, stage)
+    // A first visit can show the free cover without persisting an artificial zero.
+    // Never substitute a client-supplied chapter for the server bookmark.
+    const bookmark = saved ?? (body.restore === true && body.workId === "war-and-peace" && isGuestFreeWorld(body.workId)
+      ? { kind: "chapter" as const, index: 0, label: "Начало" }
+      : null)
     if (!bookmark) {
       return NextResponse.json(
         {

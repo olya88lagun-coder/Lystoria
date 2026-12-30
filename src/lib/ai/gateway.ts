@@ -1,3 +1,4 @@
+import { warReading } from "@/lib/worlds/war-reading"
 import { openGuideWorld } from "@/lib/free-series-world"
 import { localAiReply, preparedTopicReply } from "@/lib/ai/local"
 import type { AiContext, AiRequest, AiResponse } from "@/lib/ai/types"
@@ -59,6 +60,7 @@ function buildContext(
     }
   }
 
+  const page = workId === "war-and-peace" && bookmark.kind === "chapter" ? warReading(bookmark.index) : undefined
   const guideWorld = openGuideWorld(workId, bookmark)
   const filmWorld = workId === "inception" && canOpenInceptionAnalysis(bookmark) ? inceptionWorld : workId === "harry-potter-film" && canOpenHarryAnalysis(bookmark) ? harryWorld : workId === "interstellar" && canOpenInterstellarAnalysis(bookmark) ? interstellarWorld : undefined
   const unlocked = guideWorld ?? filmWorld ?? getUnlockedWorld(workId, bookmark)
@@ -116,11 +118,23 @@ function buildContext(
         hint: g.hint,
       })),
     ],
-    confusionNodes: (guideWorld ? [...world.confusionNodes].reverse() : world.confusionNodes).map((n) => ({
-      title: n.title,
-      summary: n.summary,
-      discussionQuestion: n.discussionQuestion,
-    })),
+    confusionNodes: [
+      ...(page ? [{
+        title: page.question,
+        summary: page.detail + "\n\n«" + page.line + "»\n\n" + page.commentary,
+        discussionQuestion: "Какой из двух взглядов вам ближе? «" + page.views[0] + "» или «" + page.views[1] + "»? Можно предложить и свой.",
+      }] : []),
+      ...(page?.second ? [{
+        title: page.second.question,
+        summary: "«" + page.second.line + "»\n\n" + page.second.commentary,
+        discussionQuestion: page.second.question,
+      }] : []),
+      ...(guideWorld ? [...world.confusionNodes].reverse() : world.confusionNodes).map((n) => ({
+        title: n.title,
+        summary: n.summary,
+        discussionQuestion: n.discussionQuestion,
+      })),
+    ],
   }
 }
 

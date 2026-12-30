@@ -5,7 +5,8 @@ import { selectNotes } from "@/lib/notes"
 import type { Note } from "@/lib/types"
 import { NoteCard } from "./note-card"
 
-export function NotesList({ workId, active = true, compact = false, renderCard }: {
+export function NotesList({ workId, throughChapter, active = true, compact = false, renderCard }: {
+  throughChapter?: number
   active?: boolean
   workId?: string
   compact?: boolean
@@ -16,8 +17,10 @@ export function NotesList({ workId, active = true, compact = false, renderCard }
   const [trash, setTrash] = useState(false)
   const [notice, setNotice] = useState("")
   const searchId = useId()
-  const notes = selectNotes(state.notes, { workId, query, trash })
-  const count = selectNotes(state.notes, { workId, trash: true }).length
+  const available = throughChapter === undefined ? state.notes : state.notes.filter(note =>
+    note.bookmark.kind !== "chapter" || note.bookmark.index <= throughChapter)
+  const notes = selectNotes(available, { workId, query, trash })
+  const count = selectNotes(available, { workId, trash: true }).length
   const toolbar = <div className="notes-toolbar"><div className="notes-search"><label htmlFor={searchId}>Поиск по записям</label><input id={searchId} type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={compact ? "Найти…" : "Слова, название или глава"} /></div>
       <div className="notes-views" role="group" aria-label="Какие записи показать"><button type="button" aria-pressed={!trash} onClick={() => { setTrash(false); setNotice("") }}>Записи</button><button type="button" aria-pressed={trash} onClick={() => { setTrash(true); setNotice("") }}>Корзина ({count})</button></div>
     </div>
