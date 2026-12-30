@@ -9,6 +9,7 @@ import { generateMetadata as profile } from "@/app/catalog/books/authors/[id]/pa
 import { metadata as crimeCharacters } from "@/app/catalog/books/crime-and-punishment/characters/page"
 import { metadata as oneginCharacters } from "@/app/catalog/books/eugene-onegin/characters/page"
 import { metadata as masterCharacters } from "@/app/catalog/books/master-and-margarita/characters/page"
+import { metadata as heroCharacters } from "@/app/catalog/books/hero-of-our-time/characters/page"
 import { metadata as warCharacters } from "@/app/catalog/books/war-and-peace/characters/page"
 import { metadata as annaCharacters } from "@/app/catalog/books/anna-karenina/characters/page"
 import { metadata as soulsCharacters } from "@/app/catalog/books/dead-souls/characters/page"
@@ -43,6 +44,7 @@ it("publishes a distinct title, description and self-canonical URL for every sit
     "/catalog/books/crime-and-punishment/characters": crimeCharacters,
     "/catalog/books/eugene-onegin/characters": oneginCharacters,
     "/catalog/books/dead-souls/characters": soulsCharacters,
+    "/catalog/books/hero-of-our-time/characters": heroCharacters,
     "/catalog/books/war-and-peace/characters": warCharacters,
     "/catalog/books/anna-karenina/characters": annaCharacters,
     "/catalog/books/master-and-margarita/characters": masterCharacters,
