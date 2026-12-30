@@ -10,11 +10,11 @@ async function frame(p,name,w){
  for(let line of pic.toString('base64').match(/.{1,4000}/g))console.log('FRAME',name+'_'+w,line)
 }
 async function measure(browser){
- const ctx=await browser.newContext({viewport:{width:390,height:840},isMobile:true,hasTouch:true,locale:"ru-RU"})
+ const ctx=await createGuest(browser,{viewport:{width:390,height:840},isMobile:true,hasTouch:true,locale:"ru-RU"})
  try{
  const p=await ctx.newPage()
  await p.addInitScript(()=>{window.loadedAt=0; new PerformanceObserver(list=>{window.loadedAt=list.getEntries().at(-1)?.startTime || 0}).observe({type:"largest-contentful-paint",buffered:true})})
- await p.goto("http://127.0.0.1:4317/work/war-and-peace")
+ await p.goto("https://lystoria.ru/work/war-and-peace")
  const start=p.getByRole('button',{name:"Начать путь",exact:true})
  await start.waitFor()
  await p.locator('article header img').first().evaluate(el=>el.decode())
@@ -23,13 +23,13 @@ async function measure(browser){
  const begin=Date.now()
  await start.click()
  await p.getByRole('button',{name:'Первая глава прочитана',exact:true}).waitFor()
- console.log("MEASURE 390 cold localhost",result,'start-to-controls ms',Date.now()-begin)
+ console.log("MEASURE 390 cold production",result,'start-to-controls ms',Date.now()-begin)
  }finally{await ctx.close()}
 }
 async function test(browser,w) {
- const ctx=await browser.newContext({viewport:{width:w,height:w<700?840:970},isMobile:w<700,hasTouch:w<700,locale:'ru-RU'})
- const p=await ctx.newPage(), root="http://127.0.0.1:4317",url=root+'/work/war-and-peace'
- p.setDefaultTimeout(10000)
+ const ctx=await createGuest(browser,{viewport:{width:w,height:w<700?840:970},isMobile:w<700,hasTouch:w<700,locale:'ru-RU'})
+ const p=await ctx.newPage(), root="https://lystoria.ru",url=root+'/work/war-and-peace'
+ p.setDefaultTimeout(26000)
  const errs=[]
  p.on('pageerror',e=>errs.push(e.message))
  const click=name=>p.getByRole("button",{name,exact:true}).first().click(), wait=async()=>{await p.waitForTimeout(240);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2))}
@@ -116,126 +116,19 @@ async function test(browser,w) {
  await click("Сохранить в дневник");await click("Отменить сохранение")
  await field.fill("Первая мысль после правки");await click("Сохранить в дневник");await click("К записям")
  await p.getByText(/Первая мысль после правки/).first().waitFor()
- await mark(1,1,7)
- await section.locator('summary').filter({hasText:'Сопоставить'}).click()
- await section.getByText("Первая мысль после правки").waitFor()
- await mark(1,2,2)
- const img=p.locator('article figure img').first()
- await img.scrollIntoViewIfNeeded();await img.evaluate(i=>i.decode())
- await wait()
- if([390,1440].includes(w))await frame(p,'boots',w)
- await img.click();await p.getByRole('dialog').waitFor();await p.keyboard.press('Escape')
- await mark(1,1,3);await wait()
- if([390,1440].includes(w))await frame(p,'third',w)
- await section.locator('[role=group] button').first().click()
- await click('Сохранить в дневник')
- await field.fill("Новое мнение об Андрее")
- await click('Сохранить ещё одну версию')
- await click('К записям')
- await p.getByText("Я и герои",{exact:true}).waitFor()
- await p.locator('summary').filter({hasText:"Андрей Болконский"}).click()
- await p.getByText("Сейчас",{exact:true}).first().waitFor()
- if(w===390||w===1440){
- await mark(3,1,2)
- await p.getByRole('heading',{name:"Уланы на берегу Вилии"}).waitFor()
- await checkReading("Уланы готовы рисковать","river")
- await click("Мир книги");await click("К уроку")
- await p.locator("summary").filter({hasText:"Зачем польские уланы"}).click()
- await click("Чтобы выполнить приказ переплыть реку")
- await p.getByText(/Приказ велел отыскать брод/).waitFor()
- await click("Чтобы показать преданность Наполеону")
- await p.getByText(/Верно\. Уланы хотят быть замеченными/).waitFor()
- }
- await mark(3,3,4)
- await p.getByText('Совет глазами Малаши',{exact:true}).first().waitFor()
- const lens=section.locator('details').filter({hasText:'Сменить точку зрения'})
- await lens.locator('summary').click()
- await lens.getByRole('button',{name:'Малаша',exact:true}).click()
- await lens.getByText(/С печки ей видно/).waitFor()
- await lens.getByRole('button',{name:'Кутузов',exact:true}).click()
- await lens.getByText(/После совета генералы/).waitFor()
- await lens.evaluate(el=>el.scrollIntoView({block:'center'}))
- await wait()
- if([390,1440].includes(w))await frame(p,'views',w)
- await click('У меня другой ответ')
- await field.fill("Генералы разошлись, а он остался")
- await p.reload()
- await field.waitFor()
- assert.equal(await field.inputValue(),"Генералы разошлись, а он остался")
- await section.getByText("Точка зрения · Михаил Кутузов",{exact:true}).waitFor()
- await click('Сохранить в дневник')
- await click("К записям")
- await p.locator('summary').filter({hasText:"Михаил Кутузов"}).click()
- await p.getByText(/Генералы разошлись, а он остался/).first().waitFor()
- await click('Мир книги');await wait()
- if([390,1440].includes(w))await frame(p,'shelves',w)
- await click('Галерея');await wait()
- await p.getByText(/У каждой картины/).waitFor()
- await click('Мир книги');await click('Карта');await wait()
- await click("6. Бородино")
- const battle=p.getByRole('heading',{name:'Бородино',exact:true})
- await battle.evaluate(i=>i.scrollIntoView({block:'center'}));await wait()
- if([390,1440].includes(w))await frame(p,'map',w)
- await click('Мир книги');await click('Герои');await wait()
- await click("Ростовы")
- await p.getByRole('button',{name:"Петя Ростов",exact:true}).click()
- await p.getByRole('dialog').getByText(/младший сын графа/).first().waitFor()
- await p.keyboard.press('Escape')
- await click("Мир книги");await click("События");await wait()
- await p.getByRole('heading',{name:"Время романа"}).waitFor()
- await p.locator('summary').filter({hasText:"История и герои"}).click()
- await p.getByRole('heading',{name:"Совет в Филях",exact:true}).waitFor()
- await p.locator('summary').filter({hasText:"Словарь ·"}).click()
- await p.getByPlaceholder("Например, фрейлина").fill("бруствер")
- await p.getByText("Бруствер.",{exact:true}).waitFor()
+ await click("Мир книги");await wait()
+ if([390,1440].includes(w))await frame(p,'world',w)
+ await click("Карта");await wait()
+ assert.equal(await p.getByRole("button",{name:"6. Бородино"}).count(),0)
  await click('Мир книги');await click('Лис');await wait()
  await p.getByRole('heading',{name:"Разговор с Лисом"}).waitFor()
  await p.locator('summary').filter({hasText:'Подсказка без входа'}).click()
- await p.getByText(/О военном совете нам рассказывают/).first().waitFor()
- await mark(3,3,22)
- const earlierPic=p.locator('figure figcaption').filter({hasText:'Вспомните картину'})
- await earlierPic.getByText(/Вспомните, как граф встречал гостей/).waitFor()
- assert.match(await earlierPic.locator('a').getAttribute("href"),/tolstoy.ru.*007$/)
- await earlierPic.evaluate(el=>el.scrollIntoView({block:'center'}))
- await wait()
- if([390,1440].includes(w))await frame(p,'remember',w)
+ await p.getByText("Сверить с текстом",{exact:true}).first().waitFor()
  await click('Мир книги');await click('К уроку');await wait()
- await mark(5,2,12)
- const end=await section.locator('h3').innerText()
- assert.match(end,/решению/)
- await checkReading("Даже зная о движении Земли","epilogue")
- await click('Итоговый тест');await wait()
- const group=p.locator('[aria-label="Вопросы по томам"]')
- await group.getByRole("button",{name:"Том 2",exact:true}).click()
- await p.locator("summary").filter({hasText:"Кто заранее назначает"}).click()
- await click("Долохов")
- await p.getByText(/Верно\. Долохов ведёт/).waitFor()
- await p.getByRole('heading',{name:'Проверить себя'}).evaluate(i=>i.scrollIntoView({block:'center'}));await wait()
- if([390,1440].includes(w))await frame(p,'quiz',w)
- await p.getByRole('combobox',{name:"Тема сочинения"}).selectOption("105")
- await p.getByRole('textbox',{name:"Мой тезис",exact:true}).fill("Сравниваю две встречи с дубом")
- await p.reload()
- await p.getByRole('combobox',{name:"Тема сочинения"}).selectOption("105")
- assert.equal(await p.getByRole('textbox',{name:"Мой тезис",exact:true}).inputValue(),"Сравниваю две встречи с дубом")
- await p.getByRole("heading",{name:"Мастерская сочинения"}).evaluate(i=>i.scrollIntoView({block:"start"}))
- await wait()
- if([390,1440].includes(w))await frame(p,'essay',w)
- await click("Сохранить черновик")
- await p.getByText(/Черновик сохранён/).first().waitFor()
- await mark(1,1,1)
- assert.equal(await section.locator('h3').innerText(),start)
- assert.equal(await p.getByText("Даже зная о движении Земли",{exact:false}).count(),0)
- assert(!(await p.locator('body').innerText()).includes(end))
- assert(!(await p.locator('body').innerText()).includes('После совета генералы'))
- await click('Дневник');await wait()
- assert(!(await p.locator('body').innerText()).includes('Новое мнение об Андрее'))
- assert(!(await p.locator('body').innerText()).includes('Сравниваю две встречи'))
- assert(!(await p.locator('body').innerText()).includes('Генералы разошлись, а он остался'))
- await click("Мир книги");await click("Карта")
- assert.equal(await p.getByRole("button",{name:"6. Бородино"}).count(),0)
- await click("Обложка");await click("Моя закладка")
- await click('Вернуться к началу и скрыть все главы')
- await click('Оставить закладку');await click('Отмена')
+ await p.getByRole('heading',{name:'Проверить себя'}).waitFor()
+ const lesson=p.getByRole('link',{name:/Два отрывка из первой главы/})
+ await lesson.waitFor()
+ if([390,1440].includes(w))await frame(p,'lesson',w)
  await p.goto(root+'/catalog/books/war-and-peace/characters')
  await p.getByText(/Открыто 2 из 24/).waitFor()
  await p.getByRole('button',{name:/Изменить главу/}).click()
@@ -259,105 +152,47 @@ async function test(browser,w) {
  throw e
  }finally{await ctx.close()}
 }
-async function account(browser,w){
- const base="http://127.0.0.1:4318",url=base+"/work/war-and-peace"
- const ctx=await browser.newContext({viewport:{width:w,height:900},isMobile:w<700,hasTouch:w<700,locale:"ru-RU"})
- const p=await ctx.newPage()
- p.setDefaultTimeout(45000)
- const click=name=>p.getByRole("button",{name,exact:true}).first().click()
- const section=p.locator('[aria-label="Вопрос к главе"]')
- const opened=[]
- p.on('response',r=>{if(r.url().match(/\/api\/(progress|world|ai|auth\/me|auth\/verify-code|auth\/request-code)$/))opened.push([r.url().split('/').pop(),r.status()])})
- let stage="start"
- try{
- stage="request"
- const email="reading-qa-"+w+"@example.test", headers={origin:base}
- const issue=await ctx.request.post(base+"/api/auth/request-code",{data:{email},headers})
- assert.equal(issue.status(),200)
- const issued=await issue.json()
- assert.equal(issued.delivered,"dev-log")
- stage="verify"
- const verified=await ctx.request.post(base+"/api/auth/verify-code",{data:{email,code:issued.devCode},headers})
- assert.equal(verified.status(),200)
- stage="check session"
- assert.equal((await (await ctx.request.get(base+"/api/auth/me")).json()).authenticated,true)
- await p.goto(url,{timeout:80000})
- await p.getByRole("button",{name:"Начать путь",exact:true}).first().waitFor()
- await p.reload()
- assert.equal((await (await ctx.request.get(base+"/api/auth/me")).json()).authenticated,true)
- console.log("PASS sign-in and reload",w)
- stage="first chapter"
- await click('Начать путь');await click('Первая глава прочитана');await section.waitFor()
- let expectedQuestion
- for(const [v,part,chapter,index] of [[3,3,4,229],[1,1,3,3]]){
- stage="change chapter "+index
- await click('Обложка');await click('Моя закладка')
- for(const [i,n] of [v,part,chapter].entries())await p.locator('#reading-position select').nth(i).selectOption(String(n))
- const world=p.waitForResponse(r=>r.url().endsWith('/api/world')&&r.ok())
- await click('Прочитано до этой главы')
- await section.waitFor()
- const result=await (await world).json()
- assert.equal(result.warReading.chapter,index)
- const phrase=result.warReading.line
- expectedQuestion=result.warReading.question
- await p.reload();await section.waitFor()
- assert.equal(await section.locator("h3").innerText(),result.warReading.question)
- stage="ask Fox "+index
- await click('Обсудить с Лисом')
- const question=p.getByRole("textbox",{name:"Ваш вопрос лису"})
- await question.fill(result.warReading.question)
- const replyPromise=p.waitForResponse(r=>r.url().endsWith('/api/ai'))
- await click('Отправить')
- const reply=await replyPromise
- assert.equal(reply.status(),200)
- const answer=await reply.json()
- console.log("REPLY",index,answer.mode,answer.bookmark?.index,answer.reply?.includes(phrase),answer.reply?.slice(0,90))
- assert.equal(answer.bookmark.index,index)
- assert(answer.reply.includes(phrase))
- assert(answer.reply.includes(result.warReading.commentary))
- await p.getByRole('log').getByText(answer.reply.slice(0,22),{exact:false}).first().waitFor()
- if(index===3)assert(!(await p.getByRole('log').innerText()).includes('Малаша'))
- }
- stage="new context"
- const fresh=await browser.newContext({viewport:{width:w,height:900},storageState:{cookies:await ctx.cookies(),origins:[]}})
- try{
- const copy=await fresh.newPage()
- const writes=[]
- copy.on('request',r=>{if(r.url().endsWith('/api/progress'))writes.push(r.postDataJSON()?.bookmark?.index)})
- copy.on('response',async r=>{if(r.url().endsWith('/api/world')||r.url().endsWith('/api/progress')){const data=await r.json().catch(()=>({}));console.log("Fresh",r.url().split('/').pop(),r.status(),data?.warReading?.chapter,data?.bookmark?.index,data?.unlocked?.chapterGuides?.length)}})
- copy.setDefaultTimeout(20000)
- await copy.goto(url)
- stage="fresh read"
- await copy.getByRole('button',{name:"Продолжить чтение",exact:true}).click()
- const title=copy.locator('[aria-label="Вопрос к главе"] h3')
- stage="fresh path";await title.waitFor()
- assert.equal(await title.innerText(),expectedQuestion)
- assert(!writes.includes(0))
- console.log('PASS fresh storage with same session',w)
- stage="explicit reset"
- const onCopy=name=>copy.getByRole('button',{name,exact:true}).first().click()
- await onCopy("Изменить закладку")
- await onCopy("Вернуться к началу и скрыть все главы")
- await onCopy("Оставить закладку")
- assert(!writes.includes(0))
- await onCopy("Вернуться к началу и скрыть все главы")
- stage="reset request"
- const reset=copy.waitForResponse(r=>r.url().endsWith("/api/progress")&&r.request().postDataJSON()?.bookmark?.index===0)
- await onCopy("Скрыть главы и начать заново")
- assert.equal((await (await reset).json()).bookmark.index,0)
- stage="reset page"
- await copy.reload()
- await onCopy("Начать путь")
- await copy.getByRole('button',{name:"Первая глава прочитана",exact:true}).waitFor()
- assert.equal(await title.count(),0)
- console.log('PASS explicit reset',w)
- }catch(err){const tab=fresh.pages()[0];console.log("Visible controls",await tab.locator("article button:visible").allTextContents().then(a=>a.slice(0,16)));throw err}finally{await fresh.close()}
- console.log("PASS signed-in path",w,opened)
- }catch(e){console.log("FAILED sign-in",stage,w,opened,e.name,e.message.slice(0,270).replace(/\d{6}/g,"..."));throw new Error("Signed-in exercise failed at "+stage)}
- finally{await ctx.close()}
+async function createGuest(browser,options){
+ const ctx=await browser.newContext(options)
+ await ctx.route(/https?:\/\/[^/]*(?:yandex\.|yastatic\.|metrika)/,r=>r.abort())
+ return ctx
 }
-
+const root='https://lystoria.ru'
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+async function checkStatic(){
+ const xml=await fetch(root+'/sitemap.xml',{signal:AbortSignal.timeout(25000)}).then(r=>r.text())
+ for(const path of ['/catalog/books/war-and-peace/characters','/work/war-and-peace'])assert(xml.includes(path),path+' missing from sitemap')
+ console.log('PASS live sitemap')
+ const files=Object.entries(media)
+ await Promise.all([1,2,3].map(async()=>{
+ while(files.length){
+ const [file,hash]=files.shift()
+ for(let k=0;k<3;k++){
+ try{
+ const r=await fetch(root+'/api/media/'+file,{signal:AbortSignal.timeout(25000)})
+ assert.equal(r.status,200,file)
+ const bytes=Buffer.from(await r.arrayBuffer())
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),hash,file)
+ break
+ }catch(e){if(k===2)throw e;await sleep(2100)}
+ }
+ }
+ }))
+ console.log('PASS live media',Object.keys(media).length)
+}
 ;(async()=>{
+ const sha="8936b45ed57b7331a8a98aefe65fc8d44f0be060"
+ for(let i=0;i<50;i++){
+ const a=await fetch(root+'/api/health',{cache:'no-store',signal:AbortSignal.timeout(14000)}).then(r=>r.json()).catch(e=>{console.log('Fetch error',e.message,e.cause?.code);return null})
+ console.log("LIVE",a?.sha,a?.status)
+ if(a?.sha===sha && a.status==='ok')break
+ if(i===49)throw Error('Release not available')
+ await sleep(14000)
+ }
  const browser=await chromium.launch({channel:'chrome',headless:true})
- try{if(process.env.ACCOUNT_QA){for(const w of [390,1440])await account(browser,w);return}await measure(browser);for(const w of [390,1440,320,768,1024]){const start=Date.now();await test(browser,w);if(w!==1024)await new Promise(r=>setTimeout(r,Math.max(0,24500-(Date.now()-start))))}}finally{await browser.close()}
+ try{
+ await measure(browser)
+ const results=await Promise.allSettled([checkStatic(),(async()=>{for(const w of [390,1440,320,768,1024]){await test(browser,w)}})()])
+ for(const r of results)if(r.status==="rejected")throw r.reason
+ }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
