@@ -115,7 +115,8 @@ async function test(browser,width,k){
     }else if(film){
       await check("character",async()=>{
         await q('.pf-doors button').first().click()
-        await click('button[aria-label="Следующий герой"]')
+        if(width===390)await click('button[aria-label="Следующий герой"]')
+        else await q('.pf-faces button').nth(1).click()
         await fox(q(".pf-ask").first(),"character","history")
       })
       await check("place",async()=>{
@@ -181,6 +182,7 @@ async function test(browser,width,k){
     else assert.equal(await q('.case-numbers button').nth(2).getAttribute("aria-pressed"),"true")
     const now=await mark()
     assert.ok(book?now.index===3:film?now.seconds===7800:now.episode===3)
+    if(k>=2)console.log("INSET",k,width,await q("#watch-sections").evaluate(e=>[e.getBoundingClientRect().top,document.querySelector('.story-header')?.getBoundingClientRect().bottom]))
     await snap('resume')
     console.log("DONE",k,page.url(),await mark())
   }catch(e){console.log("ERR",k,page.url(),e.stack.slice(0,430));await trace("error");await snap("err");process.exitCode=1}finally{await page.close()}
@@ -190,6 +192,7 @@ async function extra(browser,width){
   const page=await browser.newPage({viewport:{width,height},isMobile:width<768,hasTouch:width<768,reducedMotion:"reduce"})
   const q=s=>page.locator(s)
   page.setDefaultTimeout(5300)
+  page.on("response",res=>{if(res.status()>=400&&/api\/(world|progress|access)/.test(res.url())){console.log("APIERR",res.status(),res.url());process.exitCode=1}})
   await page.route("**/api/world", async r=>{await new Promise(ok=>setTimeout(ok,700));await r.continue().catch(()=>{})})
   await page.route(/https:\/\/([^/]+\.)?yandex\.(ru|com|net)\//,r=>r.abort())
   const go=async path=>{await page.goto(base+path,{timeout:14500});await page.waitForTimeout(470)}
@@ -229,6 +232,13 @@ async function extra(browser,width){
         await go('/work/'+id+'?tab=world')
         await page.getByText("Нужен доступ к миру",{exact:true}).first().waitFor()
         assert.equal(await q(".pf-doors,.case-file").count(),0)
+        await q("#watch-progress .film-viewing-summary .master-secondary").click()
+        const login=page.getByRole('button',{name:"Войти, чтобы сохранить"})
+        await snap('login-'+id)
+        await login.click()
+        await q('dialog.signin-modal[open]').waitFor()
+        await page.keyboard.press('Escape');await q('dialog.signin-modal').waitFor({state:"hidden"})
+        assert.equal(await q('.pf-doors,.case-file').count(),0)
         console.log('GATE',width,id)
       }
       for(const filter of ['ready=1','level=world','ready=1&level=world']){
@@ -247,4 +257,4 @@ async function extra(browser,width){
     }
   }catch(e){console.log("ISSUE guest",width,page.url(),e.message.slice(0,280));await snap("guest");process.exitCode=1}finally{await page.close()}
 }
-;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{for(let width of [390,1366]){for(let k=0;k<4;k++)await test(b,width,k);await extra(b,width)}}finally{await b.close()}})()
+;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{for(let width of [390,1366])await Promise.all([extra(b,width), (async()=>{for(let k=0;k<4;k++)await test(b,width,k)})()])}finally{await b.close()}})()

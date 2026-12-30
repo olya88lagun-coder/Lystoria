@@ -13,6 +13,7 @@ import "./prestige-world.css"
 import { InceptionUnderstandingCheck } from "./inception-understanding-check"
 import { useStore } from "@/lib/store"
 import { useAccess } from "@/lib/access-context"
+import { SignInToSaveViewing } from "./auth-controls"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { mediaUrl } from "@/lib/media-url"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
@@ -26,7 +27,7 @@ type Mode = "companion" | "explain" | "quiz"
 export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initialTab?: string }) {
   const { ready: storeReady, getProgress, patchProgress, addNote } = useStore()
   const { ready, payload, error, refresh } = useWorkWorld()
-  const { canAccessDepth, syncError } = useAccess()
+  const { canAccessDepth, syncError, guest } = useAccess()
   const bookmark = getProgress(work.id).bookmark
   const complete = storeReady && canOpenPrestigeAnalysis(bookmark)
   const depth = canAccessDepth(work.id)
@@ -118,6 +119,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   }
   async function saveProgress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (guest && !depth) return
     if (saving || !storeReady) return
     const data = new FormData(event.currentTarget)
     const next: Bookmark | null = draft === "finished" ? prestigeCompletedBookmark() : draft === "new" ? { kind: "timecode", seconds: 0, label: "Начало" } : filmTimeBookmark(Number(data.get("hours")), Number(data.get("minutes")))
@@ -130,7 +132,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
       doneEditing(draft === "finished"); setNotice("Просмотр сохранён.")
     } finally { setSaving(false) }
   }
-  const boundary = !storeReady || !ready ? <p role="status">Открываем материалы до сохранённой границы…</p> : error ? <div role="alert"><p>{error}</p><button className="master-secondary" onClick={() => void refresh()}>Повторить загрузку</button></div> : !depth ? <div className="film-boundary"><h2>Нужен доступ к миру</h2><p>Отметка просмотра и доступ к материалам проверяются отдельно. {complete ? "Полный просмотр уже отмечен." : "Просмотр можно указать над разделами."} Доступ к этому миру можно проверить в личной библиотеке.</p><Link className="master-primary" href="/catalog/films?q=Престиж">Проверить доступ в каталоге</Link></div> : !complete ? <div className="film-boundary"><p className="film-eyebrow">После полного просмотра</p><h2>Сначала досмотрите фильм</h2><p>В мире и разборе есть развязка. Подтвердите просмотр всего фильма, когда будете готовы.</p><button className="master-primary" onClick={editProgress}>Указать мой просмотр</button></div> : <div role="status"><p>Обновляем открытый мир…</p><button className="master-secondary" onClick={() => void refresh()}>Обновить материалы</button></div>
+  const boundary = !storeReady || !ready ? <p role="status">Открываем материалы до сохранённой границы…</p> : error ? <div role="alert"><p>{error}</p><button className="master-secondary" onClick={() => void refresh()}>Повторить загрузку</button></div> : !depth ? <div className="film-boundary"><h2>Нужен доступ к миру</h2><p>Отметка просмотра и доступ к материалам проверяются отдельно. {complete ? "Полный просмотр уже отмечен." : guest ? "Чтобы сохранить просмотр, войдите в профиль." : "Просмотр можно указать над разделами."} Доступ к этому миру можно проверить в личной библиотеке.</p><Link className="master-primary" href="/catalog/films?q=Престиж">Проверить доступ в каталоге</Link></div> : !complete ? <div className="film-boundary"><p className="film-eyebrow">После полного просмотра</p><h2>Сначала досмотрите фильм</h2><p>В мире и разборе есть развязка. Подтвердите просмотр всего фильма, когда будете готовы.</p><button className="master-primary" onClick={editProgress}>Указать мой просмотр</button></div> : <div role="status"><p>Обновляем открытый мир…</p><button className="master-secondary" onClick={() => void refresh()}>Обновить материалы</button></div>
 
   return <article className="work-page master-book inception-film prestige-exemplar" data-section={section}>
     <header className="master-hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(8,30,21,.94),rgba(8,30,21,.65) 55%,rgba(8,30,21,.15)),url("${mediaUrl(work.headerSrc)}")` }}>
@@ -142,7 +144,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
       {editing && <form id="prestige-viewing-editor" className="film-progress-editor" onSubmit={saveProgress}>
         <label>Мой просмотр<select ref={statusSelect} value={draft} disabled={saving} onChange={event => setDraft(event.target.value)}><option value="new">Ещё не смотрел(а)</option><option value="watching">Смотрю — сохранить место</option><option value="finished">Посмотрел(а) полностью</option></select></label>
         {draft === "watching" && <div className="film-time-inputs"><label>Часы<input name="hours" type="number" inputMode="numeric" min="0" max="8" step="1" required defaultValue={bookmark.kind === "timecode" ? Math.floor(bookmark.seconds / 3600) : 0} /></label><label>Минуты<input name="minutes" type="number" inputMode="numeric" min="0" max="59" step="1" required defaultValue={bookmark.kind === "timecode" ? Math.floor(bookmark.seconds % 3600 / 60) : 0} /></label></div>}
-        <button className="master-primary" disabled={saving}>{saving ? "Сохраняем…" : "Сохранить просмотр"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => doneEditing()}>Отмена</button><p>Время поможет вернуться к фильму. Разбор откроется только после отметки о полном просмотре.</p>
+        {guest && !depth ? <SignInToSaveViewing /> : <button className="master-primary" disabled={saving}>{saving ? "Сохраняем…" : "Сохранить просмотр"}</button>}<button type="button" className="master-text-button" disabled={saving} onClick={() => doneEditing()}>Отмена</button><p>Время поможет вернуться к фильму. Разбор откроется только после отметки о полном просмотре.</p>
       </form>}{saveError && <p role="alert" className="film-save-error">{saveError}</p>}{notice && <p role="status" className="sr-only">{notice}</p>}
     </section>
     <div className="master-body"><div id="watch-sections" className="master-tabs" role="tablist" aria-label="Разделы фильма" onKeyDown={event => {

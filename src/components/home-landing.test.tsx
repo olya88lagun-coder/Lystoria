@@ -5,6 +5,7 @@ import SchoolPage from "@/app/catalog/books/school/page"
 import { getAuthorForWork } from "@/lib/authors"
 import { getBookOrigin } from "@/lib/book-origins"
 import { catalogEntries } from "@/lib/catalog"
+import { filterCatalog } from "@/lib/catalog-search"
 import { getWork } from "@/lib/works"
 import { defaultState, defaultWorkProgress } from "@/lib/storage"
 import { lessonReturn, readerReturn } from "@/lib/reader-return"
@@ -74,6 +75,18 @@ it("returns to the most recent active story across formats and ignores plans", (
   expect(readerReturn({ ...state, progress: { ...state.progress, [film.workId]: film } })).toMatchObject({
     href: "/work/the-prestige#watch-progress", position: "На 0 ч 20 мин",
   })
+})
+
+it("keeps the four stories discoverable as illustrated worlds, independently of access", () => {
+  const entries = catalogEntries()
+  for (const filters of [{ readyWorld: true }, { level: "world" as const }, { readyWorld: true, level: "world" as const }]) {
+    const visible = filterCatalog(entries, filters)
+    for (const workId of ["eugene-onegin", "master-and-margarita", "the-prestige", "severance"]) {
+      expect(visible.find(entry => entry.workId === workId)).toMatchObject({
+        level: "world", worldReadiness: "ready", status: "live", coverage: expect.any(String),
+      })
+    }
+  }
 })
 
 it("returns to a lesson answer without creating a bookmark or exposing the text", () => {

@@ -20,6 +20,13 @@ export function useSignIn() {
   return context
 }
 
+export function SignInToSaveViewing() {
+  const { show } = useSignIn()
+  return <button type="button" className="master-primary" onClick={() => show({})}>
+    Войти, чтобы сохранить
+  </button>
+}
+
 export function AuthControls() {
   const { refresh } = useAccess()
   const { request, show } = useSignIn()

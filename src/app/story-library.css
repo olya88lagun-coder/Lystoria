@@ -236,7 +236,11 @@ header > :is(a,button).work-save { position:absolute; top:clamp(1.1rem,3vw,2.2re
 .master-hero .master-hero-grid > :last-child { min-width:0 }
 .master-hero .master-hero-grid h1 { overflow-wrap:anywhere; text-wrap:pretty }
 .master-hero .master-hero-grid .master-meta,.master-hero .master-hero-grid .master-author { font-size:.9rem; line-height:1.45 }
-#watch-sections,#story-sections { scroll-margin-top:calc(var(--story-header-height, 82px) + .5rem) }
+#story-sections { scroll-margin-top:calc(var(--story-header-height, 82px) + .5rem) }
+#watch-sections { scroll-margin-top:var(--story-header-height, 82px) }
+@media(max-width:800px) {
+  #watch-sections { scroll-margin-top:64px }
+}
 @media(max-width:760px) {
   .master-hero:has(.work-trail) { padding: .85rem 1.15rem 1.55rem; min-height:auto }
   .master-hero .work-trail,.school-hero .work-trail { padding:0; margin:0 auto .9rem; min-height:46px; gap:.4rem }

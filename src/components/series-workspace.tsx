@@ -11,6 +11,7 @@ import { SeriesDiscussion } from "./series-discussion"
 import { InceptionUnderstandingCheck } from "./inception-understanding-check"
 import { useStore } from "@/lib/store"
 import { useAccess } from "@/lib/access-context"
+import { SignInToSaveViewing } from "./auth-controls"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { mediaUrl } from "@/lib/media-url"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
@@ -335,6 +336,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
 
   async function saveProgress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (guest && !depth) return
     const bookmarkToSave: Bookmark =
       draft === "finished"
         ? multiSeason
@@ -379,7 +381,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
       <div className="film-boundary">
         <h2>Нужен доступ к миру</h2>
         <p>
-          {hasProgress ? "Серия уже отмечена." : "Вы можете сохранить закладку в разделе «Мой просмотр»."}{" "}
+          {hasProgress ? "Серия уже отмечена." : guest ? "Чтобы сохранить серию, войдите в профиль." : "Вы можете сохранить закладку в разделе «Мой просмотр»."}{" "}
           Чтобы узнать, доступны ли вам материалы сериала, откройте его карточку в каталоге.
         </p>
         <Link className="master-primary" href={`/catalog/series?q=${encodeURIComponent(work.title)}`}>
@@ -605,9 +607,9 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             )}
 
             <div className="series-progress-actions">
-              <button className="master-primary" disabled={saving}>
+              {guest && !depth ? <SignInToSaveViewing /> : <button className="master-primary" disabled={saving}>
                 {saving ? "Сохраняем…" : "Сохранить просмотр"}
-              </button>
+              </button>}
               <button
                 type="button"
                 className="master-text-button"
