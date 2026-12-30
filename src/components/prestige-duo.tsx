@@ -1,21 +1,44 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
+import { useRouter } from "next/navigation"
+import { useSignIn } from "./auth-controls"
 import { ArrowRight, UsersRound, X } from "lucide-react"
 import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import { mediaUrl } from "@/lib/media-url"
 import { trackStory } from "@/lib/story-events"
-import { duoArt, duoPrice, duoResult, foxLine, trial, type DuoAccess, type DuoRound, type Pair } from "@/lib/prestige-duo"
+import { duoArt, duoPrice, duoResult, foxLine, showCheckout, trial, type DuoAccess, type DuoRound, type Pair } from "@/lib/prestige-duo"
 import { DuoPostcard } from "./prestige-postcard"
 import "./prestige-duo.css"
 
-type Props = { onMark: () => void; autoOpen?: boolean; complete: boolean }
+// Both entrances use the same in-memory game and server access check.
+export function EveningTicket() {
+  const [mode, setMode] = useState<"trial" | "access">()
+  const router = useRouter()
+  return <section className="pd evening-ticket" aria-labelledby="evening-title">
+    <img className="evening-art" src={mediaUrl(duoArt)} alt="" />
+    <div className="evening-copy">
+      <p className="together-kicker">После титров · Вечер для двоих</p>
+      <h2 id="evening-title">Престиж</h2>
+      <p>Куда вы смотрите, когда фокусник исчезает? Ответьте по очереди на одном телефоне. Лис покажет оба ответа и предложит вопрос для разговора.</p>
+      <button type="button" className="pd-gold" onClick={() => { setMode("trial"); trackStory("duo_trial") }}>
+        Сыграть бесплатно <ArrowRight aria-hidden size={18} />
+      </button>
+      <p className="evening-details">Пробный раунд без спойлеров и входа.<br />7 раундов и открытка — {duoPrice} ₽ за двоих.</p>
+      <button className="evening-access" type="button" onClick={() => setMode("access")}>Проверить доступ к вечеру</button>
+    </div>
+    {mode && <Evening initial={mode === "trial" ? "first" : "intro"} close={() => setMode(undefined)}
+      onMark={afterTrial => router.push("/work/the-prestige?tab=" + (afterTrial ? "duo-continue" : "duo-bookmark"))} />}
+  </section>
+}
 
-export function PrestigeDuo({ onMark, autoOpen, complete }: Props) {
-  const [playing, setPlaying] = useState(Boolean(autoOpen))
+type Props = { onMark: (afterTrial: boolean) => void; autoOpen?: "intro" | "offer"; onSolo?: () => void }
+
+export function PrestigeDuo({ onMark, autoOpen, onSolo }: Props) {
+  const [playing, setPlaying] = useState(autoOpen)
   const launch = useRef<HTMLButtonElement>(null)
   function close() {
-    setPlaying(false)
+    setPlaying(undefined)
     const url = new URL(location.href)
     if (url.searchParams.get("tab") === "duo") {
       url.searchParams.set("tab", "guide")
@@ -31,13 +54,15 @@ export function PrestigeDuo({ onMark, autoOpen, complete }: Props) {
         <p>Выберите ответы по очереди на одном устройстве. Лис откроет их, когда ответят оба.</p>
       </div>
       <div className="pd-stub">
-        <button type="button" className="pd-gold" ref={launch} onClick={() => setPlaying(true)}>
+        <button type="button" className="pd-gold" ref={launch} onClick={() => setPlaying("intro")}>
           <UsersRound size={19} aria-hidden /> Обсудить вдвоём
         </button>
         <span>Пробный раунд бесплатно</span>
+        <span>Ещё 7 раундов · {duoPrice} ₽ за двоих</span>
+        {onSolo && <button type="button" className="pd-solo" onClick={onSolo}>Разобраться самому</button>}
       </div>
     </div>
-    {playing && <Evening key={String(complete)} close={close} onMark={() => { close(); onMark() }} />}
+    {playing && <Evening close={close} initial={playing} onMark={afterTrial => { close(); onMark(afterTrial) }} />}
   </section>
 }
 
@@ -53,18 +78,20 @@ async function requestAccess(action: "buy" | "status", signal: AbortSignal, test
   return await response.json() as DuoAccess & { test?: boolean }
 }
 
-function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
+function Evening({ close, onMark, initial }: { close: () => void; onMark: Props["onMark"]; initial: "first" | "intro" | "offer" }) {
+  const { show } = useSignIn()
   const dialog = useRef<HTMLDialogElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [access, setAccess] = useState<Access>()
   const [loading, setLoading] = useState(true)
   const [buying, setBuying] = useState(false)
   const [error, setError] = useState(false)
-  const [step, setStep] = useState<Step>("intro")
+  const [step, setStep] = useState<Step>(initial)
   const [leaving, setLeaving] = useState(false)
   const [deck, setDeck] = useState<DuoRound[]>([trial])
   const [pairs, setPairs] = useState<Pair[]>([])
   const [first, setFirst] = useState<number>()
+  const trackedIntro = useRef(false)
   const attempt = useRef<AbortController | null>(null)
 
   async function check(buy = false, test = false) {
@@ -92,9 +119,13 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
   useEffect(() => {
     const node = dialog.current!
     node.showModal()
+    if (initial === "intro" && !trackedIntro.current) {
+      trackStory("duo_intro")
+      trackedIntro.current = true
+    }
     void check()
     return () => { attempt.current?.abort(); node.close() }
-  }, [])
+  }, [initial])
   useEffect(() => {
     dialog.current?.scrollTo(0, 0)
     heading.current?.focus({ preventScroll: true })
@@ -107,6 +138,7 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
   const progress = ["first", "pass", "second", "reveal"].includes(step)
   const opened = access?.state === "open"
   const pending = access?.state === "pending"
+  const closed = access?.state === "offline" || (access?.state === "guest" && access.salesClosed)
   function start(rounds: DuoRound[]) {
     setDeck(rounds)
     setPairs([])
@@ -128,6 +160,7 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
       setFirst(undefined)
       setStep("reveal")
       trackStory("duo_reveal")
+      if (demo) trackStory("duo_trial_result")
     }
   }
   function next() {
@@ -167,9 +200,9 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
         <button className="pd-quiet" onClick={close}>Выйти и очистить ответы</button>
       </> : step === "intro" || step === "offer" ? <>
         {pending ? null : step === "intro" ? <>
-          <p>Сначала один из вас выбирает ответ и передаёт экран. Второй отвечает, не видя первого выбора. Потом лис покажет оба ответа и предложит тему для разговора.</p>
-          <p className="pd-note">Одно устройство · без таймера · после выхода ответы исчезнут</p>
-        </> : <p>От узла Джулии до последнего поклона. За каждым выбором — реплика лиса и вопрос для двоих. В конце вас ждёт открытка на память.</p>}
+          <p>Сначала один из вас выбирает ответ и передаёт экран. Второй отвечает, не видя первого выбора. Потом Лис покажет оба ответа и предложит тему для разговора.</p>
+          <p className="pd-note">Второму зрителю не нужен аккаунт. После выхода ответы исчезнут.</p>
+        </> : <p>Сравните свои впечатления от семи сцен «Престижа». В конце Лис соберёт ваши совпадения и разногласия в открытку. В этих раундах есть спойлеры.</p>}
         {!opened && !pending && !buying && step === "intro" && <button className="pd-primary" onClick={() => start([trial])}>Попробовать бесплатно <ArrowRight size={18} /></button>}
         <div className="pd-access" aria-live="polite">
           {loading ? <p>{buying ? "Переходим к оплате…" : "Проверяем доступ…"}</p> : error ? <p>Не удалось проверить доступ. Если вы уже заплатили, повторите проверку.</p>
@@ -178,18 +211,22 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
               <button className="pd-primary" onClick={() => start(access.rounds)}>Начать семь раундов <ArrowRight size={18} /></button>
             </> : <>
               <p><strong>7 раундов · {duoPrice} ₽ за двоих</strong></p>
-              <p className="pd-note">{access?.test
+              {closed ? <p>Продажи пока не открыты. Пробный раунд доступен бесплатно.</p> :
+                <p className="pd-note">{access?.test
                 ? "Проверка ЮKassa без списания денег. Используйте тестовую карту или тестовый кошелёк."
-                : "Разовая покупка для этого аккаунта. Можно пройти снова. Покупка открывает только «После титров»."}</p>
-              {access?.state === "guest" && <p>Для полной версии войдите по почте через «Профиль» и отметьте фильм просмотренным.</p>}
-              {access?.state === "unfinished" && <button className="pd-quiet" onClick={onMark}>Указать мой просмотр</button>}
-              {access?.state === "offline" && <p>Продажи пока не открыты. Пробный раунд доступен бесплатно.</p>}
+                : "Разовая покупка для этого аккаунта. Можно пройти снова. Покупка открывает только «После титров»."}</p>}
+              {access?.state === "guest" && <>
+                <p>{closed ? "Уже есть доступ? Войдите с почтой, к которой он привязан." :
+                  "Для полной версии войдите по почте и отметьте просмотр. Если вы уже покупали вечер, используйте тот же адрес."}</p>
+                <button className="pd-quiet" onClick={() => show({ afterSignIn: () => void check() })}>Войти по почте</button>
+              </>}
+              {access?.state === "unfinished" && <button className="pd-quiet" onClick={() => onMark(step === "offer")}>Указать мой просмотр</button>}
               {pending && <>
                 <p>Платёж ещё не подтверждён. Если вы уже оплатили, проверьте доступ.</p>
                 <button className="pd-primary" onClick={() => void check()}>Проверить доступ</button>
               </>}
               {access?.state === "canceled" && <p>Платёж отменён. Можно попробовать ещё раз.</p>}
-              {access && ["available", "pending", "canceled"].includes(access.state) &&
+              {access && showCheckout(access.state, step === "offer") &&
                 <button className={pending ? "pd-quiet" : "pd-primary"} onClick={() => { if (!access.test) trackStory("duo_checkout"); void check(true, access.test) }}>
                   {pending ? (access.test ? "Вернуться к тестовой оплате" : "Вернуться к оплате") : access.test ? "Тестовая оплата · " + duoPrice + " ₽" : "Оплатить " + duoPrice + " ₽ через ЮKassa"}
                 </button>}
@@ -209,12 +246,13 @@ function Evening({ close, onMark }: { close: () => void; onMark: () => void }) {
         <div className="pd-fox"><img src={mediaUrl(BRAND_MASCOT_SMALL_SRC)} alt="Лис" width={54} height={54} />
           <p>{foxLine(round,last)}</p></div>
         <p className="pd-talk">{round.discuss}</p>
-        <button className="pd-primary" onClick={next}>{demo ? "Продолжить вечер" : pairs.length === deck.length ? "Открыть нашу открытку" : "Следующий раунд"} <ArrowRight size={18} /></button>
+        {demo && <p className="pd-note">{opened ? "Ваш вечер открыт. Вас ждут семь раундов и открытка." : `Семь раундов и открытка · ${duoPrice} ₽ за двоих`}</p>}
+        <button className="pd-primary" onClick={next}>{demo ? closed ? "О полной версии" : "Продолжить вечер" : pairs.length === deck.length ? "Открыть нашу открытку" : "Следующий раунд"} <ArrowRight size={18} /></button>
       </> : result && <>
         <p>Одинаковых ответов — {result.same} из {deck.length}. {result.invitation}</p>
         <DuoPostcard rounds={deck} answers={pairs} />
         <button className="pd-quiet" onClick={() => start(deck)}>Сыграть снова</button>
-        <button className="pd-quiet" onClick={close}>Вернуться к фильму</button>
+        <button className="pd-quiet" onClick={close}>Закончить вечер</button>
       </>}
     </div>
   </dialog>

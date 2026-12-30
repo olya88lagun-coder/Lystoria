@@ -32,13 +32,16 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   const depth = canAccessDepth(work.id)
   const world = ready && depth && complete ? payload?.world : null
   const open = Boolean(world && payload?.unlocked.characters.length)
-  const [returning, setReturning] = useState(initialTab === "duo")
+  const [returning, setReturning] = useState<"intro" | "offer" | undefined>(initialTab === "duo" ? "intro" : undefined)
   const [section, setSection] = useState(() => resolvePrestigeFilmSection(initialTab))
   const [view, setView] = useState(() => prestigeView(initialTab))
   const [mode, setMode] = useState<Mode>(initialTab === "quiz" ? "quiz" : ["analysis", "confusion", "ending"].includes(initialTab ?? "") ? "explain" : "companion")
   const conversation = useDiscussionDrawer<{ target?: DiscussionTarget }>(work.id)
   const [topicId, setTopicId] = useState(initialTab === "ending" ? "ending" : "three-parts")
-  const [editing, setEditing] = useState(initialTab === "bookmark")
+  const resumeDuo = useRef<"intro" | "offer" | undefined>(
+    initialTab === "duo-continue" ? "offer" : initialTab === "duo-bookmark" ? "intro" : undefined
+  )
+  const [editing, setEditing] = useState(initialTab === "bookmark" || Boolean(resumeDuo.current))
   const viewingStatus = complete ? "finished" : bookmark.kind === "timecode" && bookmark.seconds > 0 ? "watching" : "new"
   const [draft, setDraft] = useState(viewingStatus)
   const editorHydrated = useRef(false)
@@ -56,11 +59,11 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   useEffect(() => {
     if (!storeReady || editorHydrated.current) return
     editorHydrated.current = true
-    if (initialTab === "bookmark") setDraft(viewingStatus)
+    if (initialTab === "bookmark" || resumeDuo.current) setDraft(viewingStatus)
   }, [storeReady, initialTab, viewingStatus])
 
   function navigate(next: PrestigeFilmSection, tab: string, focus = true) {
-    setReturning(false)
+    setReturning(undefined)
     setSection(next)
     const url = new URL(window.location.href)
     url.searchParams.set("tab", tab)
@@ -92,6 +95,24 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
     setSaveError(""); setEditing(true)
     requestAnimationFrame(() => statusSelect.current?.focus())
   }
+  function markForDuo(afterTrial: boolean) {
+    setReturning(undefined)
+    resumeDuo.current = afterTrial ? "offer" : "intro"
+    editProgress()
+  }
+  function doneEditing(finished = false) {
+    setEditing(false)
+    if (resumeDuo.current) {
+      if (finished) {
+        navigate("about", "duo", false)
+        setReturning(resumeDuo.current)
+      } else if (new URL(location.href).searchParams.get("tab")?.startsWith("duo-")) {
+        navigate("about", "guide", false)
+      }
+      resumeDuo.current = undefined
+    }
+    progressButton.current?.focus()
+  }
   async function saveProgress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saving || !storeReady) return
@@ -103,7 +124,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
       const synced = await syncBookmarkToServer(work.id, next)
       if (!synced.ok) { setSaveError(synced.error); return }
       patchProgress(work.id, { bookmark: synced.bookmark, status: draft === "finished" ? "finished" : draft === "new" ? "want" : "in_progress" })
-      setEditing(false); setNotice("Просмотр сохранён."); progressButton.current?.focus()
+      doneEditing(draft === "finished"); setNotice("Просмотр сохранён.")
     } finally { setSaving(false) }
   }
   const boundary = !storeReady || !ready ? <p role="status">Открываем материалы до сохранённой границы…</p> : error ? <div role="alert"><p>{error}</p><button className="master-secondary" onClick={() => void refresh()}>Повторить загрузку</button></div> : !depth ? <div className="film-boundary"><h2>Нужен доступ к миру</h2><p>Отметка просмотра и доступ к материалам проверяются отдельно. {complete ? "Полный просмотр уже отмечен." : "Просмотр можно указать над разделами."} Доступ к этому миру можно проверить в личной библиотеке.</p><Link className="master-primary" href="/catalog/films?q=Престиж">Проверить доступ в каталоге</Link></div> : !complete ? <div className="film-boundary"><p className="film-eyebrow">После полного просмотра</p><h2>Сначала досмотрите фильм</h2><p>В мире и разборе есть развязка. Подтвердите просмотр всего фильма, когда будете готовы.</p><button className="master-primary" onClick={editProgress}>Указать мой просмотр</button></div> : <div role="status"><p>Обновляем открытый мир…</p><button className="master-secondary" onClick={() => void refresh()}>Обновить материалы</button></div>
@@ -114,11 +135,11 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
       {section === "about" ? <div className="master-hero-grid"><div className="master-cover"><BookCover title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} compact /></div><div><p className="master-author">Фильм Кристофера Нолана</p><h1>Престиж</h1><p className="master-meta">2006 · 2 ч 10 мин · Драматический триллер</p><p className="master-lead">Перед просмотром подскажем, за чем следить. После фильма можно сравнить порядок сцен с хронологией событий и разобрать оба фокуса.</p></div></div> : <h1 className="pf-title">Престиж</h1>}
     </header>
     <section id="watch-progress" className="master-progress film-viewing" aria-label="Мой просмотр">
-      <div className="film-viewing-summary"><div><strong>{!storeReady ? "Загружаем просмотр…" : complete ? "Посмотрел(а) полностью" : bookmark.kind === "timecode" && bookmark.seconds ? `Смотрю · ${formatBookmark(bookmark)}` : "Ещё не смотрел(а)"}</strong><p>{complete ? "В разборе есть спойлеры." : "Сохраните время или отметьте полный просмотр для разбора."}</p></div><button ref={progressButton} className="master-secondary" aria-expanded={editing} aria-controls="prestige-viewing-editor" disabled={saving || !storeReady} onClick={() => editing ? setEditing(false) : editProgress()}>{editing ? "Свернуть" : complete || (bookmark.kind === "timecode" && bookmark.seconds > 0) ? "Изменить просмотр" : "Указать просмотр"}</button></div>
+      <div className="film-viewing-summary"><div><strong>{!storeReady ? "Загружаем просмотр…" : complete ? "Посмотрел(а) полностью" : bookmark.kind === "timecode" && bookmark.seconds ? `Смотрю · ${formatBookmark(bookmark)}` : "Ещё не смотрел(а)"}</strong><p>{complete ? "В разборе есть спойлеры." : "Сохраните время или отметьте полный просмотр для разбора."}</p></div><button ref={progressButton} className="master-secondary" aria-expanded={editing} aria-controls="prestige-viewing-editor" disabled={saving || !storeReady} onClick={() => editing ? doneEditing() : editProgress()}>{editing ? "Свернуть" : complete || (bookmark.kind === "timecode" && bookmark.seconds > 0) ? "Изменить просмотр" : "Указать просмотр"}</button></div>
       {editing && <form id="prestige-viewing-editor" className="film-progress-editor" onSubmit={saveProgress}>
         <label>Мой просмотр<select ref={statusSelect} value={draft} disabled={saving} onChange={event => setDraft(event.target.value)}><option value="new">Ещё не смотрел(а)</option><option value="watching">Смотрю — сохранить место</option><option value="finished">Посмотрел(а) полностью</option></select></label>
         {draft === "watching" && <div className="film-time-inputs"><label>Часы<input name="hours" type="number" inputMode="numeric" min="0" max="8" step="1" required defaultValue={bookmark.kind === "timecode" ? Math.floor(bookmark.seconds / 3600) : 0} /></label><label>Минуты<input name="minutes" type="number" inputMode="numeric" min="0" max="59" step="1" required defaultValue={bookmark.kind === "timecode" ? Math.floor(bookmark.seconds % 3600 / 60) : 0} /></label></div>}
-        <button className="master-primary" disabled={saving}>{saving ? "Сохраняем…" : "Сохранить просмотр"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => { setEditing(false); progressButton.current?.focus() }}>Отмена</button><p>Время поможет вернуться к фильму. Разбор откроется только после отметки о полном просмотре.</p>
+        <button className="master-primary" disabled={saving}>{saving ? "Сохраняем…" : "Сохранить просмотр"}</button><button type="button" className="master-text-button" disabled={saving} onClick={() => doneEditing()}>Отмена</button><p>Время поможет вернуться к фильму. Разбор откроется только после отметки о полном просмотре.</p>
       </form>}{saveError && <p role="alert" className="film-save-error">{saveError}</p>}{notice && <p role="status" className="sr-only">{notice}</p>}
     </section>
     <div className="master-body"><div id="watch-sections" className="master-tabs" role="tablist" aria-label="Разделы фильма" onKeyDown={event => {
@@ -128,13 +149,14 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
       selectSection(prestigeFilmSections[next].id); tabs.current[next]?.focus()
     }}>{prestigeFilmSections.map((item, index) => <button key={item.id} ref={node => { tabs.current[index] = node }} id={`prestige-tab-${item.id}`} role="tab" aria-selected={section === item.id} aria-controls={`prestige-panel-${item.id}`} tabIndex={section === item.id ? 0 : -1} onClick={() => selectSection(item.id)}>{item.label}</button>)}</div>
       <div className="master-sheet paper-surface">{syncError && <p role="status">{syncError}</p>}<section ref={panel} id={`prestige-panel-${section}`} role="tabpanel" aria-labelledby={`prestige-tab-${section}`} tabIndex={-1}>
-        {section === "about" && <PrestigeDuo autoOpen={returning} complete={complete} onMark={editProgress} />}
+        {section === "about" && <PrestigeDuo key={String(returning)} autoOpen={returning} onMark={markForDuo}
+          onSolo={open ? () => discuss("explain") : undefined} />}
           {section === "about" && <div className="master-overview"><div><p className="film-eyebrow">{complete ? "При повторном просмотре" : "Перед первым просмотром"}</p><h2>Смотреть на сцену и за кулисы</h2><p>В лондонском театре двое молодых людей вызываются помочь фокуснику. Понаблюдайте, как они ведут себя среди зрителей. Кого ещё в зале вы бы приняли за случайного гостя?</p><div className="master-themes"><h3>За чем наблюдать</h3><dl><dt>Кто рассказывает</dt><dd>Когда слышите голос за кадром, спросите себя, кто написал эти слова и кто их сейчас читает.</dd><dt>Что остаётся за сценой</dt><dd>Куда уходит помощник, пока вы смотрите на фокусника?</dd><dt>Кто платит за успех</dt><dd>Прислушайтесь к тому, как герои разговаривают дома после выступлений.</dd></dl></div></div><aside className="master-aside"><h3>{open ? "После сеанса" : "Сначала — ваше впечатление"}</h3><p>{open ? "Герои, два порядка событий, объяснения и шесть вопросов помогут вернуться к деталям." : "До просмотра здесь нет развязки. После подтверждения откроется полный разбор — при наличии доступа к миру."}</p><button className="master-primary" onClick={() => open ? showWorld("world") : editProgress()}>{open ? "Открыть мир фильма" : "Указать мой просмотр"}</button><button className="master-text-button" onClick={() => navigate("records", "diary")}>Записать впечатление</button><p className="master-small">15 авторских иллюстраций. Схемы и разборы — редакционный взгляд на фильм, не документальная история изобретений Теслы.</p></aside></div>}
         {section === "world" && (!open || !world ? boundary :
           <PrestigeWorld world={world} view={view} navigate={showWorld} ask={ask}
             explain={id => discuss("explain", id)} quiz={() => discuss("quiz")} />
         )}
-        {section === "world" && view === "world" && <div style={{ marginTop: "1.75rem" }}><PrestigeDuo complete={complete} onMark={editProgress} /></div>}
+        {section === "world" && view === "world" && <div style={{ marginTop: "1.75rem" }}><PrestigeDuo onMark={markForDuo} /></div>}
         {section === "discuss" && (!open || !world ? boundary : <>
           <div className="pf-modes" role="group" aria-label="Как обсудить фильм">
             {([["companion", "С лисом"], ["explain", "Разбор сцен"], ["quiz", "Проверить себя"]] as const).map(([id, label]) =>

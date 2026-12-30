@@ -1,13 +1,36 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { createContext, useContext, useCallback, type ReactNode, useEffect, useRef, useState } from "react"
 import { useAccess } from "@/lib/access-context"
 
-type Step = "idle" | "email" | "code" | "done"
+type SignInRequest = { afterSignIn?: () => void }
+const SignIn = createContext<{
+  request: SignInRequest | null
+  show: (request: SignInRequest | null) => void
+} | null>(null)
+
+export function SignInProvider({ children }: { children: ReactNode }) {
+  const [request, show] = useState<SignInRequest | null>(null)
+  return <SignIn.Provider value={{ request, show }}>{children}</SignIn.Provider>
+}
+
+export function useSignIn() {
+  const context = useContext(SignIn)
+  if (!context) throw new Error("SignInProvider missing")
+  return context
+}
 
 export function AuthControls() {
   const { refresh } = useAccess()
-  const [open, setOpen] = useState(false)
+  const { request, show } = useSignIn()
+  const open = Boolean(request)
+  function close() {
+    show(null)
+    setStep("email")
+    setCode("")
+    setDevCode(null)
+    setError(null)
+  }
   const account = useRef<HTMLDetailsElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
 
@@ -30,7 +53,7 @@ export function AuthControls() {
       document.removeEventListener("focusin", outside)
     }
   }, [])
-  const [step, setStep] = useState<Step>("idle")
+  const [step, setStep] = useState<"email" | "code">("email")
   const [email, setEmail] = useState("")
   const [code, setCode] = useState("")
   const [busy, setBusy] = useState(false)
@@ -97,8 +120,8 @@ export function AuthControls() {
         return
       }
       setSessionEmail(data.email ?? email)
-      setStep("done")
-      setOpen(false)
+      close()
+      request?.afterSignIn?.()
       await refresh()
       await loadMe()
     } catch {
@@ -115,7 +138,7 @@ export function AuthControls() {
       const response = await fetch("/api/auth/logout", { method: "POST" })
       if (!response.ok) throw new Error("logout")
       setSessionEmail(null)
-      setStep("idle")
+      setEmail("")
       setEmail("")
       setCode("")
       await refresh()
@@ -154,11 +177,7 @@ export function AuthControls() {
         <button
           type="button"
           className="auth-link-btn"
-          onClick={() => {
-            setOpen(true)
-            setStep("email")
-            setError(null)
-          }}
+          onClick={() => show({})}
         >
           Войти
         </button>
@@ -166,7 +185,8 @@ export function AuthControls() {
 
       {open && (
         <dialog ref={dialog} className="signin-modal" aria-labelledby="auth-modal-title"
-          onCancel={() => setOpen(false)} onClick={event => { if (event.target === event.currentTarget) setOpen(false) }}>
+          onCancel={event => { if (busy) event.preventDefault(); else close() }}
+          onClick={event => { if (!busy && event.target === event.currentTarget) close() }}>
           <div
             className="auth-modal"
             onClick={(event) => event.stopPropagation()}
@@ -188,7 +208,7 @@ export function AuthControls() {
                 </label>
                 {error && <p className="auth-error">{error}</p>}
                 <div className="auth-actions">
-                  <button type="button" onClick={() => setOpen(false)} disabled={busy}>
+                  <button type="button" onClick={close} disabled={busy}>
                     Отмена
                   </button>
                   <button type="submit" disabled={busy}>

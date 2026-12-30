@@ -23,9 +23,16 @@ export const trial: DuoRound = {
 }
 
 export type DuoAccess =
-  | { state: "guest" | "unfinished" | "offline" | "available" | "pending" | "canceled" }
+  | { state: "guest"; salesClosed?: boolean }
+  | { state: "unfinished" | "offline" | "available" | "pending" | "canceled" }
   | { state: "open"; rounds: DuoRound[] }
   | { state: "redirect"; url: string }
+
+// A new order is offered only after two people have seen their trial result.
+// Existing payment attempts still have a route back from the introductory screen.
+export function showCheckout(state: DuoAccess["state"] | undefined, afterTrial: boolean) {
+  return state === "pending" || state === "canceled" || (afterTrial && state === "available")
+}
 
 export type Pair = [number, number]
 

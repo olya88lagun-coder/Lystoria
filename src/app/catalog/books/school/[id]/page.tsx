@@ -60,6 +60,7 @@ export default async function LessonPage({ params }: Props) {
           <span className="sr-only">в новой вкладке</span>
         </a>
         <small>{lesson.source}</small>
+        {id === "eugene-onegin" && <Link href="/together/onegin">Обсудить в книжном клубе · 10 минут <ArrowUpRight size={17} aria-hidden /></Link>}
       </section>
       <section className="lesson-task" aria-labelledby="lesson-title">
         <h2 id="lesson-title">{lesson.title}</h2>
