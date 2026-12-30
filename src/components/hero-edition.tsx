@@ -156,7 +156,7 @@ function Atlas({ places, discuss, initial }: { initial?: string; places: Opened[
   if (!active) return <p>Первые места откроются в «Бэле».</p>
   return <>
     <p>Места рассказа и воспоминаний. Расстояния на рисунке условны.</p>
-    <div className={s.map}>
+    <div className={s.map + " " + h.atlas}>
       <img src={art("atlas")} alt="Побережье и горные дороги Кавказа"/>
       {places.map((p,i) => <button key={p.id} style={{left:p.map!.x + "%",top:p.map!.y + "%"}}
         aria-pressed={p === active} aria-label={p.name} onClick={() => select(p.id)}>{i+1}</button>)}
@@ -364,7 +364,7 @@ export function HeroEdition({ work, initialTab }: {work: Work; initialTab?: stri
             </div>
           </>}
           {tab === "world" && <>
-            <div className={s.shelves}>
+            <div className={s.shelves + " " + h.shelves}>
               {shelves.map(([key,img,desc]) => <button key={key} onClick={() => go(key)}>
                 <img src={img} alt="" className={key === "cast" ? s.paintedFace : undefined}/>
                 <strong>{tabs[key]}</strong><span>{desc}</span>

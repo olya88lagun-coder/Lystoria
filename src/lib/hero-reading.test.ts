@@ -9,7 +9,7 @@ import { buildWorldPayload } from "./world-payload"
 import { normalizeBookmarkForWork } from "./progress-server"
 import { lessonLabelFor } from "./notes"
 import { runAi } from "./ai/gateway"
-import { discussionMessages } from "./discussion-target"
+import { discussionMessages, resolveDiscussionTarget } from "./discussion-target"
 import { normalizeAppState } from "./storage"
 
 const open = (n: number) => buildWorldPayload(heroId, heroMark(n), guestFreeGrants())
@@ -86,6 +86,7 @@ it("keeps the Fox, including restored scene messages, within the same reading po
   const chapter = 6
   const bookmark = heroMark(chapter)
   const scene = open(chapter).heroEdition!.readings.at(-1)!
+  expect(resolveDiscussionTarget(open(6).world, bookmark, {kind:"scene", id:"scene-6"})?.label).toBe(scene.title)
   const answer = await runAi({ feature: "companion", workId: heroId, bookmark, preparedOnly: true,
     discussionTarget: {kind:"scene", id:"scene-6"}, message:scene.question })
   expect(answer.reply).toContain(scene.line)
