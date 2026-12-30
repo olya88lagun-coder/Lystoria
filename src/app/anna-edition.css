@@ -187,6 +187,9 @@
     & .anna-row { display: grid; grid-template-columns: 1fr auto; gap: .4rem; }
     & .anna-row small { grid-column: 1/-1; }
   }
+  @media (max-width:389px) {
+    & #reading-cover .anna-cover > .work-save { right: 1rem; padding-inline: .42rem; gap: .24rem; font-size: .8rem; }
+  }
   @media (max-width:359px) {
     & .anna-related, & .anna-shelves { grid-template-columns: minmax(0,1fr); }
     & .anna-shelves button { grid-column: 1/-1 !important; }
