@@ -25,6 +25,28 @@ async function test(browser,w) {
   await wait()
  }
  try{
+ for (const filter of ['ready=1','level=world']) {
+ await p.goto(root+'/catalog/books?q='+encodeURIComponent('Война и мир')+'&'+filter)
+ const tile=p.locator('article.story-tile').filter({has:p.locator('a[href="/work/war-and-peace"]')})
+ await tile.locator('.tile-readiness').filter({hasText:'Мир создан'}).waitFor()
+ await tile.locator('.tile-scope').filter({hasText:'Четыре тома и эпилог · 361 глава'}).waitFor()
+ await wait()
+ await tile.getByRole('button',{name:/Что внутри/}).click()
+ const sheet=p.getByRole('dialog')
+ await sheet.getByRole('heading',{name:'Что внутри'}).waitFor()
+ await sheet.getByRole('link',{name:'История создания'}).waitFor()
+ const characters=sheet.getByRole('link',{name:'Герои и связи'})
+ assert.equal(await characters.getAttribute('href'),'/catalog/books/war-and-peace/characters')
+ if([390,1440].includes(w)&&filter==="ready=1")await frame(p,"card",w)
+ if(filter==="ready=1"){
+ await characters.click()
+ await p.getByRole('heading',{name:/Герои «Войны и мира»/}).waitFor()
+ }else{
+ await p.keyboard.press('Escape')
+ await tile.locator('h3 a').first().click()
+ await p.waitForURL(/work\/war-and-peace/)
+ }}
+ console.log('PASS catalog', w)
  await p.goto(url);await click("Открыть первую главу");await click("Первая глава прочитана")
  await section.waitFor();await wait()
  const start=await section.locator("h3").innerText()
