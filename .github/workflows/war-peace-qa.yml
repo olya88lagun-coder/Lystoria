@@ -1,0 +1,30 @@
+name: Tolstoy edition review
+on:
+  push:
+    branches: [codex/war-and-peace-tolstoy]
+    paths: ['.github/workflows/war-peace-qa.yml', 'scripts/war-peace-qa.cjs']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: |
+          git grep -nE '(29|anna-karenina|toHaveLength\((5|12|13|14|15)\))' -- 'src/*test*' | grep -v -E 'anna(-|\.)|reading-editions/anna' | cut -c1-200 | head -160 || true
+          git grep -l 'anna-karenina' src | grep -vE '(test|anna[-.])'
+          python - <<'PY'
+          import urllib.request as u
+          for i in range(9,13):
+            try:
+              url='https://tolstoy.ru/online/90/%02d/'%i
+              s=u.urlopen(url,timeout=10).read().decode()
+              print(i,len(s),s[s.find('>II.<')-105:s.find('>II.<')+156])
+            except Exception as e: print(str(e))
+          PY
