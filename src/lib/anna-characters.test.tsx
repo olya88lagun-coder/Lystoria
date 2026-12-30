@@ -32,7 +32,7 @@ it("renders every existing portrait for guests without exposing late families", 
     expect(canReadMediaPath(src.split("/").slice(1), grants).ok).toBe(true)
   }
   expect(html).toContain("Кто кому приходится")
-  expect(html).not.toMatch(/венчания|свояками|Митя|Серёжа и Аня|родился сын|Отец её дочери/)
+  expect(html).not.toMatch(/венчания|свояками|Митя|Серёжа и Ани|родился сын|Отец её дочери/)
 })
 
 it("finds the two Alexeis, familiar names, patronymics and spelling variants", () => {
@@ -72,7 +72,7 @@ it("changes the family labels at the wedding and hides later details on returnin
     expect(html.includes("В замужестве Левина")).toBe(mark >= 130)
     expect(html.includes("стали свояками")).toBe(mark >= 130)
     expect(html.includes("Отец её дочери")).toBe(mark >= 132)
-    expect(html.includes("Серёжа и Аня")).toBe(mark >= 133)
+    expect(html.includes("Серёжа и Ани")).toBe(mark >= 133)
     expect(html.includes("Чей сын Митя?")).toBe(mark >= 226)
     for (const person of annaPeople) {
       expect(html.includes(`id="portrait-${person.id}"`)).toBe(!mark || mark >= person.first)
