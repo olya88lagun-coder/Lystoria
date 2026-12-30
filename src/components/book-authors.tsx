@@ -3,6 +3,7 @@ import { getBookOrigin } from "@/lib/book-origins"
 import { authors, authorBooks, type Author } from "@/lib/authors"
 import { BooksNavigation } from "./books-navigation"
 import { BookCover } from "./book-cover"
+import { crimeCharactersHref } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 import { ZoomableImage } from "./zoomable-image"
 
@@ -113,6 +114,9 @@ export function AuthorProfile({ author }: { author: Author }) {
             <h3>Вопрос к тексту</h3>
             <p>{origin.question}</p>
             <Link href={`/work/${book.id}`}>Открыть «{book.title}» <span aria-hidden="true">↗</span></Link>
+            {book.id === "crime-and-punishment" && <div><Link href={crimeCharactersHref}>
+              Герои романа и их связи <span aria-hidden="true">↗</span>
+            </Link></div>}
           </div>
           <Sources label="Источники об истории книги" items={origin.sources} />
         </section>

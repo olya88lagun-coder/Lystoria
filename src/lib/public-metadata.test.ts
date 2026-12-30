@@ -6,6 +6,7 @@ import { metadata as catalog } from "@/app/catalog/page"
 import { generateMetadata as section } from "@/app/catalog/[format]/page"
 import { metadata as directory } from "@/app/catalog/books/authors/page"
 import { generateMetadata as profile } from "@/app/catalog/books/authors/[id]/page"
+import { metadata as crimeCharacters } from "@/app/catalog/books/crime-and-punishment/characters/page"
 import { metadata as school } from "@/app/catalog/books/school/page"
 import { generateMetadata as lesson } from "@/app/catalog/books/school/[id]/page"
 import { metadata as games } from "@/app/games/page"
@@ -34,6 +35,7 @@ it("publishes a distinct title, description and self-canonical URL for every sit
   const pages: Record<string, Metadata> = {
     "/": home, "/about": about, "/catalog": catalog, "/games": games,
     "/catalog/books/authors": directory, "/catalog/books/school": school,
+    "/catalog/books/crime-and-punishment/characters": crimeCharacters,
     "/together": together, "/together/onegin": club,
   }
   for (const format of ["books", "films", "series"]) {

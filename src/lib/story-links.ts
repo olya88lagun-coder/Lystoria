@@ -30,3 +30,5 @@ export function storyHref(work: Work, progress?: WorkProgress) {
 export function lessonHref(id: string) {
   return `/catalog/books/school/${id}`
 }
+
+export const crimeCharactersHref = "/catalog/books/crime-and-punishment/characters"

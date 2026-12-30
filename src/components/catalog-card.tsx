@@ -8,7 +8,7 @@ import { catalogRuntime, catalogScope, catalogVisit, invitations } from "@/lib/c
 import { lessons } from "@/lib/school-lessons"
 import { getAuthorForWork } from "@/lib/authors"
 import { getWork } from "@/lib/works"
-import { kindName } from "@/lib/story-links"
+import { crimeCharactersHref, kindName } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 import { trackStory } from "@/lib/story-events"
 import type { WorkProgress } from "@/lib/types"
@@ -103,6 +103,7 @@ export function CatalogCard({ entry, access, onShelf, shelfReady, onAdd, progres
           {author && <nav className="sheet-reading" aria-label={`Материалы к книге ${name}`}>
             <Link href={`/catalog/books/authors/${author.id}`} onClick={leavePreview}>Биография</Link>
             <Link href={`/catalog/books/authors/${author.id}#history-${entry.workId}`} onClick={leavePreview}>История создания</Link>
+            {entry.workId === "crime-and-punishment" && <Link href={crimeCharactersHref} onClick={leavePreview}>Герои и связи</Link>}
             {lesson && <Link href={`/catalog/books/school#${entry.workId}`} onClick={leavePreview}>К уроку</Link>}
           </nav>}
           <h3>Что внутри</h3>

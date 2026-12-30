@@ -1,0 +1,124 @@
+.catalog-page.crime-people {
+  --ivory: #fff2d9;
+  --ink: #153b31;
+  --copper: #83431e;
+  --rule: #cdb894;
+  --print: var(--font-display), Georgia, serif;
+  width: 100%;
+  max-width: 1280px;
+  margin: auto;
+  padding: 1.1rem clamp(1rem, 3.4vw, 3.25rem) 6rem;
+  color: var(--ivory);
+  overflow-wrap: anywhere;
+}
+.crime-people :is(a, button, summary) { cursor: pointer; text-underline-offset: .22em }
+.crime-people :is(a, button):hover { text-decoration: underline }
+.crime-people :focus-visible { outline: 3px solid #cc873e; outline-offset: 3px }
+.cp-mast {
+  position: relative;
+  isolation: isolate;
+  padding: 0 0 2rem;
+  background: #10231d;
+  border-radius: 6px 16px 0 0;
+  overflow: hidden;
+}
+.cp-mast::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #0d211c 3%, #0d211cf5 24%, #0d211c96 51%, transparent 84%),
+    linear-gradient(0deg, #0c1e1999, transparent 55%);
+}
+.cp-mast img { position: absolute; right: 0; top: 0; width: 76%; height: 100%; object-fit: cover; object-position: 56% 55%; z-index: -2 }
+.cp-mast a, .cp-up, .cp-sources nav a, .cp-help button, .cp-count button {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px;
+  color: #f0c888; font-size: .96rem;
+}
+.cp-mast p { font-weight: 600; font-size: .81rem; text-transform: uppercase; letter-spacing: .14em; margin: 1.25rem 0 .7rem; color: #ebc38b }
+.cp-mast h1 { font: 500 clamp(2.25rem, 4.5vw, 4rem)/1.06 var(--print); letter-spacing: -.025em; text-wrap: balance; max-width: 16em; color: inherit }
+.cp-mast h1 em { display: block; font-size: .83em; font-style: italic; margin-top: .25rem }
+.cp-tools {
+  padding: 1.35rem 1.6rem 1.1rem; color: var(--ink); background: #f5e7ca;
+  border-top: 2px solid #d1a76a; border-radius: 0 0 .75rem .75rem;
+}
+.cp-tools, .cp-card { scroll-margin-top: 7rem }
+.cp-fields { display: grid; gap: 1rem; grid-template-columns: 1.55fr 1fr }
+.cp-fields label { display: block; font: 600 .95rem/1.35 var(--font-sans), sans-serif; min-width: 0 }
+.cp-fields label > span { display: block; position: relative }
+.cp-fields svg { position: absolute; top: 50%; transform: translateY(-50%); left: 1rem; color: #536454; pointer-events: none }
+.cp-fields input, .cp-fields select {
+  display: block; width: 100%; min-width: 0; height: 50px; margin-top: .44rem; padding: .6rem .9rem;
+  background: #fffaf0; border: 1px solid #ac9470; border-radius: .45rem; color: #172e27;
+  font: 400 1rem/1.4 var(--font-sans), sans-serif;
+}
+.cp-fields input { padding-left: 2.9rem }
+.cp-fields input::placeholder { color: #64655b; opacity: 1 }
+.cp-help, .cp-count { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1rem; justify-content: space-between }
+.cp-help { margin-top: .8rem; font-size: .92rem; line-height: 1.5; color: #485042 }
+.cp-help button { color: var(--copper); font-weight: 600; text-decoration: underline }
+.cp-count { margin: 1rem 0 .75rem; min-height: 44px }
+.cp-count p { font: 500 1.52rem/1.2 var(--print) }
+.cp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; gap: 1.25rem }
+.cp-grid:has(details[open]) { align-items: start }
+.cp-card, .cp-empty {
+  padding: 1.25rem; background: radial-gradient(ellipse at top right,#fffbee,#f7ecd7 80%);
+  color: var(--ink); border-radius: .5rem; box-shadow: 0 7px 20px #0002;
+}
+.cp-card { container-type: inline-size; display: flex; flex-direction: column }
+.cp-card:focus { outline: 3px solid #e5ae6f; outline-offset: 3px }
+.cp-card header { display: grid; grid-template-columns: 34% 1fr; align-items: center; gap: 1.05rem }
+.cp-card img {
+  display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; object-position: center 28%;
+  border-radius: 50% 50% 5px 5px / 39% 39% 5px 5px; outline: 1px solid #b18e57; outline-offset: 3px;
+}
+.cp-card h2, .cp-empty h2 { font: 600 1.3rem/1.08 var(--print); letter-spacing: -.02em; color: var(--ink) }
+.cp-card header p { margin-top: .5rem; font: italic 1.04rem/1.28 var(--print); color: var(--copper) }
+.cp-card > p, .cp-empty p { margin-top: 1.05rem; font: 400 1rem/1.53 var(--font-sans), sans-serif; color: #293e34 }
+.cp-card p.cp-detail { margin-top: .85rem; padding-left: .85rem; border-left: 2px solid var(--rule); font: italic 1.12rem/1.4 var(--print) }
+.cp-card h2 { font-size: clamp(1.13rem, 6.75cqi, 1.65rem); text-wrap: balance }
+.cp-card > p:last-of-type { margin-bottom: 1rem }
+.cp-refs { margin-top: auto; border-top: 1px solid var(--rule) }
+.cp-refs a, .cp-card summary, .cp-card details button {
+  display: flex; justify-content: space-between; align-items: center; gap: .55rem;
+  min-height: 44px; padding-block: .55rem; font-size: .93rem; line-height: 1.35;
+}
+.cp-refs span { display: flex; align-items: center; gap: .2rem; color: var(--copper); white-space: nowrap; font-weight: 600 }
+.cp-card details { border-top: 1px solid var(--rule); margin-bottom: -.45rem }
+.cp-card summary { justify-content: start; font-weight: 650; color: var(--copper) }
+.cp-card summary::-webkit-details-marker { display: none }
+.cp-card summary::after { content: "+"; margin-left: auto; font: 1.45rem/1 var(--print) }
+.cp-card details[open] summary::after { content: "−" }
+.cp-card details button { display: block; text-align: left; color: var(--ink); width: 100%; border-top: 1px solid #cebb9c8f; font-weight: 600 }
+.cp-card details button span { display: block; font-size: .85rem; font-weight: 400; color: #755136; margin-bottom: .12rem }
+.cp-up { margin-top: 1.3rem }
+.cp-sources { border-top: 1px solid #c0a67972; margin: 1rem 0; padding-top: 1.4rem; color: #e1d3b9; font-size: .96rem; line-height: 1.55 }
+.cp-sources p { max-width: 74ch }
+.cp-sources a { text-decoration: underline }
+.cp-sources svg { display: inline; vertical-align: middle }
+.cp-sources nav { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: .45rem }
+@media (max-width: 1130px) {
+  .cp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
+  .cp-card header { grid-template-columns: min(34%, 128px) 1fr }
+}
+@media (max-width: 720px) {
+  .cp-grid, .cp-fields { grid-template-columns: minmax(0, 1fr) }
+  .cp-mast { padding: 0 .9rem 1.25rem }
+  .cp-mast img { width: 100% }
+  .cp-mast::before { background: linear-gradient(15deg, #092019 4%, #0a1c16ce 56%, #07160e38) }
+  .cp-mast p { font-size: .7rem; margin: 1.45rem 0 .55rem }
+  .cp-mast h1 { font-size: clamp(1.85rem, 7.8vw, 2.4rem) }
+  .cp-mast h1 em { font-size: .9em }
+  .cp-card, .cp-tools { padding: 1.08rem }
+  .cp-card header { gap: .95rem }
+  .cp-grid { align-items: start }
+  .cp-count { margin: .8rem 0 .5rem }
+  .cp-count p { font-size: 1.32rem }
+  .cp-fields { gap: .78rem }
+  .cp-fields input, .cp-fields select { height: 46px }
+  .cp-help { font-size: .87rem }
+}
+@media (max-width: 365px) {
+  .catalog-page.crime-people { padding-inline: .7rem }
+  .cp-card, .cp-tools { padding: .9rem }
+  .cp-fields input::placeholder { font-size: .86rem }
+  .cp-card header { grid-template-columns: 30% 1fr; gap: .75rem }
+  .cp-card header p { font-size: .96rem }
+}
