@@ -150,7 +150,7 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
     </details>}
     <details>
       <summary>{last ? "Мой ответ" : "Записать свою мысль"}</summary>
-      <label>Что я заметил в тексте
+      <label>Моё наблюдение
         <textarea rows={3} value={draft} onChange={e => {
           write(e.target.value)
           report("")
@@ -312,7 +312,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
               </button>}
               <div><div className={s.kicker}>{index === 361 ? "Книга прочитана" : "Прочитано"} · {index} из 361</div>
                 <progress max={361} value={index} aria-label="Прочитано глав" />
-                <h2>{here.hint}</h2><p>{here.label}</p>
+                <h2>{here.hint}</h2><p className={s.chapterLabel}>{here.label}</p>
                 {reading && <ReadingQuestion page={reading} journal={() => go("diary")} />}
                 <p>{textLink(index,"Перечитать главу")}</p>
                 {index < 361 ? <p>{textLink(index + 1, "Далее · " + warMark(index+1).label)}</p> :

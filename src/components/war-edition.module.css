@@ -157,4 +157,10 @@
   .edition .sitter img { width: 74px; }
   .edition .sitter span { text-align: left; }
   .edition .scene:has(.sitter) { gap: 8px; }
+  .edition .chapterLabel { display: none; }
+  .edition .reading { margin: 10px 0; padding-top: 10px; }
+  .edition .reading>p { font-size: 17px; line-height: 1.4; }
+  .edition .scene h2,.edition .unpictured h2 { margin: 6px 0 8px; font-size: 29px; }
+  .edition .reading h3 { font-size: 22px; }
+  .edition .reading :is(textarea,summary,button) { scroll-margin-block: 80px 100px; }
 }
