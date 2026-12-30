@@ -220,7 +220,7 @@ function ReadingQuestion({ page, people, journal }: { page: Reading; people: Cha
       <span role="status">{error || (unchanged ? "Ответ сохранён в дневнике." :
         last ? "Прежний ответ останется в дневнике." : "")}</span>
     </details>
-    <details><summary>На что обратил внимание Лис</summary><p>{page.detail}</p></details>
+    <details><summary>На что обратил внимание Лис</summary><p>{page.detail}</p><p>{page.commentary}</p></details>
   </section>
 }
 
@@ -408,7 +408,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
         </div>}
         {index > 0 && opened && here && <div key={index}>
           {tab === "world" && <>
-            <p>Открыто по закладке · {here.label}</p>
+            <p>{index === warChapters.length ? "Открыты все герои, места и события романа." : "Герои, места и события открываются по мере чтения."}</p>
             <div className={s.shelves}>
               <button aria-label="Герои" onClick={() => go("cast")}>
                 {face && <img src={mediaUrl(face.portrait?.imageSrc)} alt="" className={s.paintedFace} />}
@@ -490,7 +490,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
             <p>{index === 361 ? closingQuestions[work.id] : here.label}</p>
             {reading && <details className={s.panel}>
               <summary>Подсказка без входа · {reading.question}</summary>
-              <p>{reading.detail}</p><p>«{reading.line}»</p>
+              <p>{reading.detail}</p><p>«{reading.line}»</p><p>{reading.commentary}</p>
               {textLink(index, "Сверить с текстом")}
             </details>}
             <p>Для личного разговора с Лисом нужен вход в аккаунт.</p>
