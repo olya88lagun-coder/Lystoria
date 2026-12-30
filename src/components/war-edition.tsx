@@ -308,10 +308,16 @@ function Practice({ quiz, themes, index, journal }: { themes: NonNullable<WorldC
 }
 
 export function WarEdition({ work, initialTab }: {work: Work; initialTab?: string}) {
-  const { getProgress, patchProgress, ready: localReady } = useStore()
+  const { getProgress, patchProgress, restoreBookmark, ready: localReady, state } = useStore()
   const { ready, payload, error, refresh } = useWorkWorld()
   const progress = getProgress(work.id)
   const index = Math.min(warChapters.length, Math.max(0, numberOf(progress.bookmark)))
+  const empty = !state.progress[work.id]
+  const saved = ready && !error && empty && payload?.workId === work.id ? payload.warReading?.chapter : undefined
+  const finding = !localReady || (empty && (!ready || !!saved))
+  useEffect(() => {
+    if (saved) restoreBookmark(work.id, warMark(saved), saved === warChapters.length)
+  }, [saved, restoreBookmark, work.id])
   const [tab, change] = useState<Tab>(section(initialTab))
   const [editing, edit] = useState(initialTab === "bookmark")
   const [track, filter] = useState("Все")
@@ -385,8 +391,8 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
         <h1>Война <em>и мир</em></h1>
         <span aria-hidden="true" className={s.ornament}>✧</span>
         <p>Что останется в памяти о большом дне — ход сражения или лицо одного человека?</p>
-        <button className={s.primary} disabled={!localReady} onClick={() => go("path")}>
-          {!localReady ? "Ищем закладку…" : index ? "Продолжить чтение" : "Начать путь"} <ArrowRight size={18}/>
+        <button className={s.primary} disabled={finding} onClick={() => go("path")}>
+          {finding ? "Ищем закладку…" : index ? "Продолжить чтение" : "Начать путь"} <ArrowRight size={18}/>
         </button>
         <div className={s.meta}>{localReady && index ? warMark(index).label : "1869 · Четыре тома и эпилог · 361 глава"}</div>
       </div>
@@ -394,7 +400,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
       <h1>{tab === "path" ? "Война и мир" : tabs[tab]}</h1>
       {!editing && localReady && index > 0 && <button onClick={() => go("path", true)}><Ribbon size={16}/> {warMark(index).label}</button>}
     </div>}
-    {!localReady ? !cover && <p role="status">Ищем закладку…</p> : editing ? <Position index={index} apply={move} cancel={() => go(tab)}/> :
+    {finding ? !cover && <p role="status">Ищем закладку…</p> : editing ? <Position index={index} apply={move} cancel={() => go(tab)}/> :
       cover ? <div className={s.afterCover}>
         <button type="button" onClick={() => go("path",true)}><Ribbon size={16}/> {index ? "Моя закладка" : "Я уже читаю"}</button>
         <Link href={warCharactersHref + "?chapter=" + Math.max(1,index)}>Кто есть кто</Link>
