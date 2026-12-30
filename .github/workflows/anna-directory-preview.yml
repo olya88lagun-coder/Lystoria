@@ -17,5 +17,15 @@ jobs:
         with:
           node-version: 24
       - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-      - name: Review public pages as a guest
-        run: NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/anna-preview.cjs
+      - name: Build the branch for guest checks
+        run: |
+          git ls-files | grep -iE 'indexnow|reindex|recrawl|^public/[a-zA-Z0-9-]{8,128}\.txt
+ || true
+          npm ci --no-audit --no-fund
+          npm run assets:og-registry
+          npx next build
+      - name: Review the new directory locally
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
+          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/anna-preview.cjs

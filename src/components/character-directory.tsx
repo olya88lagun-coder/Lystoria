@@ -36,11 +36,12 @@ export function CharacterCard({ person, follow, ties, art, detail, children }: {
   </article>
 }
 
-export function CharacterDirectory<T extends CharacterEntry>({ workId, count, placeholder, options, find, Card, Guide }: {
+export function CharacterDirectory<T extends CharacterEntry>({ workId, count, placeholder, options, find, Card, Guide, ChapterPicker }: {
   workId: string
   count: number
   placeholder: string
-  options: ReactNode
+  options?: ReactNode
+  ChapterPicker?: ComponentType<{ chapter: number; onChange: (chapter: number) => void }>
   find: (query: string, chapter: number) => T[]
   Card: ComponentType<CardProps<T>>
   Guide?: ComponentType<Pick<CardProps<T>, "chapter" | "follow">>
@@ -76,12 +77,12 @@ export function CharacterDirectory<T extends CharacterEntry>({ workId, count, pl
               placeholder={placeholder} onChange={e => setQuery(e.target.value)} />
           </span>
         </label>
-        <label>Прочитано до
+        {ChapterPicker ? <ChapterPicker chapter={chapter} onChange={setChapter} /> : <label>Прочитано до
           <select value={chapter} onChange={e => setChapter(Number(e.target.value))}>
             <option value={0}>Все герои без развязки</option>
             {options}
           </select>
-        </label>
+        </label>}
       </div>
       <div className="cp-help">
         <p>{chapter ? "Только герои и связи, известные к концу выбранной главы. Закладка в книге не меняется."
