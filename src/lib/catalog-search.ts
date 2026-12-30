@@ -52,7 +52,7 @@ function normalized(value: string) {
 
 // Public names and common forms only. Do not search descriptions, private notes or plot details.
 const variants: Record<string, string> = {
-  "eugene-onegin": "Евгения Онегина Сергеевич Пушкина",
+  "eugene-onegin": "Евгения Онегина Сергеевич Пушкина Татьяна Таня Ларина Ларины Ольга Владимир Ленский Ленской Филипьевна Зарецкий Трике Гильо",
   "crime-and-punishment": "Преступления наказания Михайлович Достоевского Родя Родион Раскольников Соня Мармеладова Разумихин Дуня Свидригайлов Порфирий Лужин",
   "master-and-margarita": "Мастера Маргариту Маргариты Афанасьевич Булгакова",
   "dead-souls": "Мёртвых душ Васильевич Гоголя",

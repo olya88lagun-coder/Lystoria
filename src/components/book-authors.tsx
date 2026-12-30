@@ -3,7 +3,7 @@ import { getBookOrigin } from "@/lib/book-origins"
 import { authors, authorBooks, type Author } from "@/lib/authors"
 import { BooksNavigation } from "./books-navigation"
 import { BookCover } from "./book-cover"
-import { crimeCharactersHref } from "@/lib/story-links"
+import { charactersHref } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 import { ZoomableImage } from "./zoomable-image"
 
@@ -105,6 +105,7 @@ export function AuthorProfile({ author }: { author: Author }) {
       </section>
       {books.map(book => {
         const origin = getBookOrigin(book.id)
+        const people = charactersHref(book.id)
         if (!origin) return null
         return <section key={book.id} id={`history-${book.id}`} className="book-origin" aria-labelledby={`title-${book.id}`}>
           <p className="story-kicker">История создания · «{book.title}»</p>
@@ -114,7 +115,7 @@ export function AuthorProfile({ author }: { author: Author }) {
             <h3>Вопрос к тексту</h3>
             <p>{origin.question}</p>
             <Link href={`/work/${book.id}`}>Открыть «{book.title}» <span aria-hidden="true">↗</span></Link>
-            {book.id === "crime-and-punishment" && <div><Link href={crimeCharactersHref}>
+            {people && <div><Link href={people}>
               Герои романа и их связи <span aria-hidden="true">↗</span>
             </Link></div>}
           </div>

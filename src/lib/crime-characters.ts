@@ -1,13 +1,10 @@
+import { characterLinks, searchCharacters, type CharacterEntry, type CharacterTie } from "./character-directory"
+
 // Public reading notes only. Keep world payloads, the quiz and later plot out of this module.
 // Numbers follow crimeChapters and ilibrary.ru/text/69. The first trace of a name can be
 // much earlier than a recognisable encounter. A named episode isn't always the first scene.
-type Portrait = {
-  id: string
-  name: string
-  names: string
-  first: number
+type Portrait = CharacterEntry & {
   firstLabel: string
-  sketch: string
   encounter?: [number, string]
   note?: [number, string]
 }
@@ -99,10 +96,8 @@ export const crimePortraits: Portrait[] = [
   },
 ]
 
-type Tie = [from: string, to: string, chapter: number, forward: string, reverse: string]
-
 // Each connection is stored once. Both directions open together.
-export const crimeTies: Tie[] = [
+export const crimeTies: CharacterTie[] = [
   ["raskolnikov", "dunya", 3, "Сестра", "Брат"],
   ["raskolnikov", "pulcheria", 3, "Мать", "Сын"],
   ["dunya", "pulcheria", 3, "Мать", "Дочь"],
@@ -124,30 +119,11 @@ export const crimeTies: Tie[] = [
   ["raskolnikov", "porfiry", 19, "Расспрашивает о статье", "Автор статьи"],
 ]
 
-const normalize = (text: string) => text.toLowerCase().replace(/ё/g, "е").replace(/[^а-я0-9a-z]+/g, " ").trim()
-
 export function findPortraits(query: string, chapter: number) {
-  const search = normalize(query)
-  if (query.trim() && !search) return []
-  const words = search.split(" ").sort((a, b) => b.length - a.length)
-  return crimePortraits.filter(person => {
-    if (chapter && person.first > chapter) return false
-    const extra = person.id === "razumikhin" && (!chapter || chapter >= 10) ? " Вразумихин" : ""
-    // Match the longest prefix first. "Пётр Петрович" needs two different words.
-    const parts = normalize(person.name + " " + person.names + extra).split(" ")
-    return words.every(word => {
-      const match = parts.findIndex(part => part.startsWith(word))
-      if (match < 0) return false
-      parts.splice(match, 1)
-      return true
-    })
-  })
+  return searchCharacters(crimePortraits, query, chapter, person =>
+    person.id === "razumikhin" && (!chapter || chapter >= 10) ? "Вразумихин" : "")
 }
 
 export function tiesFor(id: string, chapter: number) {
-  return crimeTies.flatMap(([from, to, since, forward, reverse]) => {
-    if ((chapter && chapter < since) || (id !== from && id !== to)) return []
-    const person = crimePortraits.find(p => p.id === (id === from ? to : from))
-    return person ? [{ person, role: id === from ? forward : reverse }] : []
-  })
+  return characterLinks(crimePortraits, crimeTies, id, chapter)
 }

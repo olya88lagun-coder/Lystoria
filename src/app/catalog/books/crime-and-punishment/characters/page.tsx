@@ -19,7 +19,7 @@ export const metadata = publicMetadata({
 })
 
 export default function CrimeCharactersPage() {
-  return <div className="catalog-page crime-people">
+  return <div className="catalog-page character-index crime-people">
     <header className="cp-mast">
       <img src={mediaUrl(work.headerSrc)} fetchPriority="high" alt="" />
       <Link href={`/work/${work.id}`}><ArrowLeft size={17} aria-hidden /> К роману</Link>

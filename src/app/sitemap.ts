@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 import { lessons } from "@/lib/school-lessons"
-import { crimeCharactersHref, lessonHref } from "@/lib/story-links"
+import { crimeCharactersHref, lessonHref, oneginCharactersHref } from "@/lib/story-links"
 import { works } from "@/lib/works"
 import { authors } from "@/lib/authors"
 
@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/catalog/books/authors",
     "/catalog/books/school",
     crimeCharactersHref,
+    oneginCharactersHref,
     ...lessons.map(lesson => lessonHref(lesson.id)),
     ...works.map(work => `/work/${work.id}`),
     ...authors.map(author => `/catalog/books/authors/${author.id}`),
