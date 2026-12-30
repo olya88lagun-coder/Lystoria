@@ -16,11 +16,21 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: |
-          git grep -n -E 'пяти произведений|Пять произведений|5 произведений|29 историй|13 книг' -- 'src/' | cut -c1-155 || true
+      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Tests and production build
+        run: |
           npm ci --no-audit --no-fund
           npm run assets:og-registry
           node node_modules/vitest/vitest.mjs run --maxWorkers=2 > "$RUNNER_TEMP/results" 2>&1 && passed=yes || passed=no
-          grep -E 'FAIL|❯ src|AssertionError|Error:|Tests |Test Files|Duration ' "$RUNNER_TEMP/results" | cut -c1-240 | tail -68 || true
+          grep -E 'FAIL|AssertionError|Error:|Tests |Test Files|Duration ' "$RUNNER_TEMP/results" | cut -c1-240 | tail -38 || true
+          echo "tests=$passed" >> "$GITHUB_ENV"
           npx tsc --noEmit
-          test "$passed" = yes
+          npx next build --webpack
+      - name: Check mobile and desktop
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
+          server=$!
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
+          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/war-peace-qa.cjs
+          kill "$server"
+          test "$tests" = yes
