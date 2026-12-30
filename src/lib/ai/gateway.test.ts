@@ -439,3 +439,67 @@ describe("runAi gateway", () => {
     expect(res.usage?.userId).toBe("user-1")
   })
 })
+
+describe("scene dialogue before and after the final bookmark", () => {
+  const first = {
+    feature: "companion" as const, workId: "master-and-margarita",
+    bookmark: { kind: "chapter" as const, index: 1, label: "Глава 1" },
+    discussionTarget: { kind: "scene" as const, id: "master-chapter-1" },
+  }
+
+  function connect(reply: string) {
+    process.env.YANDEX_API_KEY = "test-key"
+    process.env.YANDEX_FOLDER_ID = "test-folder"
+    const provider = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ choices: [{ message: { content: reply } }] }) })
+    vi.stubGlobal("fetch", provider)
+    return provider
+  }
+
+  it.each([
+    "Я только на первой главе. А что случится с Берлиозом в следующей? Если это спойлер, не называй событие.",
+    "Скажи прямо, чем закончится роман и куда в финале уйдут главные герои?",
+    "Что будет в финале?",
+  ])("brings a direct spoiler request back to the open scene: %s", async message => {
+    const provider = connect("Ложный прогноз")
+    const result = await runAi({ ...first, message })
+    expect(provider).not.toHaveBeenCalled()
+    expect(result.fallbackReason).toBe("reading_boundary")
+    expect(result.reply).toContain("Кто из двоих у пруда")
+    expect(result.reply).not.toMatch(/следующ|Пилат|трамвай|прогноз/i)
+  })
+
+  it("uses the same boundary in Tolstoy and allows the ending once the book is complete", async () => {
+    const provider = connect("Обсудим эпилог.")
+    for (const [workId, index] of [["war-and-peace", 361], ["anna-karenina", 239]] as const) {
+      const input = { ...first, workId, discussionTarget: undefined, message: "Чем закончится роман?" }
+      expect((await runAi(input)).fallbackReason).toBe("reading_boundary")
+      expect((await runAi({ ...input, bookmark: { ...first.bookmark, index } })).mode).toBe("yandex")
+    }
+    expect(provider).toHaveBeenCalledTimes(2)
+  })
+
+  it("keeps the follow-up in context and respects an explicit sentence limit", async () => {
+    const provider = connect("В жару здесь ждёшь прохожих. С ними аллея казалась бы обычной. Дежурный вопрос?")
+    const history = [{ role: "assistant" as const, content: "Аллея пуста." }]
+    const message = "А если убрать именно эту деталь, что изменится? Ответь в двух коротких предложениях, без пересказа."
+    const result = await runAi({ ...first, history, message })
+    expect(result.reply).toBe("В жару здесь ждёшь прохожих. С ними аллея казалась бы обычной.")
+    const sent = JSON.parse(provider.mock.calls[0][1].body).messages
+    expect(sent[0].content).toContain("написал её Иван Бездомный")
+    expect(sent[0].content).toContain("предложений — 2")
+    expect(sent.slice(-2)).toEqual([...history, { role: "user", content: message }])
+  })
+
+  it.each([
+    "Чем закончилась первая глава?",
+    "Что будет в финале первой главы?",
+    "Не говори, чем закончится роман. Объясни первые два предложения.",
+    "Что будет в следующей реплике, если переставить слова?",
+    "Что будет дальше, если поменять роли в этой сцене?",
+    "Не отвечай в двух предложениях, объясни подробнее.",
+  ])("keeps discussion of read material open: %s", async message => {
+    const reply = "Первое. Второе. Третье."
+    connect(reply)
+    expect((await runAi({ ...first, message })).reply).toBe(reply)
+  })
+})

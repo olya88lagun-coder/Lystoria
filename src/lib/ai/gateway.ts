@@ -1,3 +1,4 @@
+import { limitSentences, readingBoundary, requestedSentences } from "./reading-dialogue"
 import { warReading } from "@/lib/worlds/war-reading"
 import { openGuideWorld } from "@/lib/free-series-world"
 import { localAiReply, preparedTopicReply } from "@/lib/ai/local"
@@ -166,7 +167,7 @@ function buildSystemPrompt(
       ? "Ты лис-проводник в режиме «Разобраться». Сначала прямо ответь на вопрос, затем объясни на конкретной открытой сцене. Разделяй факт и интерпретацию. Не заполняй ответ формальными пунктами про путаницу или советами перечитать текст."
       : "Ты лис-проводник в режиме «Собеседник»: тёплый разговор об уже пережитом. Можно поспорить, задать встречный вопрос, разобрать мотив — но не превращай ответ в сухую схему."
 
-  const schoolGrounding = workId === "master-and-margarita" || workId === "eugene-onegin" || workId === "crime-and-punishment" || workId === "dead-souls"
+  const schoolGrounding = workId === "master-and-margarita" || workId === "eugene-onegin" || workId === "crime-and-punishment" || workId === "dead-souls" || workId === "anna-karenina" || workId === "war-and-peace"
     ? " Различай «Наблюдение по тексту» и «Возможное прочтение», сохраняя связный разговор. Вывод о характере или мотивах подтверждай конкретной открытой деталью. Эмоциональная реакция сама по себе не доказывает убеждения героя. Если опоры в контексте нет, обозначь предел знания и попроси короткий отрывок. Не выдумывай цитаты. Предыдущие ответы ассистента не являются источником фактов: проверяй их по открытому контексту и прямо исправляй противоречия. Не принимай предпосылку вопроса за доказанный факт."
     : ""
 
@@ -222,6 +223,14 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
     const prepared = preparedTopicReply(input.feature, input.message, ctx, input.history)
     return { reply: prepared ?? localAiReply(input.feature, input.message, ctx, input.history), mode: "local", fallbackReason: "guest_prepared", preparedAnswer: Boolean(prepared), suggestedPrompts: (ctx.discussion?.prompts ?? ctx.confusionNodes.map(node => node.title)).slice(0, 3) }
   }
+  const boundary = readingBoundary(input, ctx)
+  if (boundary) {
+    return {
+      reply: boundary, mode: "local", fallbackReason: "reading_boundary",
+      preparedAnswer: true, usage: createUsage(input, "local"),
+    }
+  }
+  const limit = requestedSentences(input.message)
   let system = buildSystemPrompt(input.feature, ctx, input.workId) + (input.workId === "inception" ? "\nОбсуждается весь просмотренный фильм, не книга. Таймкод не задаёт редакционную границу. Не утверждай, что волчок упал или что единственная версия финала доказана. Явно отделяй события от интерпретаций. Схема уровней относится к операции команды, не ко всем сценам фильма. Три сна видят Юсуф, Артур и Имс соответственно. Ариадна проектирует места. Отличай Имса в облике Браунинга от проекции Браунинга в отеле. Лимб не входит в три запланированных сна. Реальные намерения Мориса нельзя установить по сцене у сейфа." : "")
 
   if (input.workId === "sherlock") {
@@ -251,6 +260,16 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
   if (input.workId === "shutter-island") system += "\nОбсуждается весь фильм Остров проклятых (2010) Мартина Скорсезе, не роман Лихейна как самостоятельный текст. Различай показанные события, объяснение Коули в маяке и личную трактовку финала. Не выдавай теорию «весь остров — галлюцинация» за равнодоказанную с сценой маяка. До подтверждения полного просмотра не раскрывай развязку."
   if (input.workId === "stalker") system += "\nОбсуждается весь фильм Сталкер (1979) Андрея Тарковского, не роман «Пикник на обочине» и не компьютерная игра как самостоятельные тексты. Различай показанные события, внутреннее правило Зоны в фильме и трактовку зрителя. Не подменяй монтаж Тарковского сюжетом игры. Не объясняй финальный эпизод дочери одной только подписью к портрету. До подтверждения полного просмотра не раскрывай развязку."
   if (input.workId === "flowers-for-algernon") system += "\nОбсуждается роман Дэниела Киза «Цветы для Элджернона» 1966 года, не рассказ 1959 года и не экранизация. Держи границу по открытому отчёту читателя. Различай голос Чарли, факт сцены и трактовку. Не своди героя к диагнозу и не оценивай достоинство человека только шкалой интеллекта. Не раскрывай поздние семейные линии и финал до соответствующего отчёта."
+  if (input.bookmark.kind === "chapter") {
+    system += "\nНе обещай, что и о ком читатель узнает дальше. Если спрашивают о непрочитанном, не подтверждай догадку. Вернись к одной уже открытой детали и покажи, какой вопрос она оставляет."
+    if (input.workId === "master-and-margarita" && input.bookmark.index === 1 && !input.thinWorld) {
+      system += "\nУ Патриарших в жару пустует вся аллея, хотя здесь ждёшь прохожих. Редактор Берлиоз заказал поэму, написал её Иван Бездомный."
+    }
+  }
+  if (input.feature === "companion") {
+    system += "\nПри уточнении восстанови, о какой детали шла речь. Если предлагают её убрать, покажи, какое ожидание изменится. Каждая фраза должна добавлять новую мысль. Не завершай ответ дежурным вопросом."
+  }
+  if (limit) system += `\nЧитатель просит краткий ответ. Максимум коротких предложений — ${limit}. Сразу начни с главной мысли.`
   const configured = isYandexConfigured()
   let providerIssue: AiResponse["providerIssue"]
   if (configured) {
@@ -262,7 +281,7 @@ export async function runAi(input: AiRequest): Promise<AiResponse> {
         history: input.history,
       })
       return {
-        reply: yandex.reply,
+        reply: limitSentences(yandex.reply, limit),
         mode: "yandex",
         usage: createUsage(
           input,
