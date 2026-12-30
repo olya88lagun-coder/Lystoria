@@ -1,4 +1,6 @@
 import "server-only"
+import { warArtwork } from "./war-and-peace"
+import { warViews } from "./war-views"
 import { warLines } from "./war-lines"
 import { warChapters } from "../war-chapters"
 
@@ -776,5 +778,10 @@ export function warReading(chapter: number) {
   const recall = earlier && earlier > 0 && earlier < chapter
     ? { chapter: earlier, detail: pages[earlier].detail, question: pages[earlier].question }
     : undefined
-  return { chapter, line: warLines[chapter], detail, question, person, recall }
+  return { chapter, illustration: warArtwork(chapter), views: warViews[chapter], line: warLines[chapter], detail, question, person, recall }
+}
+
+export function warWitnesses(chapter: number) {
+  if (!Number.isInteger(chapter) || chapter < 1 || chapter > warChapters.length) return []
+  return warChapters.slice(0, chapter).map((_, i) => pages[i+1].person ?? null)
 }

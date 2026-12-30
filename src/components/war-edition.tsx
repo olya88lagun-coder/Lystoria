@@ -13,6 +13,7 @@ import { closingQuestions } from "@/lib/reader-return"
 import { lessonHref } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 import { noteSaveError } from "@/lib/notes"
+import { ZoomableImage } from "./zoomable-image"
 import { ChapterLetter } from "./chapter-letter"
 import { WorkShelfButton } from "./work-shelf-button"
 import { WorkCompanion } from "./work-companion"
@@ -110,7 +111,7 @@ function Atlas({ places }: { places: World["places"] }) {
     <div className={s.map}>
       <img src={mediaUrl("/places/war-and-peace/atlas.webp")} alt="Панорама городов и усадеб вдоль реки" />
       {places.map((p,i) => <button key={p.id} style={{left:p.map?.x+"%",top:p.map?.y+"%"}}
-        aria-label={p.name} aria-pressed={current === i} onClick={() => set(i)}>{i+1}</button>)}
+        title={p.name} aria-label={p.name} aria-pressed={current === i} onClick={() => set(i)}>{i+1}</button>)}
     </div>
     <div className={s.actions}>{places.map((p,i) => <button key={p.id} aria-pressed={current === i} onClick={() => set(i)}>{i+1}. {p.name}</button>)}</div>
     <section className={s.panel} aria-live="polite"><h3>{place.name}</h3><p>{place.note}</p>{textLink(numberOf(place.unlockedAt),place.unlockedAt.label)}</section>
@@ -130,12 +131,33 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
   const last = answerAt(page)
   const before = page.recall && answerAt(page.recall)
   const [draft, write] = useState(last?.answer ?? "")
+  const storageKey = "lystoria:war:thought:v1:" + page.chapter
+  const [editing, edit] = useState(false)
+  const [temporary, warn] = useState(false)
   const [error, report] = useState("")
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(storageKey)
+      if (saved !== null) { write(saved); edit(true) }
+    } catch { warn(true) }
+  }, [storageKey])
+  function changeText(value: string) {
+    write(value)
+    report("")
+    try {
+      if (value.trim() && value !== last?.answer) localStorage.setItem(storageKey, value)
+      else localStorage.removeItem(storageKey)
+      warn(false)
+    } catch { warn(true) }
+  }
   const [justSaved, setSaved] = useState(false)
   const unchanged = draft.trim() === last?.answer
   function save() {
     if (!draft.trim() || unchanged) return
     const ok = addNote("war-and-peace", warMark(page.chapter), page.question + "\n\n" + draft.trim(), "diary")
+    if (ok) {
+      try { localStorage.removeItem(storageKey) } catch { warn(true) }
+    }
     setSaved(ok)
     report(ok ? "" : noteSaveError)
   }
@@ -144,21 +166,31 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
       <p>«{page.line}»</p>
       <cite>{textLink(page.chapter, "Л. Н. Толстой · " + warMark(page.chapter).label)}</cite>
     </blockquote>
-    <p>{page.detail}</p>
     <h3>{page.question}</h3>
+    <div className={s.views} role="group" aria-label="Два возможных прочтения">
+      {page.views.map(view => <button key={view} aria-pressed={draft === view}
+        onClick={() => {
+          edit(true)
+          // A tap on a suggestion must never erase the reader's own unfinished text.
+          if (draft.trim() && !page.views.includes(draft) && !unchanged) {
+            report("Сначала сохраните свою мысль или очистите поле.")
+          } else changeText(view)
+        }}>{view}</button>)}
+      <button onClick={() => { if (page.views.includes(draft)) changeText(""); edit(true) }}>
+        У меня другой ответ
+      </button>
+    </div>
     {page.recall && <details>
       <summary>Сопоставить с прочитанным · {warMark(page.recall.chapter).label}</summary>
       <p>{page.recall.detail}</p><p>{page.recall.question}</p>
       {before && <blockquote><strong>Ваш ответ тогда</strong><p>{before.answer}</p></blockquote>}
       {textLink(page.recall.chapter, "Перечитать прежний эпизод")}
     </details>}
-    <details>
+    <details open={editing} onToggle={e => edit(e.currentTarget.open)}>
       <summary>{last ? "Мой ответ" : "Записать свою мысль"}</summary>
+      {temporary && <p role="status">Браузер не разрешил запомнить черновик. Не закрывайте вкладку до сохранения.</p>}
       <label>Моё наблюдение
-        <textarea rows={3} value={draft} onChange={e => {
-          write(e.target.value)
-          report("")
-        }} />
+        <textarea rows={3} value={draft} onChange={e => changeText(e.target.value)} />
       </label>
       <div className={s.actions}>
         <button className={s.primary} disabled={!draft.trim() || unchanged} onClick={save}>
@@ -166,6 +198,7 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
         </button>
         {justSaved && last && unchanged && <button onClick={() => {
           trashNote(last.id)
+          changeText("")
           setSaved(false)
         }}>Отменить сохранение</button>}
         {last && <button onClick={journal}>К записям</button>}
@@ -173,6 +206,7 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
       <span role="status">{error || (unchanged ? "Ответ сохранён в дневнике." :
         last ? "Прежний ответ останется в дневнике." : "")}</span>
     </details>
+    <details><summary>На что обратил внимание Лис</summary><p>{page.detail}</p></details>
   </section>
 }
 
@@ -254,7 +288,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
   const reading = data?.warReading?.chapter === index ? data.warReading : undefined
   const person = reading?.person && opened?.characters.find(c => c.id === reading.person)
   const art = data?.world?.chapterIllustrations ?? []
-  const picture = art.find(image => image.index === index)
+  const picture = art.find(image => image.index === reading?.illustration)
   const portrait = !picture && person && person.portrait?.imageSrc
   const controls = <div className={s.actions}>
     {index < warChapters.length && <button className={s.primary} onClick={() => move(index+1)}>
@@ -309,11 +343,11 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
         {index > 0 && opened && here && <div key={index}>
           {tab === "path" && <>
             <div className={picture || portrait ? s.scene : s.unpictured}>
-              {picture && <figure><img src={mediaUrl(picture.src)} alt={picture.alt} /><figcaption>{picture.description} · {picture.unlockedAt.label}</figcaption></figure>}
-              {portrait && person && <button className={s.sitter} onClick={() => go("cast")} aria-label={"К героям и связям · " + person.name}>
-                <img src={mediaUrl(portrait)} alt={person.name}/>
-                <span>{person.name} · К героям <ChevronRight size={15}/></span>
-              </button>}
+              {picture && <figure><ZoomableImage className={s.zoom} src={mediaUrl(picture.src)!} alt={picture.alt} caption={picture.description} loading="eager" /><figcaption>{picture.index !== index && "Вспомните картину · "}{picture.description} · {picture.unlockedAt.label}</figcaption></figure>}
+              {portrait && person && <figure className={s.sitter}>
+                <ZoomableImage className={s.zoom} src={mediaUrl(portrait)!} alt={person.name} caption={person.name} loading="eager" />
+                <figcaption><button onClick={() => go("cast")}>{person.name} · К героям <ChevronRight size={15}/></button></figcaption>
+              </figure>}
               <div><div className={s.kicker}>{index === 361 ? "Книга прочитана" : "Прочитано"} · {index} из 361</div>
                 <progress max={361} value={index} aria-label="Прочитано глав" />
                 <h2>{here.hint}</h2><p className={s.chapterLabel}>{here.label}</p>
@@ -343,7 +377,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
             </details>
             <details className={s.panel}><summary>Галерея · {art.length}</summary>
               <div className={s.gallery}>{art.map(a => <figure key={a.index}>
-                <img loading="lazy" src={mediaUrl(a.src)} alt={a.alt} /><figcaption>{textLink(a.index,a.description)}</figcaption>
+                <ZoomableImage className={s.zoom} src={mediaUrl(a.src)!} alt={a.alt} caption={a.description} /><figcaption>{textLink(a.index,a.description)}</figcaption>
               </figure>)}</div>
             </details>
           </>}

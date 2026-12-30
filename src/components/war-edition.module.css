@@ -169,3 +169,20 @@
 .source p { font: italic clamp(20px,2vw,26px)/1.34 var(--font-reading), Georgia, serif; margin: 0 0 6px; }
 .source cite { font-size: 14px; font-style: normal; }
 .source svg { display: inline; }
+
+.views { display: grid; gap: 8px; margin: 16px 0; }
+.edition .views button { text-align: left; line-height: 1.4; border-radius: 14px; font-weight: 500; }
+.edition .views button:last-child { border-style: dashed; color: var(--gold); }
+.edition .views button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+
+.edition button.zoom { display: block; padding: 0; border: 0; width: 100%; border-radius: 14px; overflow: hidden; background: transparent; cursor: zoom-in; }
+.edition .zoom img { display: block; width: 100%; }
+.edition .sitter figcaption button { border: 0; padding-inline: 0; text-align: left; }
+.edition .gallery { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.gallery img { aspect-ratio: 1; object-fit: cover; }
+@media(max-width:700px) {
+  .edition .sitter button.zoom { flex: 0 0 96px; }
+  .edition .gallery { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .edition .scene > figure:not(.sitter) { width:min(100%,360px); margin:0 auto; }
+  .edition .scene > figure:not(.sitter) img { max-height:42svh; object-fit:contain; }
+}

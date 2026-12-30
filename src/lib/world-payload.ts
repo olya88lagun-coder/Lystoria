@@ -24,7 +24,7 @@ import {
 import { redactWorldForBookmark } from "@/lib/world-redact"
 import { masterReflection } from "@/lib/worlds/master-reflections"
 import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
-import { warReading } from "@/lib/worlds/war-reading"
+import { warReading, warWitnesses } from "@/lib/worlds/war-reading"
 import { warCheck, warGlossary } from "@/lib/worlds/war-and-peace"
 import { openAnnaFocus } from "@/lib/worlds/anna-focus"
 import { openCrimeFocus } from "@/lib/worlds/crime-focus"
@@ -148,7 +148,7 @@ export function buildWorldPayload(
     workId,
     depth: true,
     ...(workId === "war-and-peace" && bookmark.kind === "chapter" && {
-      warReading: warPage,
+      warReading: warPage, warWitnesses: warWitnesses(bookmark.index),
       warCheck: warCheck(bookmark.index), warGlossary: warGlossary(bookmark.index),
     }),
     ...(annaFocus && { annaFocus }),
