@@ -18,12 +18,24 @@ async function call(identity: unknown, action = "status", origin = "https://lyst
 afterEach(() => { vi.resetAllMocks(); vi.unstubAllEnvs() })
 
 it("never returns the paid deck for guests, simulated identities or client completion alone", async () => {
-  expect(await call(null)).toEqual({ state: "guest" })
-  expect(await call({ ...viewer, simulated: true })).toEqual({ state: "guest" })
-  expect(await call({ ...viewer, emailVerified: false })).toEqual({ state: "guest" })
+  vi.stubEnv("LYSTORIA_DUO_MODE", "off")
+  expect(await call(null)).toEqual({ state: "guest", salesClosed: true })
+  expect(await call({ ...viewer, simulated: true })).toEqual({ state: "guest", salesClosed: true })
+  expect(await call({ ...viewer, emailVerified: false })).toEqual({ state: "guest", salesClosed: true })
   expect(await call(viewer)).toEqual({ state: "unfinished" })
   expect(mock.buy).not.toHaveBeenCalled()
 })
+it("shows guests only public sale availability and never starts a guest order", async () => {
+  for (const mode of ["off", "paused", "test", "live"]) {
+    vi.stubEnv("LYSTORIA_DUO_MODE", mode)
+    const expected = { state: "guest", salesClosed: mode !== "live" }
+    expect(await call(null)).toEqual(expected)
+    expect(await call(null, "buy")).toEqual(expected)
+  }
+  expect(mock.buy).not.toHaveBeenCalled()
+  expect(mock.mark).not.toHaveBeenCalled()
+})
+
 it("lets the verified owner play after watching and never charges them", async () => {
   mock.mark.mockResolvedValue(prestigeCompletedBookmark())
   mock.owner.mockReturnValue(true)
@@ -58,7 +70,7 @@ it("keeps test checkout private even when the request claims the allowed email",
     expect(await call(other)).toEqual({ state: "offline" })
     expect(await call(other, "buy", undefined, true)).toEqual({ state: "offline" })
   }
-  expect(await call({ ...tester, emailVerified: false })).toEqual({ state: "guest" })
+  expect(await call({ ...tester, emailVerified: false })).toEqual({ state: "guest", salesClosed: true })
   vi.stubEnv("LYSTORIA_DUO_TEST_EMAIL", " ")
   expect(await call(tester)).toEqual({ state: "offline" })
   expect(mock.buy).not.toHaveBeenCalled()
