@@ -36,10 +36,10 @@ it("redacts the opening, forward jumps and a return from the epilogue for guests
     expect(question.options.every(o => o.feedback.trim())).toBe(true)
   }
   expect(full.unlocked.characters).toHaveLength(24)
-  expect(full.world?.chapterIllustrations).toHaveLength(8)
+  expect(full.world?.chapterIllustrations).toHaveLength(44)
   expect(full.world?.relations).toHaveLength(49)
   expect(JSON.stringify(open(337))).not.toContain("Пьер и Наташа женятся")
-  expect(open(104).world?.chapterIllustrations).toHaveLength(3)
+  expect(open(104).world?.chapterIllustrations).toHaveLength(17)
   const first = open(1)
   expect(first.unlocked.characters).toHaveLength(2)
   expect(first.warCheck).toHaveLength(1)
@@ -61,7 +61,7 @@ it("keeps relationships reciprocal in the viewer, with both ends already introdu
   const paths = [getWork(id)?.coverSrc, "/places/war-and-peace/atlas.webp",
     ...warAndPeace.characters.map(c => c.portrait?.imageSrc),
     ...warAndPeace.chapterIllustrations!.map(a => a.src)]
-  expect(new Set(paths).size).toBe(34)
+  expect(new Set(paths).size).toBe(70)
   for (const path of paths) expect(existsSync("content/media" + path), path).toBe(true)
 })
 
@@ -72,6 +72,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   const questions = new Set<string>()
   const observations = new Set<string>()
   const readings = new Map<number, { detail: string; question: string }>()
+  let previousPicture: string | undefined
   let previous: string | undefined
   for (let index = 1; index <= warChapters.length; index++) {
     const data = open(index)
@@ -79,6 +80,10 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     expect(step?.chapter).toBe(index)
     expect(step.line.trim().length).toBeGreaterThan(10)
     lines.add(step.line)
+    expect(new Set(step.views).size).toBe(2)
+    expect(step.views.every(view => view.length > 3)).toBe(true)
+    expect(data.warWitnesses).toHaveLength(index)
+    expect(data.warWitnesses?.at(-1)).toBe(step.person ?? null)
     expect(step.detail.trim().length).toBeGreaterThan(20)
     expect(step.question.trim()).toMatch(/\?$/)
     expect(data.companionPrompts[0]).toBe(step.question)
@@ -88,6 +93,12 @@ it("opens exactly the current reading and only earlier comparisons across all 36
       expect(person?.portrait?.imageSrc, "Глава " + index).toBeTruthy()
       expect(step.person).not.toBe(previous)
     }
+    const drawing = data.world?.chapterIllustrations?.find(a => a.index === step.illustration)
+    if (step.illustration) expect(drawing?.index).toBeLessThanOrEqual(index)
+    const frame = drawing?.src ?? data.unlocked.characters.find(c => c.id === step.person)?.portrait?.imageSrc
+    expect(frame, "Иллюстрация к главе " + index).toBeTruthy()
+    expect(frame).not.toBe(previousPicture)
+    previousPicture = frame
     previous = step.person
     if (step.recall) {
       const { chapter, ...earlier } = step.recall
@@ -111,4 +122,5 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   expect(first.warReading?.recall).toBeUndefined()
   expect(JSON.stringify(first)).not.toContain(open(2).warReading!.question)
   expect(JSON.stringify(first)).not.toContain(end.detail)
+  expect(JSON.stringify(first)).not.toContain(end.views[0])
 })
