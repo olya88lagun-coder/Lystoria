@@ -251,7 +251,7 @@ async function account(browser,w){
  const base="http://127.0.0.1:4318",url=base+"/work/war-and-peace"
  const ctx=await browser.newContext({viewport:{width:w,height:900},isMobile:w<700,hasTouch:w<700,locale:"ru-RU"})
  const p=await ctx.newPage()
- p.setDefaultTimeout(45000)
+ p.setDefaultTimeout(15000)
  const click=name=>p.getByRole("button",{name,exact:true}).first().click()
  const section=p.locator('[aria-label="Вопрос к главе"]')
  const opened=[]
@@ -312,10 +312,13 @@ async function account(browser,w){
  const copy=await fresh.newPage()
  const writes=[]
  copy.on('request',r=>{if(r.url().endsWith('/api/progress'))writes.push(r.postDataJSON()?.bookmark?.index)})
+ copy.on('response',async r=>{if(r.url().endsWith('/api/world')||r.url().endsWith('/api/progress')){const data=await r.json().catch(()=>({}));console.log("Fresh",r.url().split('/').pop(),r.status(),data?.warReading?.chapter,data?.bookmark?.index,data?.unlocked?.chapterGuides?.length)}})
+ copy.setDefaultTimeout(9000)
  await copy.goto(url)
+ stage="fresh read"
  await copy.getByRole('button',{name:"Продолжить чтение",exact:true}).click()
  const title=copy.locator('[aria-label="Вопрос к главе"] h3')
- await title.waitFor()
+ stage="fresh path";await title.waitFor()
  assert.equal(await title.innerText(),expectedQuestion)
  assert(!writes.includes(0))
  console.log('PASS fresh storage with same session',w)
@@ -326,14 +329,16 @@ async function account(browser,w){
  await onCopy("Оставить закладку")
  assert(!writes.includes(0))
  await onCopy("Вернуться к началу и скрыть все главы")
+ stage="reset request"
  const reset=copy.waitForResponse(r=>r.url().endsWith("/api/progress")&&r.request().postDataJSON()?.bookmark?.index===0)
  await onCopy("Скрыть главы и начать заново")
  assert.equal((await (await reset).json()).bookmark.index,0)
+ stage="reset page"
  await copy.reload()
  await copy.getByRole('button',{name:"Первая глава прочитана",exact:true}).waitFor()
  assert.equal(await title.count(),0)
  console.log('PASS explicit reset',w)
- }finally{await fresh.close()}
+ }catch(err){const tab=fresh.pages()[0];console.log("Visible controls",await tab.locator("article button:visible").allTextContents().then(a=>a.slice(0,16)));throw err}finally{await fresh.close()}
  console.log("PASS signed-in path",w,opened)
  }catch(e){console.log("FAILED sign-in",stage,w,opened,e.name,e.message.slice(0,270).replace(/\d{6}/g,"..."));throw new Error("Signed-in exercise failed at "+stage)}
  finally{await ctx.close()}
