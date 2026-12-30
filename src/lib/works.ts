@@ -10,6 +10,12 @@ export const works: Work[] = [
     synopsis: "Семейный разлад в доме Облонских сводит вместе людей, по-разному понимающих любовь, долг и счастье.",
   },
   {
+    id: "war-and-peace", kind: "book", title: "Война и мир", author: "Лев Толстой",
+    year: 1869, country: "Россия", genre: "Роман-эпопея", hasWorld: true,
+    coverSrc: "/brand/covers/war-and-peace.webp", headerSrc: "/places/war-and-peace/01.webp",
+    synopsis: "В Петербурге говорят о Наполеоне, в Москве готовятся к именинам. Как большая история входит в жизнь нескольких семей?",
+  },
+  {
     id: "east-of-eden", kind: "book", title: "К востоку от Эдема", coverSrc: "/brand/covers/east-of-eden.webp",
     headerSrc: "/places/east-of-eden/header.webp", author: "Джон Стейнбек", year: 1952, country: "США", genre: "Семейный роман",
     coverTone: "from-[#30382a] via-[#72623c] to-[#c5a16c]",

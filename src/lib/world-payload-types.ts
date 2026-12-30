@@ -40,6 +40,7 @@ export type WorldClientPayload = {
   guideWorld?: World
   reflection?: ChapterReflection
   leaves?: OpenLeaf[]
+  warCheck?: import("./types").UnderstandingQuestion[]
   annaFocus?: AnnaFocus[]
   crimeFocus?: CrimeFocus[]
   soulsFocus?: SoulsFocus[]

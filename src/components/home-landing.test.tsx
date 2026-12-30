@@ -48,8 +48,8 @@ it("offers a mood, an existing story and a school route on the first visit", () 
 it("connects each opening question to its full author, book history and first chapter lesson", () => {
   const html = renderToStaticMarkup(<SchoolPage />)
   const entries = catalogEntries()
-  expect(html.match(/Вопрос к первой главе/g)).toHaveLength(5)
-  for (const id of ["eugene-onegin", "dead-souls", "crime-and-punishment", "anna-karenina", "master-and-margarita"]) {
+  expect(html.match(/Вопрос к первой главе/g)).toHaveLength(6)
+  for (const id of ["eugene-onegin", "dead-souls", "crime-and-punishment", "anna-karenina", "master-and-margarita", "war-and-peace"]) {
     const book = entries.find(item => item.workId === id)
     expect(book?.status).toBe("live")
     expect(book?.worldReadiness).toBe("ready")

@@ -24,6 +24,7 @@ import {
 import { redactWorldForBookmark } from "@/lib/world-redact"
 import { masterReflection } from "@/lib/worlds/master-reflections"
 import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
+import { warCheck } from "@/lib/worlds/war-and-peace"
 import { openAnnaFocus } from "@/lib/worlds/anna-focus"
 import { openCrimeFocus } from "@/lib/worlds/crime-focus"
 import { openSoulsFocus } from "@/lib/worlds/souls-focus"
@@ -143,6 +144,7 @@ export function buildWorldPayload(
   return {
     workId,
     depth: true,
+    ...(workId === "war-and-peace" && bookmark.kind === "chapter" && { warCheck: warCheck(bookmark.index) }),
     ...(annaFocus && { annaFocus }),
     ...(crimeFocus && { crimeFocus }),
     ...(soulsFocus && { soulsFocus }),

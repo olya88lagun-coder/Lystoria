@@ -5,6 +5,7 @@ export const kindName = { book: "Книга", film: "Фильм", series: "Се�
 
 // These editions have dedicated screens. Other books expose the path in their overview.
 export const readingScreens = new Set([
+  "war-and-peace",
   "master-and-margarita", "eugene-onegin", "anna-karenina", "crime-and-punishment", "dead-souls",
 ])
 

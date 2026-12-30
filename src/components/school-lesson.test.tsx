@@ -15,7 +15,7 @@ import { NoteCard } from "./note-card"
 
 it("opens the five first chapters independently of the reading bookmark", () => {
   const list = renderToStaticMarkup(<SchoolPage />)
-  expect(generateStaticParams()).toHaveLength(5)
+  expect(generateStaticParams()).toHaveLength(6)
   expect(new Set(lessons.map(entry => entry.id)).size).toBe(5)
   const urls = sitemap().map(item => item.url)
   const entries = catalogEntries()
