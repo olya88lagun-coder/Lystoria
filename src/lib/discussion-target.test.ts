@@ -5,7 +5,7 @@ import { openMasterFocus } from "./worlds/master-book-focus"
 import { moonTopics } from "./moon-conversation"
 import { buildWorldPayload } from "./world-payload"
 import { getWorld } from "./worlds"
-import { normalizeAppState, defaultState } from "./storage"
+import { normalizeAppState, defaultState, serializeState } from "./storage"
 import type { ChatMessage } from "./types"
 const world = getWorld("master-and-margarita")!
 const ch = (index: number) => ({ kind: "chapter" as const, index, label: `Глава ${index}` })
@@ -54,4 +54,28 @@ it("keeps topic threads separate, hides future messages and persists optional ke
   expect(discussionMessages(chats, world.workId, "companion", ch(1), "character:berlioz").map(m => m.id)).toEqual(["2"])
   expect(discussionMessages(chats, world.workId, "companion", ch(1)).map(m => m.id)).toEqual(["1"])
   expect(normalizeAppState({ ...defaultState, chats }).chats[1].discussionKey).toBe("character:berlioz")
+})
+
+it("restores an actual scene thread after reload without mixing in the general chat or later answers", () => {
+  const first = resolveDiscussionTarget(world, ch(1), { kind: "scene", id: moonSceneId(1) },
+    undefined, undefined, openMasterFocus(1))!
+  const base: ChatMessage = { id: "book", workId: world.workId, role: "user", content: "Вопрос", bookmark: ch(1), createdAt: "2026-12-30" }
+  const scene = { ...base, discussionKey: first.key, id: "question" }
+  const chats: ChatMessage[] = [
+    base, scene, { ...scene, id: "answer", role: "assistant" },
+    { ...scene, id: "later", bookmark: ch(3) },
+    { ...scene, id: "elsewhere", discussionKey: "place:patriarch-ponds" },
+    { ...scene, id: "other", discussionKey: "scene:another-scene" },
+    { ...scene, id: "different-work", workId: "war-and-peace" },
+  ]
+  let state = { ...defaultState, chats }
+  for (let reload = 0; reload < 2; reload++) {
+    state = normalizeAppState(JSON.parse(serializeState(state)))
+    const ids = (chapter: number, key?: string) =>
+      discussionMessages(state.chats, world.workId, "companion", ch(chapter), key).map(m => m.id)
+    expect(ids(3, first.key)).toEqual(["question", "answer", "later"])
+    expect(ids(1, first.key)).toEqual(["question", "answer"])
+    expect(ids(3)).toEqual(["book"])
+    expect(ids(3, "place:patriarch-ponds")).toEqual(["elsewhere"])
+  }
 })

@@ -181,7 +181,9 @@ export function WorkAiChat({
 
   const master = work.id === "master-and-margarita"
   const afterTitle = statusAfterTitle || master
-  const statusNotice = (master || embedded) ? (
+  const statusNotice = fallbackReason === "reading_boundary" ? (
+    <p className="work-ai-status">Ответ до закладки. Этот вопрос не отправлялся в Yandex Cloud.</p>
+  ) : (master || embedded) ? (
     <p className="work-ai-status">
       {mode === "local" && (fallbackReason === "guest_prepared" || fallbackReason === "not_configured")
         ? "Сейчас доступны подготовленные разборы до вашей закладки."
