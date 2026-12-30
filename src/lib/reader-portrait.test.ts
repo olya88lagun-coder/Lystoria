@@ -71,6 +71,31 @@ describe("private reader portrait", () => {
     expect(result.suggestions.every(item => item.reason === "clues")).toBe(true)
   })
 
+  it("has an individual invitation for every recommendation and never repeats a disliked work", () => {
+    const seen = new Set<string>()
+    for (const work of works) {
+      const trait = signatures[work.id][1]
+      const other = works.find(candidate => candidate.id !== work.id)!
+      const reader = readPreferences({ heroes: { [other.id]: { name: "Герой", trait } } })
+      const progress: Record<string, WorkProgress> = {}
+      for (const item of works) {
+        if (item.id === work.id) continue
+        const bookmark: WorkProgress["bookmark"] = item.kind === "book" ? chapter(1).bookmark
+          : item.kind === "film" ? { kind: "timecode", seconds: 1, label: "" }
+          : { kind: "episode", season: 1, episode: 1, label: "" }
+        progress[item.id] = { workId: item.id, status: "in_progress", bookmark }
+      }
+      const result = portrait({ progress, reader })
+      expect(result.suggestions).toHaveLength(1)
+      expect(result.suggestions[0].work.id).toBe(work.id)
+      expect(result.suggestions[0].invitation).toBeTruthy()
+      seen.add(result.suggestions[0].invitation)
+      progress[work.id] = { ...chapter(0, work.id), status: "want", rating: 1 }
+      expect(portrait({ progress, reader }).suggestions).toEqual([])
+    }
+    expect(seen.size).toBe(works.length)
+  })
+
   it("explains a favorite, excludes already started works and ignores low ratings", () => {
     const reader = readPreferences({ heroes: { [book]: { name: "Татьяна", trait: "voice" } } })
     const progress = { [book]: chapter(8) }

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
-import { BookCover } from "./book-cover"
+import { mediaUrl } from "@/lib/media-url"
 import { kindName } from "@/lib/story-links"
 import { selectNotes } from "@/lib/notes"
 import { useStore } from "@/lib/store"
@@ -46,8 +46,10 @@ function PortraitQuestions() {
         </button>)}</div>
     </fieldset>)}
     {error && <p role="alert">Не получилось сохранить ответ. Проверьте свободное место в браузере.</p>}
-    {Object.keys(reader.answers).length > 0 && <button className="pass-link" type="button"
-      onClick={() => update({})}>Очистить ответы</button>}
+    {Object.keys(reader.answers).length > 0 && <div className="folio-links">
+      <a href="#reader-result" className="pass-link">К обновлённому портрету ↑</a>
+      <button className="pass-link" type="button" onClick={() => update({})}>Очистить ответы</button>
+    </div>}
   </section>
 }
 
@@ -91,7 +93,7 @@ export function StatsView() {
       <p className="story-eyebrow">Мой вкус · Читатель и зритель</p>
       <h1>Мой портрет</h1>
       {!ready ? <p role="status">Собираем ваши истории…</p> : <>
-        <section className="portrait-letter" aria-live="polite">
+        <section id="reader-result" className="portrait-letter" aria-live="polite">
           <span className="fox-portrait" data-pose="reading" aria-hidden />
           <div>
             <span className="pass-tag">{lead ? `Лис заметил · ${interests[lead.key].label}` : "Слово Лиса"}</span>
@@ -102,7 +104,7 @@ export function StatsView() {
         </section>
         {lead && <section className="portrait-reasons">
           <h2>Что вас привлекает</h2>
-          <p>Это предположение. У каждой темы можно посмотреть, откуда она взялась.</p>
+          <p>Нажмите на тему, чтобы увидеть, какие истории и ответы на неё повлияли.</p>
           <div>{stats.themes.slice(0, 3).map(({ key, sources }) =>
             <details key={key}>
               <summary>{interests[key].label}</summary>
@@ -113,10 +115,11 @@ export function StatsView() {
         <p className="folio-note">Ваши ответы и герои остаются в этом браузере. Сильнее всего на портрет влияют ваши ответы и причины выбора героев, затем оценки и закладки. Тексты дневника и бесед с Лисом не анализируются.</p>
         {stats.suggestions.length > 0 && <section>
           <h2>Что попробовать дальше</h2>
-          <div className="taste-next">{stats.suggestions.map(({ work, reason }) => <Link key={work.id} href={`/work/${work.id}`}>
-            <BookCover compact title={work.title} coverSrc={work.coverSrc} tone={work.coverTone ?? ""} />
+          <div className="taste-next">{stats.suggestions.map(({ work, reason, invitation }) => <Link key={work.id} href={`/work/${work.id}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="portrait-cover" src={mediaUrl(work.coverSrc)} alt="" loading="lazy" />
             <span><small>{kindName[work.kind]} · {interests[reason].label}</small>{work.title}
-              <small>{interests[reason].reason}</small></span>
+              <small>{invitation}</small></span>
           </Link>)}</div>
         </section>}
         <h2>Мои истории в цифрах</h2>

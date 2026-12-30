@@ -28,7 +28,7 @@ export const journeyPlaces: JourneyPlace[] = [
     era: "1930-е",
     eraOrder: 1930,
     unlockedAt: { kind: "chapter", index: 1, label: "Глава 1" },
-    image: "/places/master-and-margarita/patriarch-ponds.jpg",
+    image: "/places/master-and-margarita/header.webp",
   },
   {
     id: "jerusalem",
@@ -40,7 +40,7 @@ export const journeyPlaces: JourneyPlace[] = [
     era: "Античность",
     eraOrder: 30,
     unlockedAt: { kind: "chapter", index: 2, label: "Глава 2" },
-    image: "/covers/master-and-margarita.jpg",
+    image: "/brand/covers/master-and-margarita.webp",
     note: "Историческая Иудея · география романа",
   },
   {
@@ -65,7 +65,7 @@ export const journeyPlaces: JourneyPlace[] = [
     era: "XX век",
     eraOrder: 1940,
     unlockedAt: { kind: "chapter", index: 1, label: "Глава 1" },
-    image: "/covers/little-prince.jpg",
+    image: "/brand/covers/little-prince.webp",
     note: "Точное место в пустыне не названо. Точка на карте условна.",
   },
   {
@@ -91,7 +91,7 @@ export const journeyPlaces: JourneyPlace[] = [
     era: "1990-е",
     eraOrder: 1994,
     unlockedAt: { kind: "episode", season: 1, episode: 1, label: "S01E01" },
-    image: "/covers/friends.jpg",
+    image: "/atmospheres/friends.webp",
   },
   {
     id: "london",

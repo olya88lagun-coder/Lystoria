@@ -38,6 +38,39 @@ export const signatures: Record<string, [number, Interest, Interest]> = {
   friends: [7, "ties", "return"],
 }
 
+// Short invitations based on the opening premise. Never reveal the outcome.
+const invitations: Record<string, string> = {
+  "anna-karenina": "Понаблюдайте, как по-разному судят о семейном счастье в двух домах.",
+  "east-of-eden": "Два поколения братьев пробуют выйти из семейного круга обид.",
+  "dead-souls": "Прислушайтесь, как меняется голос Чичикова в каждом новом доме.",
+  "crime-and-punishment": "Раскольников придумал правило. Сможет ли он по нему жить?",
+  "eugene-onegin": "Рассказчик то защищает Онегина, то подшучивает над ним. Кому вы поверите?",
+  "jane-eyre": "Джейн приходится решать, чем она готова поступиться ради любви.",
+  "nineteen-eighty-four": "Одна запись в дневнике становится попыткой сохранить собственную память.",
+  "harry-potter-book": "Посмотрите, кому Гарри доверяет по дороге в школу и почему.",
+  "the-prestige": "Два фокусника по-разному рассказывают об одном соперничестве.",
+  "shutter-island": "Проверьте, что на острове первым насторожит вас и что заметит маршал.",
+  "shawshank-redemption": "За тюремными стенами у Энди и Рэда складывается необычная дружба.",
+  "truman-show": "Что может поколебать доверие к городу, где вы знаете каждого соседа?",
+  arrival: "Попробуйте вместе с Луизой понять, как задать первый вопрос незнакомцам.",
+  "dead-poets-society": "На первом же уроке ученикам предлагают взглянуть на школу по-своему.",
+  severance: "Можно ли довериться себе, если о своём рабочем дне вы ничего не помните?",
+  "true-detective": "Два напарника вспоминают одно расследование. Сравните их рассказы.",
+  dark: "Держите в поле зрения сразу несколько семей маленького города.",
+  "pride-and-prejudice": "Примерьте на себя первое впечатление Элизабет о Дарси.",
+  "flowers-for-algernon": "В отчётах Чарли особенно важно, что он называет дружбой.",
+  interstellar: "Что значит сдержать обещание дочери, когда время течёт по-разному?",
+  inception: "Присмотритесь, как личные воспоминания Кобба мешают точному плану.",
+  sherlock: "Улики можно искать наперегонки с Холмсом или смотреть на него глазами Ватсона.",
+  "harry-potter-film": "В первой поездке на поезде многое решает выбор попутчиков.",
+  "master-and-margarita": "Уже на Патриарших каждый из собеседников уверен в своей правоте.",
+  stalker: "Три путника идут в одно место с очень разными ожиданиями.",
+  chernobyl: "Кто первым решится вслух сказать, что происходит на станции?",
+  "little-prince": "Разговор в пустыне начинается с неожиданной просьбы нарисовать барашка.",
+  beartown: "Как далеко может зайти верность своей команде?",
+  friends: "Всё начинается с того, что одна из подруг решается изменить свою жизнь.",
+}
+
 const offMap: Record<string, string> = {
   "dead-souls": "Город NN · Россия, XIX век",
   "truman-show": "Сихэвен · вымышленный город",
@@ -100,15 +133,15 @@ export function portrait({ progress, reader = emptyPreferences }: LocalReader) {
     if (answer) add(answer[0], 6, `Ваш ответ «${answer[1]}»`)
   }
   for (const { work, hero } of stories) {
-    if (hero?.trait) add(hero.trait, 5, `${hero.name} из «${work.title}»`)
+    if (hero?.trait) add(hero.trait, 5, `${hero.name} · «${work.title}»`)
   }
   for (const { work, saved, finished, first, second, hero } of stories) {
     const rating = saved.rating ?? 0
     if (!first || !second || (rating > 0 && rating <= 2)) continue
     const favorite = saved.liked || rating >= 4
     const weight = (finished ? 2 : 1) + (favorite ? 2 : 0) + (hero && !hero.trait ? 1 : 0)
-    const reason = hero && !hero.trait ? `Вы выбрали героя в «${work.title}»`
-      : `${favorite ? "Вам понравилось" : finished ? "Завершено" : "Начато"} «${work.title}»`
+    const reason = hero && !hero.trait ? `Ваш герой · ${hero.name} · «${work.title}»`
+      : `${saved.liked ? "Понравилось" : favorite ? "Высокая оценка" : finished ? "Завершено" : "Начато"} · «${work.title}»`
     add(first, weight, reason)
     add(second, weight, reason)
   }
@@ -116,11 +149,12 @@ export function portrait({ progress, reader = emptyPreferences }: LocalReader) {
   const suggestions = works.flatMap(work => {
     const saved = progress[work.id]
     if (validTravelMark(work.id, saved) || saved?.status === "finished" || saved?.status === "in_progress") return []
+    if (saved?.rating && saved.rating <= 2) return []
     const signature = signatures[work.id]
     if (!signature) return []
     const matches = themes.filter(({ key }) => signature[1] === key || signature[2] === key)
     if (!matches.length) return []
-    return [{ work, reason: matches[0].key, score: matches.reduce((sum, item) => sum + item.score, 0) }]
+    return [{ work, reason: matches[0].key, invitation: invitations[work.id], score: matches.reduce((sum, item) => sum + item.score, 0) }]
   }).sort((a, b) => b.score - a.score).slice(0, 3)
   return { stories, themes, suggestions }
 }
