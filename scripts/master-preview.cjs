@@ -1,12 +1,12 @@
 const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
-const base = 'https://lystoria.ru'
-const books = [['anna-karenina',20,16,'Кознышев',239,'leo-tolstoy']]
+const base = 'http://127.0.0.1:4317'
+const books = [['master-and-margarita',30,12,'Фагот',33,'mikhail-bulgakov']]
 async function check(browser,width) {
   const page=await browser.newPage({viewport:{width,height:width<720?844:900},isMobile:width<720,hasTouch:width<720})
   page.setDefaultTimeout(9500)
   const visit=async path=>{
-    const r=await page.goto(base+path+'#lystoria-qa',{waitUntil:'domcontentloaded',timeout:22000})
+    const r=await page.goto(base+path,{waitUntil:'domcontentloaded',timeout:22000})
     console.log(width,path,r.status())
     assert.equal(r.status(),200)
   }
@@ -43,48 +43,66 @@ async function check(browser,width) {
         await page.locator('#portrait-anna').evaluate(el=>el.scrollIntoView({block:'start'}))
         await snap('start')
       }
-      const select=page.locator('.ak-position select').first()
-      const chapter=page.locator('.ak-position select').last()
-      await page.locator('.ak-families summary').click()
-      await page.locator('.ak-families').evaluate(el=>el.scrollIntoView({block:'start'}))
+      const select=page.locator('.cp-tools select')
+      const input=page.locator('.cp-fields input')
+      const line=label=>page.locator('.cp-groups button').filter({hasText:label})
+      await line('Ершалаим').click()
+      assert.equal(await cards.count(),10)
       await fits()
-      if([390,1366].includes(width))await snap('families')
-      await page.locator('.ak-families button').filter({hasText:'Левин'}).first().click()
-      await page.waitForFunction(()=>document.activeElement?.id==='portrait-levin')
-      await select.selectOption('221')
-      await chapter.selectOption(String(last))
-      assert.equal(await page.locator('.ak-families li').count(),8)
-      await fits()
-      await page.locator('.cp-fields input').fill(q)
-      await page.waitForFunction(()=>document.querySelectorAll('.cp-card').length===1)
+      if([390,1366].includes(width)){
+        await page.locator('.cp-groups').evaluate(el=>el.scrollIntoView({block:'start'}))
+        await snap('jerusalem')
+      }
+      await input.fill(q)
+      await page.locator('.cp-show-all').click()
+      assert.equal(await cards.count(),1)
       await cards.locator('summary').click()
       await contrast()
       await cards.evaluateAll(els=>els[0].scrollIntoView({block:'start'}))
-      await fits()
-      if([390,1366].includes(width))await snap(id+'-card')
+      if([390,1366].includes(width))await snap('fagot')
       await cards.locator('details button').first().click()
       await page.waitForFunction(()=>document.activeElement?.id.startsWith('portrait-'))
       assert.equal(await cards.count(),count)
       await select.selectOption('1')
-      assert.equal(await cards.count(),2)
-      assert.equal(await page.locator('.ak-families').count(),0)
-      await select.selectOption('125')
-      await chapter.selectOption('129')
-      assert.ok(!(await page.locator('#portrait-levin').textContent()).includes('ЖенаЕкатерина'))
-      await chapter.selectOption('130')
-      assert.ok((await page.locator('#portrait-levin').textContent()).includes('ЖенаЕкатерина'))
-      if(width===390||width===1366){
-        await page.locator('.cp-fields input').fill('Кити Левина')
-        assert.equal(await cards.count(),1)
-        await page.locator('.cp-tools').evaluate(el=>el.scrollIntoView({block:'start'}))
-        await snap('married')
-        await chapter.selectOption('129')
-        assert.equal(await cards.count(),0)
-        await page.locator('.cp-count button').click()
-      }
-      await select.selectOption('0')
+      assert.equal(await cards.count(),5)
+      assert.ok(await line('Ершалаим').isDisabled())
+      await select.selectOption('2')
+      await line('Ершалаим').click()
+      await page.locator('#portrait-pilate summary').click()
+      await page.locator('#portrait-pilate details button').filter({hasText:'Незнакомец'}).click()
+      await page.waitForFunction(()=>document.activeElement?.id==='portrait-woland')
+      await select.selectOption('11')
+      await input.fill('Фагот')
+      assert.equal(await cards.count(),0)
+      await select.selectOption('12')
+      assert.equal(await cards.count(),1)
+      await input.fill('Маргарита')
+      await select.selectOption('18')
+      assert.equal(await cards.count(),0)
+      await select.selectOption('19')
+      assert.equal(await cards.count(),1)
+      await select.selectOption('18')
+      assert.equal(await cards.count(),0)
+      await page.locator('.cp-count button').click()
+      await select.selectOption('33')
+      await page.locator('.mm-voices summary').click()
+      assert.equal(await page.locator('.mm-voices li').count(),4)
       await fits()
-      assert.equal(await page.locator('.ak-families li').count(),5)
+      if([390,1366].includes(width)){
+        await page.locator('.mm-voices').evaluate(el=>el.scrollIntoView({block:'start'}))
+        await snap('voices')
+        await page.locator('.mm-voices summary').click()
+        await select.selectOption('0')
+        await page.locator('.cp-grid').evaluate(el=>el.scrollIntoView({block:'start'}))
+        await snap('portraits')
+        if(width===1366){
+          let grid=page.locator('.cp-grid')
+          await grid.evaluate(node=>{node.style.gridTemplateColumns="repeat(4,minmax(0,1fr))";node.querySelectorAll('.cp-card').forEach(c=>{if(!c.querySelector('img')) c.style.display='none';for(const item of c.querySelectorAll(':scope > :not(header)'))item.style.display="none"})})
+          await grid.evaluate(el=>el.scrollIntoView({block:'start'}))
+          await snap('lineup')
+          await grid.evaluate(node=>{node.removeAttribute('style');node.querySelectorAll('[style]').forEach(c=>c.removeAttribute('style'))})
+        }
+      }
       console.log('OK guest, canonical, portraits, search, ties, back',width,id)
       if([390,1366].includes(width)){
         for(const route of ['/work/'+id,'/catalog/books/school/'+id,'/catalog/books/authors/'+author,...(id==='eugene-onegin'?['/together/onegin']:[])]){
@@ -104,7 +122,7 @@ async function check(browser,width) {
     await page.waitForLoadState('load')
     for(const [id] of books){
       const badge=page.locator('article').filter({has:page.locator('h3 a[href="/work/'+id+'"]')}).first().locator('.tile-readiness')
-      console.log('FILTER',width,filters,id,await badge.innerText())
+      assert.equal((await badge.innerText()).trim(),'Мир создан');console.log('FILTER',width,filters,id,await badge.innerText())
     }
   }
   for(const [id] of books){
@@ -117,7 +135,7 @@ async function check(browser,width) {
       await tile.locator('dialog[open]').waitFor()
       await snap(id+'-sheet')
       assert.equal(await tile.locator('dialog a[href$="/characters"]').count(),1)
-      assert.match((await tile.locator('dialog .sheet-coverage').allTextContents()).join(""),/239/)
+      assert.match((await tile.locator('dialog .sheet-coverage').allTextContents()).join(""),/32 главы и эпилог/)
       console.log('SHEET',await tile.locator('dialog .sheet-coverage').allTextContents(),await tile.locator('dialog .sheet-reading a').last().getAttribute('href'),await tile.locator('dialog a[href$="/characters"]').count())
       await page.keyboard.press('Escape')
     }
@@ -125,16 +143,10 @@ async function check(browser,width) {
   await page.close()
 }
 ;(async()=>{
-  for(let n=0;n<16;n++){
-    if((await (await fetch(base+'/api/health')).text()).includes('2f25ba2'))break
-    await new Promise(resolve=>setTimeout(resolve,14000))
-  }
   const health=await fetch(base+'/api/health')
   console.log('DEPLOY',health.status,(await health.text()).slice(0,230))
-  assert.ok((await (await fetch(base+'/api/health')).text()).includes('2f25ba2'))
   const map=await (await fetch(base+'/sitemap.xml')).text()
   console.log('SITEMAP',map.match(/https:\/\/lystoria.ru\/catalog\/books\/[\w-]+\/characters/g))
-  assert.ok(map.includes('/catalog/books/anna-karenina/characters'))
   const browser=await chromium.launch({channel:'chrome',headless:true})
-  try{for(const w of [390,1366])await check(browser,w).catch(e=>{console.log('ERR',w,e.message);process.exitCode=1})}finally{await browser.close()}
+  try{for(const w of [390,1366,320,360,720,721,768,1131])await check(browser,w).catch(e=>{console.log('ERR',w,e.message);process.exitCode=1})}finally{await browser.close()}
 })()

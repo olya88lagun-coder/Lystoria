@@ -1,0 +1,51 @@
+.mm-people {
+  --ivory: #fff4dc;
+  --ink: #172039;
+  --copper: #79401d;
+  --rule: #ceb58c;
+}
+.mm-people .cp-mast { background: #141d32; padding-left: clamp(1rem, 2.5vw, 2rem) }
+.mm-people .cp-mast img { object-position: 65% 47% }
+.mm-people .cp-mast::before {
+  background: linear-gradient(92deg, #141d32 23%, #141d32b8 47%, transparent 78%),
+    linear-gradient(0deg, #0b142751, transparent 60%);
+}
+.mm-people .cp-card > p, .mm-people .cp-detail { color: var(--ink) }
+.mm-people .cp-card header:has(.mm-symbol) { grid-template-columns: auto 1fr }
+.mm-symbol {
+  width: 3.25rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: #1c2c47; color: #ffdfa7; outline: 1px solid #aa8d53; outline-offset: 2px;
+}
+.mm-passage { border-top: 1px solid var(--rule); padding-bottom: 1rem }
+.mm-people .mm-passage p { margin-top: .25rem }
+.mm-people .cp-groups {
+  margin: 1.25rem auto .95rem; padding: .28rem; border: 1px solid #a6967066;
+  border-radius: .65rem; display: grid; grid-template-columns: .72fr 1fr 1.3fr;
+  width: min(100%, 30rem); background: #111c2c;
+}
+.mm-people .cp-groups button { min-height: 44px; color: #fae6c1; font-weight: 550; border-radius: .4rem }
+.mm-people .cp-groups button[aria-pressed=true] { background: #e8c991; color: #151d32 }
+.mm-people .cp-groups button:disabled { color: #aaaeb6; cursor: default; text-decoration: none }
+.mm-people .cp-show-all { color: var(--copper); min-height: 44px; text-decoration: underline }
+.mm-voices { border-block: 1px solid #c8ad805c; padding-block: .4rem; color: #efdfc3 }
+.mm-voices summary, .mm-voices a, .mm-voices button {
+  display: flex; align-items: center; gap: .55rem; min-height: 44px; color: #f1ce97;
+}
+.mm-voices summary { font: 500 1.33rem/1.15 var(--print) }
+.mm-voices summary::-webkit-details-marker { display: none }
+.mm-voices summary::after { content: "+"; margin-left: auto }
+.mm-voices[open] summary::after { content: "−" }
+.mm-voices p { max-width: 72ch; font-size: .97rem; line-height: 1.5; margin: .2rem 0 .7rem }
+.mm-voices ol { display: grid; gap: .5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)) }
+.mm-voices li { border-top: 1px solid #c8ad8045; padding-top: .4rem }
+.mm-voices li p { margin-bottom: 0 }
+.mm-voices a { justify-content: space-between; font: 600 1.2rem/1.18 var(--print) }
+.mm-voices a span { font: 500 .92rem var(--font-sans), sans-serif; white-space: nowrap }
+.mm-voices a svg { display: inline }
+.mm-voices button { font-size: .94rem }
+@media (max-width: 720px) {
+  .mm-people .cp-mast::before { background: linear-gradient(20deg, #0f192e 10%, #0f192eb5 65%, #0f192e29) }
+  .mm-people .cp-groups { margin-block: 1rem .7rem; font-size: .92rem }
+  .mm-voices summary { font-size: 1.13rem }
+  .mm-voices summary svg { flex-shrink: 0 }
+}

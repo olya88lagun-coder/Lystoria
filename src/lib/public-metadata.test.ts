@@ -8,6 +8,7 @@ import { metadata as directory } from "@/app/catalog/books/authors/page"
 import { generateMetadata as profile } from "@/app/catalog/books/authors/[id]/page"
 import { metadata as crimeCharacters } from "@/app/catalog/books/crime-and-punishment/characters/page"
 import { metadata as oneginCharacters } from "@/app/catalog/books/eugene-onegin/characters/page"
+import { metadata as masterCharacters } from "@/app/catalog/books/master-and-margarita/characters/page"
 import { metadata as annaCharacters } from "@/app/catalog/books/anna-karenina/characters/page"
 import { metadata as soulsCharacters } from "@/app/catalog/books/dead-souls/characters/page"
 import { metadata as school } from "@/app/catalog/books/school/page"
@@ -42,6 +43,7 @@ it("publishes a distinct title, description and self-canonical URL for every sit
     "/catalog/books/eugene-onegin/characters": oneginCharacters,
     "/catalog/books/dead-souls/characters": soulsCharacters,
     "/catalog/books/anna-karenina/characters": annaCharacters,
+    "/catalog/books/master-and-margarita/characters": masterCharacters,
     "/together": together, "/together/onegin": club,
   }
   for (const format of ["books", "films", "series"]) {

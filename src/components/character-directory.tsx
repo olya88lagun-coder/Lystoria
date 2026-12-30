@@ -36,10 +36,11 @@ export function CharacterCard({ person, follow, ties, art, detail, children }: {
   </article>
 }
 
-export function CharacterDirectory<T extends CharacterEntry>({ workId, count, placeholder, options, find, Card, Guide, ChapterPicker }: {
+export function CharacterDirectory<T extends CharacterEntry>({ workId, count, placeholder, options, find, Card, Guide, ChapterPicker, groups }: {
   workId: string
   count: number
   placeholder: string
+  groups?: { label: string; includes: (person: T) => boolean }[]
   options?: ReactNode
   ChapterPicker?: ComponentType<{ chapter: number; onChange: (chapter: number) => void }>
   find: (query: string, chapter: number) => T[]
@@ -52,10 +53,19 @@ export function CharacterDirectory<T extends CharacterEntry>({ workId, count, pl
   const [chapter, setChapter] = useState(0)
   const [query, setQuery] = useState("")
   const search = useRef<HTMLInputElement>(null)
-  const results = find(query, chapter)
+  const [group, setGroup] = useState(0)
+  const matches = find(query, chapter)
+  const filter = groups?.[group - 1]
+  const results = filter ? matches.filter(filter.includes) : matches
+
+  function changeChapter(value: number) {
+    setChapter(value)
+    if (filter && !find("", value).some(filter.includes)) setGroup(0)
+  }
 
   function follow(id: string) {
     setQuery("")
+    if (filter && !find("", chapter).some(p => p.id === id && filter.includes(p))) setGroup(0)
     requestAnimationFrame(() => {
       const card = document.getElementById("portrait-" + id)
       card?.focus({ preventScroll: true })
@@ -77,8 +87,8 @@ export function CharacterDirectory<T extends CharacterEntry>({ workId, count, pl
               placeholder={placeholder} onChange={e => setQuery(e.target.value)} />
           </span>
         </label>
-        {ChapterPicker ? <ChapterPicker chapter={chapter} onChange={setChapter} /> : <label>Прочитано до
-          <select value={chapter} onChange={e => setChapter(Number(e.target.value))}>
+        {ChapterPicker ? <ChapterPicker chapter={chapter} onChange={changeChapter} /> : <label>Прочитано до
+          <select value={chapter} onChange={e => changeChapter(Number(e.target.value))}>
             <option value={0}>Все герои без развязки</option>
             {options}
           </select>
@@ -87,11 +97,17 @@ export function CharacterDirectory<T extends CharacterEntry>({ workId, count, pl
       <div className="cp-help">
         <p>{chapter ? "Только герои и связи, известные к концу выбранной главы. Закладка в книге не меняется."
           : "Выберите последнюю прочитанную главу. Список скроет будущие встречи, а в карточках появятся детали из прочитанного."}</p>
-        {saved > 0 && saved !== chapter && <button type="button" onClick={() => setChapter(saved)}>
+        {saved > 0 && saved !== chapter && <button type="button" onClick={() => changeChapter(saved)}>
           <BookOpen size={17} aria-hidden /> По моей закладке
         </button>}
       </div>
     </section>
+    {groups && <div className="cp-groups" role="group" aria-label="Где происходит действие">
+      <button type="button" aria-pressed={!group} onClick={() => setGroup(0)}>Все</button>
+      {groups.map(({ label, includes }, i) =>
+        <button key={label} type="button" aria-pressed={group === i + 1}
+          disabled={!find("", chapter).some(includes)} onClick={() => setGroup(i + 1)}>{label}</button>)}
+    </div>}
     {Guide && !query.trim() && <Guide chapter={chapter} follow={follow} />}
     <div className="cp-count">
       <p role="status">Герои · {results.length} из {count}</p>
@@ -101,7 +117,9 @@ export function CharacterDirectory<T extends CharacterEntry>({ workId, count, pl
       {results.map(person => <Card key={person.id} person={person} chapter={chapter} follow={follow} />)}
     </div> : <div className="cp-empty">
       <h2>В этом списке совпадений нет</h2>
-      <p>Попробуйте начало имени или фамилии{chapter ? " или выберите другую главу" : ""}.</p>
+      {filter && matches.length ? <button type="button" className="cp-show-all" onClick={() => setGroup(0)}>
+        Искать во всём романе · {matches.length}
+      </button> : <p>Попробуйте начало имени или фамилии{chapter ? " или выберите другую главу" : ""}.</p>}
     </div>}
     {results.length > 2 && <a className="cp-up" href="#people-search"><ArrowUp size={16} aria-hidden /> К поиску героев</a>}
   </>

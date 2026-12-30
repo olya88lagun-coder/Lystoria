@@ -17,5 +17,17 @@ jobs:
         with:
           node-version: 24
       - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-      - name: Review deployed directory as guest
-        run: NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/master-preview.cjs
+      - name: Build the branch for guest checks
+        run: |
+          npm ci --no-audit --no-fund
+          npm run assets:og-registry
+          node node_modules/vitest/vitest.mjs run src/lib/master- src/components/master- src/lib/anna-characters.test.tsx src/lib/anna-kinship.test.ts src/lib/onegin-characters.test.tsx src/lib/souls-characters.test.tsx src/lib/crime-characters.test.tsx src/lib/public-metadata.test.ts src/lib/catalog-search.test.ts --maxWorkers=2 > "$RUNNER_TEMP/results" 2>&1 && passed=yes || passed=no
+          cut -c 1-380 "$RUNNER_TEMP/results" | tail -100
+          echo "tests=$passed" >> "$GITHUB_ENV"
+          npx next build
+      - name: Review the new directory locally
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
+          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/master-preview.cjs
+          test "$tests" = yes
