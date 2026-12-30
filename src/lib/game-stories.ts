@@ -6,6 +6,15 @@ import type { WorkProgress } from "./types"
 // have an additional minimum bookmark (chapter, episode of S1, or minute).
 export const gameStories = [
   {
+    id: "war-and-peace", term: "Экспозиция", from: 1,
+    clues: [
+      "Приветствие приходится на середину разговора.",
+      "В петербургской гостиной почти сразу заговаривают о Бонапарте.",
+      "Анна Павловна Шерер встречает князя Василия в июле 1805 года.",
+    ],
+    prompt: "Почему князь Василий так спокоен, когда хозяйка грозит ему разрывом дружбы?",
+  },
+  {
     id: "anna-karenina", term: "Конфликт", from: 1,
     clues: [
       "После одной находки в семье уже третий день нет покоя.",

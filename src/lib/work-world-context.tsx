@@ -33,18 +33,19 @@ function bookmarkKey(bookmark: Bookmark): string {
 
 async function fetchWorldPayload(
   workId: string,
-  bookmark: Bookmark
+  bookmark: Bookmark,
+  restore: boolean
 ): Promise<WorldClientPayload> {
-  const synced = await syncBookmarkToServer(workId, bookmark)
-  if (!synced.ok) {
-    throw new Error(synced.error)
+  if (!restore) {
+    const synced = await syncBookmarkToServer(workId, bookmark)
+    if (!synced.ok) throw new Error(synced.error)
   }
   const response = await fetch("/api/world", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     // Bookmark is required for anonymous free-world guests; signed-in
     // viewers still load the server-stored boundary and ignore this field.
-    body: JSON.stringify({ workId, bookmark }),
+    body: JSON.stringify({ workId, bookmark, ...(restore && { restore: true }) }),
   })
   const data = (await response.json()) as WorldClientPayload & {
     error?: string
@@ -69,7 +70,10 @@ export function WorkWorldProvider({
   sync?: "pending" | "guest-locked" | "enabled"
   children: ReactNode
 }) {
-  const { ready: storeReady } = useStore()
+  const { ready: storeReady, state } = useStore()
+  // An empty browser has no position to push. Explicit resets have a local record.
+  const restore = work.id === "war-and-peace" && bookmark.kind === "chapter" &&
+    bookmark.index === 0 && !state.progress[work.id]
   const [payload, setPayload] = useState<WorldClientPayload | null>(null)
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -80,7 +84,7 @@ export function WorkWorldProvider({
       if (!storeReady || sync !== "enabled") return
       try {
         setError(null)
-        const next = await fetchWorldPayload(work.id, bookmark)
+        const next = await fetchWorldPayload(work.id, bookmark, restore)
         setPayload(next)
         setReady(true)
       } catch (err) {
@@ -88,7 +92,7 @@ export function WorkWorldProvider({
         setReady(true)
       }
     },
-    [storeReady, work.id, bookmark, sync]
+    [storeReady, work.id, bookmark, sync, restore]
   )
 
   useEffect(() => {
@@ -104,7 +108,7 @@ export function WorkWorldProvider({
     }
     let cancelled = false
     setReady(false)
-    void fetchWorldPayload(work.id, bookmark)
+    void fetchWorldPayload(work.id, bookmark, restore)
       .then((next) => {
         if (cancelled) return
         setPayload(next)
@@ -120,7 +124,7 @@ export function WorkWorldProvider({
     return () => {
       cancelled = true
     }
-  }, [storeReady, work.id, key, depthOpen, bookmark, sync])
+  }, [storeReady, work.id, key, depthOpen, bookmark, sync, restore])
 
   const value = useMemo(
     () => ({ ready, error, payload, refresh }),

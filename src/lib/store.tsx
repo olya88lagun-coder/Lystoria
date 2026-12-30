@@ -22,6 +22,7 @@ type StoreValue = {
   ready: boolean
   state: AppState
   getProgress: (workId: string) => WorkProgress
+  restoreBookmark: (workId: string, bookmark: Bookmark, finished: boolean) => void
   setBookmark: (workId: string, bookmark: Bookmark) => void
   patchProgress: (workId: string, patch: Partial<WorkProgress>) => void
   addNote: (workId: string, bookmark: Bookmark, text: string, origin?: Note["origin"], souvenir?: Note["souvenir"]) => boolean
@@ -106,6 +107,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     []
   )
 
+  // Hydration must not earn activity rewards or undo a newer local choice.
+  const restoreBookmark = useCallback((workId: string, bookmark: Bookmark, finished: boolean) => {
+    setState(prev => {
+      if (prev.progress[workId]) return prev
+      const entry: WorkProgress = {
+        ...defaultWorkProgress(workId), bookmark, status: finished ? "finished" : "in_progress",
+      }
+      return { ...prev, progress: { ...prev.progress, [workId]: entry } }
+    })
+  }, [])
+
   const commitRoom = useCallback((next: AppState | undefined) => {
     if (!next || !ready) return false
     try { saveState(next) } catch { return false }
@@ -117,6 +129,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     () => ({
       ready,
       state,
+      restoreBookmark,
       getProgress: (workId) => ensureProgress(state.progress, workId),
       setBookmark: (workId, bookmark) => {
         updateProgress(workId, {
@@ -192,7 +205,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setState(defaultState)
       },
     }),
-    [commitRoom, markActive, ready, state, updateProgress]
+    [commitRoom, markActive, ready, restoreBookmark, state, updateProgress]
   )
 
   return <StoreContext.Provider value={value}>

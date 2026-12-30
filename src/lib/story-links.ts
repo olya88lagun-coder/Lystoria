@@ -5,6 +5,7 @@ export const kindName = { book: "Книга", film: "Фильм", series: "Се�
 
 // These editions have dedicated screens. Other books expose the path in their overview.
 export const readingScreens = new Set([
+  "war-and-peace",
   "master-and-margarita", "eugene-onegin", "anna-karenina", "crime-and-punishment", "dead-souls",
 ])
 
@@ -39,10 +40,12 @@ export const crimeCharactersHref = "/catalog/books/crime-and-punishment/characte
 export const oneginCharactersHref = "/catalog/books/eugene-onegin/characters"
 export const soulsCharactersHref = "/catalog/books/dead-souls/characters"
 export const masterCharactersHref = "/catalog/books/master-and-margarita/characters"
+export const warCharactersHref = "/catalog/books/war-and-peace/characters"
 export const annaCharactersHref = "/catalog/books/anna-karenina/characters"
 
 export function charactersHref(workId?: string) {
   if (workId === "master-and-margarita") return masterCharactersHref
+  if (workId === "war-and-peace") return warCharactersHref
   if (workId === "anna-karenina") return annaCharactersHref
   if (workId === "crime-and-punishment") return crimeCharactersHref
   if (workId === "eugene-onegin") return oneginCharactersHref

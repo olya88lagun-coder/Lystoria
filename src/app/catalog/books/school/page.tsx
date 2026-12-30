@@ -13,7 +13,7 @@ import { mediaUrl } from "@/lib/media-url"
 export const metadata = publicMetadata({
   path: "/catalog/books/school",
   title: "Русская классика к уроку литературы — Листория",
-  description: "Вопросы к первой главе, биографии писателей, истории создания и разборы по главам для пяти произведений русской классики.",
+  description: "Вопросы к первой главе, биографии писателей, истории создания и разборы по главам для шести произведений русской классики.",
   work: getWork("eugene-onegin"),
 })
 
@@ -30,8 +30,8 @@ export default function SchoolPage() {
       <p>Выберите книгу и сравните два отрывка из первой главы. Сформулируйте ответ своими словами и сохраните его в дневнике. Закладка останется на месте.</p>
     </header>
     <BooksNavigation active="school" />
-    <nav className="lesson-index" aria-label="Выбрать писателя">
-      {lessons.map(({ id }) => <Link key={id} href={`/catalog/books/school#${id}`}>{getAuthorForWork(id)?.sortName}</Link>)}
+    <nav className="lesson-index" aria-label="Выбрать произведение">
+      {lessons.map(({ id }) => <Link key={id} href={`/catalog/books/school#${id}`}>{getAuthorForWork(id)?.sortName}{(getAuthorForWork(id)?.bookIds.length ?? 0) > 1 && " · " + getWork(id)?.title}</Link>)}
     </nav>
     {lessons.map(({ id, question }) => {
       const book = entries.find(item => item.status === "live" && item.workId === id)

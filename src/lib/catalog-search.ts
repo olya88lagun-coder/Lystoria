@@ -14,7 +14,7 @@ export const collections = [
   },
   {
     id: "memory", title: "Память и время",
-    ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark"],
+    ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark", "war-and-peace"],
   },
   {
     id: "love", title: "Любовь и разлука",
@@ -22,7 +22,7 @@ export const collections = [
   },
   {
     id: "friendship", title: "Дружба и верность",
-    ids: ["little-prince", "shawshank-redemption", "sherlock", "friends", "harry-potter-book", "harry-potter-film", "dead-poets-society"],
+    ids: ["little-prince", "shawshank-redemption", "sherlock", "friends", "harry-potter-book", "harry-potter-film", "dead-poets-society", "war-and-peace"],
   },
   {
     id: "truth", title: "Правда и иллюзии",
@@ -53,6 +53,12 @@ function normalized(value: string) {
 
 // Public names and common forms only. Do not search descriptions, private notes or plot details.
 const variants: Record<string, string> = {
+  "war-and-peace": [
+    "Войны Войну мире мира Войне миром Толстого Николаевич",
+    "Пьер Пьера Безухов Безухова Наташа Наташи Наташу Наташе Ростова Ростовой Ростовы",
+    "Андрей Болконский Болконского Болконскому Болконские Марья Марьи Болконская",
+    "Кутузов Бородино Каратаев Шерер Соня Курагины эпилог к уроку герои история создания",
+  ].join(" "),
   "eugene-onegin": "Евгения Онегина Сергеевич Пушкина Татьяна Таня Ларина Ларины Ольга Владимир Ленский Ленской Филипьевна Зарецкий Трике Гильо Татьяны Лариной Ленского Онегине",
   "crime-and-punishment": "Преступления наказания Михайлович Достоевского Родя Родион Раскольников Соня Мармеладова Разумихин Дуня Свидригайлов Порфирий Лужин Раскольникова Сони Мармеладовой Сонечка Разумихина",
   "master-and-margarita": "Мастера Маргариту Маргариты Афанасьевич Булгакова Воланд Бездомный Иван Понырев Берлиоз Коровьев Фагот Бегемот Гелла Азазелло Лиходеев Стравинский Аннушка Понтий Пилат Иешуа Га-Ноцри Левий Матвей Ершалаим Каифа Афраний Варенуха Бенгальский Босой Латунский Могарыч Фрида Римский Низа Крысобой Иуда Банга Вар-равван Воланда Маргарите",

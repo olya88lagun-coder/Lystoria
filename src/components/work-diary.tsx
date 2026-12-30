@@ -98,7 +98,8 @@ export function WorkDiary({
       </div>
 
       {notice && <p role="status" className="note-hint">{notice}</p>}
-      <NotesList workId={work.id} active={showNotes} />
+      <NotesList workId={work.id} active={showNotes}
+        throughChapter={work.id === "war-and-peace" && bookmark.kind === "chapter" ? bookmark.index : undefined} />
     </EchoPanel>
   )
 }
