@@ -1,4 +1,4 @@
-import { dailySixWords, utcDayKey } from "./word-game-words"
+import { utcDayKey } from "./word-game-words"
 
 export const DAILY_SIX_KEY = "listoria.daily-six-words.v1"
 
@@ -57,11 +57,10 @@ export function readDailySixProgress(now = new Date()): DailySixProgress {
     const results = parsed.results
     if (!Array.isArray(results) || results.length > 6 || results.some(item => typeof item !== "boolean")) return start
     const completed = results.length === 6 && parsed.completed === true
-    const words = dailySixWords(now)
-    const word = words[results.length - 1]
     const answer = parsed.lastAnswer
-    const pending = !completed && parsed.awaitingNext && word && typeof answer === "string" &&
-      [word.meaning, ...word.distractors].includes(answer)
+    // Old saves contain the previous wording. Keep their recorded outcome.
+    const pending = !completed && parsed.awaitingNext && results.length > 0 &&
+      typeof answer === "string" && answer.trim().length > 0 && answer.length <= 180
     if (results.length === 6 && !completed && !pending) return start
     return {
       ...start,

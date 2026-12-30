@@ -77,18 +77,22 @@ function DayResult({ progress, words, onPlay }: {
   </div>
 }
 
-function WordQuestion({ entry, answer, index, onPick, onNext, nextLabel }: {
-  entry: WordGameEntry; answer: string | null; index: number
+function WordQuestion({ entry, answer, correct = answer === entry.meaning, index, onPick, onNext, nextLabel }: {
+  entry: WordGameEntry; answer: string | null; correct?: boolean; index: number
   onPick: (option: string) => void; onNext: () => void; nextLabel: string
 }) {
+  const mistakenFor = answer && !correct ? WORD_GAME_WORDS.find(item => item.meaning === answer) : null
   const options = [...entry.distractors]
-  options.splice((index * 3 + 1) % 4, 0, entry.meaning)
+  const position = (entry.word.charCodeAt(0) + entry.word.length + index) % 4
+  options.splice(position, 0, entry.meaning)
   return <>
     <h2>{entry.word}</h2>
     {answer ? <div className="play-reveal" role="status">
-      <p className="play-verdict">{answer === entry.meaning ? "Именно так!" : "Запомним вместе"}</p>
+      <p className="play-verdict">{correct ? "Именно так!" : "Запомним вместе"}</p>
       <p><b>{entry.meaning}.</b></p>
-      {answer !== entry.meaning && <p>Ваш ответ — «{answer}».</p>}
+      {!correct && (mistakenFor
+        ? <p>Вы выбрали определение слова «{mistakenFor.word.toLocaleLowerCase("ru")}» — {answer.toLocaleLowerCase("ru")}.</p>
+        : <p>Ваш ответ — «{answer}».</p>)}
       <p>{entry.origin}</p>
       <button type="button" className="copper-button" onClick={onNext}>{nextLabel}</button>
     </div> : <>
@@ -125,7 +129,7 @@ function Daily({ progress, change }: {
           <span aria-hidden>{results[i] === undefined ? "" : results[i] ? "✓" : "×"}</span>
         </li>)}</ol>
     </div>
-    {!progress.completed && <WordQuestion entry={words[index]} index={index} answer={progress.lastAnswer}
+    {!progress.completed && <WordQuestion entry={words[index]} index={index} answer={progress.lastAnswer} correct={results[index]}
       onPick={option => change(recordDailyAnswer(progress, option === words[index].meaning, option, persist))}
       onNext={() => change(advanceDailyProgress(progress, persist))}
       nextLabel={index === 5 ? "К итогам дня" : "Следующее слово"} />}
@@ -212,7 +216,7 @@ export function WordGame() {
             <p>{mode === "stories" ? "Пять историй по трём подсказкам. Чем раньше угадаете, тем больше очков."
               : mode === "practice" ? "Вся колода из ста слов. Здесь можно ошибаться без риска для серии."
               : progress?.completed ? "Какие слова запомнились? Можно ещё раз взглянуть на все шесть значений."
-              : "Выберите значение слова. После ответа я расскажу, откуда оно взялось."}</p>
+              : "Выберите значение слова. Я объясню ответ и помогу отличить похожие понятия."}</p>
           </div>
         </aside>
         <div className="play-paper" aria-live="polite">

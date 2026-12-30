@@ -8,6 +8,10 @@ describe("word-game-words", () => {
     expect(new Set(words).size).toBe(words.length)
     for (const entry of WORD_GAME_WORDS) {
       expect(entry.distractors).toHaveLength(3)
+      expect(new Set([entry.meaning, ...entry.distractors]).size).toBe(4)
+      for (const meaning of entry.distractors) {
+        expect(WORD_GAME_WORDS.filter(item => item.meaning === meaning)).toHaveLength(1)
+      }
       expect(entry.meaning.length).toBeGreaterThan(8)
       expect(entry.origin.length).toBeGreaterThan(8)
     }

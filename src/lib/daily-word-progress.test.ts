@@ -90,6 +90,8 @@ describe("daily-word-progress", () => {
       window.localStorage.setItem(DAILY_SIX_KEY, JSON.stringify({ dayKey: utcDayKey(day), ...overrides }))
       return readDailySixProgress(day)
     }
+    expect(load({ awaitingNext: true, results: [false], lastAnswer: "Вариант из старой версии" }))
+      .toMatchObject({ index: 0, awaitingNext: true, score: 0 })
     expect(load({ index: -2, results: [] }).index).toBe(0)
     expect(load({ index: 7, results: ["no"] }).index).toBe(0)
     const recovered = load({ index: 0, awaitingNext: true, results: [true] })
