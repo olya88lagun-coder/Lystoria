@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/catalog/films",
     "/catalog/series",
     "/games",
+    "/together",
+    "/together/onegin",
     "/catalog/books/authors",
     "/catalog/books/school",
     ...lessons.map(lesson => lessonHref(lesson.id)),

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest"
-import { duoResult, foxLine, trial, type Pair } from "./prestige-duo"
+import { duoResult, foxLine, showCheckout, trial, type Pair } from "./prestige-duo"
 import { prestigeRounds } from "./prestige-duo-rounds"
 import { confirmationLink, paymentState } from "./prestige-duo-payment"
 
@@ -35,4 +35,14 @@ it("ties access to the server order, exact amount, mode and confirmed payment", 
   expect(paymentState({ ...paid, status: "pending", paid: false }, order, false)).toBe("pending")
   expect(confirmationLink("https://yoomoney.ru/pay")).toBe("https://yoomoney.ru/pay")
   expect(() => confirmationLink("https://yoomoney.ru.example.com/")).toThrow()
+})
+
+it("lets a pair try the evening before starting checkout and keeps returning orders accessible", () => {
+  expect(showCheckout("available", false)).toBe(false)
+  expect(showCheckout("available", true)).toBe(true)
+  for (const state of ["pending", "canceled"] as const) expect(showCheckout(state, false)).toBe(true)
+  for (const state of ["guest", "offline", "unfinished", "open", "redirect", undefined] as const) {
+    expect(showCheckout(state, true)).toBe(false)
+    expect(showCheckout(state, false)).toBe(false)
+  }
 })

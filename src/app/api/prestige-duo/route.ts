@@ -15,7 +15,9 @@ export async function POST(request: Request) {
   if (isGuardResponse(guarded)) return guarded
   const { body, identity } = guarded
   if (body?.action !== "status" && body?.action !== "buy") return send({ state: "offline" }, 400)
-  if (!identity || identity.simulated || !identity.emailVerified) return send({ state: "guest" })
+  if (!identity || identity.simulated || !identity.emailVerified) {
+    return send({ state: "guest", salesClosed: process.env.LYSTORIA_DUO_MODE !== "live" })
+  }
   try {
     const mark = await loadServerBookmark(identity.sub, "the-prestige", identity.stage)
     if (!mark || !canOpenPrestigeAnalysis(mark)) return send({ state: "unfinished" })

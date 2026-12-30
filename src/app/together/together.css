@@ -1,0 +1,199 @@
+.together-page {
+  --pf-serif: var(--font-display), Georgia, serif;
+  width: min(1120px, 92%);
+  margin: auto;
+  padding: clamp(1.25rem, 3.5vw, 3.25rem) 0 5rem;
+  color: #183629;
+  line-height: 1.55;
+  & h1, & h2, & h3, & p { margin: 0; }
+  & h1 { font: 600 clamp(2.8rem, 5.5vw, 4.75rem)/1 var(--pf-serif); }
+  & .together-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+    & a { display: inline-flex; align-items: center; min-height: 44px; color: #7e3a16; font-weight: 600; text-decoration: underline; text-underline-offset: .24em; }
+  }
+  & .together-kicker {
+    font: 700 .8rem/1.4 var(--font-sans), sans-serif;
+    letter-spacing: .1em;
+    color: #88411f;
+    text-transform: uppercase;
+  }
+  & .evening-copy h2, & .club-invite h2 {
+    font: 600 clamp(2.4rem, 4vw, 3.7rem)/1.05 var(--pf-serif);
+    margin: .7rem 0;
+  }
+  & .evening-ticket, & .club-invite {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px #4e351b22;
+  }
+  & .evening-ticket {
+    background: #102d25;
+    color: #fff1d5;
+    isolation: isolate;
+    & .together-kicker { color: #f4cc90; }
+  }
+  & .evening-art {
+    position: absolute;
+    z-index: -2;
+    inset: 0 0 0 auto;
+    height: 100%;
+    width: 70%;
+    object-fit: cover;
+    object-position: 65% center;
+  }
+  & .evening-ticket::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: linear-gradient(90deg, #102d25 32%, #102d25f5 41%, #102d25b8 51%, transparent 72%);
+  }
+  & .evening-copy {
+    width: 54%;
+    padding: clamp(1.5rem, 3.8vw, 3.2rem);
+    & .pd-gold { margin: 1.3rem 0 1rem; }
+    & .evening-details { color: #fae6c2; font-size: .95rem; }
+    & .evening-access {
+      font-size: .92rem;
+      text-decoration: underline;
+      text-underline-offset: .23em;
+      color: #ffe1a9;
+      text-align: left;
+    }
+  }
+  & .club-invite {
+    display: grid;
+    grid-template-columns: 37% 1fr;
+    scroll-margin-top: 95px;
+    margin-top: 1.5rem;
+    background: #fff4dd;
+    border: 1px solid #bda173;
+    & > img { width: 100%; height: 100%; position: absolute; max-width: 37%; object-fit: cover; }
+    & > div { grid-column: 2; padding: clamp(1.3rem, 3.6vw, 2.75rem); }
+    & a { margin-top: 1.3rem; }
+  }
+  & .club-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .65rem;
+    min-height: 48px;
+    padding: .85rem 1.25rem;
+    border-radius: .5rem;
+    background: #193e30;
+    color: #fff3d6;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    &:hover { background: #285743; }
+  }
+}
+
+.club-page {
+  max-width: 850px;
+  & .club-head { margin-block: 1rem 1.6rem; }
+  & h1 { margin-block: .5rem .9rem; }
+  & .club-sheet {
+    padding: clamp(1rem, 4vw, 2.5rem);
+    border: 1px solid #bf9d6c;
+    background: #fff5df;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px #4e351b22;
+  }
+  & .club-tools, & .club-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .5rem;
+  }
+  & .club-tools h2 {
+    font: 700 1rem/1.35 var(--font-sans), sans-serif;
+    scroll-margin-top: 115px;
+    outline: none;
+  }
+  & .club-links { margin-top: 1rem; }
+  & button { cursor: pointer; }
+  & button:not(.club-action), & a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: #7e3a16;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  & .club-step { padding-block: 1.3rem; border-top: 1px solid #bda173; }
+  & .club-step[data-current=false] { display: none; }
+  & h3 { font: 600 clamp(1.9rem, 3vw, 2.8rem)/1.1 var(--pf-serif); }
+  & h3 small { display: none; }
+  & .club-step b { font-weight: 700; }
+  & blockquote {
+    color: #59371d;
+    font: italic clamp(1.15rem, 3vw, 1.75rem)/1.4 var(--pf-serif);
+    white-space: pre-line;
+    border-left: 2px solid #a56535;
+    margin: 1em 0;
+    padding-left: .75em;
+  }
+  & .club-step > p { margin-block: 1rem; }
+  & .club-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  & .club-sides p { background: #f3e6ca; padding: 1rem; border-radius: .5rem; }
+  & .club-step b { color: #80401f; margin-right: .4em; }
+  & .club-step aside { font-size: .95rem; }
+}
+
+@media (max-width: 720px) {
+  .together-page {
+    & .together-head { margin-bottom: 1rem; }
+    & .together-head a { font-size: .86rem; }
+    & .together-head h1 { font-size: clamp(2.2rem, 11vw, 2.8rem); }
+    &.club-page h1 { font-size: clamp(1.9rem, 9.5vw, 3rem); }
+    &.club-page .club-head { margin-block: .4rem .9rem; }
+    &.club-page h3 { font-size: 1.65rem; }
+    & .evening-ticket::before { background: linear-gradient(0deg, #102d25 0%, transparent 62%); height: clamp(132px, 39vw, 210px); }
+    & .evening-art { width: 100%; height: clamp(132px, 39vw, 210px); object-position: center 56%; }
+    & .evening-copy { width: 100%; padding: clamp(119px, 35vw, 186px) 1.2rem 1rem; }
+    & .evening-copy .pd-gold { width: 100%; margin-block: 1rem; }
+    & .evening-copy .evening-details, & .evening-copy .evening-access { font-size: .88rem; }
+    & .together-kicker { font-size: .72rem; letter-spacing: .07em; }
+    & .club-invite { display: block; }
+    & .club-invite > img { position: static; max-width: 100%; height: clamp(122px, 36vw, 195px); }
+    & .club-invite a { padding-inline: .85rem; font-size: .94rem; }
+    & .club-sides { grid-template-columns: 1fr; }
+    & .club-tools { font-size: .88rem; }
+    & .club-tools .club-action { padding-inline: .9rem; }
+  }
+}
+
+@media print {
+  body:has(.club-page) {
+    &, & .listoria-app, & .story-main, & .club-page, & .club-sheet {
+      margin: 0;
+      padding: 0;
+      background: white;
+      color: black;
+      width: auto;
+      max-width: none;
+      min-height: 0;
+      border: 0;
+      box-shadow: none;
+      font: 11pt/1.3 Georgia, serif;
+      overflow: visible;
+    }
+    & :is(.skip-link, .story-header, .story-footer, .story-mobile-nav, .club-back, .club-links, .club-tools) { display: none; }
+    & .club-head { margin: 0 0 8pt; }
+    & h1 { font: bold 21pt Georgia; margin: 4pt 0; }
+    & .club-step[data-current] { display: block; padding: 8pt 0; break-inside: avoid; }
+    & h3 { font: bold 15pt Georgia; }
+    & .club-step small { display: inline; }
+    & .club-reminder { display: none; }
+    & blockquote { margin: 6pt 0; font: italic 12pt/1.3 Georgia; }
+    & .club-step p, & .club-step aside { margin: 5pt 0; padding: 0; font: 11pt/1.3 Georgia; }
+    & .club-sides { grid-template-columns: 1fr 1fr; margin: 0; }
+  }
+}

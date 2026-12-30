@@ -10,10 +10,11 @@ import {
   House,
   Map,
   NotebookPen,
+  UsersRound,
 } from "lucide-react"
 import { WorkAtmosphere } from "./story-atmosphere"
 import { getWork } from "@/lib/works"
-import { AuthControls } from "@/components/auth-controls"
+import { AuthControls, SignInProvider } from "@/components/auth-controls"
 import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
@@ -21,6 +22,7 @@ import { useStore } from "@/lib/store"
 const links = [
   { href: "/catalog", label: "Каталог", icon: Compass },
   { href: "/games", label: "Игровая", icon: Gamepad2 },
+  { href: "/together", label: "Вместе", icon: UsersRound },
   { href: "/room", label: "Моя комната", icon: House },
 ]
 
@@ -45,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname === "/journeys" ||
     pathname === "/passport" ||
     pathname === "/games" ||
+    pathname.startsWith("/together") ||
     pathname === "/diary" ||
     pathname === "/stats" ||
     pathname.startsWith("/work/")
@@ -55,6 +58,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       (href === "/games" && pathname === "/words")
   }
   return (
+    <SignInProvider>
     <div
       className={`listoria-app ${illustrated ? "illustrated-app" : "legacy-app"} ${pathname === "/catalog" || pathname.startsWith("/catalog/") ? "catalog-app" : ""}`}
     >
@@ -126,5 +130,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ))}
       </nav>
     </div>
+    </SignInProvider>
   )
 }

@@ -1,4 +1,4 @@
-.prestige-exemplar .pd {
+:is(.prestige-exemplar, .together-page) .pd {
   margin: 0 0 2rem;
   container-type: inline-size;
   & .pd-ticket {
@@ -21,6 +21,7 @@
     padding: .8rem 1.25rem; line-height: 1.35; font-weight: 600; text-decoration: none; font-size: 1rem;
   }
   & .pd-gold { color: #192f24; background: #f2cb91; }
+  & .pd-solo { text-decoration: underline; text-underline-offset: .25em; color: #ffefd1; font-weight: 600; }
   & .pd-gold:hover { background: #ffe2ab; }
   & .pd-dialog {
     width: min(94vw, 680px); height: fit-content; max-height: 92dvh; max-width: 100%; margin: auto; padding: 0;
@@ -67,7 +68,7 @@
 html:has(dialog.pd-dialog[open]) { overflow: hidden; }
 
 @container (max-width: 680px) {
-  .prestige-exemplar .pd .pd-ticket {
+  :is(.prestige-exemplar, .together-page) .pd .pd-ticket {
     grid-template-columns: 1fr;
     &::before { background: linear-gradient(0deg,#0b211cec,#0b211c99 80%,#0b211c77); }
     & .pd-stub { border-left: none; border-top: 1px dashed #ffdda782; padding: 1rem; }
@@ -75,7 +76,7 @@ html:has(dialog.pd-dialog[open]) { overflow: hidden; }
 }
 
 @media (max-width: 560px) {
-  .prestige-exemplar .pd {
+  :is(.prestige-exemplar, .together-page) .pd {
     & .pd-top { padding: .2rem .4rem .2rem 1rem; font-size: 1.08rem; }
     & .pd-body { gap: .85rem; padding: 1.1rem; }
     & .pd-pair { grid-template-columns: minmax(0,1fr); }
