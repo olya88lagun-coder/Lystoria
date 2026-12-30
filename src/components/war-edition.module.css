@@ -199,3 +199,5 @@
   .edition .scene > figure:not(.sitter) figcaption { font-size: 12px; }
   .edition .reading .source { margin-bottom: 12px; }
 }
+.edition .panel input[type=search] { display:block; width:100%; border-radius:12px; background:#fff7e6; color:#142f26; padding:12px; }
+.panel h3 { scroll-margin-top: 90px; }

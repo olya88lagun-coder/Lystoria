@@ -27,6 +27,8 @@ const section = (name?: string | null): Tab =>
   name && Object.hasOwn(tabs, name) ? name as Tab :
     name === "records" || name === "notes" ? "diary" :
     name === "bookmark" || name === "confusion" ? "path" : name === "world" ? "cast" : "cover"
+const matchesTerm = (term: string, query: string) =>
+  term.toLowerCase().replaceAll("ё","е").includes(query.trim().toLowerCase().replaceAll("ё","е"))
 const numberOf = (b: Bookmark) => b.kind === "chapter" ? b.index : 0
 const textLink = (index: number, text = "Открыть главу у Толстого") =>
   <a href={chapterSource(index)} target="_blank" rel="noreferrer">{text} <ArrowUpRight size={15} aria-hidden /></a>
@@ -191,14 +193,34 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
 function Practice({ quiz, themes, index, journal }: { themes: NonNullable<WorldClientPayload["warThemes"]>; quiz: UnderstandingQuestion[]; index: number; journal: () => void }) {
   const [picks, answer] = useState<Record<string,string>>({})
   const [volume, selectVolume] = useState(index === 361 ? 0 : (warChapters[Number(quiz.at(-1)?.topicId) - 1]?.volume ?? 0))
-  const [retry, toggle] = useState(false)
+  const [retry, toggle] = useState<number[] | null>(null)
   const [theme, choose] = useState(themes.at(-1)?.n)
   const topic = themes.find(t => t.n === theme)
   const [drafts, updateDrafts] = useState<Record<number, string[]>>({})
   const draft = drafts[topic?.n ?? 0] ?? ["","","",""]
   const group = quiz.filter(q => !volume || warChapters[Number(q.topicId)-1].volume === volume)
-  const visible = retry ? group.filter(q => picks[q.id] !== q.correctId) : group
+  const visible = retry ? group.filter(q => retry.includes(Number(q.topicId))) : group
   const [notice, report] = useState("")
+  const essayKey = "lystoria:war:essays:v1"
+  useEffect(() => {
+    try {
+      const stored: unknown = JSON.parse(localStorage.getItem(essayKey) ?? "{}")
+      if (stored && typeof stored === "object") {
+        updateDrafts(Object.fromEntries(Object.entries(stored).filter(([n,entry]) =>
+          /^\d{1,3}$/.test(n) && Array.isArray(entry) && entry.length === 4 &&
+          entry.every(field => typeof field === "string"))))
+      }
+    } catch { report("Не удалось восстановить черновики на этом устройстве.") }
+  }, [])
+  function editField(i: number, value: string) {
+    if (!topic) return
+    const next = { ...drafts, [topic.n]: draft.map((d,j) => j === i ? value : d) }
+    updateDrafts(next)
+    try {
+      localStorage.setItem(essayKey, JSON.stringify(next))
+      report("")
+    } catch { report("Сохраните черновик в дневник перед уходом со страницы.") }
+  }
   const { addNote } = useStore()
   const score = group.filter(q => picks[q.id] === q.correctId).length
   function save() {
@@ -208,15 +230,16 @@ function Practice({ quiz, themes, index, journal }: { themes: NonNullable<WorldC
   return <><h2>К уроку</h2><p><Link href={lessonHref("war-and-peace")}>Два отрывка из первой главы <ArrowUpRight size={16} /></Link></p>
     <section className={s.panel}>
       <h3>Проверить себя</h3>
+      <p><a href="#essay-studio">К мастерской сочинения ↓</a></p>
       <div className={s.actions} aria-label="Вопросы по томам">
         {[...new Set(quiz.map(q => warChapters[Number(q.topicId)-1].volume)),0].map(v =>
-          <button key={v} aria-pressed={v === volume} onClick={() => {selectVolume(v); toggle(false)}}>
+          <button key={v} aria-pressed={v === volume} onClick={() => {selectVolume(v); toggle(null)}}>
             {v ? volumeName(v) : index === 361 ? "Весь роман" : "Всё прочитанное"}
           </button>)}
       </div>
       <p aria-live="polite">Верно {score} из {group.length} · отвечено {group.filter(q => picks[q.id] !== undefined).length}</p>
-      <button onClick={() => toggle(!retry)} aria-pressed={retry}>{retry ? "Показать все вопросы" : "Осталось разобрать · " + (group.length - score)}</button>
-      {retry && !visible.length && <p role="status">Все ответы верны. Можно выбрать другой том.</p>}
+      <button disabled={!retry && score === group.length} onClick={() => toggle(retry ? null : group.filter(q => picks[q.id] !== q.correctId).map(q => Number(q.topicId)))} aria-pressed={!!retry}>{retry ? "Показать все вопросы" : "Осталось разобрать · " + (group.length - score)}</button>
+      {retry && score === group.length && <p role="status">Все ответы верны. Можно выбрать другой том.</p>}
       {visible.map(q => {
         const choice = q.options.find(option => picks[q.id] === option.id)
         return <details key={q.id}><summary>{q.title}</summary>
@@ -230,21 +253,18 @@ function Practice({ quiz, themes, index, journal }: { themes: NonNullable<WorldC
         const next = { ...picks }
         for (const q of group) delete next[q.id]
         answer(next)
-        toggle(false)
+        toggle(null)
       }}>Пройти ещё раз</button>}
     </section>
     <section className={s.panel}>
-      <h3>Мастерская сочинения</h3>
-      <label>Тема<select value={topic?.n} onChange={e => { choose(+e.target.value); report("") }}>
+      <h3 id="essay-studio">Мастерская сочинения</h3>
+      <label>Тема<select aria-label="Тема сочинения" value={topic?.n} onChange={e => { choose(+e.target.value); report("") }}>
         {themes.map(t => <option value={t.n} key={t.n}>{t.title}</option>)}
       </select></label>
       <p>{topic?.title}</p>
       <div className={s.passages}>{topic?.passages.map(n => <div key={n}>{textLink(n,warMark(n).label)}</div>)}</div>
       {["Мой тезис", "Эпизод и деталь из текста", "Как деталь подтверждает мою мысль", "Вывод"].map((field,i) =>
-        <label key={field}>{field}<textarea value={draft[i]} rows={2} onChange={e => {
-          if (topic) updateDrafts({ ...drafts, [topic.n]: draft.map((d,j) => j === i ? e.target.value : d) })
-          report("")
-        }} /></label>)}
+        <label key={field}>{field}<textarea value={draft[i]} rows={2} onChange={e => editField(i, e.target.value)} /></label>)}
       <div className={s.actions}><button disabled={!draft.some(line => line.trim()) || notice.startsWith("Черновик")} onClick={save}>Сохранить черновик</button>
         <button onClick={journal}>В дневник</button></div>
       <p role="status">{notice}</p>
@@ -260,6 +280,8 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
   const [tab, change] = useState<Tab>(section(initialTab))
   const [editing, edit] = useState(initialTab === "bookmark")
   const [track, filter] = useState("Все")
+  const [wordSearch, lookup] = useState("")
+  useEffect(() => { lookup(""); filter("Все") }, [index])
   const top = useRef<HTMLElement>(null)
   useEffect(() => {
     function back() {
@@ -407,7 +429,10 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
               </details>
             })}
             <details className={s.panel}><summary>Словарь · {data.warGlossary?.length}</summary>
-              {data.warGlossary?.map(g => <p key={g.index}><strong>{g.term}.</strong> {g.meaning} {textLink(g.index, "В тексте")}</p>)}
+              <label>Найти слово<input type="search" placeholder="Например, фрейлина" value={wordSearch}
+                onChange={e => lookup(e.target.value)} /></label>
+              {!data.warGlossary?.some(g => matchesTerm(g.term,wordSearch)) && <p role="status">Среди открытых слов совпадений нет.</p>}
+              {data.warGlossary?.filter(g => matchesTerm(g.term,wordSearch)).map(g => <p key={g.index}><strong>{g.term}.</strong> {g.meaning} {textLink(g.index, "В тексте")}</p>)}
             </details>
           </>}
           <div hidden={tab !== "practice"}><Practice themes={data.warThemes ?? []} quiz={data.warCheck ?? []} index={index} journal={() => go("diary")}/></div>
