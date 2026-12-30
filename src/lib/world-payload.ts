@@ -24,7 +24,8 @@ import {
 import { redactWorldForBookmark } from "@/lib/world-redact"
 import { masterReflection } from "@/lib/worlds/master-reflections"
 import { openMasterLeaves, writingPrompt } from "@/lib/worlds/master-leaves"
-import { warCheck, warGlossary } from "@/lib/worlds/war-and-peace"
+import { warReading, warWitnesses } from "@/lib/worlds/war-reading"
+import { warCheck, warGlossary, warThemes, warHistory } from "@/lib/worlds/war-and-peace"
 import { openAnnaFocus } from "@/lib/worlds/anna-focus"
 import { openCrimeFocus } from "@/lib/worlds/crime-focus"
 import { openSoulsFocus } from "@/lib/worlds/souls-focus"
@@ -90,6 +91,8 @@ export function buildWorldPayload(
   const education = rawEducation
     ? filterClassicEducation(rawEducation, bookmark, { lastChapterIndex })
     : null
+  const warPage = workId === "war-and-peace" && bookmark.kind === "chapter"
+    ? warReading(bookmark.index) : undefined
   const annaFocus = workId === "anna-karenina" && bookmark.kind === "chapter"
     ? openAnnaFocus(bookmark.index) : undefined
   const oneginScenes = workId === "eugene-onegin" && bookmark.kind === "chapter"
@@ -145,7 +148,9 @@ export function buildWorldPayload(
     workId,
     depth: true,
     ...(workId === "war-and-peace" && bookmark.kind === "chapter" && {
-      warCheck: warCheck(bookmark.index), warGlossary: warGlossary(bookmark.index),
+      warReading: warPage, warWitnesses: warWitnesses(bookmark.index),
+      warHistory: warHistory(bookmark.index),
+      warThemes: warThemes(bookmark.index), warCheck: warCheck(bookmark.index), warGlossary: warGlossary(bookmark.index),
     }),
     ...(annaFocus && { annaFocus }),
     ...(crimeFocus && { crimeFocus }),
@@ -172,7 +177,9 @@ export function buildWorldPayload(
       characters: world.characters.length,
       places: world.places.length,
     },
-    companionPrompts: (annaFocus?.at(-1)?.question ?? crimeFocus?.at(-1)?.question)
+    companionPrompts: warPage
+      ? [warPage.question, warPage.second?.question ?? "Какую деталь этой главы легко пропустить?", "Помоги мне найти опору для ответа в тексте"]
+      : (annaFocus?.at(-1)?.question ?? crimeFocus?.at(-1)?.question)
       ? [annaFocus?.at(-1)?.question ?? crimeFocus!.at(-1)!.question, "Какую деталь этой главы легко пропустить?", "Что здесь сказано вслух, а что осталось при себе?"]
       : annaFocus && guide?.hint
         ? [guide.hint, "Какую деталь этой главы легко пропустить?", "Помоги увидеть сцену глазами другого героя"]
