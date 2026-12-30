@@ -39,6 +39,16 @@ it.each(lessons)("shows two excerpts, the source and the exact return link for $
   expect(html).toContain(`#history-${id}`)
   expect(html).toContain("Сохранить в дневник")
   expect(html).not.toContain("Обсудить финал")
+  if (id === "eugene-onegin") {
+    expect(html).toContain("<details><summary>Сверить ответ · Разбор двух строф</summary>")
+    expect(html.indexOf("Сохранить в дневник")).toBeLessThan(html.indexOf("Разбор двух строф"))
+    expect(html).toContain("Скопировать ссылку на урок")
+    expect(html).toContain('href="/together/onegin"')
+    expect(html).not.toContain("utm_")
+  } else {
+    expect(html).not.toContain("Разбор двух строф")
+    expect(html).not.toContain("/together/onegin")
+  }
 })
 
 it("keeps a lesson answer available after reload without replacing the book position", () => {

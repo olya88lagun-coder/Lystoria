@@ -1,6 +1,7 @@
 import { publicMetadata } from "@/lib/public-metadata"
 import { getWork } from "@/lib/works"
 import Link from "next/link"
+import { CopyInvitation } from "@/components/copy-invitation"
 import { ClubCard } from "@/components/club-card"
 import "../together.css"
 
@@ -20,6 +21,7 @@ export default function OneginClubPage() {
       <p>10 минут для двоих или компании. Читайте по очереди.</p>
     </header>
     <ClubCard />
+    <CopyInvitation destination="onegin_club" />
     <div className="club-links">
       <Link href="/work/eugene-onegin?tab=path">Перейти к роману →</Link>
       <Link href="/catalog/books/school/eugene-onegin">К уроку по «Онегину» →</Link>

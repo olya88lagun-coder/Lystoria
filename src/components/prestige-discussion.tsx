@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { DiscussionDrawer, discussionReturnLabel } from "./discussion-drawer"
 import { ArrowRight, MessageCircle } from "lucide-react"
 import { useAccess } from "@/lib/access-context"
@@ -100,6 +101,11 @@ export function PrestigeAnalysis({ world, topicId, explain, ask }: {
         className="film-card-zoom" imgClassName="film-level-art" />}
       {topic.discussionQuestion && <blockquote>{topic.discussionQuestion}</blockquote>}
       <button className="pf-ask" onClick={() => ask({ kind: "scene", id: topic.id })}><MessageCircle size={18} />Обсудить с лисом</button>
+      {topic.id === "ending" && <aside className="pf-after-credits">
+        <h4>А что заметил тот, кто сидел рядом?</h4>
+        <p>Ответьте по очереди на одном телефоне. Когда оба сделают выбор, Лис покажет ваши ответы.</p>
+        <Link className="pf-link" href="/together">Сыграть пробный раунд бесплатно <ArrowRight size={18} aria-hidden /></Link>
+      </aside>}
       {next && <button className="pf-next" onClick={() => explain(next.id)}>Дальше · {next.title}<ArrowRight size={18} /></button>}
     </section>
   </div>

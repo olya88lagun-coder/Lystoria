@@ -72,11 +72,15 @@ it("links directly to cast, chronology and ending only after completion", () => 
   expect(ending).toContain("<details><summary>Ещё одна подсказка</summary>")
   expect(ending).toMatch(/<details><summary>Раскрыть секрет двух фокусников<\/summary><p>[^<]*между двумя братьями/)
   expect(ending).not.toContain("<details open")
+  expect(ending).toContain('href="/together"')
+  expect(ending).toContain("Сыграть пробный раунд бесплатно")
+  expect(render("analysis")).not.toContain("Сыграть пробный раунд бесплатно")
   expect(render("artwork")).toContain("Лаборатория Теслы")
   state.access = false
   for (const tab of ["world", "timeline", "ending", "quiz"]) {
     const locked = render(tab)
     expect(locked).toContain("Нужен доступ к миру")
+    expect(locked).not.toContain("Сыграть пробный раунд бесплатно")
     expect(locked).not.toMatch(/между двумя братьями|angier.webp|tesla-lab.webp|Ученичество/)
   }
 })

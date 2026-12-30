@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
+import { CopyInvitation } from "@/components/copy-invitation"
 import { LessonAnswer, LessonClubLink } from "@/components/lesson-answer"
 import { getAuthorForWork } from "@/lib/authors"
 import { mediaUrl } from "@/lib/media-url"
@@ -31,7 +32,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return publicMetadata({
     path: lessonHref(id),
     work,
-    title: `«${work.title}», глава 1 · ${lesson.title} — Листория`,
+    title: id === "eugene-onegin"
+      ? "Евгений Онегин, глава 1 — разбор первых двух строф · Листория"
+      : `«${work.title}», глава 1 · ${lesson.title} — Листория`,
     description: lesson.question,
   })
 }
@@ -62,7 +65,7 @@ export default async function LessonPage({ params }: Props) {
           <span className="sr-only">в новой вкладке</span>
         </a>
         <small>{lesson.source}</small>
-        {id === "eugene-onegin" && <LessonClubLink>Обсудить в книжном клубе · 10 минут <ArrowUpRight size={17} aria-hidden /></LessonClubLink>}
+        {id === "eugene-onegin" && <CopyInvitation destination="onegin_lesson" />}
       </section>
       <section className="lesson-task" aria-labelledby="lesson-title">
         <h2 id="lesson-title">{lesson.title}</h2>
@@ -72,6 +75,15 @@ export default async function LessonPage({ params }: Props) {
           <p>{lesson.hint}</p>
         </details>
         <LessonAnswer key={id} workId={id} />
+        {id === "eugene-onegin" && <div className="lesson-reading">
+          <details>
+            <summary>Сверить ответ · Разбор двух строф</summary>
+            <p>«Мой дядя» — так думает Онегин. Первую строфу мы слышим его голосом. Только в начале второй рассказчик поясняет, чьи это мысли.</p>
+            <p>Мысленно переставьте «Так думал молодой повеса» в начало главы. Тогда мы сразу увидим молодого человека в дороге. У Пушкина мы сперва слышим его раздражение и лишь потом узнаём, кому оно принадлежит.</p>
+          </details>
+          <p>Онегин уже сидит у постели дяди или только представляет, каково это будет?</p>
+          <LessonClubLink>Обсудить в книжном клубе · 10 минут <ArrowUpRight size={17} aria-hidden /></LessonClubLink>
+        </div>}
       </section>
     </div>
   </article>
