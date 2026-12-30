@@ -87,3 +87,15 @@
   .lesson-mast img { width: 58px }
   .lesson-mast h1 { font-size: 1.45rem }
 }
+
+.lesson-reading {
+  margin-top: 1rem;
+  border-top: 1px solid #cbb797;
+  padding-top: .4rem;
+}
+.lesson-reading details { margin: 0 0 .5rem }
+.lesson-reading summary { color: #78411c }
+.lesson-reading details[open] { padding-bottom: .45rem; border-bottom: 1px solid #d9c7a9 }
+.lesson-reading a { margin-top: .35rem }
+.lesson-reading a svg { flex: none }
+.lesson-lines .story-invite { margin-top: .75rem }

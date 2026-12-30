@@ -8,6 +8,7 @@ import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import { mediaUrl } from "@/lib/media-url"
 import { trackStory } from "@/lib/story-events"
 import { duoArt, duoPrice, duoResult, foxLine, showCheckout, trial, type DuoAccess, type DuoRound, type Pair } from "@/lib/prestige-duo"
+import { CopyInvitation } from "./copy-invitation"
 import { DuoPostcard } from "./prestige-postcard"
 import "./prestige-duo.css"
 
@@ -248,6 +249,7 @@ function Evening({ close, onMark, initial }: { close: () => void; onMark: Props[
         <p className="pd-talk">{round.discuss}</p>
         {demo && <p className="pd-note">{opened ? "Ваш вечер открыт. Вас ждут семь раундов и открытка." : `Семь раундов и открытка · ${duoPrice} ₽ за двоих`}</p>}
         <button className="pd-primary" onClick={next}>{demo ? closed ? "О полной версии" : "Продолжить вечер" : pairs.length === deck.length ? "Открыть нашу открытку" : "Следующий раунд"} <ArrowRight size={18} /></button>
+        {demo && <CopyInvitation destination="prestige_trial" />}
       </> : result && <>
         <p>Одинаковых ответов — {result.same} из {deck.length}. {result.invitation}</p>
         <DuoPostcard rounds={deck} answers={pairs} />

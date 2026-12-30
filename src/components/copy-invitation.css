@@ -1,0 +1,33 @@
+.story-invite {
+  min-width: 0;
+  color: #315645;
+  font: 600 .92rem/1.4 var(--font-sans), sans-serif;
+}
+.story-invite button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.story-invite button svg { flex-shrink: 0 }
+.story-invite span:not(:empty) { display: block; margin: .25rem 0 .5rem; font-weight: 500 }
+.story-invite input {
+  display: block;
+  width: 100%;
+  padding: .7rem;
+  color: #17392d;
+  font-size: 1rem;
+  background: #fffcf4;
+  border: 1px solid #8d7558;
+  border-radius: .4rem;
+}
+.club-page .story-invite { margin-top: .85rem }
+.club-page .story-invite + .club-links { margin-top: 0 }
+.pd-body .story-invite { text-align: center }
+@media print { .story-invite { display: none } }
