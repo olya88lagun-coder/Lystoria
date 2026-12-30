@@ -1,0 +1,21 @@
+name: Directory preview on the review branch
+on:
+  push:
+    branches: [codex/master-character-directory]
+    paths: ['.github/workflows/master-directory-preview.yml', 'scripts/master-preview.cjs']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Review deployed directory as guest
+        run: NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/master-preview.cjs
