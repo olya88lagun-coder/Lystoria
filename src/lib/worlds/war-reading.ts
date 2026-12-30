@@ -1,6 +1,6 @@
 import "server-only"
 import { warArtwork, warArtQuestion } from "./war-and-peace"
-import { warViews } from "./war-views"
+import { warViews, warPerspectives } from "./war-views"
 import { warLines } from "./war-lines"
 import { warChapters } from "../war-chapters"
 
@@ -778,7 +778,14 @@ export function warReading(chapter: number) {
   const recall = earlier && earlier > 0 && earlier < chapter
     ? { chapter: earlier, detail: pages[earlier].detail, question: pages[earlier].question }
     : undefined
-  return { chapter, illustration: warArtwork(chapter), artQuestion: warArtQuestion(chapter), views: warViews[chapter], line: warLines[chapter], detail, question, person, recall }
+  return {
+    chapter, detail, question, person, recall,
+    illustration: warArtwork(chapter),
+    artQuestion: warArtQuestion(chapter),
+    views: warViews[chapter],
+    perspectives: warPerspectives[chapter],
+    line: warLines[chapter],
+  }
 }
 
 export function warWitnesses(chapter: number) {
