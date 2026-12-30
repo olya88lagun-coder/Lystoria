@@ -1,0 +1,34 @@
+name: Live reader journey after release
+on:
+  push:
+    branches: [codex/catalog-search-and-collections]
+    paths: ['.github/workflows/reader-journey-review.yml', 'scripts/reader-journey-review.cjs']
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 1366]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Check deployed version and public reader flows
+        run: |
+          for i in {1..50}; do
+            if curl -fsS https://lystoria.ru/api/health | grep -q '026a092'; then
+              echo "Verified 026a092f893e2bf21886de4540badc5994cc94a4"
+              NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/reader-journey-review.cjs ${{ matrix.width }}
+              exit $?
+            fi
+            sleep 10
+          done
+          exit 1
