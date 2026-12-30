@@ -1,4 +1,5 @@
-import type { Metadata } from "next"
+import { publicMetadata } from "@/lib/public-metadata"
+import { getWork } from "@/lib/works"
 import Link from "next/link"
 import { ArrowRight, BookOpen } from "lucide-react"
 import { BooksNavigation } from "@/components/books-navigation"
@@ -9,10 +10,12 @@ import { lessons } from "@/lib/school-lessons"
 import { lessonHref } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 
-export const metadata: Metadata = {
+export const metadata = publicMetadata({
+  path: "/catalog/books/school",
   title: "Русская классика к уроку литературы — Листория",
   description: "Вопросы к первой главе, биографии писателей, истории создания и разборы по главам для пяти произведений русской классики.",
-}
+  work: getWork("eugene-onegin"),
+})
 
 export default function SchoolPage() {
   const entries = catalogEntries()

@@ -1,3 +1,4 @@
+import { publicMetadata } from "@/lib/public-metadata"
 import { notFound } from "next/navigation"
 import { WorldCatalog } from "@/components/world-catalog"
 import { parseCatalogFilters, type CatalogSearchParams } from "@/lib/catalog-search"
@@ -14,8 +15,11 @@ export async function generateMetadata({ params }: { params: Promise<{ format: s
   const { format } = await params
   if (!Object.prototype.hasOwnProperty.call(sections, format)) return {}
   const [label, description] = sections[format as keyof typeof sections]
-  return { title: label + " — каталог историй · Листория", description,
-    alternates: { canonical: "https://lystoria.ru/catalog/" + format } }
+  return publicMetadata({
+    path: `/catalog/${format}`,
+    title: label + " — каталог историй · Листория",
+    description,
+  })
 }
 
 export default async function CatalogFormatPage({ params, searchParams }: { params: Promise<{ format: string }>; searchParams: Promise<CatalogSearchParams> }) {

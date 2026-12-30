@@ -1,12 +1,15 @@
+import { publicMetadata } from "@/lib/public-metadata"
+import { getWork } from "@/lib/works"
 import Link from "next/link"
 import { ClubCard } from "@/components/club-card"
 import "../together.css"
 
-export const metadata = {
+export const metadata = publicMetadata({
+  path: "/together/onegin",
   title: "Евгений Онегин — встреча книжного клуба по первой главе · Листория",
   description: "Две точки зрения на мысли Онегина о дяде. Бесплатная карточка для ведущего, четыре шага на десять минут и версия для печати.",
-  alternates: { canonical: "https://lystoria.ru/together/onegin" },
-}
+  work: getWork("eugene-onegin"),
+})
 
 export default function OneginClubPage() {
   return <article className="together-page club-page">

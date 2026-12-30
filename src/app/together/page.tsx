@@ -1,13 +1,16 @@
+import { publicMetadata } from "@/lib/public-metadata"
+import { getWork } from "@/lib/works"
 import Link from "next/link"
 import { EveningTicket } from "@/components/prestige-duo"
 import { mediaUrl } from "@/lib/media-url"
 import "./together.css"
 
-export const metadata = {
-  title: "Вместе — вечер для двоих и книжный клуб · Листория",
+export const metadata = publicMetadata({
+  path: "/together",
+  title: "Вместе — игра по «Престижу» и книжный клуб · Листория",
   description: "Сравните впечатления от «Престижа» на одном телефоне или проведите встречу книжного клуба по первой главе «Евгения Онегина».",
-  alternates: { canonical: "https://lystoria.ru/together" },
-}
+  work: getWork("the-prestige"),
+})
 
 export default function TogetherPage() {
   return <div className="together-page">
