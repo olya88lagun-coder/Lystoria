@@ -51,6 +51,7 @@ export function getPlan(id: string): PlanOffer | undefined {
 export function freePersonalBetaWorldIds(): string[] {
   return [
     "anna-karenina",
+    "hero-of-our-time",
     "war-and-peace",
     "east-of-eden",
     "harry-potter-film",

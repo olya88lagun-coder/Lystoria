@@ -14,7 +14,7 @@ export const collections = [
   },
   {
     id: "memory", title: "Память и время",
-    ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark", "war-and-peace"],
+    ids: ["severance", "hero-of-our-time", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark", "war-and-peace"],
   },
   {
     id: "love", title: "Любовь и разлука",
@@ -53,6 +53,10 @@ function normalized(value: string) {
 
 // Public names and common forms only. Do not search descriptions, private notes or plot details.
 const variants: Record<string, string> = {
+  "hero-of-our-time": [
+    "Лермонтова Лермонтову Юрьевич героя нашего времени Григорий Александрович Печорин Печорина Печорину журнал",
+    "Максим Максимыч Бэла Бела Бэлы Казбич Тамань Вулич Фаталист Княжна Мери Мэри Вера Вернер Грушницкий Грушницкого Карагез Азамат",
+  ],
   "war-and-peace": [
     "Войны Войну мире мира Войне миром Толстого Николаевич",
     "Пьер Пьера Безухов Безухова Наташа Наташи Наташу Наташе Ростова Ростовой Ростовы",

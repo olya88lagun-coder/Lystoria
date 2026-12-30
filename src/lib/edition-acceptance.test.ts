@@ -1,3 +1,4 @@
+import { heroChapters, heroId } from "./hero-chapters"
 import { expect, it } from "vitest"
 import { existsSync } from "node:fs"
 import { annaChapterImage } from "./anna-art"
@@ -97,6 +98,8 @@ function warAndPeace() {
 // Check what actually opens at a bookmark. Choose a check appropriate to
 // the work's form (e.g. scenes within a chapter, episodes or timestamps).
 const checks = new Map<string, () => void>([
+  [heroId, () => chapterByChapter(heroId, heroChapters, d => d.heroEdition?.readings,
+    (index, d) => d.world?.chapterIllustrations?.find(p => p.index === index))],
   ["war-and-peace", warAndPeace],
   ["anna-karenina", () => chapterByChapter("anna-karenina", annaChapters, d => d.annaFocus, annaChapterImage)],
   ["master-and-margarita", () => chapterByChapter("master-and-margarita", moonChapters, d => d.masterFocus, moonChapterImage)],

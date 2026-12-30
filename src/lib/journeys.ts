@@ -126,6 +126,7 @@ export const journeyPlaces: JourneyPlace[] = [
 function routes(): JourneyPlace[] {
   type Stop = [string, string, string | null, number, number, string, number, number, string?]
   const stops: Stop[] = [
+    ["hero-of-our-time", "Пятигорск", "Россия", 43.06, 44.04, "XIX век", 1830, 6],
     ["war-and-peace", "Петербург", "Россия", 30.32, 59.94, "XIX век", 1805, 1],
     ["anna-karenina", "Москва", "Россия", 37.62, 55.75, "XIX век", 1870, 1],
     ["east-of-eden", "Долина Салинас", "США", -121.4, 36.4, "XIX–XX века", 1900, 1],

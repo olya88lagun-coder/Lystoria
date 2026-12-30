@@ -3,6 +3,7 @@ import { getWork } from "./works"
 
 export const chapters: Readonly<Record<string, number>> = {
   "anna-karenina": 239,
+  "hero-of-our-time": 25,
   "war-and-peace": 361,
   "east-of-eden": 55,
   "master-and-margarita": 33,
