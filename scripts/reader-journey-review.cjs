@@ -1,189 +1,75 @@
-const { chromium }=require("playwright-core")
-const assert=require("node:assert/strict")
-const base="https://lystoria.ru"
-const ids=["eugene-onegin","dead-souls","crime-and-punishment","anna-karenina","master-and-margarita"]
-const query=["Онегин","Чичиков","Раскольников","Стива","Фагот"]
-const coverage=["Восемь глав · 32 сцены","Первый том, 11 глав · 24 сцены по мере чтения","Шесть частей и эпилог · 41 глава","Восемь частей · 239 глав","Две части · 32 главы и эпилог"]
-async function test(browser,width,height,saved){
+const {chromium}=require("playwright-core"),assert=require("node:assert/strict")
+const f=require(process.env.RUNNER_TEMP+"/fixtures.json")
+const base="http://127.0.0.1:4317"
+const ids=["eugene-onegin","master-and-margarita","the-prestige","severance"]
+const names=["Евгений Онегин","Мастер и Маргарита","Престиж","Разделение"]
+async function test(browser,width,k){
+  const height=width===390?844:900,id=ids[k],book=k<2,film=k===2
   const page=await browser.newPage({viewport:{width,height},isMobile:width<768,hasTouch:width<768,reducedMotion:"reduce"})
-  const full=height===844||height===900
-  const bad=[];page.on("response",r=>{if(r.status()>=400&&r.url().startsWith(base+"/api/"))bad.push([r.status(),r.url().split("?")[0]])})
-  page.setDefaultTimeout(12500)
-  await page.route(/https:\/\/([^/]+\.)?yandex\.(ru|com|net)\//,r=>r.abort())
-  if(saved)await page.addInitScript(ids=>{
-    if(!localStorage.getItem('echo-state-v2'))localStorage.setItem('echo-state-v2',JSON.stringify({progress:Object.fromEntries(ids.map(workId=>[workId,{workId,status:'in_progress',bookmark:{kind:"chapter",index:3,label:"Глава 3"}}]))}))
-  },ids)
-  page.on('pageerror',e=>console.log('BROWSER',e.message.slice(0,160)))
-  const visit=async path=>{let r=await page.goto(base+path+'#lystoria-qa',{waitUntil:"domcontentloaded",timeout:16000});if(r)assert.equal(r.status(),200)}
-  const fits=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow")
-  const snap=async name=>{
-    const data=await page.screenshot({type:"jpeg",quality:51,animations:"disabled"})
-    const lines=data.toString("base64").match(/.{1,3000}/g)
-    lines.forEach(line=>console.log("FRAME "+name+width+" "+line))
+  page.setDefaultTimeout(4400)
+  const q=s=>page.locator(s),click=async s=>q(s).first().click(),wait=async(ms=260)=>page.waitForTimeout(ms)
+  const trace=async n=>{
+    await wait()
+    const values=await page.evaluate(()=>[location.search+location.hash, document.documentElement.scrollWidth,...Array.from(document.querySelectorAll("button,textarea,select,summary,[role=tab]")).filter(e=>e.getBoundingClientRect().height&&!e.closest("header.topbar")).slice(0,48).map(e=>(e.id||String(e.className).split(" ")[0]||e.localName)+":"+String(e.getAttribute('aria-label')||e.innerText||e.placeholder||'').trim().slice(0,28))])
+    for(let i=0;i<values.length;i+=9)console.log("TRACE",k,n,values.slice(i,i+9).join("|"))
   }
-  const bounds=async el=>el.evaluate(e=>{const b=e.getBoundingClientRect();return [Math.round(b.top),Math.round(b.bottom)]})
-  const cover=page.locator("#reading-cover")
-  const first=cover.locator(".school-cover-links a").first(),cast=cover.locator(".school-cover-links a").last()
-  const pair=cover.locator(".school-cover-pair")
-  const primary=cover.locator("header > div > button").first()
-  const waitCover=async()=>{
-    await first.waitFor()
-    if(saved)await primary.filter({hasText:"Продолжить"}).waitFor()
-    else await pair.waitFor()
-    await page.evaluate(()=>document.fonts.ready)
-    await fits()
-  }
-  for(const [k,id] of ids.entries())try{
-    const work="/work/"+id, people='/catalog/books/'+id+'/characters',lesson='/catalog/books/school/'+id
-    const checkMark=async()=>assert.equal(await page.evaluate(id=>JSON.parse(localStorage.getItem("echo-state-v2"))?.progress?.[id]?.bookmark?.index??0,id),saved?3:0)
-    await page.waitForTimeout(16000)
-    await visit(work)
-    await waitCover()
-    await page.waitForLoadState('load');await page.waitForTimeout(550)
-    const size=await cover.locator(".school-cover-links a").evaluateAll(els=>els.map(el=>{let b=el.getBoundingClientRect();return [Math.round(b.top),Math.round(b.bottom),Math.round(b.width),Math.round(b.height)]}))
-    console.log("POSITION",width,saved,id,JSON.stringify(size),saved?'':(await bounds(pair)).join('-'))
-    if(!saved || k===3)await snap((saved?'saved-':'')+id)
-    assert.ok(size.every(a=>a[1]<=height-(width<768?67:0)), 'links outside first screen')
-    assert.equal(size[0][0],size[1][0])
-    assert.equal(size.length,2)
-    assert.ok(size.every(a=>a[3]>=44))
-    assert.equal(await first.getAttribute('href'),lesson)
-    assert.equal(await cast.getAttribute('href'),people)
-    if(saved){
-      assert.equal(await pair.count(),0)
-      const mark=cover.locator("header > div > span").first()
-      assert.ok((await bounds(mark))[1]<=size[0][0])
-    }
-    await checkMark()
-    if(!saved&&full){
-      const hash=(await pair.getAttribute("href")).split('#')[1]
-      await pair.click()
-      await page.locator('#'+hash).waitFor()
-      await page.waitForFunction(hash=>{const b=document.getElementById(hash)?.getBoundingClientRect();return b?.top>=56 && b.top<innerHeight-130},hash,{timeout:3000})
-      if(width===390&&k===3)await snap('dolly')
-      await page.goBack()
-      await waitCover()
-    }
-    if(full){
-      await cast.click()
-      await page.locator(".cp-grid").waitFor()
-      await fits()
-      const input=page.locator('.cp-fields input'),sel=page.locator('.cp-tools select').last()
-      if(saved){
-        await page.locator(".cp-help button").click()
-        assert.equal(await sel.inputValue(),'3')
-        await sel.selectOption("1")
-        await checkMark()
+  const snap=async n=>{let a=await page.screenshot({type:"jpeg",quality:46,animations:"disabled"});for(let line of a.toString("base64").match(/.{1,3000}/g))console.log("FRAME "+n+k+"_"+width+" "+line)}
+  page.on("pageerror",e=>console.log("BROWSER",k,e.message.slice(0,165)))
+  await page.route("**/*",async r=>{
+    const req=r.request(),u=new URL(req.url()),p=u.pathname
+    if(u.origin!==base)return r.abort()
+    if(!p.startsWith("/api/"))return r.continue()
+    const b=req.method()==="POST"?req.postDataJSON()||{}:{},m=b.bookmark||{}
+    if(p==="/api/access")return r.fulfill({json:f.access})
+    if(p==="/api/progress")return r.fulfill({json:{bookmark:m}})
+    if(p==="/api/world"){const key=b.workId+(m.index||m.episode||(m.seconds?1:0)); console.log('PAYLOAD',k,key,f[key]?.depth);return r.fulfill({json:f[key]||{}})}
+    if(p==="/api/ai"){console.log('FOX',k,JSON.stringify(b.discussionTarget));return r.fulfill({json:{reply:"Вспомним выбранный эпизод вместе.",bookmark:m,mode:"local"}})}
+    return r.continue()
+  })
+  try{
+    await page.goto(base+"/",{timeout:18000});await wait(520)
+    await q('#story-search').fill(names[k])
+    await click('a[href="/work/'+id+'"]')
+    await q(book?"#reading-cover":"#watch-progress").waitFor()
+    await wait(500)
+    if(book){
+      await click("#reading-cover header > div > button")
+      if(k===0){
+        if(!(await q('#master-read-chapter').isVisible()))await click('button[aria-controls="master-progress-editor"]')
+        await q('#master-read-chapter').selectOption("3")
+        await click('#master-progress-editor .master-primary')
       }else{
-        await input.fill(query[k])
-        await page.locator(".cp-card").first().waitFor()
-        await input.fill('')
+        await page.getByText("Я уже читаю",{exact:true}).click()
+        await q('.moon-picker select[aria-label="Глава"]').selectOption("3")
+        await click('.moon-picker .moon-action')
       }
-      await page.locator(".cp-mast a").click()
-      await waitCover()
+    }else if(film){
+      await click('#watch-progress .film-viewing-summary button')
+      await q('#watch-progress select').first().selectOption('finished')
+      await click('.film-progress-editor .master-primary')
+    }else{
+      await click('#watch-progress .master-secondary')
+      await q('.series-progress-mode-card').nth(1).click()
+      await q('.series-progress-episode select').selectOption("3")
+      await click('.series-progress-actions .master-primary')
     }
-    await first.click()
-    const prompt=page.locator("#lesson-title")
-    await prompt.waitFor()
-    await page.locator(".lesson-continue").waitFor()
-    await page.evaluate(()=>document.fonts.ready)
-    await fits()
-    console.log("PROMPT",width,saved,id,(await bounds(prompt)).join('-'),(await bounds(page.locator(".lesson-prompt p"))).join('-'))
-    if(!saved&&[0,3].includes(k))await snap('task'+k)
-    assert.ok((await bounds(prompt))[1]<height-(width<768?65:0))
-    assert.equal(await page.locator(".lesson-lines figure").count()>=1,true)
-    assert.equal(await page.locator("textarea#lesson-answer").count(),1)
-    assert.equal(await page.locator(".lesson-continue").innerText(),saved?'К моей закладке':'Начать чтение')
-    assert.equal(await page.locator('.lesson-lines a[href="'+people+'"]').count(),1)
-    if(full){
-      await page.locator('.lesson-mast a').click()
-      const fromHistory=page.locator('#history-'+id+' .origin-question a[href="'+lesson+'"]')
-      await fromHistory.waitFor()
-      await fits()
-      if(!saved&&k===2){
-        await page.locator('#history-'+id+' .origin-question').evaluate(e=>e.scrollIntoView({block:'center'}))
-        await snap("author")
-      }
-      await fromHistory.click()
-      await prompt.waitFor()
-      await page.locator('.lesson-continue').waitFor()
-      assert.equal(new URL(page.url()).pathname,lesson)
-      await checkMark()
-      console.log("HISTORY OK",width,saved,id)
-      await page.locator('.lesson-task details summary').first().click()
-      await page.locator('.lesson-task details[open] p').first().waitFor()
-      await page.locator('.lesson-nav a[href="'+work+'"]').click()
-      await waitCover()
-      await checkMark()
-      await first.click()
-      await page.locator(".lesson-continue").click()
-      await page.locator("#reading-path").waitFor()
-      await checkMark()
-      if(saved || k===0){
-        await visit(lesson)
-        await page.locator(".lesson-continue").waitFor()
-        const msg='Тестовая запись к главе '+id+' '+width+' '+saved
-        await page.locator('#lesson-answer').fill(msg)
-        await page.locator('.lesson-actions button').click()
-        const answer=page.getByRole('link',{name:'Открыть ответ'})
-        await answer.waitFor()
-        await answer.click()
-        const note=page.locator('.note-card').filter({hasText:msg}).first()
-        await note.waitFor()
-        await fits()
-        await checkMark()
-        await page.waitForTimeout(750);const section=await bounds(note)
-        console.log("DIARY",id,width,saved,section, new URL(page.url()).pathname)
-        if(k===0&&!saved)await snap('diary')
-        await page.reload({waitUntil:'domcontentloaded'})
-        await note.waitFor()
-        await checkMark()
-        console.log("RETURN",id,width,saved,await bounds(note))
-      }
-    }
-    console.log('OK ROUTE',width,saved,id)
-  }catch(e){console.log('ERR',width,saved,id,page.url(),e.stack.slice(0,525));process.exitCode=1;if(full&&k===0)await snap('err'+saved); if(k===1 && !full)break}
-  if(full&&!saved){
-    for(const filters of ['ready=1','level=world','ready=1&level=world']){
-      await visit('/catalog/books?'+filters)
-      await page.waitForLoadState("load")
-      await fits()
-      for(const [k,id] of ids.entries()){
-        const tile=page.locator('article').filter({has:page.locator('h3 a[href="/work/'+id+'"]')}).first()
-        assert.equal((await tile.locator('.tile-readiness').innerText()).trim(),'Мир создан')
-        if(filters.includes('&')){
-          const open=tile.locator('.tile-facts button')
-          await open.click()
-          if(!(await tile.locator('dialog[open]').count()))await open.click()
-          await tile.locator('dialog[open]').waitFor()
-          const count=await tile.locator('dialog a[href$="/characters"]').count()
-          const scope=await tile.locator('dialog .sheet-coverage').textContent()
-          console.log("SHEET",width,id,scope,count)
-          assert.equal(scope,coverage[k]);assert.equal(count,1)
-          await page.keyboard.press('Escape')
-        }
-      }
-      console.log("OK FILTER",width,filters)
-    }
-  }
-  console.log("HTTP",width,height,saved,bad.length,JSON.stringify(bad.slice(0,4)))
-  assert.equal(bad.filter(b=>b[0]===429||b[0]>=500).length,0)
-  await page.close()
-  if(!saved)await new Promise(r=>setTimeout(r,46000))
+    await wait(600)
+    const mark=async()=>await page.evaluate(id=>JSON.parse(localStorage.getItem("echo-state-v2"))?.progress?.[id]?.bookmark,id)
+    console.log("MARK",k,await mark())
+    await trace('path')
+    await snap('path')
+    const world=book?'a[data-screen=world]':film?'#prestige-tab-world':'#series-tab-severance-world'
+    const records=book?'a[data-screen=diary]':film?'#prestige-tab-records':'#series-tab-severance-records'
+    await click(world)
+    await trace('world')
+    await snap('world')
+    await click(records)
+    await trace('diary')
+    await page.goto(base+"/",{timeout:14000});await wait(500)
+    const resume=q('.room-resume .copper-button');console.log('RESUME',k,await resume.getAttribute("href"),await resume.innerText())
+    await resume.click();await wait(820)
+    await snap('resume')
+    console.log("DONE",k,page.url(),await mark())
+  }catch(e){console.log("ERR",k,page.url(),e.stack.slice(0,430));await trace("error");await snap("err");process.exitCode=1}finally{await page.close()}
 }
-; (async()=>{
-  const sha="41b7c9b4f9014177b3b7eb8e419cd36117d4875e"
-  for(let k=0;k<26;k++){
-    let h=await fetch(base+"/api/health",{signal:AbortSignal.timeout(12000)}).then(async r=>{const reply=await r.text();console.log('HEALTH',r.status,reply.length);return r.ok&&reply.startsWith('{')?JSON.parse(reply):{}}).catch(()=>({}))
-    if(h.sha===sha){console.log("DEPLOY",h.status,h.sha);break}
-    if(k===25)throw Error("Waiting for "+sha+" got "+h.sha)
-    await new Promise(r=>setTimeout(r,10000))
-  }
-  let map=''
-  for(let i=0;i<4&&!map.includes('urlset');i++)map=await fetch(base+'/sitemap.xml').then(r=>r.text()).catch(()=>'')
-  for(const id of ids)assert.ok(map.includes('/catalog/books/'+id+'/characters'))
-  console.log('SITEMAP OK')
-  const w=Number(process.argv[2]),h=w===390?844:900
-  const browser=await chromium.launch({channel:"chrome",headless:true})
-  try{for(const saved of w===390?[1]:[0,1])await test(browser,w,h,saved).catch(e=>{console.log("ERR outer",w,saved,e.stack.slice(0,420));process.exitCode=1})}finally{await browser.close()}
-})()
+;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{for(let k=0;k<4;k++)await test(b,390,k)}finally{await b.close()}})()

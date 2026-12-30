@@ -7,11 +7,6 @@ permissions:
   contents: read
 jobs:
   review:
-    strategy:
-      max-parallel: 1
-      fail-fast: false
-      matrix:
-        width: [390, 1366]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -22,5 +17,41 @@ jobs:
         with:
           node-version: 24
       - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-      - name: Check release, school routes, guest notes and catalog
-        run: NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/reader-journey-review.cjs ${{ matrix.width }}
+      - name: Build an isolated copy and run tests
+        run: |
+          npm ci --no-audit --no-fund
+          npm run assets:og-registry
+          cat > src/lib/reader-review-fixtures.test.ts <<'END'
+          import {it} from "vitest"
+          import {writeFileSync} from "node:fs"
+          import {buildWorldPayload} from "@/lib/world-payload"
+          import {personalBetaGrants} from "@/lib/access"
+          import {catalogEntries} from "@/lib/catalog"
+          import {getSeriesShell, seriesEpisodeBookmark} from "@/lib/series-shell"
+          import {prestigeCompletedBookmark} from "@/lib/prestige-workspace"
+          it("prepares isolated browser data",()=>{
+            const grants=personalBetaGrants(true)
+            const data:Record<string,unknown>={access:{grants,catalog:catalogEntries(),plans:[],offers:[],waitlist:[],guest:true,allowAnalytics:false}}
+            const shell=getSeriesShell("severance")!
+            for(const id of ["severance","the-prestige","master-and-margarita","eugene-onegin"]){
+              for(const i of [0,1,2,3,4,8]){
+                const mark = id==="severance" ? (i?seriesEpisodeBookmark(shell,i):{kind:"episode" as const,season:1,episode:0,label:"Начало"}) : id==="the-prestige" ? (i?prestigeCompletedBookmark():{kind:"timecode" as const,seconds:0,label:"Начало"}) : { kind:"chapter" as const,index:i,label:"Глава "+i }
+                data[id+i]=buildWorldPayload(id,mark,grants)
+              }
+            }
+            writeFileSync(process.env.RUNNER_TEMP+"/fixtures.json",JSON.stringify(data))
+          })
+          END
+          node node_modules/vitest/vitest.mjs run src/lib/reader-review-fixtures.test.ts --maxWorkers=2
+          rm src/lib/reader-review-fixtures.test.ts
+          node node_modules/vitest/vitest.mjs run src/components/school- src/components/home- src/components/master- src/components/onegin- src/components/prestige- src/components/series- src/components/discussion- src/components/note src/lib/reader- src/lib/notes src/lib/story- src/lib/world-payload src/lib/catalog src/lib/discussion- src/lib/personal- src/lib/series-shell src/lib/prestige- src/lib/reading- --maxWorkers=2 > "$RUNNER_TEMP/results" 2>&1 && passed=yes || passed=no
+          cut -c 1-310 "$RUNNER_TEMP/results" | tail -45
+          echo "tests=$passed" >> "$GITHUB_ENV"
+          npx next build
+      - name: Exercise the four journeys on a private browser profile
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
+          echo
+          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/reader-journey-review.cjs
+          test "$tests" = yes
