@@ -264,7 +264,7 @@ function Practice({ quiz, themes, index, journal }: { themes: NonNullable<WorldC
       <p>{topic?.title}</p>
       <div className={s.passages}>{topic?.passages.map(n => <div key={n}>{textLink(n,warMark(n).label)}</div>)}</div>
       {["Мой тезис", "Эпизод и деталь из текста", "Как деталь подтверждает мою мысль", "Вывод"].map((field,i) =>
-        <label key={field}>{field}<textarea value={draft[i]} rows={2} onChange={e => editField(i, e.target.value)} /></label>)}
+        <label key={field}>{field}<textarea aria-label={field} value={draft[i]} rows={2} onChange={e => editField(i, e.target.value)} /></label>)}
       <div className={s.actions}><button disabled={!draft.some(line => line.trim()) || notice.startsWith("Черновик")} onClick={save}>Сохранить черновик</button>
         <button onClick={journal}>В дневник</button></div>
       <p role="status">{notice}</p>
@@ -416,6 +416,23 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
           {tab === "cast" && <><p><Link href={warCharactersHref + "?chapter=" + index}>Открыть справочник отдельно <ArrowUpRight size={16}/></Link></p><Portraits people={opened.characters} links={data.world?.relations ?? []}/></>}
           {tab === "atlas" && <Atlas data={data} places={opened.places}/>}
           {tab === "events" && <>
+            <h2>Время романа</h2>
+            <p>Даты по старому стилю. Откройте хронологию или проследите за одним героем. Ссылки ведут к тексту и не меняют закладку.</p>
+            <details className={s.panel}>
+              <summary>История и герои · {data.warHistory?.dates.length}</summary>
+              {data.warHistory?.dates.map(d => <div key={d.n} className={s.date}>
+                <span className={s.kicker}>{d.when}</span>
+                <h3>{d.title}</h3><p>{d.note}</p>{textLink(d.n,warMark(d.n).label)}
+              </div>)}
+            </details>
+            {data.warHistory?.threads.map(thread => {
+              const hero = opened.characters.find(c => c.id === thread.person)
+              return hero && <details key={thread.person}>
+                <summary><img className={s.face} src={mediaUrl(hero.portrait?.imageSrc)} alt="" />{hero.name} · {thread.chapters.length}</summary>
+                <div className={s.past}>{thread.chapters.map(n =>
+                  <div key={n}>{textLink(n, warMark(n).label + " · " + opened.chapterGuides[n-1].hint)}</div>)}</div>
+              </details>
+            })}
             <h2>Дом и война</h2>
             <p>Разборы ключевых сцен до вашей закладки. Откройте вопрос, чтобы прочитать ответ Лиса и вернуться к тексту.</p>
             <div className={s.actions}>{["Все","Дом","Война"].map(t =>

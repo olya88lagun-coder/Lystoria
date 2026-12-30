@@ -42,6 +42,7 @@ export type WorldClientPayload = {
   leaves?: OpenLeaf[]
   warWitnesses?: (string | null)[]
   warReading?: ReturnType<typeof import("./worlds/war-reading").warReading>
+  warHistory?: ReturnType<typeof import("./worlds/war-and-peace").warHistory>
   warThemes?: { n: number; title: string; passages: number[] }[]
   warGlossary?: { index: number; term: string; meaning: string }[]
   warCheck?: import("./types").UnderstandingQuestion[]
