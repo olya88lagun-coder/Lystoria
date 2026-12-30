@@ -7,6 +7,7 @@ import { chapterSource, volumeName, volumes, warChapters, warMark } from "@/lib/
 import { useWorkWorld } from "@/lib/work-world-context"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Character, UnderstandingQuestion, Work, World } from "@/lib/types"
+import type { WorldClientPayload } from "@/lib/world-payload-types"
 import { getBookWorkspace } from "@/lib/book-workspaces"
 import { closingQuestions } from "@/lib/reader-return"
 import { lessonHref } from "@/lib/story-links"
@@ -116,6 +117,61 @@ function Atlas({ places }: { places: World["places"] }) {
   </>
 }
 
+type Reading = NonNullable<WorldClientPayload["warReading"]>
+
+function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void }) {
+  const { state, addNote, trashNote } = useStore()
+  function answerAt(step: Pick<Reading, "chapter" | "question">) {
+    const prefix = step.question + "\n\n"
+    const note = state.notes.find(n => !n.deletedAt && n.workId === "war-and-peace" &&
+      n.origin === "diary" && numberOf(n.bookmark) === step.chapter && n.text.startsWith(prefix))
+    return note && { id: note.id, answer: note.text.slice(prefix.length) }
+  }
+  const last = answerAt(page)
+  const before = page.recall && answerAt(page.recall)
+  const [draft, write] = useState(last?.answer ?? "")
+  const [error, report] = useState("")
+  const [justSaved, setSaved] = useState(false)
+  const unchanged = draft.trim() === last?.answer
+  function save() {
+    if (!draft.trim() || unchanged) return
+    const ok = addNote("war-and-peace", warMark(page.chapter), page.question + "\n\n" + draft.trim(), "diary")
+    setSaved(ok)
+    report(ok ? "" : noteSaveError)
+  }
+  return <section className={s.reading} aria-label="Вопрос к главе">
+    <p>{page.detail}</p>
+    <h3>{page.question}</h3>
+    {page.recall && <details>
+      <summary>Сопоставить с прочитанным · {warMark(page.recall.chapter).label}</summary>
+      <p>{page.recall.detail}</p><p>{page.recall.question}</p>
+      {before && <blockquote><strong>Ваш ответ тогда</strong><p>{before.answer}</p></blockquote>}
+      {textLink(page.recall.chapter, "Перечитать прежний эпизод")}
+    </details>}
+    <details>
+      <summary>{last ? "Мой ответ" : "Записать свою мысль"}</summary>
+      <label>Что я заметил в тексте
+        <textarea rows={3} value={draft} onChange={e => {
+          write(e.target.value)
+          report("")
+        }} />
+      </label>
+      <div className={s.actions}>
+        <button className={s.primary} disabled={!draft.trim() || unchanged} onClick={save}>
+          {last ? "Сохранить ещё одну версию" : "Сохранить в дневник"}
+        </button>
+        {justSaved && last && unchanged && <button onClick={() => {
+          trashNote(last.id)
+          setSaved(false)
+        }}>Отменить сохранение</button>}
+        {last && <button onClick={journal}>К записям</button>}
+      </div>
+      <span role="status">{error || (unchanged ? "Ответ сохранён в дневнике." :
+        last ? "Прежний ответ останется в дневнике." : "")}</span>
+    </details>
+  </section>
+}
+
 function Practice({ quiz, index, journal }: { quiz: UnderstandingQuestion[]; index: number; journal: () => void }) {
   const [picks, answer] = useState<Record<string,string>>({})
   const [draft, write] = useState(["","","",""])
@@ -190,9 +246,12 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
   const opened = data?.unlocked
   const here = opened?.chapterGuides.at(-1)
   const scenes = opened?.confusionNodes ?? []
-  const last = scenes.at(-1)
+  const last = scenes.find(scene => numberOf(scene.unlockedAt) === index)
+  const reading = data?.warReading?.chapter === index ? data.warReading : undefined
+  const person = reading?.person && opened?.characters.find(c => c.id === reading.person)
   const art = data?.world?.chapterIllustrations ?? []
-  const picture = art.at(-1)
+  const picture = art.find(image => image.index === index)
+  const portrait = !picture && person && person.portrait?.imageSrc
   const controls = <div className={s.actions}>
     {index < warChapters.length && <button className={s.primary} onClick={() => move(index+1)}>
       {index ? "Ещё одна глава прочитана" : "Первая глава прочитана"}
@@ -245,11 +304,16 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
         </div>}
         {index > 0 && opened && here && <div key={index}>
           {tab === "path" && <>
-            <div className={s.scene}>
+            <div className={picture || portrait ? s.scene : s.unpictured}>
               {picture && <figure><img src={mediaUrl(picture.src)} alt={picture.alt} /><figcaption>{picture.description} · {picture.unlockedAt.label}</figcaption></figure>}
+              {portrait && person && <button className={s.sitter} onClick={() => go("cast")} aria-label={"К героям и связям · " + person.name}>
+                <img src={mediaUrl(portrait)} alt={person.name}/>
+                <span>{person.name} · К героям <ChevronRight size={15}/></span>
+              </button>}
               <div><div className={s.kicker}>{index === 361 ? "Книга прочитана" : "Прочитано"} · {index} из 361</div>
                 <progress max={361} value={index} aria-label="Прочитано глав" />
                 <h2>{here.hint}</h2><p>{here.label}</p>
+                {reading && <ReadingQuestion page={reading} journal={() => go("diary")} />}
                 <p>{textLink(index,"Перечитать главу")}</p>
                 {index < 361 ? <p>{textLink(index + 1, "Далее · " + warMark(index+1).label)}</p> :
                   <><p>{closingQuestions[work.id]}</p><button onClick={() => go("diary")}>Записать ответ</button> <button onClick={() => go("practice")}>Итоговый тест</button></>}

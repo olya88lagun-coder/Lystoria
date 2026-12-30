@@ -139,3 +139,22 @@
   .grid { margin-top:12px; }
   .edition summary { font-size:16px; }
 }
+
+.unpictured { max-width: 740px; margin-inline: auto; }
+.edition .reading { margin: 18px 0 16px; padding: 16px 0 2px; border-top: 1px solid var(--rim); }
+.edition .reading>p { margin: 0; font: 18px/1.5 var(--font-reading), Georgia, serif; }
+.edition .reading h3 { font-size: clamp(24px,2.2vw,31px); line-height: 1.16; margin: 10px 0 8px; }
+.edition .reading details { padding: 0; }
+.edition .reading details[open] { padding-bottom: 12px; }
+.edition .reading summary { font-size: 15px; min-height: 44px; padding: 10px 0; }
+.reading blockquote { border-left: 3px solid var(--edge); padding: 0 16px; white-space: pre-wrap; }
+.edition .reading textarea { color: var(--ink); background: var(--paper); border-color: var(--edge); margin-top: 6px; }
+.reading [role=status] { font-size: 14px; }
+.edition .sitter { width: min(100%, 350px); margin-inline: auto; padding: 0; border: 0; border-radius: 14px; }
+.edition .sitter span { display: block; text-align: center; padding: 8px 0; color: var(--gold); }
+@media(max-width:650px) {
+  .edition .sitter { width: 100%; display:flex; align-items:center; gap:14px; }
+  .edition .sitter img { width: 74px; }
+  .edition .sitter span { text-align: left; }
+  .edition .scene:has(.sitter) { gap: 8px; }
+}

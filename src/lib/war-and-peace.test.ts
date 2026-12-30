@@ -64,3 +64,46 @@ it("keeps relationships reciprocal in the viewer, with both ends already introdu
   expect(new Set(paths).size).toBe(34)
   for (const path of paths) expect(existsSync("content/media" + path), path).toBe(true)
 })
+
+it("opens exactly the current reading and only earlier comparisons across all 361 chapters", () => {
+  expect(open(0).warReading).toBeUndefined()
+  expect(buildWorldPayload("anna-karenina", warMark(1), guestFreeGrants()).warReading).toBeUndefined()
+  const questions = new Set<string>()
+  const observations = new Set<string>()
+  const readings = new Map<number, { detail: string; question: string }>()
+  let previous: string | undefined
+  for (let index = 1; index <= warChapters.length; index++) {
+    const data = open(index)
+    const step = data.warReading!
+    expect(step?.chapter).toBe(index)
+    expect(step.detail.trim().length).toBeGreaterThan(20)
+    expect(step.question.trim()).toMatch(/\?$/)
+    expect(data.companionPrompts[0]).toBe(step.question)
+    expect(data.unlocked.chapterGuides.at(-1)?.hint).not.toBe(step.question)
+    if (step.person) {
+      const person = data.unlocked.characters.find(p => p.id === step.person)
+      expect(person?.portrait?.imageSrc, "Глава " + index).toBeTruthy()
+      expect(step.person).not.toBe(previous)
+    }
+    previous = step.person
+    if (step.recall) {
+      const { chapter, ...earlier } = step.recall
+      expect(chapter).toBeLessThan(index)
+      expect(earlier).toEqual(readings.get(chapter))
+    }
+    readings.set(index, { detail: step.detail, question: step.question })
+    questions.add(step.question)
+    observations.add(step.detail)
+  }
+  expect(questions.size).toBe(361)
+  expect(observations.size).toBe(361)
+  expect(open(53).warReading?.recall?.chapter).toBe(44)
+  expect(open(211).warReading?.recall?.chapter).toBe(93)
+  const end = open(361).warReading!
+  expect(end.question).toContain("решению")
+  expect(JSON.stringify(open(360))).not.toContain(end.question)
+  const first = open(1)
+  expect(first.warReading?.recall).toBeUndefined()
+  expect(JSON.stringify(first)).not.toContain(open(2).warReading!.question)
+  expect(JSON.stringify(first)).not.toContain(end.detail)
+})
