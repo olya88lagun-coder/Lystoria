@@ -8,7 +8,7 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v5
         with:
@@ -16,11 +16,42 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Run all project regression tests
+      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Build an isolated copy and run tests
         run: |
           npm ci --no-audit --no-fund
           npm run assets:og-registry
-          node node_modules/vitest/vitest.mjs run --maxWorkers=2 > "$RUNNER_TEMP/suite" 2>&1 && status=0 || status=1
-          grep -E 'FAIL |Error:|[×✗] ' "$RUNNER_TEMP/suite" | cut -c 1-260 | tail -50 || true
-          tail -36 "$RUNNER_TEMP/suite" | cut -c 1-250
-          exit "$status"
+          cat > src/lib/reader-review-fixtures.test.ts <<'END'
+          import {it} from "vitest"
+          import {writeFileSync} from "node:fs"
+          import {buildWorldPayload} from "@/lib/world-payload"
+          import {personalBetaGrants} from "@/lib/access"
+          import {catalogEntries} from "@/lib/catalog"
+          import {getSeriesShell, seriesEpisodeBookmark} from "@/lib/series-shell"
+          import {prestigeCompletedBookmark} from "@/lib/prestige-workspace"
+          it("prepares isolated browser data",()=>{
+            const grants=personalBetaGrants(true)
+            const data:Record<string,unknown>={access:{grants,catalog:catalogEntries(),plans:[],offers:[],waitlist:[],guest:true,allowAnalytics:false}}
+            const shell=getSeriesShell("severance")!
+            for(const id of ["severance","the-prestige","master-and-margarita","eugene-onegin"]){
+              for(const i of id==="master-and-margarita"?[0,1,3,33]:id==="severance"?[0,1,3,10]:[0,1,3,8]){
+                const mark = id==="severance" ? (i?seriesEpisodeBookmark(shell,i,i===10?2:1):{kind:"episode" as const,season:1,episode:0,label:"Начало"}) : id==="the-prestige" ? (i?prestigeCompletedBookmark():{kind:"timecode" as const,seconds:0,label:"Начало"}) : { kind:"chapter" as const,index:i,label:"Глава "+i }
+                data[id+i]=buildWorldPayload(id,mark,grants)
+              }
+            }
+            writeFileSync(process.env.RUNNER_TEMP+"/fixtures.json",JSON.stringify(data))
+          })
+          END
+          node node_modules/vitest/vitest.mjs run src/lib/reader-review-fixtures.test.ts --maxWorkers=2
+          rm src/lib/reader-review-fixtures.test.ts
+          node node_modules/vitest/vitest.mjs run --maxWorkers=2 > "$RUNNER_TEMP/results" 2>&1 && passed=yes || passed=no
+          cut -c 1-310 "$RUNNER_TEMP/results" | tail -28
+          echo "tests=$passed" >> "$GITHUB_ENV"
+          npx next build
+      - name: Exercise the four journeys on a private browser profile
+        run: |
+          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
+          curl -fsS --retry 12 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
+          echo
+          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/reader-journey-review.cjs
+          test "$tests" = yes
