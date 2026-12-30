@@ -1,3 +1,9 @@
+.ak-people {
+  --ivory: #fff2d9;
+  --ink: #38212c;
+  --copper: #803748;
+  --rule: #cfb598;
+}
 .ak-people .cp-mast { background: #321b25; padding-inline: clamp(1rem, 3vw, 2.6rem) }
 .ak-people .cp-mast::before {
   background: linear-gradient(90deg, #321b25 26%, #321b25ba 47%, #321b2510 78%),
