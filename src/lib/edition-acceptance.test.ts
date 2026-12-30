@@ -72,7 +72,7 @@ function warAndPeace() {
     const step = data.warReading
     expect(step?.chapter, label).toBe(i + 1)
     if (!step) throw new Error(label)
-    const portrait = (id: string) => data.unlocked.characters.find(c => c.id === id)?.portrait?.imageSrc
+    const portrait = (id: string | undefined) => data.unlocked.characters.find(c => c.id === id)?.portrait?.imageSrc
     const painting = data.world?.chapterIllustrations?.find(a => a.index === step.illustration)
     const image = step.illustration ? painting?.src : portrait(step.person)
     expect(image, label).toBeTruthy()
