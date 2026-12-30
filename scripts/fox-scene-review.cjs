@@ -46,7 +46,7 @@ async function account(browser,w){
  assert.equal(answer.fallbackReason,'reading_boundary')
  assert.match(answer.reply,/Кто из двоих у пруда/)
  await log.getByText(answer.reply,{exact:false}).first().waitFor()
- await p.getByText(/Этот вопрос не отправлялся/).first().waitFor()
+ await p.getByText(/Лис ответил по прочитанному/).first().waitFor()
  stage="reload"
  const localChats=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("echo-state-v2")).chats.map(m=>[m.role,m.discussionKey]))
  console.log('BEFORE',w,await localChats())

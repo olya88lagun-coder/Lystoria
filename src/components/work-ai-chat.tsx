@@ -97,6 +97,9 @@ export function WorkAiChat({
     if (!trimmed || !bookmarkReady(bookmark) || pending) return
     if (embedded) setHistoryOpen(true)
     setPending(true)
+    setMode(null)
+    setFallbackReason(null)
+    setPreparedAnswer(false)
     setMessage("")
     addChat(work.id, "user", trimmed, bookmark, feature, discussionKey)
 
@@ -182,7 +185,7 @@ export function WorkAiChat({
   const master = work.id === "master-and-margarita"
   const afterTitle = statusAfterTitle || master
   const statusNotice = fallbackReason === "reading_boundary" ? (
-    <p className="work-ai-status">Ответ до закладки. Этот вопрос не отправлялся в Yandex Cloud.</p>
+    <p className="work-ai-status">Лис ответил по прочитанному. При следующем вопросе недавняя переписка может передаваться в Yandex Cloud.</p>
   ) : (master || embedded) ? (
     <p className="work-ai-status">
       {mode === "local" && (fallbackReason === "guest_prepared" || fallbackReason === "not_configured")
