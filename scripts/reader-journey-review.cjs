@@ -145,16 +145,16 @@ async function test(browser,width,k){
       await page.waitForFunction(msg=>JSON.parse(localStorage.getItem("echo-state-v2")).notes.some(x=>x.text.includes(msg)),msg)
     })
     await check("diary",async()=>{
-      await page.goto(base+"/room",{timeout:14000})
+      await wait(5200);await page.goto(base+"/room",{timeout:14000})
       await page.getByRole('link',{name:'К записи',exact:true}).first().click()
       const note=q('.note-card').filter({hasText:msg}).first()
       await note.waitFor()
       await wait(650)
       console.log('NOTE',k,width,page.url(),await note.evaluate(e=>[e.getBoundingClientRect().top,e.getBoundingClientRect().bottom]))
       await snap("record")
-      await page.reload({timeout:12500});await note.waitFor()
+      await wait(5000);await page.reload({timeout:12500});await note.waitFor()
     })
-    await page.goto(base+"/",{timeout:14000});await wait(500)
+    await wait(4900);await page.goto(base+"/",{timeout:14000});await wait(500)
     const resume=q('.room-resume .copper-button');console.log('RESUME',k,await resume.getAttribute("href"),await resume.innerText())
     await resume.click();await wait(820)
     await fits()
@@ -176,7 +176,7 @@ async function extra(browser,width){
   page.on("response",res=>{if(res.status()>=400&&/api\/(world|progress|access)/.test(res.url())){console.log("APIERR",res.status(),res.url());process.exitCode=1}})
   await page.route("**/api/world", async r=>{await new Promise(ok=>setTimeout(ok,700));await r.continue().catch(()=>{})})
   await page.route(/https:\/\/([^/]+\.)?yandex\.(ru|com|net)\//,r=>r.abort())
-  const go=async path=>{await page.goto(base+path,{timeout:14500});await page.waitForTimeout(1320)}
+  const go=async path=>{await page.goto(base+path,{timeout:14500});await page.waitForTimeout(5900)}
   const snap=async n=>{let a=await page.screenshot({type:"jpeg",quality:44,animations:"disabled"});for(let line of a.toString("base64").match(/.{1,3000}/g))console.log("FRAME "+n+"_"+width+" "+line)}
   try{
     for(let id of ["eugene-onegin","anna-karenina","crime-and-punishment"])try{
@@ -207,6 +207,31 @@ async function extra(browser,width){
       await note.getByRole("link",{name:"К вопросу"}).click()
       await q('#lesson-answer').waitFor()
     }catch(e){console.log("ISSUE slow",width,id,e.message.slice(0,210));process.exitCode=1}
+    for(const [id,bookmark] of [["friends",{kind:"episode",season:4,episode:14,label:"Сезон 4 · Серия 14"}],["arrival",{kind:"timecode",seconds:1200,label:"20 минут"}]])try{
+      await page.evaluate(({id,bookmark})=>{
+        const state=JSON.parse(localStorage.getItem("echo-state-v2"))
+        state.progress={[id]:{workId:id,status:"in_progress",updatedAt:new Date().toISOString(),bookmark}}
+        localStorage.setItem("echo-state-v2",JSON.stringify(state))
+      },{id,bookmark})
+      await go("/")
+      const resume=q('.room-resume a[href*="/work/'+id+'"]').first()
+      const target=await resume.getAttribute("href")
+      console.log("CONTINUE",width,id,target)
+      await resume.click()
+      await page.waitForTimeout(2400)
+      if(id==="friends"){
+        await page.getByRole("checkbox",{name:"Серия 14",exact:true}).or(page.getByRole("button",{name:"Серия 14",exact:true})).first().waitFor()
+        await q('button:visible').filter({hasText:"Обсудить с лисом"}).first().click()
+        await page.getByRole('button',{name:/К серии/}).first().click()
+        await page.waitForTimeout(500)
+        const active=q('button[aria-label="Серия 14"]')
+        assert.equal(await active.getAttribute("aria-pressed"),"true")
+        assert.ok(await q('button[aria-label^="Серия 15"]').first().isDisabled())
+      }else{assert.ok(target.endsWith('#watch-progress'));await q('#watch-progress').waitFor()}
+      await snap(id)
+      assert.equal(await page.evaluate(id=>JSON.parse(localStorage.getItem('echo-state-v2')).progress[id]?.bookmark?.episode||JSON.parse(localStorage.getItem('echo-state-v2')).progress[id]?.bookmark?.seconds,id),id==="friends"?14:1200)
+      console.log('RETURN',width,id)
+    }catch(e){console.log('ISSUE return',id,e.message.slice(0,250));await snap('bad-'+id);process.exitCode=1}
     for(let [k,id] of ids.entries()){
       let kind=k<2?"books":k===2?"films":"series"
       if(k<2){
@@ -262,4 +287,4 @@ async function extra(browser,width){
   }catch(e){console.log("ISSUE guest",width,page.url(),e.message.slice(0,280));await snap("guest");process.exitCode=1}finally{await page.close()}
 }
 
-;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{const width=Number(process.argv[2]); for(const k of [0,1]){await test(b,width,k);await new Promise(ok=>setTimeout(ok,2200))} await extra(b,width)}finally{await b.close()}})()
+;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{const width=Number(process.argv[2]); for(const k of [0,1]){await test(b,width,k);await new Promise(ok=>setTimeout(ok,14000))} await extra(b,width)}finally{await b.close()}})()
