@@ -1,0 +1,54 @@
+import { expect, it, vi } from "vitest"
+import type { Bookmark } from "./types"
+import type { AiRequest } from "./ai/types"
+import { warMark } from "./war-chapters"
+import { warReading } from "./worlds/war-reading"
+import { POST as progress } from "@/app/api/progress/route"
+import { POST as world } from "@/app/api/world/route"
+import { POST as chat } from "@/app/api/ai/route"
+
+// Exercise the three route handlers and editorial replies together. No provider,
+// real account, production data, session cookie or persistent storage in this test.
+const db = vi.hoisted(() => new Map<string, Bookmark>())
+vi.mock("@/lib/api-guard", () => ({
+  guardJsonPostAllowGuest: async (req: Request) => ({
+    mode: "authenticated", identity: { sub:"reader", stage:"preview" }, body: await req.json(),
+  }),
+  isGuardResponse: () => false,
+}))
+vi.mock("@/lib/progress-server", () => ({
+  saveServerBookmark: async (user: string, work: string, mark: Bookmark, stage: string) => {
+    db.set([user,work,stage].join("/"),mark)
+    return mark
+  },
+  loadServerBookmark: async (user: string, work: string, stage: string) => db.get([user,work,stage].join("/")),
+}))
+vi.mock("@/lib/access-server", async () => {
+  const { guestFreeGrants } = await import("./guest-access")
+  return { loadWorldGrants: async () => guestFreeGrants() }
+})
+vi.mock("@/lib/ai/gateway", async importActual => {
+  const real = await importActual<typeof import("./ai/gateway")>()
+  return { ...real, runAi: (input: AiRequest) => real.runAi({ ...input, preparedOnly: true }) }
+})
+
+function request(n: number, message?: string) {
+  return new Request("https://example.com/api", {method: "POST",
+    body: JSON.stringify({workId: "war-and-peace", bookmark: warMark(n), feature: "companion", message})})
+}
+
+it("loads a signed-in reader's chapter for both the edition and the prepared conversation after moving back", async () => {
+  expect((await world(request(1))).status).toBe(409)
+  for (const n of [27, 229, 3]) {
+    const page = warReading(n)!
+    expect((await progress(request(n))).status).toBe(200)
+    expect(db.get("reader/war-and-peace/preview")).toEqual(warMark(n))
+    const edition = await (await world(request(1))).json()
+    expect(edition.warReading).toEqual(page)
+    const answer = await (await chat(request(1, page.question))).json()
+    expect(answer.bookmark).toEqual(warMark(n))
+    expect(answer.mode).toBe("local")
+    expect(answer.reply).toContain(page.line)
+    expect(answer.reply).not.toContain(warReading(361)!.line)
+  }
+})

@@ -411,6 +411,12 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
           {tab === "companion" && <>
             <h2>Разговор с Лисом</h2>
             <p>{index === 361 ? closingQuestions[work.id] : here.label}</p>
+            {reading && <details className={s.panel}>
+              <summary>Подсказка без входа · {reading.question}</summary>
+              <p>{reading.detail}</p><p>«{reading.line}»</p>
+              {textLink(index, "Сверить с текстом")}
+            </details>}
+            <p>Для личного разговора с Лисом нужен вход в аккаунт.</p>
             <div className={s.tools}><WorkCompanion work={work} bookmark={warMark(index)} /></div>
           </>}
           {tab === "cast" && <><p><Link href={warCharactersHref + "?chapter=" + index}>Открыть справочник отдельно <ArrowUpRight size={16}/></Link></p><Portraits people={opened.characters} links={data.world?.relations ?? []}/></>}

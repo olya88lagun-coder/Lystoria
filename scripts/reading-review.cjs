@@ -78,6 +78,8 @@ async function test(browser,w) {
  await p.getByText("Бруствер.",{exact:true}).waitFor()
  await click('Лис');await wait()
  await p.getByRole('heading',{name:"Разговор с Лисом"}).waitFor()
+ await p.locator('summary').filter({hasText:'Подсказка без входа'}).click()
+ await p.getByText(/О военном совете нам рассказывают/).first().waitFor()
  await click('К уроку');await wait()
  await mark(5,2,12)
  const end=await section.locator('h3').innerText()
