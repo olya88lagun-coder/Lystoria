@@ -54,6 +54,11 @@ describe("syncWorldAccess", () => {
     expect(await syncWorldAccess()).toMatchObject({ status: "ok", guest: true })
   })
 
+  it.each([true, false, undefined])("requires explicit server permission for analytics (%s)", async allowAnalytics => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ allowAnalytics, grants: {} })))
+    expect((await syncWorldAccess()).allowAnalytics).toBe(allowAnalytics === true)
+  })
+
   it("locks worlds when the access request fails", async () => {
     vi.stubGlobal(
       "fetch",

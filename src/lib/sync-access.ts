@@ -16,6 +16,7 @@ export type AccessSyncStatus = "ok" | "unauthorized" | "error"
 export type AccessSnapshot = {
   status: AccessSyncStatus
   guest?: boolean
+  allowAnalytics?: boolean
   grants: Record<string, ClientGrant>
   plans: ClientPlan[]
   waitlist: string[]
@@ -61,6 +62,7 @@ export async function syncWorldAccess(): Promise<AccessSnapshot> {
     }
     const data = (await response.json()) as {
       guest?: boolean
+      allowAnalytics?: boolean
       grants?: Record<string, ClientGrant>
       plans?: ClientPlan[]
       waitlist?: string[]
@@ -68,6 +70,7 @@ export async function syncWorldAccess(): Promise<AccessSnapshot> {
     return {
       status: "ok",
       guest: data.guest === true,
+      allowAnalytics: data.allowAnalytics === true,
       grants: data.grants ?? {},
       plans: data.plans ?? [],
       waitlist: data.waitlist ?? [],

@@ -1,5 +1,6 @@
 "use client"
 
+import { trackStory } from "@/lib/story-events"
 import Link from "next/link"
 import { useEffect, useState } from "react"
 import { useAccess } from "@/lib/access-context"
@@ -131,7 +132,11 @@ function Daily({ progress, change }: {
     </div>
     {!progress.completed && <WordQuestion entry={words[index]} index={index} answer={progress.lastAnswer} correct={results[index]}
       onPick={option => change(recordDailyAnswer(progress, option === words[index].meaning, option, persist))}
-      onNext={() => change(advanceDailyProgress(progress, persist))}
+      onNext={() => {
+        const next = advanceDailyProgress(progress, persist)
+        if (next.completed) trackStory("daily_finish")
+        change(next)
+      }}
       nextLabel={index === 5 ? "К итогам дня" : "Следующее слово"} />}
     {streak > 0 && <p className="play-streak">Серия · {streak} {form === "one" ? "день" : form === "few" ? "дня" : "дней"}</p>}
     {error && <p role="alert">Браузер не сохранил результат. До закрытия страницы можно продолжать игру.</p>}

@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { ArrowLeft, ArrowUpRight } from "lucide-react"
-import { LessonAnswer } from "@/components/lesson-answer"
+import { LessonAnswer, LessonClubLink } from "@/components/lesson-answer"
 import { getAuthorForWork } from "@/lib/authors"
 import { mediaUrl } from "@/lib/media-url"
 import { lessons } from "@/lib/school-lessons"
@@ -60,7 +60,7 @@ export default async function LessonPage({ params }: Props) {
           <span className="sr-only">в новой вкладке</span>
         </a>
         <small>{lesson.source}</small>
-        {id === "eugene-onegin" && <Link href="/together/onegin">Обсудить в книжном клубе · 10 минут <ArrowUpRight size={17} aria-hidden /></Link>}
+        {id === "eugene-onegin" && <LessonClubLink>Обсудить в книжном клубе · 10 минут <ArrowUpRight size={17} aria-hidden /></LessonClubLink>}
       </section>
       <section className="lesson-task" aria-labelledby="lesson-title">
         <h2 id="lesson-title">{lesson.title}</h2>

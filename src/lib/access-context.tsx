@@ -25,6 +25,7 @@ import {
 
 type AccessValue = {
   guest: boolean
+  allowAnalytics: boolean
   ready: boolean
   status: AccessSyncStatus | "loading"
   syncError: string | null
@@ -43,6 +44,7 @@ type AccessValue = {
 const AccessContext = createContext<AccessValue | null>(null)
 
 export function AccessProvider({ children }: { children: ReactNode }) {
+  const [allowAnalytics, setAllowAnalytics] = useState(false)
   const [guest, setGuest] = useState(false)
   const [grants, setGrants] = useState<Record<string, ClientGrant>>({})
   const [plans, setPlans] = useState<ClientPlan[]>([])
@@ -53,6 +55,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
 
   const applySnapshot = useCallback(
     (next: Awaited<ReturnType<typeof syncWorldAccess>>) => {
+      setAllowAnalytics(next.allowAnalytics === true)
       setGuest(next.guest === true)
       setGrants(next.grants)
       setPlans(next.plans)
@@ -106,6 +109,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AccessValue>(
     () => ({
       ready,
+      allowAnalytics,
       guest,
       status,
       syncError,
@@ -120,6 +124,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       followSoon,
     }),
     [
+      allowAnalytics,
       buyPlan,
       followSoon,
       grants,
