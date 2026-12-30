@@ -1,4 +1,5 @@
 import { expect, it } from "vitest"
+import { belongsTo, parseReadingNote, readingNote } from "./war-journal"
 import { existsSync } from "node:fs"
 import { warChapters, warMark, chapterSource } from "./war-chapters"
 import { buildWorldPayload } from "./world-payload"
@@ -91,6 +92,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     if (step.perspectives) {
       expect(new Set(step.perspectives.map(v => v.name)).size).toBe(2)
       for (const view of step.perspectives) {
+        if (view.character) expect(data.unlocked.characters.some(person => person.id === view.character)).toBe(true)
         expect(view.prompt.length).toBeGreaterThan(45)
         perspectives.add(view.prompt)
       }
@@ -150,4 +152,16 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   expect(JSON.stringify(first)).not.toContain(open(2).warReading!.question)
   expect(JSON.stringify(first)).not.toContain(end.detail)
   expect(JSON.stringify(first)).not.toContain(end.views[0])
+})
+
+it("keeps legacy answers and only groups a named perspective with its actual reader-selected hero", () => {
+  const question = "Чем удивил князь?"
+  const answer = "Он улыбнулся.\n\nСразу."
+  expect(parseReadingNote(question + "\n\n" + answer)).toMatchObject({question,answer})
+  const voice = "Андрей Болконский · На обратном пути"
+  const entry = parseReadingNote(readingNote(question,answer,voice))
+  expect(entry).toEqual({ question, answer, voice })
+  expect(belongsTo("Андрей Болконский",voice)).toBe(true)
+  expect(belongsTo("Пьер Безухов",voice)).toBe(false)
+  expect(parseReadingNote("Сочинение · Откуда этот взгляд?\n\nТезис")).toBeUndefined()
 })

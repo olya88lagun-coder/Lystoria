@@ -15,6 +15,7 @@ const textLink = (index: number, text = "Открыть главу у Толст
 
 export function Position({ index, apply, cancel, directory }: { index: number; apply: (n: number) => void; cancel: () => void; directory?: boolean }) {
   const [draft, setDraft] = useState(index || 1)
+  const [reset, setReset] = useState(false)
   const {volume, part, chapter} = warChapters[draft - 1]
   function choose(v: number, p = 1, c = 1) {
     setDraft(1 + warChapters.findIndex(item => item.volume === v && item.part === p && item.chapter === c))
@@ -39,7 +40,13 @@ export function Position({ index, apply, cancel, directory }: { index: number; a
       <button className={s.primary} onClick={() => apply(draft)}>{directory ? "Показать героев" : "Прочитано до этой главы"}</button>
       <button onClick={cancel}>Отмена</button>
     </div>
-    {!directory && index > 0 && <button className={s.reset} onClick={() => apply(0)}>Вернуться к началу и скрыть все главы</button>}
+    {!directory && index > 0 && (reset ? <div>
+      <p role="status">Материалы и записи к прочитанным главам скроются. Вы снова увидите их, когда вернёте закладку.</p>
+      <div className={s.actions}>
+        <button onClick={() => apply(0)}>Скрыть главы и начать заново</button>
+        <button onClick={() => setReset(false)}>Оставить закладку</button>
+      </div>
+    </div> : <button className={s.reset} onClick={() => setReset(true)}>Вернуться к началу и скрыть все главы</button>)}
   </section>
 }
 

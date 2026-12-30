@@ -2,13 +2,13 @@
 
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
-import { ArrowUpRight, Bookmark as Ribbon, ChevronRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight, Bookmark as Ribbon, ChevronRight } from "lucide-react"
 import { chapterSource, volumeName, warChapters, warMark } from "@/lib/war-chapters"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Character, UnderstandingQuestion, Work, World } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
-import { getBookWorkspace } from "@/lib/book-workspaces"
+import { belongsTo, parseReadingNote, readingNote } from "@/lib/war-journal"
 import { closingQuestions } from "@/lib/reader-return"
 import { Position, Portraits } from "./war-people"
 import { lessonHref, warCharactersHref } from "@/lib/story-links"
@@ -21,12 +21,14 @@ import { WorkCompanion } from "./work-companion"
 import { WorkDiary } from "./work-diary"
 import s from "./war-edition.module.css"
 
-const tabs = { cover: "Обложка", path: "Мой путь", cast: "Герои", atlas: "Карта", events: "События", practice: "К уроку", companion: "Лис", diary: "Дневник" }
+const tabs = { cover: "Обложка", path: "Мой путь", world: "Мир книги", diary: "Дневник",
+  cast: "Герои", atlas: "Карта", events: "События", gallery: "Галерея", practice: "К уроку", companion: "Лис" }
+const primary = ["cover","path","world","diary"] as const
 type Tab = keyof typeof tabs
 const section = (name?: string | null): Tab =>
   name && Object.hasOwn(tabs, name) ? name as Tab :
     name === "records" || name === "notes" ? "diary" :
-    name === "bookmark" || name === "confusion" ? "path" : name === "world" ? "cast" : "cover"
+    name === "bookmark" || name === "confusion" ? "path" : "cover"
 const matchesTerm = (term: string, query: string) =>
   term.toLowerCase().replaceAll("ё","е").includes(query.trim().toLowerCase().replaceAll("ё","е"))
 const numberOf = (b: Bookmark) => b.kind === "chapter" ? b.index : 0
@@ -78,15 +80,16 @@ function MyPeople({ people, witnesses, index }: { people: Character[]; witnesses
     person,
     notes: state.notes.filter(note => {
       const n = numberOf(note.bookmark)
-      return !note.deletedAt && note.workId === "war-and-peace" && note.origin === "diary" &&
-        n > 0 && n <= index && witnesses[n-1] === person.id && note.text.split("\n")[0].endsWith("?") &&
-        note.text.includes("\n\n") && !note.text.startsWith("Сочинение · ")
+      if (note.deletedAt || note.workId !== "war-and-peace" || note.origin !== "diary" || n < 1 || n > index) return false
+      const entry = parseReadingNote(note.text)
+      if (!entry) return false
+      return entry.voice ? belongsTo(person.name, entry.voice) : witnesses[n-1] === person.id
     }),
   })).filter(group => group.notes.length > 0)
   if (!groups.length) return null
   return <section className={s.panel}>
     <h2>Я и герои</h2>
-    <p>Ваши ответы к главам с портретами. Откройте имя и сравните первую запись с последней.</p>
+    <p>Откройте имя, чтобы сравнить первые и последние впечатления. Здесь собраны ответы к портретам и записи с выбранной точкой зрения.</p>
     {groups.map(({person,notes}) => <details key={person.id}>
       <summary><img className={s.face} src={mediaUrl(person.portrait?.imageSrc)} alt="" />{person.name} · {notes.length}</summary>
       {Array.from(new Set([notes[notes.length-1],notes[0]])).map((note,i) => <div key={note.id}>
@@ -100,29 +103,25 @@ function MyPeople({ people, witnesses, index }: { people: Character[]; witnesses
 
 type Reading = NonNullable<WorldClientPayload["warReading"]>
 
-function Perspectives({ pair }: { pair: NonNullable<Reading["perspectives"]> }) {
-  const [active, select] = useState(0)
-  return <details>
-    <summary>Сменить точку зрения</summary>
-    <div className={s.actions} role="group" aria-label="Точка зрения">
-      {pair.map((view, i) => <button key={view.name} aria-pressed={active === i}
-        onClick={() => select(i)}>{view.name}</button>)}
-    </div>
-    <p aria-live="polite">{pair[active].prompt}</p>
-  </details>
-}
-
-function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void }) {
+function ReadingQuestion({ page, people, journal }: { page: Reading; people: Character[]; journal: () => void }) {
   const { state, addNote, trashNote } = useStore()
+  const lenses = page.perspectives?.map(view => {
+    const full = people.find(person => person.id === view.character)?.name
+    const label = full && (page.chapter === 105 || page.chapter === 272) ? full + " · " + view.name : full ?? view.name
+    return { ...view, label }
+  })
   function answerAt(step: Pick<Reading, "chapter" | "question">) {
-    const prefix = step.question + "\n\n"
-    const note = state.notes.find(n => !n.deletedAt && n.workId === "war-and-peace" &&
-      n.origin === "diary" && numberOf(n.bookmark) === step.chapter && n.text.startsWith(prefix))
-    return note && { id: note.id, answer: note.text.slice(prefix.length) }
+    for (const note of state.notes) {
+      if (note.deletedAt || note.workId !== "war-and-peace" || note.origin !== "diary" || numberOf(note.bookmark) !== step.chapter) continue
+      const entry = parseReadingNote(note.text)
+      if (entry?.question === step.question) return { ...entry, id: note.id }
+    }
   }
   const last = answerAt(page)
   const before = page.recall && answerAt(page.recall)
   const [draft, write] = useState(last?.answer ?? "")
+  const [voice, chooseVoice] = useState(last?.voice)
+  const activeView = lenses?.find(view => view.label === voice)
   const storageKey = "lystoria:war:thought:v1:" + page.chapter
   const [editing, edit] = useState(false)
   const [temporary, warn] = useState(false)
@@ -130,9 +129,18 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
   useEffect(() => {
     try {
       const saved = localStorage.getItem(storageKey)
+      const savedVoice = localStorage.getItem(storageKey + ":view")
       if (saved !== null) { write(saved); edit(true) }
+      if (savedVoice !== null) chooseVoice(savedVoice || undefined)
     } catch { warn(true) }
   }, [storageKey])
+  function switchVoice(label?: string) {
+    chooseVoice(label)
+    try {
+      if (label === last?.voice) localStorage.removeItem(storageKey + ":view")
+      else localStorage.setItem(storageKey + ":view", label ?? "")
+    } catch { warn(true) }
+  }
   function changeText(value: string) {
     write(value)
     report("")
@@ -143,12 +151,15 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
     } catch { warn(true) }
   }
   const [justSaved, setSaved] = useState(false)
-  const unchanged = draft.trim() === last?.answer
+  const unchanged = draft.trim() === last?.answer && last?.voice === activeView?.label
   function save() {
     if (!draft.trim() || unchanged) return
-    const ok = addNote("war-and-peace", warMark(page.chapter), page.question + "\n\n" + draft.trim(), "diary")
+    const ok = addNote("war-and-peace", warMark(page.chapter), readingNote(page.question, draft, activeView?.label), "diary")
     if (ok) {
-      try { localStorage.removeItem(storageKey) } catch { warn(true) }
+      try {
+        localStorage.removeItem(storageKey)
+        localStorage.removeItem(storageKey + ":view")
+      } catch { warn(true) }
     }
     setSaved(ok)
     report(ok ? "" : noteSaveError)
@@ -172,16 +183,25 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
         У меня другой ответ
       </button>
     </div>
-    {page.perspectives && <Perspectives key={page.chapter} pair={page.perspectives} />}
+    {lenses && <details>
+      <summary>Сменить точку зрения</summary>
+      <div className={s.actions} role="group" aria-label="Точка зрения">
+        {lenses.map(view => <button key={view.name} aria-pressed={activeView === view}
+          onClick={() => switchVoice(view.label)}>{view.name}</button>)}
+        <button aria-pressed={!activeView} onClick={() => switchVoice()}>Свой взгляд</button>
+      </div>
+      <p aria-live="polite">{activeView?.prompt ?? "Выберите, с чьего места посмотреть на сцену. Свой ответ можно записать ниже."}</p>
+    </details>}
     {page.recall && <details>
       <summary>Сопоставить с прочитанным · {warMark(page.recall.chapter).label}</summary>
       <p>{page.recall.detail}</p><p>{page.recall.question}</p>
-      {before && <blockquote><strong>Ваш ответ тогда</strong><p>{before.answer}</p></blockquote>}
+      {before && <blockquote><strong>Ваш ответ тогда{before.voice && " · " + before.voice}</strong><p>{before.answer}</p></blockquote>}
       {textLink(page.recall.chapter, "Перечитать прежний эпизод")}
     </details>}
     <details open={editing} onToggle={e => edit(e.currentTarget.open)}>
       <summary>{last ? "Мой ответ" : "Записать свою мысль"}</summary>
       {temporary && <p role="status">Браузер не разрешил запомнить черновик. Не закрывайте вкладку до сохранения.</p>}
+      {activeView && <p>Точка зрения · {activeView.label}</p>}
       <label>Моё наблюдение
         <textarea rows={3} value={draft} onChange={e => changeText(e.target.value)} />
       </label>
@@ -192,6 +212,7 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
         {justSaved && last && unchanged && <button onClick={() => {
           trashNote(last.id)
           changeText("")
+          switchVoice()
           setSaved(false)
         }}>Отменить сохранение</button>}
         {last && <button onClick={journal}>К записям</button>}
@@ -335,51 +356,91 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
     </button>}
     <button onClick={() => go("path",true)}>{index ? "Изменить закладку" : "Выбрать главу"}</button>
   </div>
-  return <article className={s.edition} ref={top}>
-    <div className={s.trail}><div className={s.crumb}><Link href="/catalog/books">Книги</Link> / <Link href="/catalog/books/authors/leo-tolstoy">Лев Толстой</Link></div><WorkShelfButton work={work} /></div>
-    {tab === "cover" && !editing ? <header className={s.hero}>
-      <img src={mediaUrl(work.headerSrc)} alt="Петербургский салон в июльский вечер" />
-      <div>
-        <span className={s.kicker}>Лев Толстой · Роман-эпопея</span>
-        <h1>Война и мир</h1>
-        <p>{getBookWorkspace(work.id)?.introduction}</p>
-        <div className={s.actions}>
-          <button className={s.primary} onClick={() => go("path")}>{index ? "Продолжить чтение" : "Открыть первую главу"} <ChevronRight size={18} /></button>
-          <button onClick={() => go("path",true)}><Ribbon size={16} />{index ? "Моя закладка" : "Я уже читаю"}</button>
-        </div>
+  const cover = tab === "cover" && !editing
+  const mainTab = primary.find(key => key === tab) ?? "world"
+  const latestArt = art.at(-1)
+  const face = person || opened?.characters.at(-1)
+  return <article className={s.edition} data-cover={cover} ref={top}>
+    <nav className={s.nav} aria-label="Разделы романа">
+      <span>Война и мир</span>
+      {primary.map(key =>
+        <button key={key} aria-current={mainTab === key ? "page" : undefined} onClick={() => go(key)}>{tabs[key]}</button>
+      )}
+    </nav>
+    {cover ? <header className={s.hero}>
+      <div className={s.artwork}>
+        <img src={mediaUrl(work.coverSrc)} alt="Всадник над рекой на рассвете" fetchPriority="high" />
+      </div>
+      <div className={s.trail}><WorkShelfButton work={work} /></div>
+      <div className={s.title}>
+        <Link href="/catalog/books/authors/leo-tolstoy" className={s.kicker}>Лев Толстой</Link>
+        <h1>Война <em>и мир</em></h1>
+        <span aria-hidden="true" className={s.ornament}>✧</span>
+        <p>Что останется в памяти о большом дне — ход сражения или лицо одного человека?</p>
+        <button className={s.primary} disabled={!localReady} onClick={() => go("path")}>
+          {!localReady ? "Ищем закладку…" : index ? "Продолжить чтение" : "Начать путь"} <ArrowRight size={18}/>
+        </button>
+        <div className={s.meta}>{localReady && index ? warMark(index).label : "1869 · Четыре тома и эпилог · 361 глава"}</div>
       </div>
     </header> : <div className={s.line}>
-      <h1>Война и мир</h1><button onClick={() => go("path", true)}><Ribbon size={16}/>{index ? warMark(index).label : "Выбрать главу"}</button>
+      <h1>{tab === "path" ? "Война и мир" : tabs[tab]}</h1>
+      {!editing && localReady && index > 0 && <button onClick={() => go("path", true)}><Ribbon size={16}/> {warMark(index).label}</button>}
     </div>}
-    <nav className={s.nav} aria-label="Разделы романа">{(Object.keys(tabs) as Tab[]).map(key =>
-      <button key={key} aria-current={tab===key ? "page" : undefined} onClick={() => go(key)}>{tabs[key]}</button>
-    )}</nav>
-    {!localReady ? <p role="status">Ищем закладку…</p> : editing ? <Position index={index} apply={move} cancel={() => go(tab)}/> :
-      tab === "cover" ? <>
-        <div className={s.tiles}>
-          <button onClick={() => go("cast")}><span>24 портрета</span><strong>Кто кому родня?</strong>Перейти от героя к его близким</button>
-          <button onClick={() => go("atlas")}><span>Литературная карта</span><strong>Города и усадьбы</strong>Проследить путь героев</button>
-          <Link href={lessonHref(work.id)}><span>К уроку</span><strong>Как заведённые часы</strong>Сопоставить два отрывка и ответить</Link>
-        </div>
-        <div className={s.line}><p>Четыре тома и эпилог · 361 глава</p>
-          <Link href="/catalog/books/authors/leo-tolstoy#history-war-and-peace">Как Толстой пришёл к 1805 году <ArrowUpRight size={16} /></Link>
-        </div>
-        <p>Мир открывается по вашей закладке. Пока глава не отмечена, её события и новые связи скрыты.</p>
-      </> : !ready ? <p role="status">Открываем мир до закладки…</p> :
+    {!localReady ? !cover && <p role="status">Ищем закладку…</p> : editing ? <Position index={index} apply={move} cancel={() => go(tab)}/> :
+      cover ? <div className={s.afterCover}>
+        <button type="button" onClick={() => go("path",true)}><Ribbon size={16}/> {index ? "Моя закладка" : "Я уже читаю"}</button>
+        <Link href={warCharactersHref + "?chapter=" + Math.max(1,index)}>Кто есть кто</Link>
+        <Link href={lessonHref(work.id)}>К уроку</Link>
+        <Link href="/catalog/books/authors/leo-tolstoy#history-war-and-peace">История создания</Link>
+      </div> : !ready ? <p role="status">Открываем мир до закладки…</p> :
       !data ? <div role="alert"><p>{error || "Не удалось открыть материалы до закладки."}</p><button onClick={() => void refresh()}>Повторить</button></div> :
       <>
         {tab === "diary" && <><MyPeople key={index} index={index} people={data.unlocked.characters} witnesses={data.warWitnesses ?? []}/><div className={s.tools}><WorkDiary work={work} bookmark={warMark(index)} title="Мои мысли о книге" /></div></>}
         {tab !== "diary" && !index && <div className={s.start}>
           <img src={mediaUrl(work.coverSrc)} alt="Всадник на холме над рекой на рассвете" />
           <div><span className={s.kicker}>Том 1 · Часть 1 · Глава 1</span>
-            <h2>{tab === "path" ? "Первый гость" : tabs[tab]}</h2>
+            <h2>Первый гость</h2>
             <p>Читаете с начала? Заметьте, на каком языке хозяйка спорит с гостем и на каком его приветствует.</p>
             <p>{textLink(1, "Читать первую главу")} · <Link href={lessonHref(work.id)}>Задание к главе</Link></p>
-            <p>Отметьте прочитанное, чтобы открыть героев, карту и разбор. Сам переход к тексту закладку не сдвигает.</p>
+            <p>После первой отметки откроются герои, карта и разборы. Ссылка на текст не меняет закладку.</p>
             {controls}
           </div>
         </div>}
         {index > 0 && opened && here && <div key={index}>
+          {tab === "world" && <>
+            <p>Открыто по закладке · {here.label}</p>
+            <div className={s.shelves}>
+              <button aria-label="Герои" onClick={() => go("cast")}>
+                {face && <img src={mediaUrl(face.portrait?.imageSrc)} alt="" className={s.paintedFace} />}
+                <strong>Герои</strong><span>Портреты и связи · {opened.characters.length}</span>
+              </button>
+              <button aria-label="Карта" onClick={() => go("atlas")}>
+                <img src={mediaUrl("/places/war-and-peace/atlas.webp")} alt=""/>
+                <strong>Карта</strong><span>Открытые места · {opened.places.length}</span>
+              </button>
+              <button aria-label="События" onClick={() => go("events")}>
+                <img src={mediaUrl(art.find(a => a.index === (index >= 216 ? 216 : index >= 62 ? 62 : 1))?.src)} alt="" />
+                <strong>События</strong><span>Дом и война · {scenes.length} из 23 сцен</span>
+              </button>
+              <button aria-label="Галерея" onClick={() => go("gallery")}>
+                <img src={mediaUrl(art.length > 1 && latestArt?.index !== 216 ? latestArt?.src : work.coverSrc)} alt=""/>
+                <strong>Галерея</strong><span>Картины к главам · {art.length}</span>
+              </button>
+            </div>
+            <div className={s.shortcuts}>
+              <button onClick={() => go("practice")}>К уроку</button>
+              <button onClick={() => go("companion")}>Лис</button>
+              <button onClick={() => go("events")}>Разборы и словарь</button>
+              <Link href="/catalog/books/authors/leo-tolstoy#history-war-and-peace">Как Толстой пришёл к 1805 году</Link>
+              {textLink(index,"Открыть текст главы")}
+            </div>
+          </>}
+          {tab === "gallery" && <>
+            <p>У каждой картины можно открыть главу Толстого. Ваша закладка останется на месте.</p>
+              <div className={s.gallery}>{art.map(a => <figure key={a.index}>
+                <ZoomableImage className={s.zoom} src={mediaUrl(a.src)!} alt={a.alt} caption={a.description} /><figcaption>{textLink(a.index,a.description)}</figcaption>
+              </figure>)}</div>
+          </>}
           {tab === "path" && <>
             <div className={picture || portrait ? s.scene : s.unpictured}>
               {picture && <figure>
@@ -397,7 +458,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
               <div><div className={s.kicker}>{index === 361 ? "Книга прочитана" : "Прочитано"} · {index} из 361</div>
                 <progress max={361} value={index} aria-label="Прочитано глав" />
                 <h2>{here.hint}</h2><p className={s.chapterLabel}>{here.label}</p>
-                {reading && <ReadingQuestion page={reading} journal={() => go("diary")} />}
+                {reading && <ReadingQuestion people={opened.characters} page={reading} journal={() => go("diary")} />}
                 {index < 361 ? <p>{textLink(index + 1, "Далее · " + warMark(index+1).label)}</p> :
                   <><p>{closingQuestions[work.id]}</p><button onClick={() => go("diary")}>Записать ответ</button> <button onClick={() => go("practice")}>Итоговый тест</button></>}
                 {controls}
@@ -422,11 +483,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
                 <div key={g.index}>{textLink(g.index, g.label + " · " + g.hint)}</div>
               )}</div>
             </details>
-            <details className={s.panel}><summary>Галерея · {art.length}</summary>
-              <div className={s.gallery}>{art.map(a => <figure key={a.index}>
-                <ZoomableImage className={s.zoom} src={mediaUrl(a.src)!} alt={a.alt} caption={a.description} /><figcaption>{textLink(a.index,a.description)}</figcaption>
-              </figure>)}</div>
-            </details>
+            <button onClick={() => go("gallery")}>Галерея · {art.length}</button>
           </>}
           {tab === "companion" && <>
             <h2>Разговор с Лисом</h2>
@@ -478,6 +535,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
               {data.warGlossary?.filter(g => matchesTerm(g.term,wordSearch)).map(g => <p key={g.index}><strong>{g.term}.</strong> {g.meaning} {textLink(g.index, "В тексте")}</p>)}
             </details>
           </>}
+          {mainTab === "world" && tab !== "world" && <button onClick={() => go("world")}>К полкам мира</button>}
           <div hidden={tab !== "practice"}><Practice themes={data.warThemes ?? []} quiz={data.warCheck ?? []} index={index} journal={() => go("diary")}/></div>
         </div>}
       </>}
