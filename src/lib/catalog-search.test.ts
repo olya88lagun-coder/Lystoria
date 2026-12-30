@@ -199,7 +199,7 @@ describe("search by public names, collections and reading tasks", () => {
     "антиутопия": ["nineteen-eighty-four"],
     "фильмы про любовь": ["interstellar", "arrival"],
     "сериалы семья и выбор": ["dark", "friends"],
-    "книги к уроку": ["anna-karenina", "eugene-onegin", "dead-souls", "crime-and-punishment", "master-and-margarita"],
+    "книги к уроку": lessons.map(lesson => lesson.id),
   }
   it.each(Object.entries(examples))("finds the intended works for %s", (query, expected) => {
     expect(filterCatalog(entries, { query }).map(e => e.workId).sort()).toEqual([...expected].sort())
