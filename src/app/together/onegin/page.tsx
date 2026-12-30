@@ -1,3 +1,4 @@
+import { oneginCharactersHref } from "@/lib/story-links"
 import { publicMetadata } from "@/lib/public-metadata"
 import { getWork } from "@/lib/works"
 import Link from "next/link"
@@ -23,6 +24,7 @@ export default function OneginClubPage() {
     <ClubCard />
     <CopyInvitation destination="onegin_club" />
     <div className="club-links">
+      <Link href={oneginCharactersHref}>Герои и связи →</Link>
       <Link href="/work/eugene-onegin?tab=path">Перейти к роману →</Link>
       <Link href="/catalog/books/school/eugene-onegin">К уроку по «Онегину» →</Link>
     </div>

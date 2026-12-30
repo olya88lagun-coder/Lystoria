@@ -32,3 +32,9 @@ export function lessonHref(id: string) {
 }
 
 export const crimeCharactersHref = "/catalog/books/crime-and-punishment/characters"
+export const oneginCharactersHref = "/catalog/books/eugene-onegin/characters"
+
+export function charactersHref(workId?: string) {
+  if (workId === "crime-and-punishment") return crimeCharactersHref
+  if (workId === "eugene-onegin") return oneginCharactersHref
+}

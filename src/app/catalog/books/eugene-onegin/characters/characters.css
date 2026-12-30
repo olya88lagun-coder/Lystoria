@@ -1,0 +1,29 @@
+.onegin-people {
+  --ivory: #fff2d9;
+  --ink: #20394b;
+  --copper: #83431e;
+  --rule: #cdb894;
+}
+.onegin-people .cp-mast { background: #142736; padding-left: clamp(1rem, 2.5vw, 2rem) }
+.onegin-people .cp-mast::before {
+  background: linear-gradient(90deg, #152834 24%, #152834b8 50%, transparent 89%),
+    linear-gradient(0deg, #0e162688, transparent 70%);
+}
+.onegin-people .cp-card > p { color: var(--ink) }
+.onegin-people .cp-card header:has(.onegin-seal) { grid-template-columns: auto 1fr }
+.onegin-passage { border-top: 1px solid var(--rule); padding-bottom: 1rem }
+.onegin-passage p.cp-detail { margin-top: 0; color: var(--ink) }
+.onegin-seal {
+  width: 3.25rem; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: #213e50; color: #f2d39b; outline: 1px solid #b79055; outline-offset: 2px;
+}
+@media (min-width: 1131px) {
+  .onegin-people .cp-grid { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .onegin-people .cp-card { grid-column: span 2 }
+  .onegin-people .cp-card:has(img) { grid-column: span 3 }
+  .onegin-people .cp-card header { grid-template-columns: 144px 1fr; gap: 1.5rem }
+  .onegin-people .cp-card:has(img) h2 { font-size: 2rem }
+}
+@media (max-width: 720px) {
+  .onegin-people .cp-mast::before { background: linear-gradient(20deg, #102635 8%, #132935dc 50%, #16243536) }
+}

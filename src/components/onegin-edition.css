@@ -49,9 +49,13 @@
   }
   & .onegin-cover-action:hover { background: #fff1cc; }
   & .onegin-cover-action:disabled { opacity: .65; }
+  & .onegin-people-link {
+    width: fit-content; display: flex; gap: .4rem; margin: .4rem auto 0; align-items: center;
+    min-height: 44px; color: #f0d7a4; text-decoration: underline; text-underline-offset: .22em;
+  }
   & .onegin-cover span {
     display: flex; justify-content: center; align-items: center; gap: .5rem;
-    font-size: .8rem; color: #e4d3b8; margin-top: 1.15rem;
+    font-size: .8rem; color: #e4d3b8; margin-top: .25rem;
   }
   @media (max-width: 767px) {
     & .onegin-cover {
@@ -67,7 +71,7 @@
     & .onegin-cover h1 { font-size: min(15.4vw, 4.4rem); margin-top: .55rem; }
     & .onegin-cover h1::after { margin: .55rem auto .45rem; font-size: 1.05rem; }
     & .onegin-cover p { font-size: 1.12rem; margin-bottom: 1rem; }
-    & .onegin-cover span { margin-top: .75rem; }
+
   }
   & #reading-diary .echo-panel { background: #202e44; border-radius: 8px; }
   & #reading-diary .echo-panel-sheen { display: none; }
