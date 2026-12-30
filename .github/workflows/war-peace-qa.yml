@@ -22,9 +22,13 @@ jobs:
           from collections import Counter
           for i in range(9,13):
             s=u.urlopen('https://tolstoy.ru/online/90/%02d/'%i,timeout=30).read().decode()
+            for a in ["h000009001002010","h000007001003001","h000007001004024","h000007001005009","h000007001005011","h000007001004023","h000007001004011","h000007001005018"]:
+              if a in s:
+                pos=s.find('id="'+a+'"')
+                print("GAP",i,a,' '.join(s[pos:pos+200].split()))
             chunks=re.split(r'<div class="section" id="([^"]+)">\s*<h[2345]\b[^>]*>\s*([IVXL]+)\.?\s*</h[2345]>',s)
             for a,b,c in zip(chunks[1::3],chunks[2::3],chunks[3::3]):
               t=' '.join(html.unescape(re.sub('<[^>]*>',' ',c.split('<div class="section"')[0])).split())
               names=Counter(re.findall(r'\b[А-Я][а-яё]{3,}\b',t))
-              print('BOOK',i,a,b,t[:67],'~',','.join(w for w,n in names.most_common(4)))
+              pass
           PY
