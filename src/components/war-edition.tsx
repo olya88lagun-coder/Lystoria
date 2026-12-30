@@ -2,15 +2,16 @@
 
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
-import { ArrowUpRight, Bookmark as Ribbon, ChevronRight, X } from "lucide-react"
-import { chapterSource, volumeName, volumes, warChapters, warMark } from "@/lib/war-chapters"
+import { ArrowUpRight, Bookmark as Ribbon, ChevronRight } from "lucide-react"
+import { chapterSource, volumeName, warChapters, warMark } from "@/lib/war-chapters"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Character, UnderstandingQuestion, Work, World } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
 import { getBookWorkspace } from "@/lib/book-workspaces"
 import { closingQuestions } from "@/lib/reader-return"
-import { lessonHref } from "@/lib/story-links"
+import { Position, Portraits } from "./war-people"
+import { lessonHref, warCharactersHref } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 import { noteSaveError } from "@/lib/notes"
 import { ZoomableImage } from "./zoomable-image"
@@ -30,83 +31,25 @@ const numberOf = (b: Bookmark) => b.kind === "chapter" ? b.index : 0
 const textLink = (index: number, text = "Открыть главу у Толстого") =>
   <a href={chapterSource(index)} target="_blank" rel="noreferrer">{text} <ArrowUpRight size={15} aria-hidden /></a>
 
-function Position({ index, apply, cancel }: { index: number; apply: (n: number) => void; cancel: () => void }) {
-  const [draft, setDraft] = useState(index || 1)
-  const {volume, part, chapter} = warChapters[draft - 1]
-  function choose(v: number, p = 1, c = 1) {
-    setDraft(1 + warChapters.findIndex(item => item.volume === v && item.part === p && item.chapter === c))
-  }
-  return <section className={s.panel} id="reading-position">
-    <h2>До какой главы вы дочитали?</h2>
-    <p>Отметьте последнюю главу, которую прочли целиком. По ней откроются портреты, связи и разборы.</p>
-    <div className={s.picker}>
-      <label>Том<select value={volume} onChange={e => choose(+e.target.value)}>
-        {volumes.map((_, i) => <option value={i+1} key={i}>{volumeName(i+1)}</option>)}
-      </select></label>
-      <label>Часть<select value={part} onChange={e => choose(volume, +e.target.value)}>
-        {volumes[volume-1].map((_, i) => <option key={i}>{i+1}</option>)}
-      </select></label>
-      <label>Глава<select value={chapter} onChange={e => choose(volume, part, +e.target.value)}>
-        {Array.from({length: volumes[volume-1][part-1]}, (_,i) => <option key={i}>{i+1}</option>)}
-      </select></label>
-    </div>
-    <p>{textLink(draft, "Сверить место в тексте")}</p>
-    {draft < index && <p>Более поздние материалы скроются. Записи в дневнике сохранятся.</p>}
-    <div className={s.actions}>
-      <button className={s.primary} onClick={() => apply(draft)}>Прочитано до этой главы</button>
-      <button onClick={cancel}>Отмена</button>
-    </div>
-    {index > 0 && <button className={s.reset} onClick={() => apply(0)}>Вернуться к началу и скрыть все главы</button>}
-  </section>
+const stops: Record<number, { chapters: number[]; people: [number, string][] }> = {
+  1: { chapters: [1,2,3,4,116,118,120,260], people: [[1,"p01"],[1,"p02"],[2,"p03"],[3,"p06"],[116,"p11"]] },
+  7: { chapters: [7,8,16,17,68,150,241,245,251,327], people: [[7,"p09"],[7,"p10"],[8,"p11"],[8,"p12"],[9,"p13"]] },
+  22: { chapters: [22,23,25,50,51,74,188,191,342,349], people: [[22,"p16"],[22,"p17"],[23,"p06"],[23,"p05"],[50,"p21"]] },
+  62: { chapters: [62,63,64,65], people: [[62,"p06"],[63,"p12"],[62,"p19"]] },
+  104: { chapters: [104,131,132,137,138,140], people: [[104,"p06"],[104,"p11"],[104,"p13"],[131,"p12"]] },
+  216: { chapters: [216,217,218,219,221,222,223,225], people: [[216,"p03"],[219,"p22"],[221,"p19"],[222,"p06"]] },
 }
 
-function Portraits({ people, links }: { people: Character[]; links: World["relations"] }) {
-  const [query, search] = useState("")
-  const [active, select] = useState<Character>()
-  const dialog = useRef<HTMLDialogElement>(null)
-  const norm = (str: string) => str.toLowerCase().replaceAll("ё", "е")
-  const shown = people.filter(person => norm(person.name).includes(norm(query.trim())))
-  function open(person: Character) {
-    select(person)
-    dialog.current?.showModal()
-    dialog.current?.scrollTo(0, 0)
-  }
-  return <>
-    <div className={s.line}><h2>Герои и связи</h2>
-      <input type="search" aria-label="Найти героя" placeholder="Имя или фамилия" value={query} onChange={e => search(e.target.value)} />
-    </div>
-    <p>Открыто {people.length} из 24 · Нажмите на портрет, чтобы увидеть связи.</p>
-    {!shown.length && <p>Среди открытых героев совпадений нет. <button onClick={() => search("")}>Сбросить поиск</button></p>}
-    <div className={s.grid}>{shown.map(c => <button key={c.id} onClick={() => open(c)} aria-haspopup="dialog">
-      <img src={mediaUrl(c.portrait?.imageSrc)} alt="" loading="lazy" width={551} height={691} />
-      <span>{c.name}</span>
-    </button>)}</div>
-    <dialog ref={dialog} className={s.dialog} aria-labelledby="portrait-name" onClose={() => select(undefined)}>
-      <button className={s.close} aria-label="Закрыть портрет" onClick={() => dialog.current?.close()}><X /></button>
-      {active && <div className={s.bio}>
-        <img src={mediaUrl(active.portrait?.imageSrc)} alt={active.portrait?.description} />
-        <div key={active.id} aria-live="polite">
-          <div className={s.kicker}>{active.unlockedAt.label}</div><h2 id="portrait-name">{active.name}</h2>
-          <p>{active.role}</p><p>{active.portrait?.description}</p>
-          {textLink(numberOf(active.unlockedAt), "Сверить с романом")}
-          <h3>Рядом в романе</h3>
-          {people.filter(c => c.id !== active.id).map(c => {
-            const pair = links.filter(r => r.from === active.id && r.to === c.id || r.to === active.id && r.from === c.id)
-            return pair.length ? <div key={c.id} className={s.pair}>
-              <button onClick={() => open(c)}><img src={mediaUrl(c.portrait?.imageSrc)} alt="" />{c.name} <ChevronRight size={15}/></button>
-              {pair.map(link => <p key={link.relation}>{link.relation}</p>)}
-            </div> : null
-          })}
-          {!links.some(r => r.to === active.id || r.from === active.id) && <p>Связи появятся по мере чтения.</p>}
-        </div>
-      </div>}
-    </dialog>
-  </>
-}
-
-function Atlas({ places }: { places: World["places"] }) {
+function Atlas({ places, data }: { places: World["places"]; data: WorldClientPayload }) {
   const [current, set] = useState(0)
   const place = places[current]
+  const n = numberOf(place.unlockedAt)
+  const art = data.world?.chapterIllustrations?.find(a => a.index === n)
+  const here = stops[n]
+  const names = here?.people.flatMap(([at,id]) => {
+    const person = data.unlocked.characters.find(p => p.id === id)
+    return person && at <= data.unlocked.chapterGuides.length ? [person.name] : []
+  })
   return <><h2>Места романа</h2><p>На этой иллюстрации места собраны рядом. Расстояния условны.</p>
     <div className={s.map}>
       <img src={mediaUrl("/places/war-and-peace/atlas.webp")} alt="Панорама городов и усадеб вдоль реки" />
@@ -114,8 +57,43 @@ function Atlas({ places }: { places: World["places"] }) {
         title={p.name} aria-label={p.name} aria-pressed={current === i} onClick={() => set(i)}>{i+1}</button>)}
     </div>
     <div className={s.actions}>{places.map((p,i) => <button key={p.id} aria-pressed={current === i} onClick={() => set(i)}>{i+1}. {p.name}</button>)}</div>
-    <section className={s.panel} aria-live="polite"><h3>{place.name}</h3><p>{place.note}</p>{textLink(numberOf(place.unlockedAt),place.unlockedAt.label)}</section>
+    <section className={s.panel} aria-live="polite">
+      <div className={s.stop}>
+        {art && <ZoomableImage className={s.zoom} src={mediaUrl(art.src)!} alt={art.alt} caption={art.description}/>}
+        <div><h3>{place.name}</h3><p>{place.note}</p>
+          <p>{names?.join(" · ")}</p>
+          {data.unlocked.chapterGuides.filter(g => here?.chapters.includes(g.index)).map(g =>
+            <div key={g.index}>{textLink(g.index, g.label + " · " + g.hint)}</div>)}
+        </div>
+      </div>
+    </section>
   </>
+}
+
+function MyPeople({ people, witnesses, index }: { people: Character[]; witnesses: (string | null)[]; index: number }) {
+  const { state } = useStore()
+  const groups = people.map(person => ({
+    person,
+    notes: state.notes.filter(note => {
+      const n = numberOf(note.bookmark)
+      return !note.deletedAt && note.workId === "war-and-peace" && note.origin === "diary" &&
+        n > 0 && n <= index && witnesses[n-1] === person.id && note.text.split("\n")[0].endsWith("?") &&
+        note.text.includes("\n\n") && !note.text.startsWith("Сочинение · ")
+    }),
+  })).filter(group => group.notes.length > 0)
+  if (!groups.length) return null
+  return <section className={s.panel}>
+    <h2>Я и герои</h2>
+    <p>Ваши ответы к главам с портретами. Откройте имя и сравните первую запись с последней.</p>
+    {groups.map(({person,notes}) => <details key={person.id}>
+      <summary><img className={s.face} src={mediaUrl(person.portrait?.imageSrc)} alt="" />{person.name} · {notes.length}</summary>
+      {Array.from(new Set([notes[notes.length-1],notes[0]])).map((note,i) => <div key={note.id}>
+        <h3>{i ? "Сейчас" : notes.length === 1 ? "Моя мысль" : "В начале"}</h3>
+        {textLink(numberOf(note.bookmark), note.bookmark.label)}
+        <p style={{whiteSpace:"pre-wrap"}}>{note.text}</p>
+      </div>)}
+    </details>)}
+  </section>
 }
 
 type Reading = NonNullable<WorldClientPayload["warReading"]>
@@ -210,21 +188,36 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
   </section>
 }
 
-function Practice({ quiz, index, journal }: { quiz: UnderstandingQuestion[]; index: number; journal: () => void }) {
+function Practice({ quiz, themes, index, journal }: { themes: NonNullable<WorldClientPayload["warThemes"]>; quiz: UnderstandingQuestion[]; index: number; journal: () => void }) {
   const [picks, answer] = useState<Record<string,string>>({})
-  const [draft, write] = useState(["","","",""])
+  const [volume, selectVolume] = useState(index === 361 ? 0 : (warChapters[Number(quiz.at(-1)?.topicId) - 1]?.volume ?? 0))
+  const [retry, toggle] = useState(false)
+  const [theme, choose] = useState(themes.at(-1)?.n)
+  const topic = themes.find(t => t.n === theme)
+  const [drafts, updateDrafts] = useState<Record<number, string[]>>({})
+  const draft = drafts[topic?.n ?? 0] ?? ["","","",""]
+  const group = quiz.filter(q => !volume || warChapters[Number(q.topicId)-1].volume === volume)
+  const visible = retry ? group.filter(q => picks[q.id] !== q.correctId) : group
   const [notice, report] = useState("")
   const { addNote } = useStore()
-  const score = quiz.filter(q => picks[q.id] === q.correctId).length
+  const score = group.filter(q => picks[q.id] === q.correctId).length
   function save() {
-    if (!addNote("war-and-peace", warMark(index), draft.map(d => d.trim()).filter(Boolean).join("\n\n"), "diary")) return report(noteSaveError)
+    if (!addNote("war-and-peace", warMark(index), ["Сочинение · " + (topic?.title ?? ""), ...draft].map(d => d.trim()).filter(Boolean).join("\n\n"), "diary")) return report(noteSaveError)
     report("Черновик сохранён в дневнике этого браузера.")
   }
   return <><h2>К уроку</h2><p><Link href={lessonHref("war-and-peace")}>Два отрывка из первой главы <ArrowUpRight size={16} /></Link></p>
     <section className={s.panel}>
       <h3>Проверить себя</h3>
-      <p aria-live="polite">Верно {score} из {quiz.length} · отвечено {Object.keys(picks).length}</p>
-      {quiz.map(q => {
+      <div className={s.actions} aria-label="Вопросы по томам">
+        {[...new Set(quiz.map(q => warChapters[Number(q.topicId)-1].volume)),0].map(v =>
+          <button key={v} aria-pressed={v === volume} onClick={() => {selectVolume(v); toggle(false)}}>
+            {v ? volumeName(v) : index === 361 ? "Весь роман" : "Всё прочитанное"}
+          </button>)}
+      </div>
+      <p aria-live="polite">Верно {score} из {group.length} · отвечено {group.filter(q => picks[q.id] !== undefined).length}</p>
+      <button onClick={() => toggle(!retry)} aria-pressed={retry}>{retry ? "Показать все вопросы" : "Осталось разобрать · " + (group.length - score)}</button>
+      {retry && !visible.length && <p role="status">Все ответы верны. Можно выбрать другой том.</p>}
+      {visible.map(q => {
         const choice = q.options.find(option => picks[q.id] === option.id)
         return <details key={q.id}><summary>{q.title}</summary>
           <div className={s.actions}>{q.options.map(option => <button key={option.id} aria-pressed={choice === option}
@@ -233,14 +226,24 @@ function Practice({ quiz, index, journal }: { quiz: UnderstandingQuestion[]; ind
           {textLink(Number(q.topicId),warMark(Number(q.topicId)).label)}
         </details>
       })}
-      {!!Object.keys(picks).length && <button onClick={() => answer({})}>Пройти ещё раз</button>}
+      {group.some(q => picks[q.id] !== undefined) && <button onClick={() => {
+        const next = { ...picks }
+        for (const q of group) delete next[q.id]
+        answer(next)
+        toggle(false)
+      }}>Пройти ещё раз</button>}
     </section>
     <section className={s.panel}>
       <h3>Мастерская сочинения</h3>
-      <p>{index >= 229 ? "Кто решает, как пойдёт история? Сопоставьте два эпизода, в которых расходятся замысел и результат." : index >= 65 ? "Как меняется представление Андрея о славе? Сопоставьте его ожидание боя и встречу с Наполеоном." : "В какой момент вежливость мешает людям услышать друг друга? Возьмите для примера разговор в салоне."}</p>
+      <label>Тема<select value={topic?.n} onChange={e => { choose(+e.target.value); report("") }}>
+        {themes.map(t => <option value={t.n} key={t.n}>{t.title}</option>)}
+      </select></label>
+      <p>{topic?.title}</p>
+      <div className={s.passages}>{topic?.passages.map(n => <div key={n}>{textLink(n,warMark(n).label)}</div>)}</div>
       {["Мой тезис", "Эпизод и деталь из текста", "Как деталь подтверждает мою мысль", "Вывод"].map((field,i) =>
         <label key={field}>{field}<textarea value={draft[i]} rows={2} onChange={e => {
-          write(draft.map((d,j) => j === i ? e.target.value : d)); report("")
+          if (topic) updateDrafts({ ...drafts, [topic.n]: draft.map((d,j) => j === i ? e.target.value : d) })
+          report("")
         }} /></label>)}
       <div className={s.actions}><button disabled={!draft.some(line => line.trim()) || notice.startsWith("Черновик")} onClick={save}>Сохранить черновик</button>
         <button onClick={journal}>В дневник</button></div>
@@ -284,6 +287,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
   const opened = data?.unlocked
   const here = opened?.chapterGuides.at(-1)
   const scenes = opened?.confusionNodes ?? []
+  const word = data?.warGlossary?.find(g => g.index === index)
   const last = scenes.find(scene => numberOf(scene.unlockedAt) === index)
   const reading = data?.warReading?.chapter === index ? data.warReading : undefined
   const person = reading?.person && opened?.characters.find(c => c.id === reading.person)
@@ -329,7 +333,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
       </> : !ready ? <p role="status">Открываем мир до закладки…</p> :
       !data ? <div role="alert"><p>{error || "Не удалось открыть материалы до закладки."}</p><button onClick={() => void refresh()}>Повторить</button></div> :
       <>
-        {tab === "diary" && <div className={s.tools}><WorkDiary work={work} bookmark={warMark(index)} title="Мои мысли о книге" /></div>}
+        {tab === "diary" && <><MyPeople key={index} index={index} people={data.unlocked.characters} witnesses={data.warWitnesses ?? []}/><div className={s.tools}><WorkDiary work={work} bookmark={warMark(index)} title="Мои мысли о книге" /></div></>}
         {tab !== "diary" && !index && <div className={s.start}>
           <img src={mediaUrl(work.coverSrc)} alt="Всадник на холме над рекой на рассвете" />
           <div><span className={s.kicker}>Том 1 · Часть 1 · Глава 1</span>
@@ -357,6 +361,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
                 {controls}
               </div>
             </div>
+            {word && <details><summary>Слово главы · {word.term}</summary><p>{word.meaning}</p></details>}
             {last && <details className={s.panel}><summary>Лис о сцене · {last.title}</summary>
               <p>{last.unlockedAt.label} · {last.shortTitle}</p>
               <p>{last.summary}</p><p>{textLink(numberOf(last.unlockedAt), "Вернуться к эпизоду")}</p>
@@ -386,8 +391,8 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
             <p>{index === 361 ? closingQuestions[work.id] : here.label}</p>
             <div className={s.tools}><WorkCompanion work={work} bookmark={warMark(index)} /></div>
           </>}
-          {tab === "cast" && <Portraits people={opened.characters} links={data.world?.relations ?? []}/>}
-          {tab === "atlas" && <Atlas places={opened.places}/>}
+          {tab === "cast" && <><p><Link href={warCharactersHref + "?chapter=" + index}>Открыть справочник отдельно <ArrowUpRight size={16}/></Link></p><Portraits people={opened.characters} links={data.world?.relations ?? []}/></>}
+          {tab === "atlas" && <Atlas data={data} places={opened.places}/>}
           {tab === "events" && <>
             <h2>Дом и война</h2>
             <p>Разборы ключевых сцен до вашей закладки. Откройте вопрос, чтобы прочитать ответ Лиса и вернуться к тексту.</p>
@@ -405,7 +410,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
               {data.warGlossary?.map(g => <p key={g.index}><strong>{g.term}.</strong> {g.meaning} {textLink(g.index, "В тексте")}</p>)}
             </details>
           </>}
-          <div hidden={tab !== "practice"}><Practice quiz={data.warCheck ?? []} index={index} journal={() => go("diary")}/></div>
+          <div hidden={tab !== "practice"}><Practice themes={data.warThemes ?? []} quiz={data.warCheck ?? []} index={index} journal={() => go("diary")}/></div>
         </div>}
       </>}
   </article>
