@@ -36,9 +36,10 @@ async function test(browser,width,height,saved){
   for(const [k,id] of ids.entries())try{
     const work="/work/"+id, people='/catalog/books/'+id+'/characters',lesson='/catalog/books/school/'+id
     const checkMark=async()=>assert.equal(await page.evaluate(id=>JSON.parse(localStorage.getItem("echo-state-v2"))?.progress?.[id]?.bookmark?.index??0,id),saved?3:0)
+    await page.waitForTimeout(16000)
     await visit(work)
     await waitCover()
-    await page.waitForLoadState('load')
+    await page.waitForLoadState('load');await page.waitForTimeout(550)
     const size=await cover.locator(".school-cover-links a").evaluateAll(els=>els.map(el=>{let b=el.getBoundingClientRect();return [Math.round(b.top),Math.round(b.bottom),Math.round(b.width),Math.round(b.height)]}))
     console.log("POSITION",width,saved,id,JSON.stringify(size),saved?'':(await bounds(pair)).join('-'))
     if(!saved || k===3)await snap((saved?'saved-':'')+id)
@@ -131,7 +132,7 @@ async function test(browser,width,height,saved){
         await note.waitFor()
         await fits()
         await checkMark()
-        const section=await bounds(note)
+        await page.waitForTimeout(750);const section=await bounds(note)
         console.log("DIARY",id,width,saved,section, new URL(page.url()).pathname)
         if(k===0&&!saved)await snap('diary')
         await page.reload({waitUntil:'domcontentloaded'})
@@ -168,6 +169,7 @@ async function test(browser,width,height,saved){
   console.log("HTTP",width,height,saved,bad.length,JSON.stringify(bad.slice(0,4)))
   assert.equal(bad.filter(b=>b[0]===429||b[0]>=500).length,0)
   await page.close()
+  if(!saved)await new Promise(r=>setTimeout(r,46000))
 }
 ; (async()=>{
   const sha="41b7c9b4f9014177b3b7eb8e419cd36117d4875e"
@@ -183,5 +185,5 @@ async function test(browser,width,height,saved){
   console.log('SITEMAP OK')
   const w=Number(process.argv[2]),h=w===390?844:900
   const browser=await chromium.launch({channel:"chrome",headless:true})
-  try{for(const saved of [0,1])await test(browser,w,h,saved).catch(e=>{console.log("ERR outer",w,saved,e.stack.slice(0,420));process.exitCode=1})}finally{await browser.close()}
+  try{for(const saved of w===390?[1]:[0,1])await test(browser,w,h,saved).catch(e=>{console.log("ERR outer",w,saved,e.stack.slice(0,420));process.exitCode=1})}finally{await browser.close()}
 })()

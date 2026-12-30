@@ -8,11 +8,12 @@ permissions:
 jobs:
   review:
     strategy:
+      max-parallel: 1
       fail-fast: false
       matrix:
-        width: [1366]
+        width: [390, 1366]
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v5
         with:
