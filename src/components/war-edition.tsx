@@ -140,6 +140,10 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
     report(ok ? "" : noteSaveError)
   }
   return <section className={s.reading} aria-label="Вопрос к главе">
+    <blockquote className={s.source}>
+      <p>«{page.line}»</p>
+      <cite>{textLink(page.chapter, "Л. Н. Толстой · " + warMark(page.chapter).label)}</cite>
+    </blockquote>
     <p>{page.detail}</p>
     <h3>{page.question}</h3>
     {page.recall && <details>
@@ -314,7 +318,6 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
                 <progress max={361} value={index} aria-label="Прочитано глав" />
                 <h2>{here.hint}</h2><p className={s.chapterLabel}>{here.label}</p>
                 {reading && <ReadingQuestion page={reading} journal={() => go("diary")} />}
-                <p>{textLink(index,"Перечитать главу")}</p>
                 {index < 361 ? <p>{textLink(index + 1, "Далее · " + warMark(index+1).label)}</p> :
                   <><p>{closingQuestions[work.id]}</p><button onClick={() => go("diary")}>Записать ответ</button> <button onClick={() => go("practice")}>Итоговый тест</button></>}
                 {controls}

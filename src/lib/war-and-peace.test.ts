@@ -68,6 +68,7 @@ it("keeps relationships reciprocal in the viewer, with both ends already introdu
 it("opens exactly the current reading and only earlier comparisons across all 361 chapters", () => {
   expect(open(0).warReading).toBeUndefined()
   expect(buildWorldPayload("anna-karenina", warMark(1), guestFreeGrants()).warReading).toBeUndefined()
+  const lines = new Set<string>()
   const questions = new Set<string>()
   const observations = new Set<string>()
   const readings = new Map<number, { detail: string; question: string }>()
@@ -76,6 +77,8 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     const data = open(index)
     const step = data.warReading!
     expect(step?.chapter).toBe(index)
+    expect(step.line.trim().length).toBeGreaterThan(10)
+    lines.add(step.line)
     expect(step.detail.trim().length).toBeGreaterThan(20)
     expect(step.question.trim()).toMatch(/\?$/)
     expect(data.companionPrompts[0]).toBe(step.question)
@@ -95,6 +98,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     questions.add(step.question)
     observations.add(step.detail)
   }
+  expect(lines.size).toBe(361)
   expect(questions.size).toBe(361)
   expect(observations.size).toBe(361)
   expect(open(53).warReading?.recall?.chapter).toBe(44)
@@ -102,6 +106,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   const end = open(361).warReading!
   expect(end.question).toContain("решению")
   expect(JSON.stringify(open(360))).not.toContain(end.question)
+  expect(JSON.stringify(open(360))).not.toContain(end.line)
   const first = open(1)
   expect(first.warReading?.recall).toBeUndefined()
   expect(JSON.stringify(first)).not.toContain(open(2).warReading!.question)

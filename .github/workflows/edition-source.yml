@@ -1,20 +1,37 @@
-name: Verify public-domain edition
+name: Verify source and prepare chapter illustrations
 on:
   push:
     branches: [codex/war-241-verification]
-    paths: [".github/workflows/edition-source.yml"]
-permissions: {}
+    paths: ['.github/workflows/edition-source.yml', 'proof/*.png']
+permissions:
+  contents: read
 jobs:
-  source:
+  plates:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
-      - name: Identify Tolstoy Digital volume files at a pinned revision
-        run: |
-          python - <<'PY'
-          import urllib.request,json
-          tree=json.load(urllib.request.urlopen('https://api.github.com/repos/tolstoydigital/TEI/git/trees/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54?recursive=1'))['tree']
-          for a in tree:
-              if a['path'].startswith(('texts_txt/works/v','texts/works/v')) and a['path'].split('/')[-1][1:3] in ['09','10','11','12']:
-                  print(a['path'],a.get('size'))
-          PY
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/wp" --no-audit --no-fund --ignore-scripts sharp@0.34.5
+      - run: |
+          NODE_PATH="$RUNNER_TEMP/wp/node_modules" node <<'NODE'
+          const sharp = require('sharp'), hash = require('node:crypto')
+          async function main() {
+            for(let i=0;i<4;i++){
+              const src=sharp("proof/"+i+".png"),{width:w,height:h}=await src.metadata()
+              console.log('DIM',i,w,h)
+              for(let n=0;n<9;n++){
+                const b=await src.clone().extract({left:Math.round(w*(n%3)/3)+6,top:Math.round(h*Math.floor(n/3)/3)+6,width:Math.floor(w/3)-12,height:Math.floor(h/3)-12}).webp({quality:89}).toBuffer()
+                const id=i*9+n+1
+                console.log("CHECKSUM",id,hash.createHash('sha256').update(b).digest('hex'))
+                for(let chunk of b.toString("base64").match(/.{1,5000}/g))console.log('TILE',id,chunk)
+              }
+            }
+          }
+          main().catch(e=>{console.error(e);process.exit(1)})
+          NODE
+      - run: node scripts/check-war-lines.mjs

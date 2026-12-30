@@ -164,3 +164,8 @@
   .edition .reading h3 { font-size: 22px; }
   .edition .reading :is(textarea,summary,button) { scroll-margin-block: 80px 100px; }
 }
+
+.edition .source { margin: 0 0 20px; padding-inline: 16px 0; }
+.source p { font: italic clamp(20px,2vw,26px)/1.34 var(--font-reading), Georgia, serif; margin: 0 0 6px; }
+.source cite { font-size: 14px; font-style: normal; }
+.source svg { display: inline; }

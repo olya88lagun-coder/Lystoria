@@ -1,4 +1,5 @@
 import "server-only"
+import { warLines } from "./war-lines"
 import { warChapters } from "../war-chapters"
 
 // Editorial observations, not quotations. Keep them out of the client bundle.
@@ -35,8 +36,8 @@ const pages: Record<number, Page> = {
     question: "Как Наташа представляет себе время до свадьбы и как его отмеряет Борис?", person: "p15" },
   11: { detail: "Вера напоминает о своей чернильнице и называет вслух то, что другие старались скрыть.",
     question: "В какой момент справедливое замечание становится обидным?", person: "p14" },
-  12: { detail: "Анна Михайловна говорит с подругой о деньгах на службу Бориса.",
-    question: "Чего она не могла бы сказать тем же тоном князю Василию?", person: "p07", earlier: 4 },
+  12: { detail: "В карете Анна Михайловна кладёт руку на руку сына и напоминает ему, от кого зависит его судьба.",
+    question: "Что услышал Борис в просьбе быть ласковым с крёстным?", person: "p07", earlier: 4 },
   13: { detail: "Борис сам поднимает при Пьере вопрос, который оба могли обойти молчанием.",
     question: "Как вы поняли его прямоту?", person: "p15" },
   14: { detail: "Две подруги плачут над деньгами, которые одна из них даёт другой.",
@@ -775,5 +776,5 @@ export function warReading(chapter: number) {
   const recall = earlier && earlier > 0 && earlier < chapter
     ? { chapter: earlier, detail: pages[earlier].detail, question: pages[earlier].question }
     : undefined
-  return { chapter, detail, question, person, recall }
+  return { chapter, line: warLines[chapter], detail, question, person, recall }
 }
