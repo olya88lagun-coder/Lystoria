@@ -13,6 +13,19 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          fetch-depth: 13
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 10
+          ref: a137990e415515f2afb0f24a5d24ad92fe050e3d
+          path: .catalog-check
+      - name: Check the two branches together on this runner
+        run: |
+          mv .catalog-check "$RUNNER_TEMP/catalog"
+          git -C "$RUNNER_TEMP/catalog" diff --full-index --binary 026a092f893e2bf21886de4540badc5994cc94a4 HEAD > "$RUNNER_TEMP/catalog.diff"
+          git apply -3 --whitespace=nowarn "$RUNNER_TEMP/catalog.diff"
+          git diff --cached --stat
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -21,6 +34,12 @@ jobs:
         run: |
           npm ci --no-audit --no-fund
           npm run assets:og-registry
+          git -C "$RUNNER_TEMP/catalog" status --porcelain
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/catalog/node_modules"
+          (cd "$RUNNER_TEMP/catalog" && node node_modules/vitest/vitest.mjs run src/lib/catalog-search.test.ts --maxWorkers=2)
+          git worktree add --detach "$RUNNER_TEMP/book" HEAD
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/book/node_modules"
+          (cd "$RUNNER_TEMP/book" && node node_modules/vitest/vitest.mjs run src/lib/catalog-search.test.ts src/lib/war-and-peace.test.ts --maxWorkers=2)
           node node_modules/vitest/vitest.mjs run --maxWorkers=2 > "$RUNNER_TEMP/results" 2>&1 && passed=yes || passed=no
           grep -E 'FAIL|AssertionError|Error:|Tests |Test Files|Duration ' "$RUNNER_TEMP/results" | cut -c1-240 | tail -38 || true
           echo "tests=$passed" >> "$GITHUB_ENV"
