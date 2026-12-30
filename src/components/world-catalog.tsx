@@ -204,7 +204,7 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
           {help && (help.allFormats
             ? <Link href={"/catalog" + catalogQuery(help.filters)} className="copper-button">{help.label}</Link>
             : <button type="button" className="copper-button" onClick={() => updateFilters(help.filters)}>{help.label}</button>)}
-          <button type="button" onClick={() => updateFilters(parseCatalogFilters())} className={help ? "index-reset" : "copper-button"}>Сбросить поиск и фильтры</button>
+          {(!help || filters.query || selectedCount > 1 && catalogQuery(help.filters) !== catalogQuery({ order: filters.order })) && <button type="button" onClick={() => updateFilters(parseCatalogFilters())} className={help ? "index-reset" : "copper-button"}>Сбросить поиск и фильтры</button>}
         </div>}
       </section>
 

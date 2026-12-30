@@ -310,7 +310,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     next: Bookmark,
     status: "finished" | "want" | "in_progress"
   ) {
-    if (saving || !storeReady) return false
+    if (saving || !storeReady || checkAccess || (guest && !depth)) return false
     setSaving(true)
     setSaveError("")
     try {

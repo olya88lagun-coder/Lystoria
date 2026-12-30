@@ -208,7 +208,7 @@ export function suggestCatalogQuery(entries: CatalogEntry[], query: string): str
 type SearchHelp = { label: string; filters: CatalogFilters; allFormats?: boolean; planned?: boolean }
 
 // Try one change first. Only offer an action if its destination contains a match.
-export function catalogSearchHelp(entries: CatalogEntry[], filters: CatalogFilters, kind?: WorkKind): SearchHelp | undefined {
+function relaxFilters(entries: CatalogEntry[], filters: CatalogFilters, kind?: WorkKind): SearchHelp | undefined {
   const { query, order, collection, genre, mood, level, readyWorld } = filters
   const change = [
     { active: collection, label: "Искать без подборки", filters: { ...filters, collection: undefined } },
@@ -219,14 +219,11 @@ export function catalogSearchHelp(entries: CatalogEntry[], filters: CatalogFilte
   ].find(item => item.active && filterCatalog(entries, { ...item.filters, kind }).length)
   if (change) return { label: change.label, filters: change.filters }
   if (kind && filterCatalog(entries, filters).length) return { label: "Искать во всех форматах", filters, allFormats: true }
+  const unrestricted = { query, order, genre: "", mood: "", level: "" as const }
   if (!query.trim()) {
-    // No single change is enough. Keep the format and sort, then remove conflicting facets.
-    const cleared = { query, order, genre: "", mood: "", level: "" as const }
-    if (filterCatalog(entries, { ...cleared, kind }).length) return { label: "Убрать несовместимые фильтры", filters: cleared }
+    if (filterCatalog(entries, { ...unrestricted, kind }).length) return { label: "Сбросить фильтры", filters: unrestricted }
     return
   }
-
-  const unrestricted = { query, order, genre: "", mood: "", level: "" as const }
   if (filterCatalog(entries, unrestricted).length) {
     const allFormats = !filterCatalog(entries, { ...unrestricted, kind }).length
     return { label: allFormats ? "Убрать фильтры и искать во всех форматах" : "Убрать фильтры и оставить запрос", filters: unrestricted, allFormats }
@@ -234,13 +231,18 @@ export function catalogSearchHelp(entries: CatalogEntry[], filters: CatalogFilte
   if (filterCatalog(entries, { query, status: "soon" }).length) {
     return { label: "Посмотреть в планах каталога", planned: true, filters: unrestricted, allFormats: Boolean(kind) }
   }
-  const correction = suggestCatalogQuery(entries, query)
+}
+
+export function catalogSearchHelp(entries: CatalogEntry[], filters: CatalogFilters, kind?: WorkKind): SearchHelp | undefined {
+  const match = relaxFilters(entries, filters, kind)
+  if (match) return match
+  const correction = suggestCatalogQuery(entries, filters.query)
   if (!correction) return
   const corrected = { ...filters, query: correction }
   const label = `Искать «${correction}»`
   if (filterCatalog(entries, { ...corrected, kind }).length) return { label, filters: corrected }
   // The suggested spelling has a live match, but it may be outside this shelf or format.
-  const fallback = catalogSearchHelp(entries, corrected, kind)
+  const fallback = relaxFilters(entries, corrected, kind)
   if (fallback) return {
     ...fallback,
     label: `${fallback.label} · «${correction}»`,

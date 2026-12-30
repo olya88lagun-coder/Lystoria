@@ -15,10 +15,10 @@ async function run(b,width){
  await check("home",async()=>{
    await go("/")
    const search=q("#story-search")
-   await search.fill("Гермиона")
+   await q('a[href="#story-search"]').first().click();await pause(650);await search.fill("Гермиона")
    await q(".home-search li").nth(1).waitFor()
    assert.equal(await q(".home-search li").count(),2)
-   await search.scrollIntoViewIfNeeded();await snap("home")
+   await snap("home")
    await search.fill("Война и мир")
    await q(".home-no-match").waitFor()
    assert.equal(await q('.home-search li').count(),0)
@@ -87,7 +87,7 @@ async function run(b,width){
    fail=true
    await go("/work/"+id+"?tab=world")
    const retry=page.getByRole("button",{name:"Проверить доступ снова"})
-   await retry.waitFor()
+   await retry.waitFor();await retry.scrollIntoViewIfNeeded()
    await snap("fail-"+id)
    assert.equal(blocked,0)
    assert.ok(accessFails>0)

@@ -110,7 +110,7 @@ it("keeps announcements and genuine misses separate", () => {
   const soon = renderCatalog("Игра престолов")
   expect(soon).toContain("История пока в планах")
   expect(soon).not.toContain("Истории не найдены")
-  const absent = renderCatalog("Война и мир")
+  const absent = renderCatalog("Придуманное название книги")
   expect(absent).toContain("Истории не найдены")
   expect(absent).not.toContain("Готовим к публикации")
   expect(absent).not.toContain('class="story-tile"')

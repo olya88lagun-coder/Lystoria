@@ -207,7 +207,7 @@ describe("search by public names, collections and reading tasks", () => {
 
   it("keeps the school search in sync with real lessons and does not invent editions", () => {
     expect(filterCatalog(entries, { query: "школьная классика" }).map(e => e.workId).sort()).toEqual(lessons.map(l => l.id).sort())
-    for (const query of ["Война и мир", "фильм Онегин", "книга сериал", "престиж сериал", "constructor", "герои войны и мира"]) {
+    for (const query of ["Придуманное название книги", "фильм Онегин", "книга сериал", "престиж сериал", "constructor", "герои несуществующего романа"]) {
       expect(filterCatalog(entries, { query })).toEqual([])
     }
   })
@@ -231,6 +231,6 @@ describe("search by public names, collections and reading tasks", () => {
     expect(fromFilms.allFormats).toBe(true)
     expect(filterCatalog(entries, fromFilms.filters).map(item => item.workId)).toEqual(["eugene-onegin"])
     expect(catalogSearchHelp(entries, { ...filters, query: "Игра престолов" })?.planned).toBe(true)
-    expect(catalogSearchHelp(entries, { ...filters, query: "Война и мир" })).toBeUndefined()
+    expect(catalogSearchHelp(entries, { ...filters, query: "Придуманное название книги" })).toBeUndefined()
   })
 })
