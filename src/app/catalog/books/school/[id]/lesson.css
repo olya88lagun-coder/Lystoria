@@ -11,6 +11,7 @@
 .chapter-lesson :is(a, button) { display: inline-flex; align-items: center; gap: .55rem }
 .chapter-lesson :is(a, summary):hover { text-decoration: underline }
 .chapter-lesson :focus-visible { outline: 3px solid #cf9046; outline-offset: 3px }
+.lesson-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5rem }
 .lesson-back, .lesson-mast a { color: #ecc58e }
 .lesson-mast {
   display: flex; align-items: center; gap: clamp(1rem, 3vw, 2rem);
@@ -28,13 +29,22 @@
 .lesson-mast a { font-size: .95rem; text-decoration: underline; text-decoration-color: #e2bf8077 }
 .lesson-spread {
   display: grid; grid-template-columns: 46% minmax(0, 1fr);
+  grid-template-areas: "lines prompt" "lines response";
+  grid-template-rows: auto 1fr;
   border-radius: .8rem; overflow: hidden; color: #302818; color-scheme: light;
   background: #fcf6e9; box-shadow: 0 1.5rem 3rem #020d0966;
 }
-.lesson-spread section { padding: clamp(1.5rem, 3vw, 2.85rem); min-width: 0 }
+.lesson-spread > * { padding: clamp(1.5rem, 3vw, 2.85rem); min-width: 0 }
 .lesson-spread small { display: block; font-size: .86rem; color: #655641; line-height: 1.55 }
 .lesson-spread a, .lesson-task summary { color: #245442; font-weight: 650; text-decoration: underline }
+.lesson-prompt { grid-area: prompt }
+.lesson-response { grid-area: response }
+@media (min-width: 801px) {
+  .lesson-spread .lesson-prompt { padding-bottom: 0 }
+  .lesson-spread .lesson-response { padding-top: 0 }
+}
 .lesson-lines {
+  grid-area: lines;
   background: linear-gradient(90deg, #efe3c9, #f7efdc 36%, #f7efdc 94%, #e6d7bb);
   border-right: 1px solid #cbb797;
 }
@@ -69,7 +79,11 @@
 .lesson-task [role=status]:not(:empty) { margin-top: .7rem; color: #744220 }
 .lesson-task .lesson-continue { margin-top: .5rem; font-weight: 500 }
 @media (max-width: 800px) {
-  .lesson-spread { grid-template-columns: 100% }
+  .lesson-spread {
+    grid-template-columns: 100%;
+    grid-template-areas: "prompt" "lines" "response";
+    grid-template-rows: auto auto auto;
+  }
   .lesson-lines { border: 0; border-bottom: 1px solid #cbb797; background: #f4ead6 }
   .lesson-lines figure + figure { margin-block: 1.1rem .8rem; padding-top: 1.1rem }
   .lesson-mast { margin: .5rem 0 1.25rem }
@@ -78,7 +92,7 @@
   .catalog-page.chapter-lesson { padding: .6rem .95rem 6rem }
   .lesson-mast p, .lesson-mast a { font-size: .86rem }
   .lesson-mast h1 { font-size: clamp(1.6rem, 7.5vw, 2.25rem) }
-  .lesson-spread section { padding: 1.25rem 1.1rem }
+  .lesson-spread > * { padding: 1.25rem 1.1rem }
   .lesson-lines blockquote { font-size: 1.04rem; line-height: 1.62 }
   .lesson-actions :is(button, a) { width: 100%; justify-content: center }
 }

@@ -49,10 +49,6 @@
   }
   & .onegin-cover-action:hover { background: #fff1cc; }
   & .onegin-cover-action:disabled { opacity: .65; }
-  & .onegin-people-link {
-    width: fit-content; display: flex; gap: .4rem; margin: .4rem auto 0; align-items: center;
-    min-height: 44px; color: #f0d7a4; text-decoration: underline; text-underline-offset: .22em;
-  }
   & .onegin-cover span {
     display: flex; justify-content: center; align-items: center; gap: .5rem;
     font-size: .8rem; color: #e4d3b8; margin-top: .25rem;
@@ -60,10 +56,10 @@
   @media (max-width: 767px) {
     & .onegin-cover {
       min-height: max(560px, calc(100svh - 192px)); flex-direction: column; justify-content: flex-start; align-items: stretch;
-      padding: 0 0 5.2rem; background: #12282e;
+      padding: 0 0 1.6rem; background: #12282e;
     }
     & .onegin-cover > img {
-      position: relative; inset: auto; width: 100%; height: min(38vh, 286px); z-index: 0;
+      position: relative; inset: auto; width: 100%; height: clamp(9rem, 100svh - 610px, 275px); z-index: 0;
       object-fit: cover; object-position: center 82%; mask-image: none;
     }
     & .onegin-cover > div { width: 100%; padding: .85rem 1.4rem 0; }

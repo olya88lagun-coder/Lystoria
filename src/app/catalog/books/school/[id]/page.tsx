@@ -44,9 +44,12 @@ export default async function LessonPage({ params }: Props) {
   const { lesson, work, author } = lessonFor(id)
   const people = charactersHref(id)
   return <article className="catalog-page chapter-lesson">
-    <a href={`/catalog/books/school#${id}`} className="lesson-back">
-      <ArrowLeft size={18} aria-hidden /> К уроку
-    </a>
+    <nav className="lesson-nav" aria-label="Вернуться из задания">
+      <Link href={`/work/${id}`} className="lesson-back">
+        <ArrowLeft size={18} aria-hidden /> К обложке
+      </Link>
+      <a href={`/catalog/books/school#${id}`} className="lesson-back">К уроку</a>
+    </nav>
     <header className="lesson-mast">
       <img src={mediaUrl(work.coverSrc)} alt="" width={104} height={146} />
       <div>
@@ -56,6 +59,10 @@ export default async function LessonPage({ params }: Props) {
       </div>
     </header>
     <div className="lesson-spread">
+      <header className="lesson-task lesson-prompt">
+        <h2 id="lesson-title">{lesson.title}</h2>
+        <p>{lesson.question}</p>
+      </header>
       <section className="lesson-lines" aria-label="Отрывки из первой главы">
         {lesson.passages.map(([label, excerpt]) => <figure key={label}>
           <figcaption>{label}</figcaption>
@@ -71,9 +78,7 @@ export default async function LessonPage({ params }: Props) {
         </Link></div>}
         {id === "eugene-onegin" && <CopyInvitation destination="onegin_lesson" />}
       </section>
-      <section className="lesson-task" aria-labelledby="lesson-title">
-        <h2 id="lesson-title">{lesson.title}</h2>
-        <p>{lesson.question}</p>
+      <section className="lesson-task lesson-response" aria-labelledby="lesson-title">
         <details>
           <summary>Подсказка</summary>
           <p>{lesson.hint}</p>

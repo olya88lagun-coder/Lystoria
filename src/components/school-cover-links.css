@@ -1,0 +1,45 @@
+.school-book #reading-cover {
+  & .school-cover-links {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: clamp(.8rem, 5vw, 1.5rem);
+    margin-top: .45rem;
+  }
+  & .school-cover-links a, & .school-cover-pair {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    min-height: 44px;
+    color: #ffe1a8;
+    font-size: .94rem;
+    line-height: 1.4;
+    text-decoration: underline;
+    text-decoration-color: #e9c58499;
+    text-underline-offset: .28em;
+  }
+  & .school-cover-pair {
+    max-width: 27rem;
+    padding-block: .25rem;
+    font: 500 1.08rem/1.25 var(--font-display), Georgia, serif;
+    text-wrap: balance;
+    color: #fff0d4;
+    text-decoration: none;
+  }
+  & .school-cover-pair svg { flex: none; color: #ffe1a8 }
+  & :is(.school-cover-links a, .school-cover-pair):hover {
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: .25em;
+  }
+  & :is(.school-cover-links a, .school-cover-pair):focus-visible {
+    outline: 2px solid #ffe1a8;
+    outline-offset: 3px;
+  }
+  & :is(.school-cover-links, .school-cover-pair) + span { margin-top: .25rem }
+  & button + span { margin-top: .7rem }
+  @media (max-width: 359px) {
+    & .school-cover-links a { font-size: .88rem; gap: .3rem }
+  }
+}

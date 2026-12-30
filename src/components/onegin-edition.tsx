@@ -5,7 +5,7 @@ import Link from "next/link"
 import { WorkShelfButton } from "./work-shelf-button"
 import { ArrowRight, ArrowUpRight, Bookmark as Ribbon } from "lucide-react"
 import { useStore } from "@/lib/store"
-import { oneginCharactersHref } from "@/lib/story-links"
+import { SchoolCoverLinks } from "./school-cover-links"
 import { mediaUrl } from "@/lib/media-url"
 import type { Work, Bookmark } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -39,8 +39,9 @@ function OneginCover({ work, chapter, ready }: { work: Work; chapter: number; re
       <button className="onegin-cover-action" onClick={() => openView("path")} disabled={!ready}>
         {chapter ? "Продолжить" : "Начать знакомство"} <ArrowRight size={18} />
       </button>
-      <Link className="onegin-people-link" href={oneginCharactersHref}>Герои и связи <ArrowUpRight size={16} aria-hidden /></Link>
-      <span>{chapter ? <><Ribbon size={14} /> Глава {chapter}</> : "1833  ·  роман в стихах  ·  8 глав"}</span>
+      <SchoolCoverLinks workId={work.id} chapter={chapter} ready={ready}>
+        <span>{chapter ? <><Ribbon size={14} /> Глава {chapter}</> : "1833  ·  роман в стихах  ·  8 глав"}</span>
+      </SchoolCoverLinks>
     </div>
   </header>
 }

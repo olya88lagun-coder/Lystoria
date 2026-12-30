@@ -6,7 +6,7 @@ import { WorkShelfButton } from "./work-shelf-button"
 import { ArrowRight, ArrowUpRight, Bookmark as Ribbon, Feather } from "lucide-react"
 import { crimeChapters, crimeChapterCount, crimeParts } from "@/lib/crime-chapters"
 import { getAuthorForWork } from "@/lib/authors"
-import { crimeCharactersHref } from "@/lib/story-links"
+import { SchoolCoverLinks } from "./school-cover-links"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
@@ -38,9 +38,10 @@ function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: b
       <button className="crime-action" onClick={() => open("path")}>
         {chapter === crimeChapterCount ? "Вернуться к роману" : chapter ? "Продолжить путь" : "Начать путь"} <ArrowRight size={18} />
       </button>
-      <Link className="crime-people-link" href={crimeCharactersHref}>Герои и связи <ArrowUpRight size={16} aria-hidden /></Link>
-      <span>{!ready ? "Открываем закладку…" : chapter ?
-        <><Ribbon size={14} /> {crimeChapters[chapter - 1]?.label}</> : "1866  ·  6 частей и эпилог  ·  41 глава"}</span>
+      <SchoolCoverLinks workId={work.id} chapter={chapter} ready={ready}>
+        <span>{!ready ? "Открываем закладку…" : chapter ?
+          <><Ribbon size={14} /> {crimeChapters[chapter - 1]?.label}</> : "1866  ·  6 частей и эпилог  ·  41 глава"}</span>
+      </SchoolCoverLinks>
     </div>
   </header>
 }
