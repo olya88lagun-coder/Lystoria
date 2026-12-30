@@ -16,6 +16,7 @@ import {
   isSeriesSeasonBoundary,
 } from "@/lib/series-shell"
 import type { UsageEvent } from "@/lib/types"
+import { openMasterFocus } from "@/lib/worlds/master-book-focus"
 import { openCrimeFocus } from "@/lib/worlds/crime-focus"
 import { openOneginScenes } from "@/lib/worlds/onegin-scenes"
 import { resolveDiscussionTarget } from "@/lib/discussion-target"
@@ -96,7 +97,9 @@ function buildContext(
       workId === "eugene-onegin" && discussionTarget?.kind === "scene" && bookmark.kind === "chapter"
         ? openOneginScenes(bookmark.index) : undefined,
       workId === "crime-and-punishment" && discussionTarget?.kind === "scene" && bookmark.kind === "chapter"
-        ? openCrimeFocus(bookmark.index) : undefined),
+        ? openCrimeFocus(bookmark.index) : undefined,
+      workId === "master-and-margarita" && discussionTarget?.kind === "scene" && bookmark.kind === "chapter"
+        ? openMasterFocus(bookmark.index) : undefined),
     characters: world.characters.map((c) => ({
       name: c.name,
       role: c.role,

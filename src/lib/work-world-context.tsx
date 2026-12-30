@@ -59,12 +59,14 @@ export function WorkWorldProvider({
   work,
   bookmark,
   depthOpen,
+  sync = "enabled",
   children,
 }: {
   work: Work
   bookmark: Bookmark
   /** Re-fetch when access flips so locked → owned unlocks curated layers. */
   depthOpen?: boolean
+  sync?: "pending" | "guest-locked" | "enabled"
   children: ReactNode
 }) {
   const { ready: storeReady } = useStore()
@@ -75,7 +77,7 @@ export function WorkWorldProvider({
 
   const refresh = useMemo(
     () => async () => {
-      if (!storeReady) return
+      if (!storeReady || sync !== "enabled") return
       try {
         setError(null)
         const next = await fetchWorldPayload(work.id, bookmark)
@@ -86,13 +88,20 @@ export function WorkWorldProvider({
         setReady(true)
       }
     },
-    [storeReady, work.id, bookmark]
+    [storeReady, work.id, bookmark, sync]
   )
 
   useEffect(() => {
     // The store starts at chapter 0 and only then reads the saved bookmark.
     // Syncing that first zero would overwrite the reader's real place.
-    if (!storeReady) return
+    if (!storeReady || sync === "pending") return
+    // Guests can keep their own diary. A closed world cannot accept their progress.
+    if (sync === "guest-locked") {
+      setPayload(null)
+      setError(null)
+      setReady(true)
+      return
+    }
     let cancelled = false
     setReady(false)
     void fetchWorldPayload(work.id, bookmark)
@@ -111,7 +120,7 @@ export function WorkWorldProvider({
     return () => {
       cancelled = true
     }
-  }, [storeReady, work.id, key, depthOpen, bookmark])
+  }, [storeReady, work.id, key, depthOpen, bookmark, sync])
 
   const value = useMemo(
     () => ({ ready, error, payload, refresh }),

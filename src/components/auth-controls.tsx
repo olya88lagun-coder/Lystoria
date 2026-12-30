@@ -20,6 +20,11 @@ export function useSignIn() {
   return context
 }
 
+export function SignInButton({ children, className }: { children: ReactNode; className: string }) {
+  const { show } = useSignIn()
+  return <button type="button" className={className} onClick={() => show({})}>{children}</button>
+}
+
 export function AuthControls() {
   const { refresh } = useAccess()
   const { request, show } = useSignIn()

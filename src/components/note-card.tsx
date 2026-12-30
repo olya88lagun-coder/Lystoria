@@ -23,9 +23,32 @@ export function NoteCard({ note, active = true, showWork = false, onChange, chil
   const article = useRef<HTMLElement>(null)
   const editor = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
-    if (window.location.hash === `#note-${encodeURIComponent(note.id)}`) {
-      article.current?.scrollIntoView({ block: "center" }); article.current?.focus({ preventScroll: true })
+    const target = article.current
+    const hash = `#note-${encodeURIComponent(note.id)}`
+    if (!active || !target || window.location.hash !== hash) return
+
+    // Chapter material above the journal can arrive after the local notes.
+    // Keep the linked card in view only until the reader takes over.
+    const diary = target.closest("#reading-diary")
+    const events = new AbortController()
+    const observer = diary ? new ResizeObserver(() => {
+      if (window.location.hash !== hash || document.activeElement !== target) return stop()
+      target.scrollIntoView({ block: "center", behavior: "instant" })
+    }) : null
+    function stop() {
+      observer?.disconnect()
+      events.abort()
     }
+    target.scrollIntoView({ block: "center", behavior: "instant" })
+    target.focus({ preventScroll: true })
+    if (diary && observer) {
+      observer.observe(diary)
+      for (const type of ["pointerdown", "wheel", "keydown", "touchstart"]) {
+        window.addEventListener(type, stop, { signal: events.signal, passive: true })
+      }
+      target.addEventListener("blur", stop, { signal: events.signal })
+    }
+    return stop
   }, [note.id, active])
   if (!active) return null
   function beginEdit() { setDraft(note.text); setEditing(true); requestAnimationFrame(() => editor.current?.focus()) }

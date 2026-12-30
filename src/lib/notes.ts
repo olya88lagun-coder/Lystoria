@@ -3,6 +3,7 @@ import type { Note } from "./types"
 import { getWork } from "./works"
 import { formatBookmark } from "./bookmark"
 
+export const noteSaveError = "Не удалось сохранить запись. Скопируйте текст перед уходом со страницы."
 export const lessonLabel = "К уроку · Глава 1"
 
 export function noteLabel(note: Note) {

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { noteSaveError } from "@/lib/notes"
 import { NotesList } from "./notes-list"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -38,7 +39,7 @@ export function WorkDiary({
 
   function save() {
     if (!text.trim()) return
-    addNote(work.id, bookmark, text)
+    if (!addNote(work.id, bookmark, text, "diary")) return setNotice(noteSaveError)
     setText("")
     setNotice("Запись сохранена в этом браузере.")
   }
@@ -82,7 +83,7 @@ export function WorkDiary({
         <Textarea
           aria-label="Новая мысль о произведении"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => { setText(e.target.value); setNotice("") }}
           placeholder="Мысль, цитата, ощущение от сцены…"
           className="min-h-28 border-white/10 bg-black/25 text-[#f4efe4] placeholder:text-[#d7cbb6]/40"
         />

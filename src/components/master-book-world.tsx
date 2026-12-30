@@ -1,7 +1,7 @@
 "use client"
 
 import { ArrowRight } from "lucide-react"
-import { moonChapterLabel } from "@/lib/master-book-chapters"
+import { moonChapterLabel, moonSceneId } from "@/lib/master-book-chapters"
 import { mediaUrl } from "@/lib/media-url"
 import { BookWorld } from "./book-world"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -44,6 +44,7 @@ export function MoonWorld({ data }: { data: WorldClientPayload }) {
     { id: "gallery", label: "Картинная галерея" },
   ]
   return <BookWorld title="Мастер и Маргарита" chapter={moonChapterLabel(focus.chapter)}
+    target={{ kind: "scene", id: moonSceneId(focus.chapter) }}
     sceneTitle={focus.title} portrait={lead?.portrait?.imageSrc} map={map} scene={scene} fallback={ponds}
     mapLabel={places.some(p => p.layer === "pilate") ? "Москва и Ершалаим" : "Москва"}
     reading={reading} reference={reference} />

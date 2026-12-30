@@ -210,12 +210,15 @@ export function WorkWorkspace({
   initialTab?: string
 }) {
   const { getProgress } = useStore()
-  const { canAccessDepth } = useAccess()
+  const { canAccessDepth, status, guest } = useAccess()
+  const depthOpen = canAccessDepth(work.id)
+  const sync = status === "loading" ? "pending" : guest && work.hasWorld && !depthOpen ? "guest-locked" : "enabled"
   return (
     <WorkWorldProvider
       work={work}
       bookmark={getProgress(work.id).bookmark}
-      depthOpen={canAccessDepth(work.id)}
+      depthOpen={depthOpen}
+      sync={sync}
     >
       {getSeriesShell(work.id) ? (
         <SeriesWorkspace work={work} initialTab={initialTab} />

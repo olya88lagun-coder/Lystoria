@@ -5,9 +5,12 @@ import SchoolPage from "@/app/catalog/books/school/page"
 import { getAuthorForWork } from "@/lib/authors"
 import { getBookOrigin } from "@/lib/book-origins"
 import { catalogEntries } from "@/lib/catalog"
+import { filterCatalog } from "@/lib/catalog-search"
 import { getWork } from "@/lib/works"
 import { defaultState, defaultWorkProgress } from "@/lib/storage"
-import { readerReturn } from "@/lib/reader-return"
+import { lessonReturn, readerReturn } from "@/lib/reader-return"
+import { prestigeCompletedBookmark } from "@/lib/prestige-workspace"
+import type { Note } from "@/lib/types"
 import { readingProgress } from "@/lib/reading-progress"
 import { getSeriesShell } from "@/lib/series-shell"
 import { HomeShelf } from "./home-shelf"
@@ -72,6 +75,39 @@ it("returns to the most recent active story across formats and ignores plans", (
   expect(readerReturn({ ...state, progress: { ...state.progress, [film.workId]: film } })).toMatchObject({
     href: "/work/the-prestige#watch-progress", position: "На 0 ч 20 мин",
   })
+})
+
+it("keeps the four stories discoverable as illustrated worlds, independently of access", () => {
+  const entries = catalogEntries()
+  for (const filters of [{ readyWorld: true }, { level: "world" as const }, { readyWorld: true, level: "world" as const }]) {
+    const visible = filterCatalog(entries, filters)
+    for (const workId of ["eugene-onegin", "master-and-margarita", "the-prestige", "severance"]) {
+      expect(visible.find(entry => entry.workId === workId)).toMatchObject({
+        level: "world", worldReadiness: "ready", status: "live", coverage: expect.any(String),
+      })
+    }
+  }
+})
+
+it("returns to a lesson answer without creating a bookmark or exposing the text", () => {
+  const answer: Note = { id: "own-answer", workId: "eugene-onegin", origin: "lesson", text: "Личная мысль",
+    bookmark: { kind: "chapter", index: 0, label: "К уроку" }, createdAt: "2026-12-30" }
+  const state = { ...defaultState, notes: [answer] }
+  expect(readerReturn(state)).toBeUndefined()
+  expect(lessonReturn(state)).toEqual({
+    title: "Евгений Онегин", href: "/work/eugene-onegin?tab=records#note-own-answer",
+  })
+  expect(lessonReturn({ ...state, notes: [{ ...answer, deletedAt: "2026-12-31" }] })).toBeUndefined()
+  expect(lessonReturn({ ...state, notes: [{ ...answer, origin: "room" }] })).toBeUndefined()
+})
+
+it("resumes Prestige in the world only after explicit completion", () => {
+  const film = { ...defaultWorkProgress("the-prestige"), status: "finished" as const, bookmark: prestigeCompletedBookmark() }
+  expect(readerReturn({ ...defaultState, progress: { [film.workId]: film } })?.href)
+    .toBe("/work/the-prestige?tab=world#watch-sections")
+  const timed = { ...film, bookmark: { ...film.bookmark, label: "На 2 ч 10 мин" } }
+  expect(readerReturn({ ...defaultState, progress: { [film.workId]: timed } })?.href)
+    .toBe("/work/the-prestige#watch-progress")
 })
 
 it("links every published series to its episode-aware world and counts only covered episodes", () => {

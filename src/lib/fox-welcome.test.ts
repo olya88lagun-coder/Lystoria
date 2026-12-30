@@ -73,7 +73,7 @@ describe("Fox at the reader's bookmark", () => {
     const shelf: AppState = { ...state, progress: {
       [id]: { ...saved, status: "want", lastActiveAt: recent }, [film.id]: finished,
     } }
-    expect(readerReturn(shelf)?.href).toBe("/work/the-prestige#watch-sections")
+    expect(readerReturn(shelf)?.href).toBe("/work/the-prestige?tab=world#watch-sections")
     expect(foxWelcome(film, shelf, "?").label).toBe("После титров")
   })
 

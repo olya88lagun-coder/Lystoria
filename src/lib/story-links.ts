@@ -1,4 +1,5 @@
 import type { Work, WorkProgress } from "./types"
+import { canOpenPrestigeAnalysis } from "./prestige-workspace"
 
 export const kindName = { book: "Книга", film: "Фильм", series: "Сериал" } as const
 
@@ -19,6 +20,9 @@ export function storyHref(work: Work, progress?: WorkProgress) {
     return base + (mark.kind === "episode" && mark.episode > 0 ? "?tab=cast#watch-sections" : "#watch-progress")
   }
   if (filmWorkspace && progress?.status === "finished") {
+    if (work.id === "the-prestige") {
+      return base + (canOpenPrestigeAnalysis(mark) ? "?tab=world#watch-sections" : "#watch-progress")
+    }
     return base + "#watch-sections"
   }
   if (filmWorkspace && (progress?.status === "in_progress" || (mark.kind === "timecode" && mark.seconds > 0))) return base + "#watch-progress"

@@ -10,6 +10,7 @@ export const moonChapters = parts.flatMap(([part, count], partIndex) => {
 export function moonChapterLabel(index: number): string {
   return moonChapters.find(chapter => chapter.index === index)?.label ?? (index === 0 ? "Начало" : `Глава ${index}`)
 }
+export const moonSceneId = (chapter: number) => `master-chapter-${chapter}`
 export const moonChapterCount = moonChapters.length
 export const moonParts = parts.map(([part, count], index) => {
   const start = parts.slice(0, index).reduce((sum, [, size]) => sum + size, 0) + 1

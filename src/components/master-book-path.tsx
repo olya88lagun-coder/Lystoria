@@ -3,9 +3,10 @@
 import { useState } from "react"
 import { ArrowUpRight, Feather } from "lucide-react"
 import { moonChapterImage } from "@/lib/master-book-art"
-import { moonChapters, moonChapterUrl, moonParts } from "@/lib/master-book-chapters"
+import { moonChapters, moonChapterUrl, moonParts, moonSceneId } from "@/lib/master-book-chapters"
 import { heroHeading } from "@/lib/master-book-journal"
 import { mediaUrl } from "@/lib/media-url"
+import { noteSaveError } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 import type { Bookmark } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -73,7 +74,7 @@ export function MoonThought({ question, chapter, choices = [], observation, earl
         <button className="moon-link" onClick={() => open("diary")}>В дневнике <ArrowUpRight size={17} /></button>
         <button className="moon-link" onClick={() => { if (last) trashNote(last.id); setNotice("Запись убрана из дневника.") }}>Отменить</button>
       </div> : <button className="moon-action" disabled={!answer || !ready} onClick={() => {
-        addNote("master-and-margarita", { kind: "chapter", ...moonChapters[chapter - 1] }, prefix + answer)
+        if (!addNote("master-and-margarita", { kind: "chapter", ...moonChapters[chapter - 1] }, prefix + answer, "diary")) return setNotice(noteSaveError)
         setNotice("Ответ сохранён в дневнике.")
       }}>
         <Feather size={16} />Сохранить в дневник
@@ -110,7 +111,7 @@ function ChapterViews({ chapter, data }: { chapter: number; data: WorldClientPay
       <textarea rows={2} value={draft} onChange={event => setDraft(event.target.value)} />
     </label>
     <button className="moon-action" disabled={!draft.trim() || !ready} onClick={() => {
-      addNote("master-and-margarita", { kind: "chapter", ...moonChapters[chapter - 1] }, `${heading}\n\n${draft.trim()}`)
+      if (!addNote("master-and-margarita", { kind: "chapter", ...moonChapters[chapter - 1] }, `${heading}\n\n${draft.trim()}`, "diary")) return setNotice(noteSaveError)
       setDraft(""); setNotice("Взгляд сохранён в истории героя.")
     }}>Сохранить этот взгляд</button>
     {notice && <p role="status">{notice}</p>}
@@ -175,7 +176,7 @@ export function MoonChapter({ chapter, data, full = false }: {
         </details>}
         <div className="moon-inline">
           {scene && <MoonSave kind="scene" chapter={chapter} id={scene.id} />}
-          <MoonAsk className="moon-link" target={topic ? { kind: "scene", id: topic.id } : undefined}>
+          <MoonAsk className="moon-link" target={{ kind: "scene", id: moonSceneId(chapter) }}>
             Обсудить с лисом <ArrowUpRight size={16} />
           </MoonAsk>
         </div>
