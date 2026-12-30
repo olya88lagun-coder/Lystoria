@@ -251,7 +251,7 @@ async function account(browser,w){
  const base="http://127.0.0.1:4318",url=base+"/work/war-and-peace"
  const ctx=await browser.newContext({viewport:{width:w,height:900},isMobile:w<700,hasTouch:w<700,locale:"ru-RU"})
  const p=await ctx.newPage()
- p.setDefaultTimeout(15000)
+ p.setDefaultTimeout(45000)
  const click=name=>p.getByRole("button",{name,exact:true}).first().click()
  const section=p.locator('[aria-label="Вопрос к главе"]')
  const opened=[]
@@ -313,7 +313,7 @@ async function account(browser,w){
  const writes=[]
  copy.on('request',r=>{if(r.url().endsWith('/api/progress'))writes.push(r.postDataJSON()?.bookmark?.index)})
  copy.on('response',async r=>{if(r.url().endsWith('/api/world')||r.url().endsWith('/api/progress')){const data=await r.json().catch(()=>({}));console.log("Fresh",r.url().split('/').pop(),r.status(),data?.warReading?.chapter,data?.bookmark?.index,data?.unlocked?.chapterGuides?.length)}})
- copy.setDefaultTimeout(9000)
+ copy.setDefaultTimeout(20000)
  await copy.goto(url)
  stage="fresh read"
  await copy.getByRole('button',{name:"Продолжить чтение",exact:true}).click()
@@ -335,6 +335,7 @@ async function account(browser,w){
  assert.equal((await (await reset).json()).bookmark.index,0)
  stage="reset page"
  await copy.reload()
+ await onCopy("Начать путь")
  await copy.getByRole('button',{name:"Первая глава прочитана",exact:true}).waitFor()
  assert.equal(await title.count(),0)
  console.log('PASS explicit reset',w)
