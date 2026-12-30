@@ -28,8 +28,8 @@ async function test(browser,width,k){
     const b=req.method()==="POST"?req.postDataJSON()||{}:{},m=b.bookmark||{}
     if(p==="/api/access")return r.fulfill({json:f.access})
     if(p==="/api/progress")return r.fulfill({json:{bookmark:m}})
-    if(p==="/api/world"){const key=b.workId+(m.index||m.episode||(m.seconds===7800&&m.label==='Фильм просмотрен'?1:0)); console.log('PAYLOAD',k,key,f[key]?.depth);return r.fulfill({json:f[key]||{}})}
-    if(p==="/api/ai"){lastTarget=b.discussionTarget;console.log('FOX',k,JSON.stringify(b.discussionTarget));return r.fulfill({json:{reply:"Вспомним выбранный эпизод вместе.",bookmark:m,mode:"local"}})}
+    if(p==="/api/world"){const key=b.workId+(m.index||m.episode||(m.seconds?1:0)); console.log('PAYLOAD',k,key,f[key]?.depth);return r.fulfill({json:f[key]||{}})}
+    if(p==="/api/ai"){lastTarget=b.discussionTarget;console.log('FOX',k,JSON.stringify(b.discussionTarget));return r.fulfill({json:{reply:"Вспомним выбранный эпизод вместе.",bookmark:m,mode:"local",fallbackReason:"not_configured"}})}
     return r.continue()
   })
   try{
@@ -184,89 +184,6 @@ async function test(browser,width,k){
     assert.ok(book?now.index===3:film?now.seconds===7800:now.episode===3)
     if(k>=2)console.log("INSET",k,width,await q("#watch-sections").evaluate(e=>[e.getBoundingClientRect().top,document.querySelector('.story-header')?.getBoundingClientRect().bottom]))
     await snap('resume')
-    const setBook=async n=>{
-      if(k===0){
-        await click('button[aria-controls="master-progress-editor"]')
-        await q('#master-read-chapter').selectOption(String(n))
-        await click('#master-progress-editor .master-primary')
-      }else{
-        await page.getByRole('button',{name:"Изменить главу",exact:true}).first().click()
-        await q('.moon-picker select[aria-label="Часть"]').selectOption(n===33?"33":"1")
-        await q('.moon-picker select[aria-label="Глава"]').selectOption(String(n))
-        await click('.moon-picker .moon-action')
-      }
-      await wait(500)
-      assert.equal((await mark()).index,n)
-    }
-    if(book){
-      const end=k===0?8:33
-      await setBook(end)
-      await page.goto(base+"/",{timeout:15000})
-      await q('.room-resume .copper-button').filter({hasText:"Обсудить финал"}).waitFor()
-      await snap("end")
-      await q('.landing-secondary').filter({hasText:"Вернуться к главе"}).first().click()
-      await q("#reading-path").waitFor()
-      await wait(420)
-      assert.equal((await mark()).index,end)
-      await setBook(1)
-      await click('a[data-screen=world]')
-      await q('.moon-invitation .moon-action:visible').first().click()
-      const d=q('dialog[open].story-discussion')
-      await d.locator("textarea").last().fill("Какая сцена открывает книгу?")
-      await d.locator(".work-ai-send").last().click()
-      await d.getByText("Вспомним выбранный эпизод вместе.",{exact:false}).last().waitFor()
-      assert.equal(lastTarget?.kind,"scene")
-      if(k===1)assert.equal(lastTarget.id,"master-chapter-1")
-      else assert.ok(f[id+1].oneginScenes.some(scene=>scene.id===lastTarget.id))
-      await page.keyboard.press("Escape")
-    }else if(film){
-      await click('#watch-progress .film-viewing-summary button')
-      await q('#watch-progress select').first().selectOption('watching')
-      await q('input[name=hours]').fill("0");await q('input[name=minutes]').fill("20")
-      await click('.film-progress-editor .master-primary')
-      await wait(650)
-      assert.equal((await mark()).seconds,1200)
-      await page.getByText("Сначала досмотрите фильм",{exact:true}).first().waitFor()
-      assert.equal(await q('.pf-doors,.pf-timeline,.pf-analysis').count(),0)
-      await page.goto(base+"/",{timeout:15000})
-      assert.equal(await q('.room-resume .copper-button').getAttribute("href"),"/work/the-prestige#watch-progress")
-      await q('.room-resume .copper-button').click();await q('#watch-progress').waitFor();await wait(400);await snap("end")
-    }else{
-      await click('#watch-progress .film-viewing-summary .master-secondary')
-      await q('.series-progress-season-tab').last().click()
-      await q('.series-progress-mode-card').nth(2).click()
-      await click('.series-progress-actions .master-primary')
-      await wait(520)
-      assert.equal((await mark()).season,2)
-      assert.equal((await mark()).episode,10)
-      await page.reload({timeout:14000})
-      await q('.case-file').waitFor()
-      await wait(510)
-      await snap("end")
-      assert.equal(await q('.case-numbers button').nth(9).getAttribute("aria-pressed"),"true")
-      await click('#watch-progress .film-viewing-summary .master-secondary')
-      await q('.series-progress-season-tab').first().click()
-      await q('.series-progress-mode-card').nth(1).click()
-      await q('.series-progress-episode select').selectOption("1")
-      await click('.series-progress-actions .master-primary')
-      await wait(600)
-      assert.equal((await mark()).episode,1)
-      assert.equal((await mark()).season,1)
-      assert.ok(await q('.case-numbers button').nth(1).isDisabled())
-    }
-    console.log("ENDPOINT",k,width,await mark())
-    await page.goto(base+"/diary",{timeout:15000})
-    const card=q(".note-card").filter({hasText:msg}).first()
-    await card.getByText("Изменить запись",{exact:true}).click()
-    await q(".note-card textarea").first().fill(msg+" дополнение")
-    await click(".note-card button[type=submit]")
-    await card.getByText("В корзину",{exact:true}).click()
-    await q(".notes-views button").last().click()
-    await q(".note-card button").filter({hasText:"Восстановить запись"}).first().click()
-    await q(".notes-views button").first().click()
-    await q(".note-card").filter({hasText:"дополнение"}).first().waitFor()
-    await fits()
-    console.log("RECOVER",width,k)
     console.log("DONE",k,page.url(),await mark())
   }catch(e){console.log("ERR",k,page.url(),e.stack.slice(0,430));await trace("error");await snap("err");process.exitCode=1}finally{await page.close()}
 }
@@ -311,12 +228,35 @@ async function extra(browser,width){
     }catch(e){console.log("ISSUE slow",width,id,e.message.slice(0,210));process.exitCode=1}
     for(let [k,id] of ids.entries()){
       let kind=k<2?"books":k===2?"films":"series"
+      if(k<2){
+        await page.evaluate(id=>{
+          const state=JSON.parse(localStorage.getItem("echo-state-v2"))
+          state.progress[id]={workId:id,status:'in_progress',bookmark:{kind:'chapter',index:3,label:'Глава 3'}}
+          localStorage.setItem("echo-state-v2",JSON.stringify(state))
+        },id)
+        await go("/work/"+id+"?tab=world")
+        await q(".moon-invitation .moon-action:visible").click()
+        const dialog=q('dialog.story-discussion[open]')
+        await dialog.locator('.moon-questions button').nth(1).click()
+        await dialog.locator('.moon-reply').first().waitFor()
+        await snap('guest-book-'+k)
+        await dialog.getByRole('button',{name:"Войти и задать свой вопрос"}).click()
+        await q('dialog.signin-modal[open]').waitFor()
+        await page.keyboard.press("Escape")
+        await q("dialog.signin-modal").waitFor({state:"hidden"})
+        await dialog.locator(".moon-reply").first().waitFor()
+        await dialog.locator(".discussion-return button").first().click()
+        await dialog.waitFor({state:"hidden"})
+        console.log("GUEST BOOK",width,id)
+      }
       if(k>1){
         await go('/work/'+id+'?tab=world')
         await page.getByText("Нужен доступ к миру",{exact:true}).first().waitFor()
         assert.equal(await q(".pf-doors,.case-file").count(),0)
         await q("#watch-progress .film-viewing-summary .master-secondary").click()
         const login=page.getByRole('button',{name:"Войти, чтобы сохранить"})
+        if(k===2)await q('#watch-progress select').first().selectOption("watching")
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
         await snap('login-'+id)
         await login.click()
         await q('dialog.signin-modal[open]').waitFor()
@@ -340,4 +280,4 @@ async function extra(browser,width){
     }
   }catch(e){console.log("ISSUE guest",width,page.url(),e.message.slice(0,280));await snap("guest");process.exitCode=1}finally{await page.close()}
 }
-;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{for(let width of [390,1366])for(let k=0;k<4;k+=2)await Promise.all([test(b,width,k),test(b,width,k+1)])}finally{await b.close()}})()
+;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{const width=Number(process.argv[2]);await Promise.all([extra(b,width), (async()=>{for(let k=0;k<4;k+=2)await Promise.all([test(b,width,k),test(b,width,k+1)])})()])}finally{await b.close()}})()

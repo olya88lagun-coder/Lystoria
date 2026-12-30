@@ -20,11 +20,9 @@ export function useSignIn() {
   return context
 }
 
-export function SignInToSaveViewing() {
+export function SignInButton({ children, className }: { children: ReactNode; className: string }) {
   const { show } = useSignIn()
-  return <button type="button" className="master-primary" onClick={() => show({})}>
-    Войти, чтобы сохранить
-  </button>
+  return <button type="button" className={className} onClick={() => show({})}>{children}</button>
 }
 
 export function AuthControls() {

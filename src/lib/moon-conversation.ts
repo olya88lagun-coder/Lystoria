@@ -1,3 +1,4 @@
+import { moonSceneId } from "./master-book-chapters"
 import { crimeSceneId } from "./crime-chapters"
 import type { DiscussionSubject } from "./discussion-target"
 import type { WorldClientPayload } from "./world-payload-types"
@@ -12,7 +13,10 @@ export function moonTopics(data: WorldClientPayload, subject: DiscussionSubject 
   const page = latestBookScene(data)
   if (!page) return []
   const crime = subject?.kind === "scene" && data.crimeFocus?.find(s => crimeSceneId(s.chapter) === subject.id)
-  const boundary = crime ? crime.chapter : page.chapter
+  const master = subject?.kind === "scene" && data.masterFocus?.find(s => moonSceneId(s.chapter) === subject.id && s.chapter <= page.chapter)
+  const stanza = subject?.kind === "scene" && data.oneginScenes?.find(s => s.id === subject.id && s.chapter <= page.chapter)
+  const focus = crime || master
+  const boundary = (focus || stanza || page).chapter
   const recap = data.chapterGuides
     .filter(g => g.index <= boundary && g.hint?.trim())
     .slice(-3)
@@ -25,24 +29,23 @@ export function moonTopics(data: WorldClientPayload, subject: DiscussionSubject 
   const options = related.slice(0, 2).map(t => ({
     id: t.id, title: t.title, text: t.summary!, question: t.discussionQuestion,
   }))
-  const selected = subject?.kind === "scene" && data.oneginScenes?.find(s => s.id === subject.id && s.chapter <= page.chapter)
-  if (selected) {
+  if (stanza) {
     options.unshift({
       id: "line", title: "На какую строку обратить внимание?",
-      text: `«${selected.line}»\n\n${selected.observation}`, question: selected.question,
+      text: `«${stanza.line}»\n\n${stanza.observation}`, question: stanza.question,
     })
-    const voice = selected.views?.[0]
+    const voice = stanza.views?.[0]
     if (voice) options.push({ id: "voice", title: `Другой взгляд · ${voice.name}`, text: voice.text, question: voice.question })
   }
-  if (crime) {
+  if (focus) {
     options.unshift({
       id: "line", title: "На какую строку обратить внимание?",
-      text: crime.line ? `«${crime.line}»\n\n${crime.observation}` : crime.observation, question: crime.question,
+      text: focus.line ? `«${focus.line}»\n\n${focus.observation}` : focus.observation, question: focus.question,
     })
-    const voice = crime.views?.[0]
+    const voice = focus.views?.[0]
     const person = voice && data.unlocked.characters.find(c => c.id === voice.id)
     if (voice && person) options.push({ id: "voice", title: `Другой взгляд · ${person.name}`, text: voice.text, question: voice.question })
-    const echo = crime.echo && data.crimeFocus?.find(s => s.chapter === crime.echo && s.chapter < boundary)
+    const echo = focus.echo && (crime ? data.crimeFocus : data.masterFocus)?.find(s => s.chapter === focus.echo && s.chapter < boundary)
     if (echo) options.push({ id: "echo", title: `Перекличка · ${echo.title}`, text: echo.observation, question: echo.question })
   }
   if (subject && subject.kind !== "scene") {
@@ -58,7 +61,7 @@ export function moonTopics(data: WorldClientPayload, subject: DiscussionSubject 
     options.push({ id: "detail", title: "Какую деталь легко упустить?", text: page.observation, question: page.question })
   }
   return [
-    { id: "recap", title: "Напомни, что было", text: recap || (crime || page).observation, question: undefined },
+    { id: "recap", title: "Напомни, что было", text: recap || (focus || stanza || page).observation, question: undefined },
     ...options.slice(0, 2),
   ]
 }

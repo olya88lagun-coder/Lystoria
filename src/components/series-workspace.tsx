@@ -11,7 +11,7 @@ import { SeriesDiscussion } from "./series-discussion"
 import { InceptionUnderstandingCheck } from "./inception-understanding-check"
 import { useStore } from "@/lib/store"
 import { useAccess } from "@/lib/access-context"
-import { SignInToSaveViewing } from "./auth-controls"
+import { SignInButton } from "./auth-controls"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { mediaUrl } from "@/lib/media-url"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
@@ -607,7 +607,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             )}
 
             <div className="series-progress-actions">
-              {guest && !depth ? <SignInToSaveViewing /> : <button className="master-primary" disabled={saving}>
+              {guest && !depth ? <SignInButton className="master-primary">Войти, чтобы сохранить</SignInButton> : <button className="master-primary" disabled={saving}>
                 {saving ? "Сохраняем…" : "Сохранить просмотр"}
               </button>}
               <button

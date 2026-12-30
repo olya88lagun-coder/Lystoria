@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { ChevronDown } from "lucide-react"
+import { SignInButton } from "./auth-controls"
 import { useAccess } from "@/lib/access-context"
 import { BRAND_MASCOT_SMALL_SRC } from "@/lib/brand"
 import type { DiscussionSubject } from "@/lib/discussion-target"
@@ -51,7 +52,8 @@ export function MoonConversation({ data, subject, recap, clear, children }: {
         </div>)}
       </div>
       {guest || status !== "ok" ? <p className="moon-signin">
-        {guest ? "Для своего вопроса войдите через меню в шапке. Готовые разборы выше доступны без входа." :
+        {guest ? <>Готовые разборы выше доступны без входа.{" "}
+          <SignInButton className="moon-link">Войти и задать свой вопрос</SignInButton></> :
           "Личная беседа пока недоступна. Можно открыть готовые разборы выше."}
       </p> : children}
     </div>

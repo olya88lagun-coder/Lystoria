@@ -2,6 +2,8 @@ import { expect, it } from "vitest"
 import { resolveDiscussionTarget, discussionMessages } from "./discussion-target"
 import { moonSceneId } from "./master-book-chapters"
 import { openMasterFocus } from "./worlds/master-book-focus"
+import { moonTopics } from "./moon-conversation"
+import { buildWorldPayload } from "./world-payload"
 import { getWorld } from "./worlds"
 import { normalizeAppState, defaultState } from "./storage"
 import type { ChatMessage } from "./types"
@@ -17,6 +19,18 @@ it("keeps each Master scene inside the bookmark, including the epilogue", () => 
     expect(resolve(page.chapter)).toMatchObject({ label: page.title, prompts: [page.question] })
     const topic = world.confusionNodes.find(n => n.unlockedAt.kind === "chapter" && n.unlockedAt.index === page.chapter)
     if (topic) expect(resolve(page.chapter)?.key).toBe(`scene:${topic.id}`)
+  }
+})
+
+it("a recap of a revisited scene stops at its own chapter", () => {
+  for (const workId of ["master-and-margarita", "eugene-onegin"]) {
+    const data = buildWorldPayload(workId, ch(3), { [workId]: { access: "owned", source: "test" } })
+    const scene = data.oneginScenes?.[0] ?? data.masterFocus![0]
+    const target = { kind: "scene" as const, id: data.oneginScenes?.[0]?.id ?? moonSceneId(1) }
+    const subject = resolveDiscussionTarget(data.world, ch(3), target, data.oneginScenes, undefined, data.masterFocus)
+    const topics = moonTopics(data, subject)
+    expect(topics[0].text).toBe(data.chapterGuides.find(g => g.index === 1)?.hint || scene.observation)
+    expect(topics[1].text).toContain(scene.observation)
   }
 })
 

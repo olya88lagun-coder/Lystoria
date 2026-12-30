@@ -13,7 +13,7 @@ import "./prestige-world.css"
 import { InceptionUnderstandingCheck } from "./inception-understanding-check"
 import { useStore } from "@/lib/store"
 import { useAccess } from "@/lib/access-context"
-import { SignInToSaveViewing } from "./auth-controls"
+import { SignInButton } from "./auth-controls"
 import { useWorkWorld } from "@/lib/work-world-context"
 import { mediaUrl } from "@/lib/media-url"
 import { syncBookmarkToServer } from "@/lib/sync-progress"
@@ -144,7 +144,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
       {editing && <form id="prestige-viewing-editor" className="film-progress-editor" onSubmit={saveProgress}>
         <label>Мой просмотр<select ref={statusSelect} value={draft} disabled={saving} onChange={event => setDraft(event.target.value)}><option value="new">Ещё не смотрел(а)</option><option value="watching">Смотрю — сохранить место</option><option value="finished">Посмотрел(а) полностью</option></select></label>
         {draft === "watching" && <div className="film-time-inputs"><label>Часы<input name="hours" type="number" inputMode="numeric" min="0" max="8" step="1" required defaultValue={bookmark.kind === "timecode" ? Math.floor(bookmark.seconds / 3600) : 0} /></label><label>Минуты<input name="minutes" type="number" inputMode="numeric" min="0" max="59" step="1" required defaultValue={bookmark.kind === "timecode" ? Math.floor(bookmark.seconds % 3600 / 60) : 0} /></label></div>}
-        {guest && !depth ? <SignInToSaveViewing /> : <button className="master-primary" disabled={saving}>{saving ? "Сохраняем…" : "Сохранить просмотр"}</button>}<button type="button" className="master-text-button" disabled={saving} onClick={() => doneEditing()}>Отмена</button><p>Время поможет вернуться к фильму. Разбор откроется только после отметки о полном просмотре.</p>
+        {guest && !depth ? <SignInButton className="master-primary">Войти, чтобы сохранить</SignInButton> : <button className="master-primary" disabled={saving}>{saving ? "Сохраняем…" : "Сохранить просмотр"}</button>}<button type="button" className="master-text-button" disabled={saving} onClick={() => doneEditing()}>Отмена</button><p>Время поможет вернуться к фильму. Разбор откроется только после отметки о полном просмотре.</p>
       </form>}{saveError && <p role="alert" className="film-save-error">{saveError}</p>}{notice && <p role="status" className="sr-only">{notice}</p>}
     </section>
     <div className="master-body"><div id="watch-sections" className="master-tabs" role="tablist" aria-label="Разделы фильма" onKeyDown={event => {
