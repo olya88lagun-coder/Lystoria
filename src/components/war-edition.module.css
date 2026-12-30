@@ -186,3 +186,16 @@
   .edition .scene > figure:not(.sitter) { width:min(100%,360px); margin:0 auto; }
   .edition .scene > figure:not(.sitter) img { max-height:42svh; object-fit:contain; }
 }
+
+.edition .panel select { width: 100%; min-width: 0; border: 1px solid var(--edge); background: #fff7e6; color: #142f26; border-radius: 12px; padding: 12px; }
+.edition .passages { display: grid; gap: 8px; margin: 10px 0 18px; }
+
+.stop { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); gap: 24px; align-items: start; }
+.stop a { display: inline-block; padding-block: 4px; }
+.face { width: 55px; aspect-ratio: 4/5; object-fit: cover; border-radius: 7px; display: inline-block; margin-right: 14px; vertical-align: middle; }
+.edition > div > .actions button[aria-pressed=true], .edition > .actions button[aria-pressed=true] { color: #fff7e6; background: #142f26; }
+@media(max-width:700px) {
+  .stop { grid-template-columns: 1fr; }
+  .edition .scene > figure:not(.sitter) figcaption { font-size: 12px; }
+  .edition .reading .source { margin-bottom: 12px; }
+}
