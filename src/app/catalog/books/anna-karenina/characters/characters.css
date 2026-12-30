@@ -1,0 +1,49 @@
+.ak-people {
+  --ivory: #fff2d9;
+  --ink: #38212c;
+  --copper: #803748;
+  --rule: #cfb598;
+}
+.ak-people .cp-card > p, .ak-people .cp-detail { color: var(--ink) }
+.ak-families { scroll-margin-top: 7rem }
+.ak-people .cp-mast { background: #321b25; padding-inline: clamp(1rem, 3vw, 2.6rem) }
+.ak-people .cp-mast::before {
+  background: linear-gradient(90deg, #321b25 26%, #321b25ba 47%, #321b2510 78%),
+    linear-gradient(0deg, #24142080, transparent 80%);
+}
+.ak-people .cp-fields { grid-template-columns: 1.2fr 1fr }
+.ak-position { display: flex; gap: .8rem; min-width: 0 }
+.ak-position label:first-child { flex: 1 }
+.ak-position label + label { width: 36%; max-width: 8rem }
+.ak-people .cp-refs a { text-align: left }
+.ak-passage { border-top: 1px solid var(--rule); padding-bottom: .95rem }
+.ak-passage p.cp-detail { margin: .15rem 0 0 }
+.ak-emblem {
+  display: grid; place-items: center; aspect-ratio: 4 / 5; outline: 1px solid #b18e57;
+  outline-offset: 3px; background: radial-gradient(ellipse at top, #70404b, #341c2b);
+  color: #f7d8a6; border-radius: 50% 50% 5px 5px / 39% 39% 5px 5px;
+}
+.ak-families { margin-top: 1rem; border-block: 1px solid #e1ba7e61 }
+.ak-families summary {
+  display: flex; align-items: center; gap: .75rem; min-height: 56px;
+  color: #f0cc93; font: 500 1.35rem/1.2 var(--print);
+}
+.ak-families summary::-webkit-details-marker { display: none }
+.ak-families summary::after { content: "+"; margin-left: auto }
+.ak-families[open] summary::after { content: "−" }
+.ak-families ul { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem }
+.ak-families li { border-top: 1px solid #e1ba7e40; padding: 1rem 0 .6rem; min-width: 0 }
+.ak-families h2 { font: 500 1.4rem/1.25 var(--print); color: var(--ivory) }
+.ak-families p { max-width: 56ch; margin: .6rem 0 .4rem; color: #eee1cf; line-height: 1.55 }
+.ak-families li div { display: flex; flex-wrap: wrap; gap: 0 1rem }
+.ak-families :is(button, a) {
+  display: inline-flex; gap: .25rem; align-items: center; color: #efc58a;
+  font-size: .95rem; min-height: 44px; text-align: left;
+}
+.ak-families a { color: #c8d6cc; text-decoration: underline; font-size: .88rem }
+.ak-families svg { flex: none }
+@media (max-width: 720px) {
+  .ak-people .cp-fields, .ak-families ul { grid-template-columns: minmax(0, 1fr) }
+  .ak-people .cp-mast::before { background: linear-gradient(15deg,#2f1421 4%,#301623bf 58%,#2c162838) }
+  .ak-families summary { font-size: 1.17rem }
+}

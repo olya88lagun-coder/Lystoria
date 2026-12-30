@@ -80,6 +80,12 @@
   & .anna-cover p { max-width: 21em; margin: auto auto 2rem; font: 400 clamp(1.2rem,1.75vw,1.65rem)/1.32 var(--anna-serif); text-wrap: balance; }
   & .anna-cover .anna-action { background: #efd5a7; color: #391820; gap: 1.35rem; padding-inline: 1.9rem; }
   & .anna-cover .anna-action:hover { background: #fff0cb; }
+  & .anna-cover .anna-family-link {
+    display: flex; justify-content: center; align-items: center; gap: .35rem;
+    width: fit-content; margin: .55rem auto 0; min-height: 44px;
+    color: #f5d7a9; font-size: .95rem; text-decoration: underline; text-underline-offset: .22em;
+  }
+  & .anna-cover .anna-family-link svg { flex: none }
   & .anna-cover span { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: .8rem; color: #e2cbb4; margin-top: 1.25rem; }
 
   & .anna-position { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 2rem; }

@@ -7,6 +7,7 @@ import { ArrowRight, ArrowUpRight, Bookmark as Ribbon, Feather } from "lucide-re
 import { annaChapters, annaChapterCount, annaParts } from "@/lib/anna-chapters"
 import { getAuthorForWork } from "@/lib/authors"
 import { mediaUrl } from "@/lib/media-url"
+import { annaCharactersHref } from "@/lib/story-links"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -36,6 +37,9 @@ function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: b
       <button className="anna-action" onClick={() => open("path")}>
         {chapter === annaChapterCount ? "Вернуться к роману" : chapter ? "Продолжить путь" : "Начать путь"} <ArrowRight size={18} />
       </button>
+      <Link className="anna-family-link" href={annaCharactersHref}>
+        Герои и родственные связи <ArrowUpRight size={16} aria-hidden />
+      </Link>
       <span>{!ready ? "Открываем закладку…" : chapter ?
         <><Ribbon size={14} /> {annaChapters[chapter - 1]?.label}</> : "1878  ·  8 частей  ·  239 глав"}</span>
     </div>
