@@ -13,7 +13,7 @@ export const collections = [
   },
   {
     id: "memory", title: "Память и время",
-    ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark"],
+    ids: ["severance", "flowers-for-algernon", "nineteen-eighty-four", "arrival", "inception", "interstellar", "dark", "war-and-peace"],
   },
   {
     id: "love", title: "Любовь и разлука",
@@ -21,7 +21,7 @@ export const collections = [
   },
   {
     id: "friendship", title: "Дружба и верность",
-    ids: ["little-prince", "shawshank-redemption", "sherlock", "friends", "harry-potter-book", "harry-potter-film", "dead-poets-society"],
+    ids: ["little-prince", "shawshank-redemption", "sherlock", "friends", "harry-potter-book", "harry-potter-film", "dead-poets-society", "war-and-peace"],
   },
   {
     id: "truth", title: "Правда и иллюзии",
@@ -66,6 +66,13 @@ const variants: Record<string, string> = {
   "flowers-for-algernon": "Цветов Киза",
   "nineteen-eighty-four": "Оруэлла",
 }
+
+variants["war-and-peace"] = [
+  "Войны Войну мире мира Войне миром Толстого Николаевич",
+  "Пьер Пьера Безухов Безухова Наташа Наташи Наташу Наташе Ростова Ростовой Ростовы",
+  "Андрей Болконский Болконского Болконскому Болконские Марья Марьи Болконская",
+  "Кутузов Бородино Каратаев Шерер Соня Курагины эпилог к уроку герои история создания",
+].join(" ")
 
 const formats: Record<string, WorkKind> = {
   книга: "book", книги: "book", фильм: "film", фильмы: "film", сериал: "series", сериалы: "series",

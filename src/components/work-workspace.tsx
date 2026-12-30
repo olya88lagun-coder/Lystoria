@@ -23,6 +23,7 @@ import { mediaUrl } from "@/lib/media-url"
 import { workHeroSrc } from "@/lib/work-hero"
 import type { Work } from "@/lib/types"
 import { WorkWorldProvider, useWorkWorld } from "@/lib/work-world-context"
+import { WarEdition } from "./war-edition"
 import { CuratedBookWorkspace } from "./curated-book-workspace"
 import { getBookWorkspace } from "@/lib/book-workspaces"
 import { InterstellarFilmWorkspace } from "./interstellar-film-workspace"
@@ -236,6 +237,8 @@ export function WorkWorkspace({
         <HarryPotterFilmWorkspace work={work} initialTab={initialTab} />
       ) : work.id === "inception" ? (
         <InceptionFilmWorkspace work={work} initialTab={initialTab} />
+      ) : work.id === "war-and-peace" ? (
+        <WarEdition work={work} initialTab={initialTab} />
       ) : getBookWorkspace(work.id) ? (
         <CuratedBookWorkspace work={work} initialTab={initialTab} />
       ) : (

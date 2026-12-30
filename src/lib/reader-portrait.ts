@@ -7,6 +7,7 @@ import { works } from "./works"
 
 // Two editorial themes and a cell on the 4 × 3 sheet. No plot or character data.
 export const signatures: Record<string, [number, Interest, Interest]> = {
+  "war-and-peace": [2, "ties", "voice"],
   "anna-karenina": [2, "voice", "nuance"],
   "east-of-eden": [0, "courage", "return"],
   "dead-souls": [0, "nuance", "clues"],
@@ -40,6 +41,7 @@ export const signatures: Record<string, [number, Interest, Interest]> = {
 
 // Short invitations based on the opening premise. Never reveal the outcome.
 const invitations: Record<string, string> = {
+  "war-and-peace": "Загляните в петербургский салон. По одной реплике попробуйте угадать, кто здесь свой.",
   "anna-karenina": "Понаблюдайте, как по-разному судят о семейном счастье в двух домах.",
   "east-of-eden": "Два поколения братьев пробуют выйти из семейного круга обид.",
   "dead-souls": "Прислушайтесь, как меняется голос Чичикова в каждом новом доме.",

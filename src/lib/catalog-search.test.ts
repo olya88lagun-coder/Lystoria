@@ -142,11 +142,12 @@ describe("catalog search assistance", () => {
     for (const work of works) expect(ids(work.title)).toContain(work.id)
     for (const [query, id] of Object.entries({
       "Ф. М. Достоевский": "crime-and-punishment", "Н.В. Гоголь": "dead-souls",
-      "А. С. Пушкин": "eugene-onegin", "Л. Н. Толстой": "anna-karenina", "М. А. Булгаков": "master-and-margarita",
+      "А. С. Пушкин": "eugene-onegin", "Войну и мир": "war-and-peace", "М. А. Булгаков": "master-and-margarita",
       "Евгения Онегина": "eugene-onegin", "Анну Каренину": "anna-karenina", "Мертвых душ": "dead-souls",
       "Престиж фильм": "the-prestige", "Разделение сериал": "severance", "1984": "nineteen-eighty-four",
       "Гарри Поттер 2001": "harry-potter-film", "книга Гарри Поттер": "harry-potter-book",
     })) expect(ids(query)).toEqual([id])
+    expect(ids("Л. Н. Толстой").sort()).toEqual(["anna-karenina", "war-and-peace"])
     expect(ids("Престиж сериал")).toEqual([])
     expect(ids("?!")).toEqual([])
   })

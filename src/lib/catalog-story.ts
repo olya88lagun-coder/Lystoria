@@ -8,6 +8,7 @@ import { chapters, readingProgress, seasons } from "./reading-progress"
 
 // Public invitations based on the premise alone. Keep book and film versions distinct.
 export const invitations: Record<string, string> = {
+  "war-and-peace": "Когда среди множества голосов слышно, что человек говорит от себя?",
   "anna-karenina": "Что делает семью счастливой, если у каждого своё представление о счастье?",
   "east-of-eden": "Как понять, что отец любит тебя так же сильно, как брата?",
   "dead-souls": "Что о хозяине дома расскажут его вещи, пока он сам молчит?",
@@ -89,6 +90,7 @@ export function catalogScope(entry: CatalogEntry) {
   if (!total) return entry.coverage
   const units = counted(total, "глава", "главы", "глав")
   switch (id) {
+    case "war-and-peace": return `Четыре тома и эпилог · ${units}`
     case "dead-souls": return `Первый том · ${units}`
     case "harry-potter-book": return `Первая книга · ${units}`
     case "nineteen-eighty-four": return `${total - 1} главы и приложение`

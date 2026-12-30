@@ -49,10 +49,12 @@ import {
 } from "@/lib/worlds/eugene-onegin"
 import type { ClassicEducation } from "@/lib/classic-education"
 
+import { warAndPeace } from "./war-and-peace"
 import { annaWorld } from "./anna-karenina"
 
 const worldsByWorkId: Record<string, World> = {
   "anna-karenina": annaWorld,
+  "war-and-peace": warAndPeace,
   "east-of-eden": edenWorld,
   "harry-potter-film": harryPotterFilmWorld,
   "harry-potter-book": harryPotterBookWorld,

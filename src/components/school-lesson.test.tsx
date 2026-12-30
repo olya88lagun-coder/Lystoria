@@ -13,10 +13,10 @@ import { impressions } from "@/lib/master-book-journal"
 import { StoreProvider } from "@/lib/store"
 import { NoteCard } from "./note-card"
 
-it("opens the five first chapters independently of the reading bookmark", () => {
+it("opens the first chapters independently of the reading bookmark", () => {
   const list = renderToStaticMarkup(<SchoolPage />)
-  expect(generateStaticParams()).toHaveLength(5)
-  expect(new Set(lessons.map(entry => entry.id)).size).toBe(5)
+  expect(generateStaticParams()).toHaveLength(6)
+  expect(new Set(lessons.map(entry => entry.id)).size).toBe(6)
   const urls = sitemap().map(item => item.url)
   const entries = catalogEntries()
   for (const { id } of lessons) {
