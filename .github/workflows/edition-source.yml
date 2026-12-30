@@ -1,0 +1,20 @@
+name: Verify public-domain edition
+on:
+  push:
+    branches: [codex/war-241-verification]
+    paths: [".github/workflows/edition-source.yml"]
+permissions: {}
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Identify Tolstoy Digital volume files at a pinned revision
+        run: |
+          python - <<'PY'
+          import urllib.request,json
+          tree=json.load(urllib.request.urlopen('https://api.github.com/repos/tolstoydigital/TEI/git/trees/91b92a6b6fe77abbf2302e5654c02dc27ecfdb54?recursive=1'))['tree']
+          for a in tree:
+              if a['path'].startswith(('texts_txt/works/v','texts/works/v')) and a['path'].split('/')[-1][1:3] in ['09','10','11','12']:
+                  print(a['path'],a.get('size'))
+          PY
