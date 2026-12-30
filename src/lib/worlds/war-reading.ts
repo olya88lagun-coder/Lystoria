@@ -2,6 +2,7 @@ import "server-only"
 import { warArtwork, warArtQuestion } from "./war-and-peace"
 import { warViews, warPerspectives } from "./war-views"
 import { warCommentary } from "./war-commentary"
+import { warScenes } from "./war-scenes"
 import { warLines } from "./war-lines"
 import { warChapters } from "../war-chapters"
 
@@ -787,6 +788,7 @@ export function warReading(chapter: number) {
     perspectives: warPerspectives[chapter],
     line: warLines[chapter],
     commentary: warCommentary[chapter],
+    second: warScenes[chapter],
   }
 }
 

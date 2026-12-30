@@ -52,5 +52,10 @@ it("loads a signed-in reader's chapter for both the edition and the prepared con
     expect(answer.reply).toContain(page.commentary)
     expect(answer.reply).not.toContain(warReading(361)!.commentary)
     expect(answer.reply).not.toContain(warReading(361)!.line)
+    if (page.second) {
+      const other = await (await chat(request(1, page.second.question))).json()
+      expect(other.reply).toContain(page.second.line)
+      expect(other.reply).toContain(page.second.commentary)
+    }
   }
 })

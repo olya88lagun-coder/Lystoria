@@ -124,6 +124,11 @@ function buildContext(
         summary: page.detail + "\n\n«" + page.line + "»\n\n" + page.commentary,
         discussionQuestion: "Какой из двух взглядов вам ближе? «" + page.views[0] + "» или «" + page.views[1] + "»? Можно предложить и свой.",
       }] : []),
+      ...(page?.second ? [{
+        title: page.second.question,
+        summary: "«" + page.second.line + "»\n\n" + page.second.commentary,
+        discussionQuestion: page.second.question,
+      }] : []),
       ...(guideWorld ? [...world.confusionNodes].reverse() : world.confusionNodes).map((n) => ({
         title: n.title,
         summary: n.summary,
