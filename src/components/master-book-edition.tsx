@@ -5,6 +5,7 @@ import Link from "next/link"
 import { WorkShelfButton } from "./work-shelf-button"
 import { ArrowRight, ArrowUpRight, Bookmark as Ribbon, Feather } from "lucide-react"
 import { moonChapters, moonChapterCount, moonParts } from "@/lib/master-book-chapters"
+import { lessonHref, masterCharactersHref } from "@/lib/story-links"
 import { getAuthorForWork } from "@/lib/authors"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
@@ -44,6 +45,10 @@ function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: b
       <button className="moon-action" disabled={!ready} onClick={() => open("path")}>
         {chapter === moonChapterCount ? "Вернуться к роману" : chapter ? "Продолжить путь" : "Начать путь"} <ArrowRight size={18} />
       </button>
+      <nav className="moon-shortcuts" aria-label="Справка к роману">
+        <Link href={masterCharactersHref}>Герои и связи</Link>
+        <Link href={lessonHref(work.id)}>К первой главе</Link>
+      </nav>
       <span>{!ready ? "Открываем закладку…" : chapter ?
         <><Ribbon size={14} /> {moonChapters[chapter - 1]?.label}</> : "1967  ·  2 части и эпилог  ·  32 главы"}</span>
     </div>
