@@ -10,11 +10,11 @@ async function frame(p,name,w){
  for(let line of pic.toString('base64').match(/.{1,4000}/g))console.log('FRAME',name+'_'+w,line)
 }
 async function measure(browser){
- const ctx=await browser.newContext({viewport:{width:390,height:840},isMobile:true,hasTouch:true,locale:"ru-RU"})
+ const ctx=await createGuest(browser,{viewport:{width:390,height:840},isMobile:true,hasTouch:true,locale:"ru-RU"})
  try{
  const p=await ctx.newPage()
  await p.addInitScript(()=>{window.loadedAt=0; new PerformanceObserver(list=>{window.loadedAt=list.getEntries().at(-1)?.startTime || 0}).observe({type:"largest-contentful-paint",buffered:true})})
- await p.goto("http://127.0.0.1:4317/work/war-and-peace")
+ await p.goto("https://lystoria.ru/work/war-and-peace")
  const start=p.getByRole('button',{name:"Начать путь",exact:true})
  await start.waitFor()
  await p.locator('article header img').first().evaluate(el=>el.decode())
@@ -27,8 +27,8 @@ async function measure(browser){
  }finally{await ctx.close()}
 }
 async function test(browser,w) {
- const ctx=await browser.newContext({viewport:{width:w,height:w<700?840:970},isMobile:w<700,hasTouch:w<700,locale:'ru-RU'})
- const p=await ctx.newPage(), root="http://127.0.0.1:4317",url=root+'/work/war-and-peace'
+ const ctx=await createGuest(browser,{viewport:{width:w,height:w<700?840:970},isMobile:w<700,hasTouch:w<700,locale:'ru-RU'})
+ const p=await ctx.newPage(), root="https://lystoria.ru",url=root+'/work/war-and-peace'
  p.setDefaultTimeout(26000)
  const errs=[]
  p.on('pageerror',e=>errs.push(e.message))
@@ -43,6 +43,28 @@ async function test(browser,w) {
   await wait()
  }
  try{
+ for (const filter of ['ready=1','level=world']) {
+ await p.goto(root+'/catalog/books?q='+encodeURIComponent('Война и мир')+'&'+filter)
+ const tile=p.locator('article.story-tile').filter({has:p.locator('a[href="/work/war-and-peace"]')})
+ await tile.locator('.tile-readiness').filter({hasText:'Мир создан'}).waitFor()
+ await tile.locator('.tile-scope').filter({hasText:'Четыре тома и эпилог · 361 глава'}).waitFor()
+ await wait()
+ await tile.getByRole('button',{name:/Что внутри/}).click()
+ const sheet=p.getByRole('dialog')
+ await sheet.getByRole('heading',{name:'Что внутри'}).waitFor()
+ await sheet.getByRole('link',{name:'История создания'}).waitFor()
+ const characters=sheet.getByRole('link',{name:'Герои и связи'})
+ assert.equal(await characters.getAttribute('href'),'/catalog/books/war-and-peace/characters')
+ if([390,1440].includes(w)&&filter==="ready=1")await frame(p,"card",w)
+ if(filter==="ready=1"){
+ await characters.click()
+ await p.getByRole('heading',{name:/Герои «Войны и мира»/}).waitFor()
+ }else{
+ await p.keyboard.press('Escape')
+ await tile.locator('h3 a').first().click()
+ await p.waitForURL(/work\/war-and-peace/)
+ }}
+ console.log('PASS catalog', w)
  await p.goto(url);await wait()
  await p.getByRole('button',{name:'Начать путь'}).waitFor()
  await p.locator('article header img').first().evaluate(i=>i.decode())
@@ -53,6 +75,47 @@ async function test(browser,w) {
  await click('Обложка')
  await click("Начать путь");await click("Первая глава прочитана")
  await section.waitFor();await wait()
+ const checkReading=async (phrase,shot)=>{
+ const target=section.locator('details').filter({hasText:'На что обратил внимание Лис'})
+ await target.locator("summary").click()
+ await target.getByText(phrase,{exact:false}).waitFor()
+ await target.evaluate(el=>el.scrollIntoView({block:'center'}))
+ await wait()
+ if([320,390,1440].includes(w)&&shot)await frame(p,shot,w)
+ await target.locator("summary").click()
+ }
+ await checkReading("Переставьте приветствие","commentary")
+ const scenes=p.getByRole('group',{name:"Эпизоды главы"})
+ const thought=section.locator('textarea')
+ await scenes.locator('button').last().click()
+ await section.getByRole('heading',{name:/Что вы услышали в словах князя/}).waitFor()
+ await scenes.evaluate(el=>window.scrollTo({top:scrollY+el.getBoundingClientRect().top-90,behavior:"instant"}));await wait()
+ if([320,390,1440].includes(w))await frame(p,"scene",w)
+ await click('У меня другой ответ')
+ await thought.fill("Расчёт князя")
+ await scenes.locator('button').first().click()
+ await click('У меня другой ответ')
+ assert.equal(await thought.inputValue(),"")
+ await scenes.locator('button').last().click()
+ await thought.waitFor()
+ assert.equal(await thought.inputValue(),"Расчёт князя")
+ await click("Сохранить в дневник")
+ await click("К записям")
+ await p.locator('summary').filter({hasText:"Князь Василий Курагин"}).click()
+ await p.getByText(/Расчёт князя/).first().waitFor()
+ await click("Мой путь")
+ await scenes.locator('button').first().click()
+ const start=await section.locator("h3").innerText()
+ await section.locator('[role=group] button').first().click()
+ const field=section.locator('textarea')
+ const choice=await field.inputValue()
+ assert(choice.length>3)
+ await p.reload();await field.waitFor();assert.equal(await field.inputValue(),choice)
+ await click('У меня другой ответ');await field.fill('Моя первая мысль')
+ await p.reload();await field.waitFor();assert.equal(await field.inputValue(),'Моя первая мысль')
+ await click("Сохранить в дневник");await click("Отменить сохранение")
+ await field.fill("Первая мысль после правки");await click("Сохранить в дневник");await click("К записям")
+ await p.getByText(/Первая мысль после правки/).first().waitFor()
  await click("Мир книги");await wait()
  if([390,1440].includes(w))await frame(p,'world',w)
  await click("Карта");await wait()
@@ -66,19 +129,51 @@ async function test(browser,w) {
  const lesson=p.getByRole('link',{name:/Два отрывка из первой главы/})
  await lesson.waitFor()
 
+
  assert.equal(await p.getByRole('heading',{name:'К уроку',exact:true}).count(),1)
  assert.equal(await p.locator('h2:visible').filter({hasText:'Проверить себя'}).count(),1)
  assert.equal(await p.locator('h2:visible').filter({hasText:'Мастерская сочинения'}).count(),1)
  await wait()
  if([320,390,1440].includes(w))await frame(p,'lesson',w)
+ const q=p.locator('summary').filter({hasText:'Как рассказчик даёт понять'})
+ console.log('Question',w,await q.boundingBox())
+ await q.click()
+ await click("Описывает вышивку мундира")
+ await p.getByText(/Попробуйте ещё раз. Мундир указывает/).waitFor()
+ await click("Сравнивает князя с часами")
+ await p.getByText(/Верно. Часы продолжают/).waitFor()
+ await click('Пройти ещё раз')
+ await q.click()
  await p.getByRole('link',{name:/К мастерской сочинения/}).click()
  const title=p.getByRole('heading',{name:'Мастерская сочинения'})
  await title.waitFor()
  await wait()
- if(w===390)await frame(p,"studio",w)
+ if([1440,390].includes(w))await frame(p,"studio",w)
+ console.log('Essay',w,await title.boundingBox())
+ const thesis=p.getByRole('textbox',{name:'Мой тезис',exact:true})
+ await thesis.fill("Василий произносит любезность, не задумываясь.")
+ await click("Сохранить черновик")
+ await p.getByText(/Черновик сохранён/).first().waitFor()
+ console.log('PASS lesson test, essay draft',w)
  await click('Вернуться в мир книги')
  await p.getByRole('heading',{name:'Мир книги',exact:true}).waitFor()
  await wait()
+
+ await p.goto(root+'/catalog/books/war-and-peace/characters')
+ await p.getByText(/Открыто 2 из 24/).waitFor()
+ await p.getByRole('button',{name:/Изменить главу/}).click()
+ await p.locator('#reading-position select').nth(2).selectOption("9")
+ await click('Показать героев')
+ await p.getByText(/Открыто 14 из 24|Открыто 13 из 24/).first().waitFor()
+ await click('Ростовы')
+ await wait()
+ if([390,1440].includes(w))await frame(p,'cast',w)
+ await p.getByRole('button',{name:'Вера Ростова',exact:true}).click()
+ await p.getByRole('dialog').getByText(/старшая дочь Ильи Андреевича/).waitFor()
+ await p.keyboard.press('Escape')
+ await p.goto(url+'?tab=path')
+ await section.waitFor()
+ assert.equal(await section.locator('h3').innerText(),start)
  assert.deepEqual(errs,[])
  console.log("PASS",w)
  }catch(e){
@@ -87,5 +182,47 @@ async function test(browser,w) {
  throw e
  }finally{await ctx.close()}
 }
-
-;(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{for(const w of [390,1440,320])await test(browser,w)}finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)})
+async function createGuest(browser,options){
+ const ctx=await browser.newContext(options)
+ await ctx.route(/https?:\/\/[^/]*(?:yandex\.|yastatic\.|metrika)/,r=>r.abort())
+ return ctx
+}
+const root='https://lystoria.ru'
+const sleep=ms=>new Promise(r=>setTimeout(r,ms))
+async function checkStatic(){
+ const xml=await fetch(root+'/sitemap.xml',{signal:AbortSignal.timeout(25000)}).then(r=>r.text())
+ for(const path of ['/catalog/books/war-and-peace/characters','/work/war-and-peace'])assert(xml.includes(path),path+' missing from sitemap')
+ console.log('PASS live sitemap')
+ const files=Object.entries(media)
+ await Promise.all([1,2,3].map(async()=>{
+ while(files.length){
+ const [file,hash]=files.shift()
+ for(let k=0;k<3;k++){
+ try{
+ const r=await fetch(root+'/api/media/'+file,{signal:AbortSignal.timeout(25000)})
+ assert.equal(r.status,200,file)
+ const bytes=Buffer.from(await r.arrayBuffer())
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),hash,file)
+ break
+ }catch(e){if(k===2)throw e;await sleep(2100)}
+ }
+ }
+ }))
+ console.log('PASS live media',Object.keys(media).length)
+}
+;(async()=>{
+ const sha="9231e28f6814bb3476bd929814792ec836ffe427"
+ for(let i=0;i<50;i++){
+ const a=await fetch(root+'/api/health',{cache:'no-store',signal:AbortSignal.timeout(14000)}).then(r=>r.json()).catch(e=>{console.log('Fetch error',e.message,e.cause?.code);return null})
+ console.log("LIVE",a?.sha,a?.status)
+ if(a?.sha===sha && a.status==='ok')break
+ if(i===49)throw Error('Release not available')
+ await sleep(14000)
+ }
+ const browser=await chromium.launch({channel:'chrome',headless:true})
+ try{
+ await measure(browser)
+ const results=await Promise.allSettled([checkStatic(),(async()=>{for(const w of [390,1440,320,768,1024]){await test(browser,w)}})()])
+ for(const r of results)if(r.status==="rejected")throw r.reason
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exit(1)})
