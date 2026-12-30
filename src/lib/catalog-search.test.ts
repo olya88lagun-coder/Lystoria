@@ -4,6 +4,7 @@ import { catalogFormatQuery, catalogQuery, catalogSearchHelp, collections, filte
 import { catalogScope } from "./catalog-story"
 import { seasons } from "./reading-progress"
 import { getSeriesShell } from "./series-shell"
+import { lessons } from "./school-lessons"
 import { works } from "./works"
 
 describe("public catalog", () => {
@@ -173,5 +174,63 @@ describe("catalog search assistance", () => {
     expect(other).toMatchObject({ filters: restored, allFormats: true })
     expect(catalogSearchHelp(entries, { ...filters, query: "престолов" })?.label).toContain("планах")
     expect(catalogSearchHelp(entries, { ...filters, query: "нет такого автора" }, "film")).toBeUndefined()
+  })
+})
+
+describe("search by public names, collections and reading tasks", () => {
+  const entries = catalogEntries()
+  const examples: Record<string, string[]> = {
+    "герои Анны Карениной": ["anna-karenina"],
+    "история создания Мёртвых душ": ["dead-souls"],
+    "Чарли Гордон": ["flowers-for-algernon"],
+    "Уинстон Смит": ["nineteen-eighty-four"],
+    "Рочестер": ["jane-eyre"],
+    "Раскольникова": ["crime-and-punishment"],
+    "мистер Дарси": ["pride-and-prejudice"],
+    "герои Евгения Онегина": ["eugene-onegin"],
+    "Гермиона": ["harry-potter-book", "harry-potter-film"],
+    "фильм Гермиона": ["harry-potter-film"],
+    "Холмс": ["sherlock"],
+    "Купер Мёрф": ["interstellar"],
+    "сериал Friends": ["friends"],
+    "сериал Severance": ["severance"],
+    "фильмы Нолана": ["inception", "the-prestige", "interstellar"],
+    "научная фантастика": ["arrival", "interstellar", "stalker"],
+    "антиутопия": ["nineteen-eighty-four"],
+    "фильмы про любовь": ["interstellar", "arrival"],
+    "сериалы семья и выбор": ["dark", "friends"],
+    "книги к уроку": ["anna-karenina", "eugene-onegin", "dead-souls", "crime-and-punishment", "master-and-margarita"],
+  }
+  it.each(Object.entries(examples))("finds the intended works for %s", (query, expected) => {
+    expect(filterCatalog(entries, { query }).map(e => e.workId).sort()).toEqual([...expected].sort())
+  })
+
+  it("keeps the school search in sync with real lessons and does not invent editions", () => {
+    expect(filterCatalog(entries, { query: "школьная классика" }).map(e => e.workId).sort()).toEqual(lessons.map(l => l.id).sort())
+    for (const query of ["Война и мир", "фильм Онегин", "книга сериал", "престиж сериал", "constructor", "герои войны и мира"]) {
+      expect(filterCatalog(entries, { query })).toEqual([])
+    }
+  })
+
+  it("allows a choice in every format and finds the same works from each shelf title", () => {
+    for (const { id, ids, title } of collections) {
+      expect(new Set(ids).size).toBe(ids.length)
+      for (const kind of ["book", "film", "series"] as const) {
+        const shelf = filterCatalog(entries, { kind, collection: id })
+        expect(shelf.length).toBeGreaterThanOrEqual(2)
+        expect(filterCatalog(entries, { query: title, kind, readyWorld: true, level: "world" })).toEqual(shelf)
+      }
+    }
+  })
+
+  it("recovers a typo behind a format or collection without dropping other choices", () => {
+    const filters = parseCatalogFilters({ q: "Онегни", collection: "mystery", level: "world", ready: "1", sort: "newest" })
+    const withinBooks = catalogSearchHelp(entries, filters, "book")!
+    expect(withinBooks.filters).toEqual({ ...filters, query: "Онегин", collection: undefined })
+    const fromFilms = catalogSearchHelp(entries, { ...filters, collection: undefined }, "film")!
+    expect(fromFilms.allFormats).toBe(true)
+    expect(filterCatalog(entries, fromFilms.filters).map(item => item.workId)).toEqual(["eugene-onegin"])
+    expect(catalogSearchHelp(entries, { ...filters, query: "Игра престолов" })?.planned).toBe(true)
+    expect(catalogSearchHelp(entries, { ...filters, query: "Война и мир" })).toBeUndefined()
   })
 })

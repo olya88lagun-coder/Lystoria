@@ -21,7 +21,7 @@ it("advertises the complete illustrated Inception companion with a full-view spo
 
 it("separates available works from upcoming titles and exposes honest card depth", () => {
   const html = renderCatalog()
-  expect(html).toContain('aria-label="Поиск по названию или автору"')
+  expect(html).toContain('aria-label="Поиск по названию, автору, герою или теме"')
   expect(html).toContain("Сталкер")
   expect(html).toContain("Личные заметки")
   expect(html.indexOf("Доступные истории")).toBeLessThan(html.indexOf("Сталкер"))
@@ -104,4 +104,14 @@ it("keeps a correction optional and does not link to another empty search", () =
   expect(film("Онегин")).toContain("Искать во всех форматах")
   expect(film("выдуманное название")).not.toContain("Искать во всех форматах")
   expect(renderCatalog("Игра престолов")).toContain("Ниже есть совпадения в планах")
+})
+
+it("keeps announcements and genuine misses separate", () => {
+  const soon = renderCatalog("Игра престолов")
+  expect(soon).toContain("История пока в планах")
+  expect(soon).not.toContain("Истории не найдены")
+  const absent = renderCatalog("Война и мир")
+  expect(absent).toContain("Истории не найдены")
+  expect(absent).not.toContain("Готовим к публикации")
+  expect(absent).not.toContain('class="story-tile"')
 })

@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { trackStory } from "@/lib/story-events"
+import { trackStory, type EmptyReason } from "@/lib/story-events"
 import { mediaUrl } from "@/lib/media-url"
 import { useEffect, useState } from "react"
 import { ArrowDownUp, BookOpen, Check, Feather, GraduationCap, Search, SlidersHorizontal, X } from "lucide-react"
@@ -64,11 +64,15 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
     }
   }, [kind])
 
+  const reason: EmptyReason | undefined = available.length || upcoming.length || help?.planned || !activeFilters ? undefined
+    : help && help.filters.query !== filters.query ? "typo"
+    : help?.allFormats ? "format"
+    : help ? "filters" : "unmatched"
   useEffect(() => {
-    if (available.length || !activeFilters) return
-    const timer = window.setTimeout(() => trackStory("catalog_empty"), 1200)
+    if (!reason || filtersOpen || (filters.query && !/[\p{L}\p{N}]/u.test(filters.query))) return
+    const timer = window.setTimeout(() => trackStory("catalog_empty", reason), 1200)
     return () => window.clearTimeout(timer)
-  }, [available.length, activeFilters, filters])
+  }, [reason, filters, filtersOpen])
 
   function updateFilters(next: CatalogFilters) {
     setFilters(next)
@@ -118,7 +122,7 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
       <section className="catalog-controls" aria-label="Поиск и фильтры каталога">
         <form className="catalog-search" onSubmit={event => event.preventDefault()} role="search">
           <label className="sr-only" htmlFor="catalog-search-input">Какую историю ищем?</label>
-          <div><Search size={20} aria-hidden="true" /><input id="catalog-search-input" type="search" name="q" value={filters.query} onChange={event => updateFilters({ ...filters, query: event.target.value })} maxLength={200} placeholder="Название или автор" aria-label="Поиск по названию или автору" aria-controls="catalog-results" />{filters.query && <button type="button" onClick={() => updateFilters({ ...filters, query: "" })} aria-label="Очистить поиск"><X size={18} aria-hidden="true" /></button>}</div>
+          <div><Search size={20} aria-hidden="true" /><input id="catalog-search-input" type="search" name="q" value={filters.query} onChange={event => updateFilters({ ...filters, query: event.target.value })} maxLength={200} placeholder="Название, автор, герой, тема" aria-label="Поиск по названию, автору, герою или теме" aria-controls="catalog-results" />{filters.query && <button type="button" onClick={() => updateFilters({ ...filters, query: "" })} aria-label="Очистить поиск"><X size={18} aria-hidden="true" /></button>}</div>
         </form>
         <button type="button" className="catalog-refine" aria-expanded={filtersOpen} aria-controls="catalog-filter-panel" onClick={() => setFiltersOpen(!filtersOpen)}><SlidersHorizontal size={17} aria-hidden />Фильтры{selectedCount ? ` · ${selectedCount}` : ""}</button>
         <div id="catalog-filter-panel" hidden={!filtersOpen}>
@@ -190,10 +194,13 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
           }
         }} />)}</div> : <div className="catalog-empty">
           <BookOpen size={35} strokeWidth={1.3} aria-hidden="true" />
-          <h3>Истории не найдены</h3>
+          <h3>{upcoming.length || help?.planned ? "История пока в планах" : "Истории не найдены"}</h3>
           <p>{upcoming.length ? "Ниже есть совпадения в планах каталога. Отметьте интерес, чтобы мы знали, чего вы ждёте."
-            : help && help.filters.query !== filters.query ? "Возможно, в запросе опечатка."
-            : help ? "Попробуйте расширить поиск." : "Попробуйте часть названия или фамилию автора."}</p>
+            : help?.planned ? "Совпадение есть среди анонсов. Эту историю пока нельзя открыть."
+            : reason === "typo" ? "Возможно, в запросе опечатка."
+            : reason === "format" ? "Совпадение есть в другом разделе каталога."
+            : reason === "filters" ? "Эти условия не дают совпадений. Попробуйте изменить фильтры."
+            : "Попробуйте часть названия, фамилию автора или имя героя."}</p>
           {help && (help.allFormats
             ? <Link href={"/catalog" + catalogQuery(help.filters)} className="copper-button">{help.label}</Link>
             : <button type="button" className="copper-button" onClick={() => updateFilters(help.filters)}>{help.label}</button>)}

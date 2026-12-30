@@ -212,7 +212,11 @@ export function WorkWorkspace({
   const { getProgress } = useStore()
   const { canAccessDepth, status, guest } = useAccess()
   const depthOpen = canAccessDepth(work.id)
-  const sync = status === "loading" ? "pending" : guest && work.hasWorld && !depthOpen ? "guest-locked" : "enabled"
+  // A failed access check has no guest flag. Do not send a bookmark until access is known.
+  const waitingForAccess = status !== "ok" && (work.kind === "series" || work.id === "the-prestige")
+  const sync = status === "loading" ? "pending"
+    : work.hasWorld && !depthOpen && (guest || waitingForAccess) ? "guest-locked"
+    : "enabled"
   return (
     <WorkWorldProvider
       work={work}
