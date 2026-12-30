@@ -25,7 +25,7 @@ export function HomeSearch() {
     <form action="/catalog" role="search" aria-label="Найти историю">
       <Search size={21} aria-hidden />
       <input id="story-search" type="search" name="q" maxLength={200}
-        aria-label="Название или автор" placeholder="Название или автор"
+        aria-label="Название, автор, герой или тема" placeholder="Название, автор, герой, тема"
         value={value} onChange={e => setValue(e.target.value)} />
       <button type="submit" aria-label="Искать в каталоге"><span>Найти</span><ArrowRight size={20} aria-hidden /></button>
     </form>
@@ -33,7 +33,7 @@ export function HomeSearch() {
       {query && (matches.length ? `Найдено историй: ${matches.length}` :
         soon ? <Link href={"/catalog" + catalogQuery({ query })}>Посмотреть в планах каталога</Link> :
         correction ? <>Возможно, вы искали <Link href={"/catalog" + catalogQuery({ query: correction })}>«{correction}»</Link>?</> :
-        "Совпадений нет. Попробуйте часть названия или фамилию автора.")}
+        "Совпадений нет. Попробуйте часть названия, имя героя или тему, например «Дружба».")}
     </p>
     {matches.length > 0 && <ul aria-label="Найденные истории">
       {matches.slice(0, 4).map(entry => {

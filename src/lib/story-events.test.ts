@@ -129,3 +129,14 @@ describe("public Metrika traffic", () => {
     expect(JSON.stringify(ym.mock.calls)).not.toMatch(/private|diary|inside|passport/)
   })
 })
+
+it("reports only fixed reasons for empty results, never search terms", async () => {
+  const { ym, page, trackStory } = await browser("/catalog/books?q=private")
+  page(true)
+  for (const reason of ["format", "filters", "typo", "unmatched", "private"]) trackStory("catalog_empty", reason)
+  expect(ym.mock.calls.filter(call => call[1] === "reachGoal")).toEqual(
+    ["format", "filters", "typo", "unmatched"].map(empty_reason =>
+      [114920387, "reachGoal", "lystoria_catalog_empty", { empty_reason }])
+  )
+  expect(JSON.stringify(ym.mock.calls)).not.toContain("private")
+})

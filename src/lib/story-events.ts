@@ -69,8 +69,11 @@ function startCounter() {
 }
 
 // In memory only. Access resolution can finish after the first route or club_open.
+const emptyReasons = ["filters", "format", "typo", "unmatched"] as const
+export type EmptyReason = typeof emptyReasons[number]
+
 type Command = ["hit", string, { title: string; referer: string }] |
-  ["reachGoal", string, { catalog_id: string }?]
+  ["reachGoal", string, ({ catalog_id: string } | { empty_reason: EmptyReason })?]
 const pending: Command[] = []
 let enabled: boolean | undefined
 let started = false
@@ -131,15 +134,18 @@ export function recordStoryPage(path: string, allowed: boolean | undefined | "un
   } catch { /* Analytics must not interfere with navigation. */ }
 }
 
-// Only known event names and public announcement IDs. No answer, note or user data.
-export function trackStory(event: StoryEvent, catalogId?: string) {
+// Never forward the search field, the URL, an answer, or a private note.
+export function trackStory(event: StoryEvent, detail?: string) {
   if (typeof window === "undefined" || !isPublicPage(window.location.pathname)) return
   try {
     if (enabled === false) return
     if (quietTab()) return silence(true)
     const id = "lystoria_" + event
-    if (event === "catalog_interest" && catalogId && /^soon-[a-z0-9-]{1,40}$/.test(catalogId)) {
-      send(["reachGoal", id, { catalog_id: catalogId }])
+    if (event === "catalog_interest" && detail && /^soon-[a-z0-9-]{1,40}$/.test(detail)) {
+      send(["reachGoal", id, { catalog_id: detail }])
+    } else if (event === "catalog_empty") {
+      const reason = emptyReasons.find(item => item === detail)
+      if (reason) send(["reachGoal", id, { empty_reason: reason }])
     } else send(["reachGoal", id])
   } catch { /* optional analytics */ }
 }

@@ -61,12 +61,13 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const about = shell.about
   const { ready: storeReady, getProgress, patchProgress, addNote } = useStore()
   const { ready, payload, error, refresh } = useWorkWorld()
-  const { canAccessDepth, syncError, guest } = useAccess()
+  const { canAccessDepth, syncError, guest, status: accessStatus, refresh: retryAccess } = useAccess()
   const bookmark = getProgress(work.id).bookmark
   const hasProgress = storeReady && hasSeriesEpisodeProgress(shell, bookmark)
   const quizOpen = storeReady && canOpenSeriesQuiz(shell, bookmark)
   const free = work.id === "dark" || work.id === "sherlock"
   const depth = free || canAccessDepth(work.id)
+  const checkAccess = work.hasWorld && !depth && accessStatus !== "ok"
   const snapshot = ready && depth && hasProgress ? (free ? payload?.guideWorld : payload?.world) : null
   // While a shorter bookmark is syncing, never paint scenes from the previous payload.
   const stale = shell.episodeScenes && snapshot?.confusionNodes.some(n =>
@@ -309,7 +310,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
     next: Bookmark,
     status: "finished" | "want" | "in_progress"
   ) {
-    if (saving || !storeReady) return false
+    if (saving || !storeReady || checkAccess || (guest && !depth)) return false
     setSaving(true)
     setSaveError("")
     try {
@@ -336,7 +337,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
 
   async function saveProgress(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (guest && !depth) return
+    if (checkAccess || (guest && !depth)) return
     const bookmarkToSave: Bookmark =
       draft === "finished"
         ? multiSeason
@@ -370,7 +371,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   const boundary =
     !storeReady || !ready ? (
       <p role="status">Открываем путеводитель…</p>
-    ) : error ? (
+    ) : checkAccess ? null : error ? (
       <div role="alert">
         <p>{error}</p>
         <button className="master-secondary" onClick={() => void refresh()}>
@@ -607,7 +608,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
             )}
 
             <div className="series-progress-actions">
-              {guest && !depth ? <SignInButton className="master-primary">Войти, чтобы сохранить</SignInButton> : <button className="master-primary" disabled={saving}>
+              {checkAccess ? <button type="button" className="master-primary" disabled={accessStatus === "loading"} onClick={() => void retryAccess()}>{accessStatus === "loading" ? "Проверяем доступ…" : "Проверить доступ снова"}</button> : guest && !depth ? <SignInButton className="master-primary">Войти, чтобы сохранить</SignInButton> : <button className="master-primary" disabled={saving}>
                 {saving ? "Сохраняем…" : "Сохранить просмотр"}
               </button>}
               <button
@@ -674,7 +675,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
         </div>
 
         <div className="master-sheet paper-surface">
-          {syncError && <p role="status">{syncError}</p>}
+          {syncError && <div role="status"><p>{syncError}</p>{checkAccess && !editing && <button className="master-secondary" onClick={() => void retryAccess()}>Проверить доступ снова</button>}</div>}
           <section
             ref={panel}
             id={`series-panel-${work.id}-${section}`}
