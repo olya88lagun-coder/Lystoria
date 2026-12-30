@@ -155,7 +155,7 @@ function Timeline({ world, ask, explain, showPerson, timeline }: Pick<Props, "wo
     <div className="pf-event">
       {art && <img src={art} alt={places[0].name} />}
       <div>
-        <div aria-live="polite"><h2>{title}</h2><p>{event.label}.</p></div>
+        <div aria-live="polite"><h2>{title}</h2><p>{event.label}</p></div>
         <div className="pf-links">
           {people.map(c => <button className="pf-link" key={c.id} onClick={() => showPerson(c.id)}>{c.name}</button>)}
         </div>

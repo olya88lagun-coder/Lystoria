@@ -69,6 +69,7 @@ it("restores the chosen scene in film order after reading its analysis", () => {
     timeline={{ axis: "film-order", indices: { chronology: 1, "film-order": 2 }, title: "Дневники" }}
     navigate={vi.fn()} explain={vi.fn()} quiz={vi.fn()} ask={vi.fn()} />)
   expect(html).toContain("<h2>Дневники</h2>")
+  expect(html).toContain("как сам читал записи Бордена.</p>")
   expect(html).toContain('aria-pressed="true">В фильме')
 })
 

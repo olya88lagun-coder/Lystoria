@@ -25,11 +25,17 @@ jobs:
           git show 026a092f893e2bf21886de4540badc5994cc94a4:src/lib/catalog-search.ts > src/lib/catalog-before.ts
           cat > src/lib/search-comparison.test.ts <<'END'
           import {it} from "vitest"
+          import {writeFileSync} from "node:fs"
+          import {buildWorldPayload} from "@/lib/world-payload"
+          import {personalBetaGrants} from "@/lib/access"
+          import {prestigeCompletedBookmark} from "@/lib/prestige-workspace"
           import {catalogEntries} from "./catalog"
           import * as before from "./catalog-before"
           import * as after from "./catalog-search"
           it("reads public catalog metadata only",()=>{
             const entries = catalogEntries()
+            const mark=prestigeCompletedBookmark(), grants=personalBetaGrants(true)
+            writeFileSync(process.env.RUNNER_TEMP+"/prestige-sample.json",JSON.stringify({mark,payload:buildWorldPayload("the-prestige",mark,grants),access:{grants,catalog:entries,plans:[],offers:[],waitlist:[],guest:false,allowAnalytics:false}}))
             for (const q of ["герои Анны Карениной","история создания Мёртвых душ","Чарли Гордон","Уинстон Смит","Рочестер","Раскольникова","мистер Дарси","герои Евгения Онегина","Гермиона","фильм Гермиона","Холмс","Купер Мёрф","сериал Friends","сериал Severance","фильмы Нолана","научная фантастика","антиутопия","фильмы про любовь","сериалы семья и выбор","книги к уроку"]){
               console.log("PROBE", q, before.filterCatalog(entries,{query:q}).length, after.filterCatalog(entries,{query:q}).length)
             }

@@ -100,6 +100,34 @@ async function run(b,width){
    await page.getByText("Нужен доступ к миру",{exact:true}).first().waitFor()
    assert.equal(await q(".pf-doors,.case-file").count(),0)
  })
+ await check("film-order",async()=>{
+    fail=false
+    const f=require(process.env.RUNNER_TEMP+"/prestige-sample.json")
+    await page.route("**/api/access",r=>r.fulfill({json:f.access}))
+    await page.route("**/api/world",r=>r.fulfill({json:f.payload}))
+    await page.route("**/api/progress",r=>r.fulfill({json:{bookmark:f.mark}}))
+    await go("/")
+    await q("#story-search").fill("Роберт Энжиер")
+    await q('.home-search a[href="/work/the-prestige"]').waitFor()
+    await page.evaluate(mark=>{
+      const state=JSON.parse(localStorage.getItem("echo-state-v2"))||{}
+      if(!state.progress)state.progress={}
+      state.progress["the-prestige"]={workId:"the-prestige",status:"finished",bookmark:mark,updatedAt:new Date().toISOString()}
+      localStorage.setItem("echo-state-v2",JSON.stringify(state))
+    },f.mark)
+    await go("/work/the-prestige?tab=world")
+    await q(".pf-doors button").nth(1).click()
+    await q(".pf-axis button").last().click()
+    await q(".pf-strip button").nth(2).click()
+    await q(".pf-actions .pf-link").click()
+    await q(".pf-back-scene").click()
+    await q(".pf-event h2").filter({hasText:"Дневники"}).waitFor()
+    const label=q(".pf-event [aria-live] p").first()
+    await label.scrollIntoViewIfNeeded()
+    assert.ok((await label.innerText()).endsWith("записи Бордена."))
+    assert.equal(await q(".pf-axis button").last().getAttribute("aria-pressed"),"true")
+    await snap("diaries")
+ })
  await page.close()
 }
 ;(async()=>{const b=await chromium.launch({channel:"chrome",headless:true});try{for(const w of [390,1366])await run(b,w)}finally{await b.close()}})()

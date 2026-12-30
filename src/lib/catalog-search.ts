@@ -68,7 +68,7 @@ const variants: Record<string, string> = {
   "nineteen-eighty-four": "Оруэлла Уинстон Уинстона Смит Джулия Orwell",
   "east-of-eden": "Стейнбека Траск Адам Арон Калеб East of Eden",
   "jane-eyre": "Рочестер Рочестера Торнфилд Jane Eyre",
-  "the-prestige": "Энджер Борден Нолана The Prestige",
+  "the-prestige": "Роберт Энжиер Энджер Альфред Борден Джон Каттер Нолана The Prestige",
   "arrival": "Луиза Бэнкс Прибытия Arrival",
   "shutter-island": "Тедди Дэниелс Shutter Island",
   "shawshank-redemption": "Энди Дюфрейн Ред The Shawshank Redemption",
