@@ -76,6 +76,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   const questions = new Set<string>()
   const observations = new Set<string>()
   const readings = new Map<number, { detail: string; question: string }>()
+  const perspectives = new Set<string>()
   const artQuestions = new Set<string>()
   let previousPicture: string | undefined
   let previous: string | undefined
@@ -87,6 +88,13 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     lines.add(step.line)
     expect(new Set(step.views).size).toBe(2)
     expect(step.views.every(view => view.length > 3)).toBe(true)
+    if (step.perspectives) {
+      expect(new Set(step.perspectives.map(v => v.name)).size).toBe(2)
+      for (const view of step.perspectives) {
+        expect(view.prompt.length).toBeGreaterThan(45)
+        perspectives.add(view.prompt)
+      }
+    }
     expect(data.warWitnesses).toHaveLength(index)
     expect(data.warHistory?.dates.every(d => d.n <= index)).toBe(true)
     expect(data.warHistory?.threads.every(t => data.unlocked.characters.some(c => c.id === t.person) &&
@@ -124,6 +132,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     questions.add(step.question)
     observations.add(step.detail)
   }
+  expect(perspectives.size).toBe(48)
   expect(artQuestions.size).toBe(55)
   expect(lines.size).toBe(361)
   expect(questions.size).toBe(361)
@@ -136,6 +145,8 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   expect(JSON.stringify(open(360))).not.toContain(end.line)
   const first = open(1)
   expect(first.warReading?.recall).toBeUndefined()
+  expect(open(229).warReading?.perspectives?.map(v => v.name)).toEqual(["Малаша","Кутузов"])
+  expect(JSON.stringify(open(228))).not.toContain(open(229).warReading!.perspectives![1].prompt)
   expect(JSON.stringify(first)).not.toContain(open(2).warReading!.question)
   expect(JSON.stringify(first)).not.toContain(end.detail)
   expect(JSON.stringify(first)).not.toContain(end.views[0])

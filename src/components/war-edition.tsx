@@ -100,6 +100,18 @@ function MyPeople({ people, witnesses, index }: { people: Character[]; witnesses
 
 type Reading = NonNullable<WorldClientPayload["warReading"]>
 
+function Perspectives({ pair }: { pair: NonNullable<Reading["perspectives"]> }) {
+  const [active, select] = useState(0)
+  return <details>
+    <summary>Сменить точку зрения</summary>
+    <div className={s.actions} role="group" aria-label="Точка зрения">
+      {pair.map((view, i) => <button key={view.name} aria-pressed={active === i}
+        onClick={() => select(i)}>{view.name}</button>)}
+    </div>
+    <p aria-live="polite">{pair[active].prompt}</p>
+  </details>
+}
+
 function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void }) {
   const { state, addNote, trashNote } = useStore()
   function answerAt(step: Pick<Reading, "chapter" | "question">) {
@@ -160,6 +172,7 @@ function ReadingQuestion({ page, journal }: { page: Reading; journal: () => void
         У меня другой ответ
       </button>
     </div>
+    {page.perspectives && <Perspectives key={page.chapter} pair={page.perspectives} />}
     {page.recall && <details>
       <summary>Сопоставить с прочитанным · {warMark(page.recall.chapter).label}</summary>
       <p>{page.recall.detail}</p><p>{page.recall.question}</p>
