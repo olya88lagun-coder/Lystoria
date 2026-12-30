@@ -6,7 +6,8 @@ async function check(browser,width) {
   const page=await browser.newPage({viewport:{width,height:width<720?844:900},isMobile:width<720,hasTouch:width<720})
   page.setDefaultTimeout(9500)
   const visit=async path=>{
-    const r=await page.goto(base+path+"#lystoria-qa",{waitUntil:'domcontentloaded',timeout:22000})
+    let r=await page.goto(base+path+"#lystoria-qa",{waitUntil:'domcontentloaded',timeout:22000})
+    if(!r)r=await page.reload({waitUntil:"domcontentloaded"})
     console.log(width,path,r.status())
     assert.equal(r.status(),200)
   }
