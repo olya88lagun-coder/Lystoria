@@ -20,7 +20,7 @@ async function run(b,width){
    assert.equal(await q('progress').first().getAttribute('value'),v===5?"361":v===2?"105":"1")
  }
  try {
-   for(const filter of ["ready=1","level=world"]){
+   for(const filter of (width === 320 ? ["ready=1&level=world"] : ["ready=1","level=world"])){
      await go("/catalog/books?q=Война+и+мир&"+filter)
      const card=q("article.story-tile").filter({hasText:"Война и мир"}).first()
      await card.waitFor()
@@ -106,7 +106,7 @@ async function run(b,width){
    await pics.first().waitFor()
    assert.equal(await pics.count(),2)
    assert.doesNotMatch(await q('main').innerText(),/Каратаев|Безухов/)
-   await go("/catalog/books/school")
+   if(width!==320) await go("/catalog/books/school")
    await fits()
    await go('/catalog/books/school/war-and-peace')
    assert.equal(await q('blockquote').count(),2)

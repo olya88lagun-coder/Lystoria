@@ -48,6 +48,8 @@ it("redacts the opening, forward jumps and a return from the epilogue for guests
   expect(first.chapterGuides[1].hint).toBe("")
   expect(JSON.stringify(first)).not.toMatch(/Безухов|Аустерлиц|Каратаев|p03\.webp|Коперник/)
   expect(open(0).warCheck).toEqual([])
+  expect(JSON.stringify(open(2))).not.toContain("платье с плющом")
+  expect(JSON.stringify(open(3))).toContain("платье с плющом")
 })
 
 it("keeps relationships reciprocal in the viewer, with both ends already introduced", () => {
