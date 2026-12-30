@@ -28,12 +28,12 @@ export default async function HeroDirectory({ searchParams }: {
     <Link href={"/work/" + heroId}>← К роману</Link>
     <h1>Печорин и его окружение</h1>
     <p>Выбор повести здесь меняет только справочник. Ваша закладка в романе сохранится.</p>
-    <form className={h.position} action={heroCharactersHref} key={index}>
+    <form className={h.position} action={heroCharactersHref} key={"position-" + index}>
       <ChapterSelect index={index} directory />
       <button className={s.primary}>Показать героев</button>
     </form>
     {index === 2 && <p>В «Бэле» мы знаем Печорина со слов Максима Максимыча. Его портрет появится при личной встрече в следующей повести.</p>}
-    <HeroPeople key={index} people={data.unlocked.characters} links={data.world?.relations ?? []}/>
+    <HeroPeople key={"people-" + index} people={data.unlocked.characters} links={data.world?.relations ?? []}/>
     <footer className={s.actions}>
       <Link href={lessonHref(work.id)}>К уроку</Link>
       <Link href="/catalog/books/authors/mikhail-lermontov#history-hero-of-our-time">Об авторе и истории создания</Link>

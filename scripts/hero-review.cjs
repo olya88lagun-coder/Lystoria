@@ -7,6 +7,7 @@ async function test(browser,w){
  p.setDefaultNavigationTimeout(90000)
  const errors=[]
  p.on('console',m=>{if(['error','warning'].includes(m.type()))console.log('DIAG',w,stage,m.type(),m.text().replace(/\s+/g,' ').slice(0,690))})
+ p.on('console',m=>{if(m.type()==="error")errors.push(m.text().slice(0,255))})
  p.on('pageerror',e=>errors.push(e.message.slice(0,180)))
  p.on('response',r=>{if(r.status()>=400) console.log('HTTP',w,r.status(),r.url().slice(0,120))})
  let stage='cover'
@@ -54,7 +55,7 @@ async function test(browser,w){
    await c('Вернуться к сцене');await c('Кто это видел?');await see('Сравнить с разбором');await p.getByText("Сравнить с разбором").click()
    await p.locator('article textarea').first().fill("Вторая мысль после сравнения")
    await c("Сохранить мысль");await see('Сохранено в дневнике');await check('voices')
-   await c('Мой путь');await c('Обсудить сцену с Лисом');await check('reopen',w===390)
+   await c('Мой путь');await c('Обсудить сцену с Лисом');await check('reopen')
    assert.ok((await p.locator('article').first().innerText()).includes('подняла стакан и подала ему'))
    })
    await attempt(async()=>{
@@ -104,6 +105,13 @@ async function test(browser,w){
    await c(/Печорин ↗/);await see('Офицер. Впервые')
    await p.locator('article button[aria-pressed] img').first().scrollIntoViewIfNeeded()
    await check('grid',w===390)
+   await p.locator('select[name=chapter]').selectOption('2')
+   await c('Показать героев')
+   await p.waitForURL('**/characters?chapter=2')
+   await see('В «Бэле» мы знаем Печорина')
+   assert.equal(await p.locator('article button[aria-pressed] img').count(),7)
+   assert.doesNotMatch(await p.locator('article').first().innerText(),/Вулич|Вернер/)
+   await check('directoryRollback')
    await nav('/catalog/books/school/'+id);await see('Читать предисловие');await check('lesson')
    await p.locator('#lesson-answer').fill('Важное местоимение');await c('Сохранить в дневник');await see('Ответ сохранён в дневнике.');await p.getByRole('link',{name:'Открыть ответ'}).click();await see('Важное местоимение');await check('lessonReturn')
    await nav('/catalog/books/authors/mikhail-lermontov');await see('Как пять повестей стали одним романом');await check('author')
