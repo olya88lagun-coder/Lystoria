@@ -85,10 +85,6 @@
   & .moon-cover p { max-width: 21em; margin: auto auto 2rem; font: 400 clamp(1.2rem,1.75vw,1.65rem)/1.32 var(--moon-serif); text-wrap: balance; }
   & .moon-cover .moon-action { background: #e2c48a; color: #142033; gap: 1.35rem; padding-inline: 1.9rem; }
   & .moon-cover .moon-action:hover { background: #f7ecd2; }
-  & .moon-shortcuts { display: flex; justify-content: center; flex-wrap: wrap; column-gap: 1.35rem; margin-top: .55rem; }
-  & .moon-shortcuts a { display: inline-flex; align-items: center; min-height: 44px; font-size: .94rem; text-decoration: underline; text-underline-offset: .25em; color: #f2d69c; }
-  & .moon-shortcuts a:hover { color: #fff; }
-  & .moon-cover .moon-shortcuts + span { margin-top: .35rem; }
   & .moon-cover span { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: .8rem; color: #d9cbb0; margin-top: 1.25rem; }
 
   & .moon-position { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 2rem; }

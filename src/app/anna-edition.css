@@ -80,12 +80,6 @@
   & .anna-cover p { max-width: 21em; margin: auto auto 2rem; font: 400 clamp(1.2rem,1.75vw,1.65rem)/1.32 var(--anna-serif); text-wrap: balance; }
   & .anna-cover .anna-action { background: #efd5a7; color: #391820; gap: 1.35rem; padding-inline: 1.9rem; }
   & .anna-cover .anna-action:hover { background: #fff0cb; }
-  & .anna-cover .anna-family-link {
-    display: flex; justify-content: center; align-items: center; gap: .35rem;
-    width: fit-content; margin: .55rem auto 0; min-height: 44px;
-    color: #f5d7a9; font-size: .95rem; text-decoration: underline; text-underline-offset: .22em;
-  }
-  & .anna-cover .anna-family-link svg { flex: none }
   & .anna-cover span { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: .8rem; color: #e2cbb4; margin-top: 1.25rem; }
 
   & .anna-position { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 2rem; }
@@ -164,7 +158,7 @@
     & .reading-nav { justify-content: space-between; gap: .3rem; }
     & .reading-nav > span { display: none; }
     & .reading-nav a { padding-block: .95rem; font-size: .92rem; }
-    & .anna-cover { min-height: max(560px,calc(100svh - 192px)); justify-content: center; align-items: end; padding: 260px 1.6rem 2.2rem; background: #331420; }
+    & .anna-cover { min-height: max(560px,calc(100svh - 192px)); justify-content: center; align-items: end; padding: clamp(9rem, 25svh, 260px) 1.15rem 1.7rem; background: #331420; }
     & .anna-cover > img { width: 100%; height: 65%; object-position: center 23%; mask-image: linear-gradient(#000 44%,transparent); }
     & .anna-cover > div { width: 100%; }
     & .anna-cover .anna-kicker { font-size: .7rem; color: #ffe1b2; }
@@ -192,6 +186,9 @@
     & .anna-related img { width: 36px; height: 36px; }
     & .anna-row { display: grid; grid-template-columns: 1fr auto; gap: .4rem; }
     & .anna-row small { grid-column: 1/-1; }
+  }
+  @media (max-width:389px) {
+    & #reading-cover .anna-cover > .work-save { right: 1rem; padding-inline: .42rem; gap: .24rem; font-size: .8rem; }
   }
   @media (max-width:359px) {
     & .anna-related, & .anna-shelves { grid-template-columns: minmax(0,1fr); }

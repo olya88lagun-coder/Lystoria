@@ -88,12 +88,6 @@
   & .crime-cover p { max-width: 21em; margin: auto auto 2rem; font: 400 clamp(1.2rem,1.75vw,1.65rem)/1.32 var(--crime-serif); text-wrap: balance; }
   & .crime-cover .crime-action { background: #e2c48a; color: #14241c; gap: 1.35rem; padding-inline: 1.9rem; }
   & .crime-cover .crime-action:hover { background: #f7ecd2; }
-  & .crime-cover .crime-people-link {
-    display: flex; align-items: center; justify-content: center; gap: .45rem;
-    min-height: 44px; width: fit-content; margin: .4rem auto 0;
-    color: #f6daa1; text-decoration: underline; text-underline-offset: .25em;
-  }
-  & .crime-cover .crime-people-link + span { margin-top: .2rem; }
   & .crime-cover span { display: flex; justify-content: center; align-items: center; gap: .5rem; font-size: .8rem; color: #d9cbb0; margin-top: 1.25rem; }
 
   & .crime-position { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.5rem; margin: 0 0 2rem; }
@@ -203,7 +197,7 @@
     & .reading-nav { justify-content: space-between; gap: .3rem; }
     & .reading-nav > span { display: none; }
     & .reading-nav a { padding-block: .95rem; font-size: .92rem; }
-    & .crime-cover { min-height: max(560px,calc(100svh - 192px)); justify-content: center; align-items: end; padding: 220px 1.15rem 5.5rem; background: #102018; }
+    & .crime-cover { min-height: max(560px,calc(100svh - 192px)); justify-content: center; align-items: end; padding: clamp(8rem, 22svh, 220px) 1.15rem 1.8rem; background: #102018; }
     & .crime-cover > img { width: 100%; height: 58%; object-position: 46% 72%; mask-image: linear-gradient(#000 52%,transparent); }
     & .crime-cover > div { width: 100%; }
     & .crime-cover .crime-kicker { font-size: .7rem; color: #f0d7a4; }

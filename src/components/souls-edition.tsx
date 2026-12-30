@@ -6,7 +6,7 @@ import { WorkShelfButton } from "./work-shelf-button"
 import { ArrowRight, ArrowUpRight, Bookmark as Ribbon, Feather } from "lucide-react"
 import { soulsChapters, soulsChapterCount, soulsParts } from "@/lib/souls-chapters"
 import { getAuthorForWork } from "@/lib/authors"
-import { soulsCharactersHref } from "@/lib/story-links"
+import { SchoolCoverLinks } from "./school-cover-links"
 import { mediaUrl } from "@/lib/media-url"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Work } from "@/lib/types"
@@ -37,9 +37,10 @@ function Cover({ work, chapter, ready }: { work: Work; chapter: number; ready: b
       <button className="souls-action" onClick={() => open("path")}>
         {chapter === soulsChapterCount ? "Вернуться к поэме" : chapter ? "Продолжить путь" : "Начать путь"} <ArrowRight size={18} />
       </button>
-      <Link className="souls-people-link" href={soulsCharactersHref}>Герои и связи <ArrowUpRight size={16} aria-hidden /></Link>
-      <span>{!ready ? "Открываем закладку…" : chapter ?
-        <><Ribbon size={14} /> {soulsChapters[chapter - 1]?.label}</> : "1842  ·  том первый  ·  11 глав"}</span>
+      <SchoolCoverLinks workId={work.id} chapter={chapter} ready={ready}>
+        <span>{!ready ? "Открываем закладку…" : chapter ?
+          <><Ribbon size={14} /> {soulsChapters[chapter - 1]?.label}</> : "1842  ·  том первый  ·  11 глав"}</span>
+      </SchoolCoverLinks>
     </div>
   </header>
 }

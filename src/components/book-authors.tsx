@@ -3,7 +3,8 @@ import { getBookOrigin } from "@/lib/book-origins"
 import { authors, authorBooks, type Author } from "@/lib/authors"
 import { BooksNavigation } from "./books-navigation"
 import { BookCover } from "./book-cover"
-import { charactersHref } from "@/lib/story-links"
+import { lessons } from "@/lib/school-lessons"
+import { charactersHref, lessonHref } from "@/lib/story-links"
 import { mediaUrl } from "@/lib/media-url"
 import { ZoomableImage } from "./zoomable-image"
 
@@ -106,6 +107,7 @@ export function AuthorProfile({ author }: { author: Author }) {
       {books.map(book => {
         const origin = getBookOrigin(book.id)
         const people = charactersHref(book.id)
+        const hasLesson = lessons.some(lesson => lesson.id === book.id)
         if (!origin) return null
         return <section key={book.id} id={`history-${book.id}`} className="book-origin" aria-labelledby={`title-${book.id}`}>
           <p className="story-kicker">История создания · «{book.title}»</p>
@@ -114,6 +116,9 @@ export function AuthorProfile({ author }: { author: Author }) {
           <div className="origin-question">
             <h3>Вопрос к тексту</h3>
             <p>{origin.question}</p>
+            {hasLesson && <div><Link href={lessonHref(book.id)}>
+              Задание к первой главе <span aria-hidden="true">↗</span>
+            </Link></div>}
             <Link href={`/work/${book.id}`}>Открыть «{book.title}» <span aria-hidden="true">↗</span></Link>
             {people && <div><Link href={people}>
               {book.id === "dead-souls" ? "Герои поэмы и их связи" : "Герои романа и их связи"} <span aria-hidden="true">↗</span>
