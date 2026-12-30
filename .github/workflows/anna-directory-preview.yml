@@ -1,0 +1,21 @@
+name: Directory preview on the review branch
+on:
+  push:
+    branches: [codex/anna-character-directory]
+    paths: ['.github/workflows/anna-directory-preview.yml', 'scripts/anna-preview.cjs']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+      - name: Review public pages as a guest
+        run: NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/anna-preview.cjs
