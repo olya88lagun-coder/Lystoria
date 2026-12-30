@@ -1,6 +1,6 @@
 import { utcDayKey } from "./word-game-words"
 
-const STORAGE_KEY = "listoria.daily-six-words.v1"
+export const DAILY_SIX_KEY = "listoria.daily-six-words.v1"
 
 export type DailySixProgress = {
   dayKey: string
@@ -44,31 +44,32 @@ export function readDailySixProgress(now = new Date()): DailySixProgress {
   if (typeof window === "undefined") return empty(today)
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
+    const raw = window.localStorage.getItem(DAILY_SIX_KEY)
     if (!raw) return empty(today)
     const parsed = JSON.parse(raw) as Partial<DailySixProgress>
-    const streak = typeof parsed.streak === "number" ? parsed.streak : 0
-    const lastCompletedDayKey =
-      typeof parsed.lastCompletedDayKey === "string"
-        ? parsed.lastCompletedDayKey
-        : null
+    const last = parsed.lastCompletedDayKey
+    const recent = last === today || last === previousUtcDayKey(today)
+    const streak = recent && Number.isSafeInteger(parsed.streak) && parsed.streak! > 0 ? parsed.streak! : 0
+    const start = empty(today, streak, recent ? last! : null)
+    if (parsed.dayKey !== today) return start
 
-    if (parsed.dayKey !== today) {
-      return empty(today, streak, lastCompletedDayKey)
-    }
-
+    // A half-written or old record must never leave the Next button unreachable.
+    const results = parsed.results
+    if (!Array.isArray(results) || results.length > 6 || results.some(item => typeof item !== "boolean")) return start
+    const completed = results.length === 6 && parsed.completed === true
+    const answer = parsed.lastAnswer
+    // Old saves contain the previous wording. Keep their recorded outcome.
+    const pending = !completed && parsed.awaitingNext && results.length > 0 &&
+      typeof answer === "string" && answer.trim().length > 0 && answer.length <= 180
+    if (results.length === 6 && !completed && !pending) return start
     return {
-      dayKey: today,
-      index: typeof parsed.index === "number" ? parsed.index : 0,
-      score: typeof parsed.score === "number" ? parsed.score : 0,
-      completed: Boolean(parsed.completed),
-      results: Array.isArray(parsed.results)
-        ? parsed.results.map((value) => Boolean(value))
-        : [],
-      streak,
-      lastCompletedDayKey,
-      awaitingNext: Boolean(parsed.awaitingNext),
-      lastAnswer: typeof parsed.lastAnswer === "string" ? parsed.lastAnswer : null,
+      ...start,
+      index: results.length - (pending ? 1 : 0),
+      completed,
+      results,
+      score: results.filter(Boolean).length,
+      awaitingNext: !!pending,
+      lastAnswer: pending ? answer : null,
     }
   } catch {
     return empty(today)
@@ -77,7 +78,7 @@ export function readDailySixProgress(now = new Date()): DailySixProgress {
 
 export function writeDailySixProgress(progress: DailySixProgress) {
   if (typeof window === "undefined") return
-  window.localStorage.setItem(STORAGE_KEY, JSON.stringify(progress))
+  window.localStorage.setItem(DAILY_SIX_KEY, JSON.stringify(progress))
 }
 
 /** Record the answer for the current word; do not advance yet. */
@@ -85,6 +86,7 @@ export function recordDailyAnswer(
   progress: DailySixProgress,
   correct: boolean,
   lastAnswer: string,
+  persist = writeDailySixProgress,
 ): DailySixProgress {
   if (progress.awaitingNext || progress.completed) return progress
   if (progress.results.length !== progress.index) return progress
@@ -96,13 +98,14 @@ export function recordDailyAnswer(
     awaitingNext: true,
     lastAnswer,
   }
-  writeDailySixProgress(next)
+  persist(next)
   return next
 }
 
 /** Move to the next word or mark the day complete. */
 export function advanceDailyProgress(
   progress: DailySixProgress,
+  persist = writeDailySixProgress,
 ): DailySixProgress {
   if (!progress.awaitingNext || progress.completed) return progress
 
@@ -133,6 +136,6 @@ export function advanceDailyProgress(
     streak,
     lastCompletedDayKey,
   }
-  writeDailySixProgress(next)
+  persist(next)
   return next
 }
