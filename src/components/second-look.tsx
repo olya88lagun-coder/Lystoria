@@ -1,5 +1,6 @@
 "use client"
 
+import { trackStory } from "@/lib/story-events"
 import Link from "next/link"
 import { useEffect, useId, useRef, useState } from "react"
 import { createPortal, preload } from "react-dom"
@@ -73,6 +74,7 @@ function LookDialog({ work, mode, book, film, close }: InvitationProps & { close
   const ref = useRef<HTMLDialogElement>(null)
   const title = useId()
   const meeting = mode === "meeting"
+  const opened = useRef(new Set<number>())
   const [entries, setEntries] = useState<Discovery[]>([])
   const [error, setError] = useState("")
   const [attempt, retry] = useState(0)
@@ -105,6 +107,14 @@ function LookDialog({ work, mode, book, film, close }: InvitationProps & { close
     return () => controller.abort()
   }, [attempt, body])
 
+  function onReveal(item: number) {
+    if (opened.current.has(item)) return
+    opened.current.add(item)
+    if (opened.current.size === entries.length) {
+      trackStory(meeting ? "comparison_finish" : "second_look_finish")
+    }
+  }
+
   function move(step: number) {
     select(step)
     ref.current?.scrollTo(0, 0)
@@ -131,7 +141,7 @@ function LookDialog({ work, mode, book, film, close }: InvitationProps & { close
                 onClick={() => move(i)}>Деталь {i + 1}</button>)}
             </nav>}
             {entries.map((item, i) => <div key={item.where} hidden={index !== i}>
-              <Page item={item} work={work} mark={mark}
+              <Page item={item} work={work} mark={mark} onReveal={() => onReveal(i)}
                 next={i < entries.length - 1 ? () => move(i + 1) : undefined} close={close} />
             </div>)}
           </>}
@@ -140,7 +150,8 @@ function LookDialog({ work, mode, book, film, close }: InvitationProps & { close
   </dialog>
 }
 
-function Page({ item, work, mark, next, close }: {
+function Page({ item, work, mark, next, close, onReveal }: {
+  onReveal: () => void
   item: Discovery; work: Work; mark: Bookmark; next?: () => void; close: () => void
 }) {
   const [shown, reveal] = useState(false)
@@ -150,6 +161,7 @@ function Page({ item, work, mark, next, close }: {
   const answer = useRef<HTMLDivElement>(null)
 
   function show() {
+    onReveal()
     reveal(true)
     requestAnimationFrame(() => {
       answer.current?.focus({ preventScroll: true })

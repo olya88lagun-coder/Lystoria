@@ -7,6 +7,7 @@ import {
 import { guardJsonPostAllowGuest, isGuardResponse } from "@/lib/api-guard"
 import { catalogEntries } from "@/lib/catalog"
 import { guestFreeGrants } from "@/lib/guest-access"
+import { isLibraryOwner } from "@/lib/library-owner"
 import { PLAN_OFFERS } from "@/lib/plans"
 
 type AccessBody = Record<string, never>
@@ -27,6 +28,7 @@ export async function POST(request: Request) {
           offers: PLAN_OFFERS,
           catalog: catalogEntries(),
           guest: true,
+          allowAnalytics: true,
         },
         { headers: { "cache-control": "private, no-store" } }
       )
@@ -46,6 +48,9 @@ export async function POST(request: Request) {
         grants,
         plans,
         waitlist,
+        // Decide server-side. Do not send owner addresses or identity to analytics.
+        allowAnalytics: identity.stage === "production" && !identity.simulated &&
+          !(identity.emailVerified && isLibraryOwner(identity.email)),
         offers: PLAN_OFFERS,
         catalog: catalogEntries(),
       },

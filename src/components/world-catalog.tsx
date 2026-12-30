@@ -80,6 +80,7 @@ export function WorldCatalog({ kind, initialFilters = parseCatalogFilters(undefi
     setMessage(null)
     try {
       const result = await followSoon(catalogId)
+      if (result.ok) trackStory("catalog_interest", catalogId)
       setMessage(result.ok ? "Интерес сохранён. История остаётся в планах каталога." : "Не удалось сохранить интерес. Попробуйте ещё раз позже.")
     } catch {
       setMessage("Не удалось сохранить интерес. Попробуйте ещё раз позже.")

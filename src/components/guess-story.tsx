@@ -1,5 +1,6 @@
 "use client"
 
+import { trackStory } from "@/lib/story-events"
 import { useState } from "react"
 import Link from "next/link"
 import { roundSize, storyRound } from "@/lib/game-stories"
@@ -52,6 +53,7 @@ export function GuessStory({ initial }: { initial: Round }) {
       <p>{card.clues.join(" ")}</p>
       <div className="play-actions">
         <button type="button" className="copper-button" onClick={() => {
+          if (index + 1 === roundSize) trackStory("guess_finish")
           setScores([...scores, award])
           setAnswer("")
           setHints(1)

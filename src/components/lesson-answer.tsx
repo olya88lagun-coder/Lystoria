@@ -1,10 +1,15 @@
 "use client"
 
+import { trackStory } from "@/lib/story-events"
 import Link from "next/link"
 import { useState } from "react"
 import { Feather } from "lucide-react"
 import { lessonLabel, noteHref } from "@/lib/notes"
 import { useStore } from "@/lib/store"
+
+export function LessonClubLink({ children }: { children: React.ReactNode }) {
+  return <Link href="/together/onegin" onNavigate={() => trackStory("lesson_club")}>{children}</Link>
+}
 
 export function LessonAnswer({ workId }: { workId: string }) {
   const { state, ready, addNote } = useStore()
@@ -23,6 +28,7 @@ export function LessonAnswer({ workId }: { workId: string }) {
       setMessage("Не удалось сохранить запись. Скопируйте ответ перед уходом со страницы.")
       return
     }
+    trackStory("lesson_saved")
     setDraft("")
     setMessage("Ответ сохранён в дневнике.")
   }}>
