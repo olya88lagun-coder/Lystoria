@@ -67,6 +67,26 @@ async function test(browser,w) {
  await target.locator("summary").click()
  }
  await checkReading("Переставьте приветствие","commentary")
+ const scenes=p.getByRole('group',{name:"Эпизоды главы"})
+ const thought=section.locator('textarea')
+ await scenes.locator('button').last().click()
+ await section.getByRole('heading',{name:/Что вы услышали в словах князя/}).waitFor()
+ await scenes.evaluate(el=>el.scrollIntoView({block:"start"}));await wait()
+ if([320,390,1440].includes(w))await frame(p,"scene",w)
+ await click('У меня другой ответ')
+ await thought.fill("Расчёт князя")
+ await scenes.locator('button').first().click()
+ await click('У меня другой ответ')
+ assert.equal(await thought.inputValue(),"")
+ await scenes.locator('button').last().click()
+ await thought.waitFor()
+ assert.equal(await thought.inputValue(),"Расчёт князя")
+ await click("Сохранить в дневник")
+ await click("К записям")
+ await p.locator('summary').filter({hasText:"Князь Василий Курагин"}).click()
+ await p.getByText(/Расчёт князя/).first().waitFor()
+ await click("Мой путь")
+ await scenes.locator('button').first().click()
  const start=await section.locator("h3").innerText()
  await section.locator('[role=group] button').first().click()
  const field=section.locator('textarea')
@@ -239,6 +259,7 @@ async function account(browser,w){
  console.log("PASS sign-in and reload",w)
  stage="first chapter"
  await click('Начать путь');await click('Первая глава прочитана');await section.waitFor()
+ let expectedQuestion
  for(const [v,part,chapter,index] of [[3,3,4,229],[1,1,3,3]]){
  stage="change chapter "+index
  await click('Обложка');await click('Моя закладка')
@@ -249,6 +270,7 @@ async function account(browser,w){
  const result=await (await world).json()
  assert.equal(result.warReading.chapter,index)
  const phrase=result.warReading.line
+ expectedQuestion=result.warReading.question
  await p.reload();await section.waitFor()
  assert.equal(await section.locator("h3").innerText(),result.warReading.question)
  stage="ask Fox "+index
@@ -267,6 +289,17 @@ async function account(browser,w){
  await p.getByRole('log').getByText(answer.reply.slice(0,22),{exact:false}).first().waitFor()
  if(index===3)assert(!(await p.getByRole('log').innerText()).includes('Малаша'))
  }
+ stage="new context"
+ const fresh=await browser.newContext({viewport:{width:w,height:900},storageState:{cookies:await ctx.cookies(),origins:[]}})
+ try{
+ const copy=await fresh.newPage()
+ await copy.goto(url)
+ await copy.getByRole('button',{name:"Мой путь",exact:true}).click()
+ const title=copy.locator('[aria-label="Вопрос к главе"] h3')
+ await title.waitFor()
+ assert.equal(await title.innerText(),expectedQuestion)
+ console.log('PASS fresh storage with same session',w)
+ }finally{await fresh.close()}
  console.log("PASS signed-in path",w,opened)
  }catch(e){console.log("FAILED sign-in",stage,w,opened,e.name,e.message.slice(0,270).replace(/\d{6}/g,"..."));throw new Error("Signed-in exercise failed at "+stage)}
  finally{await ctx.close()}

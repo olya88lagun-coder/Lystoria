@@ -77,6 +77,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   const questions = new Set<string>()
   const observations = new Set<string>()
   const commentaries = new Set<string>()
+  const extras = new Set<string>()
   const readings = new Map<number, { detail: string; question: string }>()
   const perspectives = new Set<string>()
   const artQuestions = new Set<string>()
@@ -90,6 +91,17 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     lines.add(step.line)
     expect(new Set(step.views).size).toBe(2)
     expect(step.views.every(view => view.length > 3)).toBe(true)
+    if (step.second) {
+      const other = step.second
+      expect(other.person).not.toBe(step.person)
+      expect(data.unlocked.characters.find(c => c.id === other.person)?.portrait?.imageSrc).toBeTruthy()
+      expect(other.question).not.toBe(step.question)
+      expect(other.question).toMatch(/\?$/)
+      expect(other.commentary.trim().length).toBeGreaterThan(90)
+      expect(new Set(other.views).size).toBe(2)
+      expect(other.line).not.toBe(step.line)
+      extras.add(other.line)
+    }
     if (step.perspectives) {
       expect(new Set(step.perspectives.map(v => v.name)).size).toBe(2)
       for (const view of step.perspectives) {
@@ -144,6 +156,9 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   expect(questions.size).toBe(361)
   expect(observations.size).toBe(361)
   expect(commentaries.size).toBe(361)
+  expect(extras.size).toBe(24)
+  expect(new Set([...lines, ...extras]).size).toBe(385)
+  expect(JSON.stringify(open(265))).not.toContain(open(266).warReading!.second!.commentary)
   expect(open(147).warReading?.person).toBe("p09")
   expect(open(266).warReading?.commentary).toContain("с письмом матери")
   expect(open(53).warReading?.recall?.chapter).toBe(44)
@@ -172,5 +187,7 @@ it("keeps legacy answers and only groups a named perspective with its actual rea
   expect(entry).toEqual({ question, answer, voice })
   expect(belongsTo("Андрей Болконский",voice)).toBe(true)
   expect(belongsTo("Пьер Безухов",voice)).toBe(false)
+  const scene = readingNote(question,answer,undefined,"Князь Василий Курагин")
+  expect(parseReadingNote(scene)).toEqual({question, answer, subject:"Князь Василий Курагин"})
   expect(parseReadingNote("Сочинение · Откуда этот взгляд?\n\nТезис")).toBeUndefined()
 })

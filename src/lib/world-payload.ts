@@ -178,7 +178,7 @@ export function buildWorldPayload(
       places: world.places.length,
     },
     companionPrompts: warPage
-      ? [warPage.question, "Какую деталь этой главы легко пропустить?", "Помоги мне найти опору для ответа в тексте"]
+      ? [warPage.question, warPage.second?.question ?? "Какую деталь этой главы легко пропустить?", "Помоги мне найти опору для ответа в тексте"]
       : (annaFocus?.at(-1)?.question ?? crimeFocus?.at(-1)?.question)
       ? [annaFocus?.at(-1)?.question ?? crimeFocus!.at(-1)!.question, "Какую деталь этой главы легко пропустить?", "Что здесь сказано вслух, а что осталось при себе?"]
       : annaFocus && guide?.hint
