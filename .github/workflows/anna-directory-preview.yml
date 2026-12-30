@@ -19,8 +19,7 @@ jobs:
       - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Build the branch for guest checks
         run: |
-          git ls-files | grep -iE 'indexnow|reindex|recrawl|^public/[a-zA-Z0-9-]{8,128}\.txt
- || true
+          git ls-files | grep -iE 'indexnow|reindex|recrawl|^public/[a-zA-Z0-9-]{8,128}\.txt' || true
           npm ci --no-audit --no-fund
           npm run assets:og-registry
           npx next build
