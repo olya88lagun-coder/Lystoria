@@ -194,3 +194,15 @@ it("keeps legacy answers and only groups a named perspective with its actual rea
   expect(parseReadingNote(scene)).toEqual({question, answer, subject:"Князь Василий Курагин"})
   expect(parseReadingNote("Сочинение · Откуда этот взгляд?\n\nТезис")).toBeUndefined()
 })
+
+it("distinguishes the army crossing the Niemen from the lancers in the Viliya", () => {
+  const data = open(165)
+  const river = data.world?.chapterIllustrations?.find(item => item.index === 165)
+  expect(river?.description).toContain("Вилии")
+  expect(data.warReading?.detail).toMatch(/Немане.*мостам.*Вилии/)
+  const question = data.warCheck?.find(item => item.topicId === "165")
+  expect(question?.title).toContain("Вилию")
+  expect(question?.options.find(option => option.id !== question.correctId)?.feedback).toContain("брод")
+  expect(JSON.stringify(open(164))).not.toContain("Вилии")
+  expect(JSON.stringify(open(14).warCheck)).not.toContain("браке Веры")
+})
