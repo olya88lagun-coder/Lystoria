@@ -5,9 +5,10 @@
   --rule: #d1b68e;
 }
 .souls-people .cp-mast { background: #322217; padding-left: clamp(1rem, 2.5vw, 2rem) }
+.souls-people .cp-mast img { object-position: 56% 9% }
 .souls-people .cp-mast::before {
-  background: linear-gradient(90deg, #302117 23%, #302117bb 45%, transparent 85%),
-    linear-gradient(0deg, #1b180c88, transparent 70%);
+  background: linear-gradient(90deg, #302117 23%, #302117b0 42%, transparent 77%),
+    linear-gradient(0deg, #1b180c75, transparent 63%);
 }
 .souls-people .cp-card > p, .souls-people .cp-detail { color: var(--ink) }
 .souls-people .cp-card header:has(.souls-emblem) { grid-template-columns: auto 1fr }

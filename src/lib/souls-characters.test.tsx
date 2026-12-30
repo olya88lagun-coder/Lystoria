@@ -29,7 +29,8 @@ it("includes twelve guest-readable portraits and three notes in the initial publ
     .toEqual(soulsWorld.characters.map(p => p.id).sort())
   const grants = guestFreeGrants()
   for (const person of soulsWorld.characters) {
-    const src = person.portrait!.imageSrc
+    const src = person.portrait?.imageSrc
+    if (!src) throw new Error(`Нет портрета для ${person.id}`)
     expect(html).toContain("/api/media" + src)
     expect(canReadMediaPath(src.split("/").slice(1), grants).ok).toBe(true)
   }

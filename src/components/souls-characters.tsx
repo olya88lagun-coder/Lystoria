@@ -41,7 +41,7 @@ export function EstateRoute({ chapter, follow }: Pick<CardProps<SoulsPerson>, "c
     <summary><Route size={21} aria-hidden />
       {chapter ? "Как прошли визиты Чичикова" : "Пять усадеб по порядку"}
     </summary>
-    <p>{chapter ? "Что предложил каждый хозяин? Выберите фамилию, чтобы перейти к карточке."
+    <p>{chapter ? "Выберите фамилию, чтобы перейти к карточке хозяина усадьбы."
       : "Выберите прочитанную главу, чтобы узнать, чем закончился каждый визит."}</p>
     <ol>{stops.map(({ id, chapter: index, clue, answer }) => {
       const host = soulsPeople.find(p => p.id === id)!
