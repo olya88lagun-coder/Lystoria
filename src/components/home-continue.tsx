@@ -58,7 +58,12 @@ export function HomeContinue() {
       <p className="landing-lead">Обсуждайте книги, фильмы и сериалы с лисом. Вспомните, кто кому приходится, или разберите сцену, о которой всё ещё думаете.</p>
       <div className="landing-actions">
         <Link href="#story-search" className="copper-button" scroll={false}
-          onNavigate={() => document.getElementById("story-search")?.focus()}><Search size={18} aria-hidden />Разобраться в истории</Link>
+          onNavigate={() => {
+            const search = document.getElementById("story-search")
+            search?.focus({ preventScroll: true })
+            // Focusing an already visible input can leave every suggestion below the fold.
+            search?.scrollIntoView({ block: "center" })
+          }}><Search size={18} aria-hidden />Разобраться в истории</Link>
         <Link href="/catalog/books/school" className="landing-secondary lesson-entry"><GraduationCap size={21} aria-hidden />Подготовиться к уроку</Link>
       </div>
       {lesson && <Link className="fox-reminder" href={lesson.href} prefetch={false}>
