@@ -254,3 +254,11 @@
   .shelves span {font-size:13px;}
   .shortcuts {padding:20px 0; gap:14px;}
 }
+
+.episodes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:14px 0 24px; }
+.edition .episodes button { border-radius:12px; min-height:48px; padding:10px 12px; line-height:1.35; text-align:left; overflow-wrap:anywhere; }
+.edition .episodes button[aria-pressed=true] { color:#fff7e6; background:#142f26; }
+@media (max-width:480px) {
+  .edition .episodes { margin:8px 0 14px; }
+  .edition .episodes button { font-size:14px; padding:8px; }
+}

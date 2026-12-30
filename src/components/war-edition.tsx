@@ -83,6 +83,7 @@ function MyPeople({ people, witnesses, index }: { people: Character[]; witnesses
       if (note.deletedAt || note.workId !== "war-and-peace" || note.origin !== "diary" || n < 1 || n > index) return false
       const entry = parseReadingNote(note.text)
       if (!entry) return false
+      if (entry.subject) return entry.subject === person.name
       return entry.voice ? belongsTo(person.name, entry.voice) : witnesses[n-1] === person.id
     }),
   })).filter(group => group.notes.length > 0)
@@ -103,7 +104,7 @@ function MyPeople({ people, witnesses, index }: { people: Character[]; witnesses
 
 type Reading = NonNullable<WorldClientPayload["warReading"]>
 
-function ReadingQuestion({ page, people, journal }: { page: Reading; people: Character[]; journal: () => void }) {
+function ReadingQuestion({ page, subject, people, journal }: { page: Reading; subject?: string; people: Character[]; journal: () => void }) {
   const { state, addNote, trashNote } = useStore()
   const lenses = page.perspectives?.map(view => {
     const full = people.find(person => person.id === view.character)?.name
@@ -122,7 +123,7 @@ function ReadingQuestion({ page, people, journal }: { page: Reading; people: Cha
   const [draft, write] = useState(last?.answer ?? "")
   const [voice, chooseVoice] = useState(last?.voice)
   const activeView = lenses?.find(view => view.label === voice)
-  const storageKey = "lystoria:war:thought:v1:" + page.chapter
+  const storageKey = "lystoria:war:thought:v1:" + page.chapter + (subject ? ":second" : "")
   const [editing, edit] = useState(false)
   const [temporary, warn] = useState(false)
   const [error, report] = useState("")
@@ -154,7 +155,7 @@ function ReadingQuestion({ page, people, journal }: { page: Reading; people: Cha
   const unchanged = draft.trim() === last?.answer && last?.voice === activeView?.label
   function save() {
     if (!draft.trim() || unchanged) return
-    const ok = addNote("war-and-peace", warMark(page.chapter), readingNote(page.question, draft, activeView?.label), "diary")
+    const ok = addNote("war-and-peace", warMark(page.chapter), readingNote(page.question, draft, activeView?.label, subject), "diary")
     if (ok) {
       try {
         localStorage.removeItem(storageKey)
@@ -220,7 +221,7 @@ function ReadingQuestion({ page, people, journal }: { page: Reading; people: Cha
       <span role="status">{error || (unchanged ? "Ответ сохранён в дневнике." :
         last ? "Прежний ответ останется в дневнике." : "")}</span>
     </details>
-    <details><summary>На что обратил внимание Лис</summary><p>{page.detail}</p><p>{page.commentary}</p></details>
+    <details><summary>На что обратил внимание Лис</summary>{page.detail && <p>{page.detail}</p>}<p>{page.commentary}</p></details>
   </section>
 }
 
@@ -314,6 +315,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
   const [tab, change] = useState<Tab>(section(initialTab))
   const [editing, edit] = useState(initialTab === "bookmark")
   const [track, filter] = useState("Все")
+  const [secondAt, selectSecond] = useState(0)
   const [wordSearch, lookup] = useState("")
   useEffect(() => { lookup(""); filter("Все") }, [index])
   const top = useRef<HTMLElement>(null)
@@ -335,6 +337,7 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
   }
   function move(n: number) {
     // The existing provider synchronizes the new bookmark before loading the world.
+    selectSecond(0)
     patchProgress(work.id, { bookmark: warMark(n), status: n === warChapters.length ? "finished" : n ? "in_progress" : "want" })
     go(n ? "path" : "cover")
   }
@@ -346,9 +349,14 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
   const word = data?.warGlossary?.find(g => g.index === index)
   const last = scenes.find(scene => numberOf(scene.unlockedAt) === index)
   const reading = data?.warReading?.chapter === index ? data.warReading : undefined
-  const person = reading?.person && opened?.characters.find(c => c.id === reading.person)
+  const second = secondAt === index ? reading?.second : undefined
+  const step: Reading | undefined = reading && second ? {
+    ...reading, ...second, detail: "", perspectives: undefined, recall: undefined,
+    illustration: undefined, artQuestion: undefined,
+  } : reading
+  const person = opened?.characters.find(c => c.id === step?.person)
   const art = data?.world?.chapterIllustrations ?? []
-  const picture = art.find(image => image.index === reading?.illustration)
+  const picture = art.find(image => image.index === step?.illustration)
   const portrait = !picture && person && person.portrait?.imageSrc
   const controls = <div className={s.actions}>
     {index < warChapters.length && <button className={s.primary} onClick={() => move(index+1)}>
@@ -442,6 +450,10 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
               </figure>)}</div>
           </>}
           {tab === "path" && <>
+            {reading?.second && <div className={s.episodes} role="group" aria-label="Эпизоды главы">
+              <button aria-pressed={!second} onClick={() => selectSecond(0)}>1. {here.hint}</button>
+              <button aria-pressed={!!second} onClick={() => selectSecond(index)}>2. {reading.second.title}</button>
+            </div>}
             <div className={picture || portrait ? s.scene : s.unpictured}>
               {picture && <figure>
                 <ZoomableImage className={s.zoom} src={mediaUrl(picture.src)!} alt={picture.alt} caption={picture.description} loading="eager" />
@@ -457,8 +469,8 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
               </figure>}
               <div><div className={s.kicker}>{index === 361 ? "Книга прочитана" : "Прочитано"} · {index} из 361</div>
                 <progress max={361} value={index} aria-label="Прочитано глав" />
-                <h2>{here.hint}</h2><p className={s.chapterLabel}>{here.label}</p>
-                {reading && <ReadingQuestion people={opened.characters} page={reading} journal={() => go("diary")} />}
+                <h2>{second?.title ?? here.hint}</h2><p className={s.chapterLabel}>{here.label}</p>
+                {step && <ReadingQuestion key={step.question} people={opened.characters} page={step} subject={second ? person?.name : undefined} journal={() => go("diary")} />}
                 {index < 361 ? <p>{textLink(index + 1, "Далее · " + warMark(index+1).label)}</p> :
                   <><p>{closingQuestions[work.id]}</p><button onClick={() => go("diary")}>Записать ответ</button> <button onClick={() => go("practice")}>Итоговый тест</button></>}
                 {controls}
@@ -488,9 +500,9 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
           {tab === "companion" && <>
             <h2>Разговор с Лисом</h2>
             <p>{index === 361 ? closingQuestions[work.id] : here.label}</p>
-            {reading && <details className={s.panel}>
-              <summary>Подсказка без входа · {reading.question}</summary>
-              <p>{reading.detail}</p><p>«{reading.line}»</p><p>{reading.commentary}</p>
+            {step && <details className={s.panel}>
+              <summary>Подсказка без входа · {step.question}</summary>
+              {step.detail && <p>{step.detail}</p>}<p>«{step.line}»</p><p>{step.commentary}</p>
               {textLink(index, "Сверить с текстом")}
             </details>}
             <p>Для личного разговора с Лисом нужен вход в аккаунт.</p>
