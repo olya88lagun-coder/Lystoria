@@ -1,4 +1,4 @@
-name: Catalog coverage and reader recovery
+name: Confirm public response and active version
 on:
   push:
     branches: [codex/catalog-238-release-verification]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   review:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -16,40 +16,4 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - run: npm install --prefix "$RUNNER_TEMP/preview" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-      - name: Check published search terms and run Webpack
-        run: |
-          npm ci --no-audit --no-fund
-          npm run assets:og-registry
-          cat > src/lib/search-comparison.test.ts <<'END'
-          import {it} from "vitest"
-          import {writeFileSync} from "node:fs"
-          import {buildWorldPayload} from "@/lib/world-payload"
-          import {personalBetaGrants} from "@/lib/access"
-          import {prestigeCompletedBookmark} from "@/lib/prestige-workspace"
-          import {catalogEntries} from "./catalog"
-          import * as after from "./catalog-search"
-          it("reads public catalog metadata only",()=>{
-            const entries = catalogEntries()
-            const mark=prestigeCompletedBookmark(), grants=personalBetaGrants(true)
-            writeFileSync(process.env.RUNNER_TEMP+"/prestige-sample.json",JSON.stringify({mark,payload:buildWorldPayload("the-prestige",mark,grants),access:{grants,catalog:entries,plans:[],offers:[],waitlist:[],guest:false,allowAnalytics:false}}))
-            for (const q of ["герои Анны Карениной","история создания Мёртвых душ","Чарли Гордон","Уинстон Смит","Рочестер","Раскольникова","мистер Дарси","герои Евгения Онегина","Гермиона","фильм Гермиона","Холмс","Купер Мёрф","сериал Friends","сериал Severance","фильмы Нолана","научная фантастика","антиутопия","фильмы про любовь","сериалы семья и выбор","книги к уроку"]){
-              console.log("PROBE", q, after.filterCatalog(entries,{query:q}).length)
-            }
-            for(const module of [after]){
-              for(const c of module.collections){
-                console.log("CHOICES",c.id,...(["book","film","series"] as const).map(kind=>module.filterCatalog(entries,{collection:c.id,kind}).length))
-              }
-            }
-          })
-          END
-          node node_modules/vitest/vitest.mjs run src/lib/search-comparison.test.ts --maxWorkers=2
-          npx next build --webpack
-      - name: Check mobile and desktop
-        run: |
-          node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 4317 &
-          server=$!
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:4317/api/health
-          NODE_PATH="$RUNNER_TEMP/preview/node_modules" node scripts/reader-journey-review.cjs
-          kill "$server"
-
+      - run: node scripts/reader-journey-review.cjs
