@@ -171,13 +171,14 @@ async function test(browser,width,height,saved){
 }
 ; (async()=>{
   const sha="41b7c9b4f9014177b3b7eb8e419cd36117d4875e"
-  for(let k=0;k<22;k++){
-    let h=await (await fetch(base+"/api/health")).json()
+  for(let k=0;k<26;k++){
+    let h=await fetch(base+"/api/health",{signal:AbortSignal.timeout(12000)}).then(async r=>{const reply=await r.text();console.log('HEALTH',r.status,reply.length);return r.ok&&reply.startsWith('{')?JSON.parse(reply):{}}).catch(()=>({}))
     if(h.sha===sha){console.log("DEPLOY",h.status,h.sha);break}
-    if(k===21)throw Error("Waiting for "+sha+" got "+h.sha)
+    if(k===25)throw Error("Waiting for "+sha+" got "+h.sha)
     await new Promise(r=>setTimeout(r,10000))
   }
-  const map=await (await fetch(base+'/sitemap.xml')).text()
+  let map=''
+  for(let i=0;i<4&&!map.includes('urlset');i++)map=await fetch(base+'/sitemap.xml').then(r=>r.text()).catch(()=>'')
   for(const id of ids)assert.ok(map.includes('/catalog/books/'+id+'/characters'))
   console.log('SITEMAP OK')
   const w=Number(process.argv[2]),h=w===390?844:900
