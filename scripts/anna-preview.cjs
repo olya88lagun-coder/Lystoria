@@ -22,7 +22,7 @@ async function check(browser,width) {
     try{
       await visit(path)
       await page.locator('.cp-grid').waitFor()
-      await page.evaluate(()=>document.fonts.ready)
+      await page.waitForLoadState('load');await page.evaluate(()=>document.fonts.ready)
       const cards=page.locator('.cp-card')
       assert.equal(await cards.count(),count)
       assert.equal(await page.locator('.cp-card img').count(),images)
@@ -56,14 +56,24 @@ async function check(browser,width) {
       }
     }catch(e){console.log('CHECK',width,id,e.message.slice(0,400));process.exitCode=1}
   }
-  await visit('/catalog/books')
-  console.log('FILTERS',width,await page.locator('main button,main select').evaluateAll(els=>els.slice(0,16).map(e=>e.textContent.slice(0,100))))
+  for(const filters of ['ready=1','level=world','level=world&ready=1']){
+    await visit('/catalog/books?'+filters)
+    await page.waitForLoadState('load')
+    for(const [id] of books){
+      const badge=page.locator('article').filter({has:page.locator('h3 a[href="/work/'+id+'"]')}).first().locator('.tile-readiness')
+      console.log('FILTER',width,filters,id,await badge.innerText())
+    }
+  }
   for(const [id] of books){
     const tile=page.locator('article').filter({has:page.locator('h3 a[href="/work/'+id+'"]')}).first()
     if(await tile.count()){
       console.log('TILE',width,id,await tile.locator('.tile-readiness').textContent())
-      await tile.locator('.tile-facts button').click()
-      console.log('SHEET',await tile.locator('dialog[open] .sheet-coverage').innerText(),await tile.locator('dialog .sheet-reading a').last().getAttribute('href'),await tile.locator('dialog a[href$="/characters"]').count())
+      const open=tile.locator('.tile-facts button')
+      await open.click()
+      if(!(await tile.locator('dialog[open]').count())) await open.click()
+      await tile.locator('dialog[open]').waitFor()
+      await snap(id+'-sheet')
+      console.log('SHEET',await tile.locator('dialog .sheet-coverage').allTextContents(),await tile.locator('dialog .sheet-reading a').last().getAttribute('href'),await tile.locator('dialog a[href$="/characters"]').count())
       await page.keyboard.press('Escape')
     }
   }
