@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import { LessonAnswer, LessonClubLink } from "@/components/lesson-answer"
 import { getAuthorForWork } from "@/lib/authors"
 import { mediaUrl } from "@/lib/media-url"
+import { publicMetadata } from "@/lib/public-metadata"
 import { lessons } from "@/lib/school-lessons"
 import { lessonHref } from "@/lib/story-links"
 import { getWork } from "@/lib/works"
@@ -27,11 +28,12 @@ function lessonFor(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params
   const { work, lesson } = lessonFor(id)
-  return {
+  return publicMetadata({
+    path: lessonHref(id),
+    work,
     title: `«${work.title}», глава 1 · ${lesson.title} — Листория`,
     description: lesson.question,
-    alternates: { canonical: "https://lystoria.ru" + lessonHref(id) },
-  }
+  })
 }
 
 export default async function LessonPage({ params }: Props) {

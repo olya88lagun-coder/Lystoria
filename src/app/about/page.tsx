@@ -1,7 +1,11 @@
-import type { Metadata } from "next"
+import { publicMetadata } from "@/lib/public-metadata"
 import Link from "next/link"
 
-export const metadata: Metadata = { title: "Как устроена Листория" }
+export const metadata = publicMetadata({
+  path: "/about",
+  title: "Как устроена Листория",
+  description: "Как выбрать книгу, фильм или сериал, настроить закладку без спойлеров, обсудить историю с Лисом и сохранить впечатления в дневнике.",
+})
 
 export default function AboutPage() {
   return (
