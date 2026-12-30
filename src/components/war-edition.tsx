@@ -369,7 +369,14 @@ export function WarEdition({ work, initialTab }: {work: Work; initialTab?: strin
         {index > 0 && opened && here && <div key={index}>
           {tab === "path" && <>
             <div className={picture || portrait ? s.scene : s.unpictured}>
-              {picture && <figure><ZoomableImage className={s.zoom} src={mediaUrl(picture.src)!} alt={picture.alt} caption={picture.description} loading="eager" /><figcaption>{picture.index !== index && "Вспомните картину · "}{picture.description} · {picture.unlockedAt.label}</figcaption></figure>}
+              {picture && <figure>
+                <ZoomableImage className={s.zoom} src={mediaUrl(picture.src)!} alt={picture.alt} caption={picture.description} loading="eager" />
+                <figcaption>{reading?.artQuestion ? <>
+                  Вспомните картину · {picture.description}
+                  <span className={s.artQuestion}>{reading.artQuestion}</span>
+                  {textLink(picture.index, picture.unlockedAt.label)}
+                </> : <>{picture.description} · {picture.unlockedAt.label}</>}</figcaption>
+              </figure>}
               {portrait && person && <figure className={s.sitter}>
                 <ZoomableImage className={s.zoom} src={mediaUrl(portrait)!} alt={person.name} caption={person.name} loading="eager" />
                 <figcaption><button onClick={() => go("cast")}>{person.name} · К героям <ChevronRight size={15}/></button></figcaption>

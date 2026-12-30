@@ -203,3 +203,5 @@
 .panel h3 { scroll-margin-top: 90px; }
 .date { padding: 20px 0; border-top: 1px solid var(--rim); }
 .date h3 { margin-top: 6px; }
+
+.scene .artQuestion { display:block; font-size: 15px; line-height: 1.55; margin: 6px 0; color: var(--ink, inherit); }

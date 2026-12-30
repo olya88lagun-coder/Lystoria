@@ -76,6 +76,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
   const questions = new Set<string>()
   const observations = new Set<string>()
   const readings = new Map<number, { detail: string; question: string }>()
+  const artQuestions = new Set<string>()
   let previousPicture: string | undefined
   let previous: string | undefined
   for (let index = 1; index <= warChapters.length; index++) {
@@ -105,6 +106,10 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     }
     const drawing = data.world?.chapterIllustrations?.find(a => a.index === step.illustration)
     if (step.illustration) expect(drawing?.index).toBeLessThanOrEqual(index)
+    if (drawing && drawing.index < index) {
+      expect(step.artQuestion).toMatch(/\?$/)
+      artQuestions.add(step.artQuestion!)
+    } else expect(step.artQuestion).toBeUndefined()
     const frame = drawing?.src ?? data.unlocked.characters.find(c => c.id === step.person)?.portrait?.imageSrc
     expect(frame, "Иллюстрация к главе " + index).toBeTruthy()
     expect(frame).not.toBe(previousPicture)
@@ -119,6 +124,7 @@ it("opens exactly the current reading and only earlier comparisons across all 36
     questions.add(step.question)
     observations.add(step.detail)
   }
+  expect(artQuestions.size).toBe(55)
   expect(lines.size).toBe(361)
   expect(questions.size).toBe(361)
   expect(observations.size).toBe(361)

@@ -102,6 +102,13 @@ async function test(browser,w) {
  await p.getByRole('heading',{name:"Разговор с Лисом"}).waitFor()
  await p.locator('summary').filter({hasText:'Подсказка без входа'}).click()
  await p.getByText(/О военном совете нам рассказывают/).first().waitFor()
+ await mark(3,3,22)
+ const earlierPic=p.locator('figure figcaption').filter({hasText:'Вспомните картину'})
+ await earlierPic.getByText(/Вспомните, как граф встречал гостей/).waitFor()
+ assert.match(await earlierPic.locator('a').getAttribute("href"),/tolstoy.ru.*007$/)
+ await earlierPic.evaluate(el=>el.scrollIntoView({block:'center'}))
+ await wait()
+ if([390,1440].includes(w))await frame(p,'remember',w)
  await click('К уроку');await wait()
  await mark(5,2,12)
  const end=await section.locator('h3').innerText()
@@ -155,5 +162,5 @@ async function test(browser,w) {
 }
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true})
- try{for(const w of [390,1440,320,768,1024])await test(browser,w)}finally{await browser.close()}
+ try{for(const w of [390,1440,320,768,1024]){const start=Date.now();await test(browser,w);if(w!==1024)await new Promise(r=>setTimeout(r,Math.max(0,24500-(Date.now()-start))))}}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
