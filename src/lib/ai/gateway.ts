@@ -121,7 +121,7 @@ function buildContext(
     confusionNodes: [
       ...(page ? [{
         title: page.question,
-        summary: page.detail + " В тексте есть такая строка — «" + page.line + "»",
+        summary: page.detail + "\n\n«" + page.line + "»\n\n" + page.commentary,
         discussionQuestion: "Какой из двух взглядов вам ближе? «" + page.views[0] + "» или «" + page.views[1] + "»? Можно предложить и свой.",
       }] : []),
       ...(guideWorld ? [...world.confusionNodes].reverse() : world.confusionNodes).map((n) => ({

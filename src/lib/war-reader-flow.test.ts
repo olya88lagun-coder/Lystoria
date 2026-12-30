@@ -49,6 +49,8 @@ it("loads a signed-in reader's chapter for both the edition and the prepared con
     expect(answer.bookmark).toEqual(warMark(n))
     expect(answer.mode).toBe("local")
     expect(answer.reply).toContain(page.line)
+    expect(answer.reply).toContain(page.commentary)
+    expect(answer.reply).not.toContain(warReading(361)!.commentary)
     expect(answer.reply).not.toContain(warReading(361)!.line)
   }
 })
