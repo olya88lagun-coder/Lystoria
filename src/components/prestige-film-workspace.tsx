@@ -8,7 +8,7 @@ import { BookCover } from "./book-cover"
 import { WorkDiary } from "./work-diary"
 import { useDiscussionDrawer } from "./discussion-drawer"
 import { PrestigeConversation, PrestigeAnalysis } from "./prestige-discussion"
-import { PrestigeWorld } from "./prestige-world"
+import { PrestigeWorld, type TimelinePosition } from "./prestige-world"
 import "./prestige-world.css"
 import { InceptionUnderstandingCheck } from "./inception-understanding-check"
 import { useStore } from "@/lib/store"
@@ -34,6 +34,7 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   const open = Boolean(world && payload?.unlocked.characters.length)
   const [returning, setReturning] = useState<"intro" | "offer" | undefined>(initialTab === "duo" ? "intro" : undefined)
   const [section, setSection] = useState(() => resolvePrestigeFilmSection(initialTab))
+  const [scene, setScene] = useState<TimelinePosition>()
   const [view, setView] = useState(() => prestigeView(initialTab))
   const [mode, setMode] = useState<Mode>(initialTab === "quiz" ? "quiz" : ["analysis", "confusion", "ending"].includes(initialTab ?? "") ? "explain" : "companion")
   const conversation = useDiscussionDrawer<{ target?: DiscussionTarget }>(work.id)
@@ -65,8 +66,10 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
   function navigate(next: PrestigeFilmSection, tab: string, focus = true) {
     setReturning(undefined)
     setSection(next)
+    if (next !== "discuss" && tab !== "timeline") setScene(undefined)
     const url = new URL(window.location.href)
     url.searchParams.set("tab", tab)
+    url.hash = ""
     window.history.replaceState(null, "", url.toString())
     if (focus) requestAnimationFrame(() => {
       panel.current?.focus({ preventScroll: true })
@@ -154,7 +157,10 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
           {section === "about" && <div className="master-overview"><div><p className="film-eyebrow">{complete ? "При повторном просмотре" : "Перед первым просмотром"}</p><h2>Смотреть на сцену и за кулисы</h2><p>В лондонском театре двое молодых людей вызываются помочь фокуснику. Понаблюдайте, как они ведут себя среди зрителей. Кого ещё в зале вы бы приняли за случайного гостя?</p><div className="master-themes"><h3>За чем наблюдать</h3><dl><dt>Кто рассказывает</dt><dd>Когда слышите голос за кадром, спросите себя, кто написал эти слова и кто их сейчас читает.</dd><dt>Что остаётся за сценой</dt><dd>Куда уходит помощник, пока вы смотрите на фокусника?</dd><dt>Кто платит за успех</dt><dd>Прислушайтесь к тому, как герои разговаривают дома после выступлений.</dd></dl></div></div><aside className="master-aside"><h3>{open ? "После сеанса" : "Сначала — ваше впечатление"}</h3><p>{open ? "Герои, два порядка событий, объяснения и шесть вопросов помогут вернуться к деталям." : "До просмотра здесь нет развязки. После подтверждения откроется полный разбор — при наличии доступа к миру."}</p><button className="master-primary" onClick={() => open ? showWorld("world") : editProgress()}>{open ? "Открыть мир фильма" : "Указать мой просмотр"}</button><button className="master-text-button" onClick={() => navigate("records", "diary")}>Записать впечатление</button><p className="master-small">15 авторских иллюстраций. Схемы и разборы — редакционный взгляд на фильм, не документальная история изобретений Теслы.</p></aside></div>}
         {section === "world" && (!open || !world ? boundary :
           <PrestigeWorld world={world} view={view} navigate={showWorld} ask={ask}
-            explain={id => discuss("explain", id)} quiz={() => discuss("quiz")} />
+            timeline={scene} explain={(id, position) => {
+              setScene(position)
+              discuss("explain", id)
+            }} quiz={() => discuss("quiz")} />
         )}
         {section === "world" && view === "world" && <div style={{ marginTop: "1.75rem" }}><PrestigeDuo onMark={markForDuo} /></div>}
         {section === "discuss" && (!open || !world ? boundary : <>
@@ -167,6 +173,8 @@ export function PrestigeFilmWorkspace({ work, initialTab }: { work: Work; initia
               recordTitle="Проверка понимания «Престижа»" onSave={text => addNote(work.id, bookmark, text)}
               onOpenNotes={() => navigate("records", "diary")} onReview={id => discuss("explain", id)} />
           </div>}
+          {mode === "explain" && scene && <button type="button" className="pf-link pf-back-scene"
+            onClick={() => showWorld("timeline")}>Вернуться к эпизоду «{scene.title}»</button>}
           {mode === "explain" && <PrestigeAnalysis world={world} topicId={topicId} explain={id => discuss("explain", id)} ask={ask} />}
           {mode === "companion" && <PrestigeConversation work={work} world={world} bookmark={bookmark} />}
         </>)}

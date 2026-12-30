@@ -13,7 +13,8 @@ type Props = {
   world: World
   view: PrestigeView
   navigate: (view: PrestigeView) => void
-  explain: (id: string) => void
+  timeline?: TimelinePosition
+  explain: (id: string, position?: TimelinePosition) => void
   quiz: () => void
   ask: (target?: DiscussionTarget) => void
 }
@@ -119,11 +120,17 @@ const moments: Record<string, [string, string]> = {
 
 type Axis = "chronology" | "film-order"
 
-function Timeline({ world, ask, explain, showPerson }: Pick<Props, "world" | "ask" | "explain"> & {
+export type TimelinePosition = {
+  axis: Axis
+  indices: Record<Axis, number>
+  title: string
+}
+
+function Timeline({ world, ask, explain, showPerson, timeline }: Pick<Props, "world" | "ask" | "explain" | "timeline"> & {
   showPerson: (id: string) => void
 }) {
-  const [axis, setAxis] = useState<Axis>("chronology")
-  const [indices, setIndices] = useState({ chronology: 0, "film-order": 0 })
+  const [axis, setAxis] = useState<Axis>(timeline?.axis ?? "chronology")
+  const [indices, setIndices] = useState(timeline?.indices ?? { chronology: 0, "film-order": 0 })
   const events = world.timeline.filter(e => e.axis === axis)
   const index = indices[axis]
   const event = events[index]
@@ -157,7 +164,7 @@ function Timeline({ world, ask, explain, showPerson }: Pick<Props, "world" | "as
         </div>
         {topic && <div className="pf-actions">
           <button className="pf-ask" onClick={() => ask({ kind: "scene", id: topic })}><MessageCircle size={18} />Спросить лиса</button>
-          <button className="pf-link" onClick={() => explain(topic)}>Разбор сцены <ArrowRight size={17} /></button>
+          <button className="pf-link" onClick={() => explain(topic, { axis, indices, title })}>Разбор сцены <ArrowRight size={17} /></button>
         </div>}
       </div>
     </div>
