@@ -100,7 +100,7 @@ export function HeroStudy({ data, index }: {data: Reading; index: number}) {
       <h3>{page.question}</h3><p>{page.task}</p>
       {["Что я думаю","Какая деталь подтверждает мою мысль","Какое возражение я могу учесть"].map((label,i) =>
         <label key={label}>{label}
-          <textarea rows={3} value={draft[i]} onChange={e => {
+          <textarea className="ym-disable-keys" rows={3} value={draft[i]} onChange={e => {
             setDraft(draft.map((v,j) => i === j ? e.target.value : v))
             notify("")
           }}/>

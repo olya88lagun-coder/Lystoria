@@ -7,6 +7,7 @@ import { guestFreeGrants } from "./guest-access"
 import { heroChapters, heroId, heroMark, heroSource, heroPlaceArt } from "./hero-chapters"
 import { buildWorldPayload } from "./world-payload"
 import { normalizeBookmarkForWork } from "./progress-server"
+import { lessonLabelFor } from "./notes"
 import { runAi } from "./ai/gateway"
 import { discussionMessages } from "./discussion-target"
 import { normalizeAppState } from "./storage"
@@ -24,6 +25,7 @@ it("lists the illustrated edition, author and hero search, and both readiness fi
 })
 
 it("serves complete distinct scenes only through the named bookmark and handles rollback", () => {
+  expect(lessonLabelFor(heroId)).toBe("К уроку · Предисловие")
   expect(heroChapters).toHaveLength(25)
   expect(new Set(heroChapters.map(p => heroSource(p.index))).size).toBe(25)
   expect(normalizeBookmarkForWork(heroId, heroMark(26))).toBeNull()
