@@ -8,6 +8,23 @@ async function frame(p,name,w){
  const pic=await sharp(await p.screenshot()).resize({width:Math.min(w,800)}).jpeg({quality:74}).toBuffer()
  for(let line of pic.toString('base64').match(/.{1,4000}/g))console.log('FRAME',name+'_'+w,line)
 }
+async function measure(browser){
+ const ctx=await browser.newContext({viewport:{width:390,height:840},isMobile:true,hasTouch:true,locale:"ru-RU"})
+ try{
+ const p=await ctx.newPage()
+ await p.addInitScript(()=>{window.loadedAt=0; new PerformanceObserver(list=>{window.loadedAt=list.getEntries().at(-1)?.startTime || 0}).observe({type:"largest-contentful-paint",buffered:true})})
+ await p.goto("http://127.0.0.1:4317/work/war-and-peace")
+ const start=p.getByRole('button',{name:"Начать путь",exact:true})
+ await start.waitFor()
+ await p.locator('article header img').first().evaluate(el=>el.decode())
+ await p.waitForTimeout(550)
+ const result=await p.evaluate(()=>({lcp:Math.round(window.loadedAt),fcp:Math.round(performance.getEntriesByName("first-contentful-paint")[0]?.startTime??0),transferKB:Math.round([...performance.getEntriesByType("navigation"),...performance.getEntriesByType("resource")].reduce((sum,e)=>sum+e.transferSize,0)/1024)}))
+ const begin=Date.now()
+ await start.click()
+ await p.getByRole('button',{name:'Первая глава прочитана',exact:true}).waitFor()
+ console.log("MEASURE 390 cold localhost",result,'start-to-controls ms',Date.now()-begin)
+ }finally{await ctx.close()}
+}
 async function test(browser,w) {
  const ctx=await browser.newContext({viewport:{width:w,height:w<700?840:970},isMobile:w<700,hasTouch:w<700,locale:'ru-RU'})
  const p=await ctx.newPage(), root="http://127.0.0.1:4317",url=root+'/work/war-and-peace'
@@ -71,7 +88,7 @@ async function test(browser,w) {
  const thought=section.locator('textarea')
  await scenes.locator('button').last().click()
  await section.getByRole('heading',{name:/Что вы услышали в словах князя/}).waitFor()
- await scenes.evaluate(el=>el.scrollIntoView({block:"start"}));await wait()
+ await scenes.evaluate(el=>window.scrollTo({top:scrollY+el.getBoundingClientRect().top-90,behavior:"instant"}));await wait()
  if([320,390,1440].includes(w))await frame(p,"scene",w)
  await click('У меня другой ответ')
  await thought.fill("Расчёт князя")
@@ -307,5 +324,5 @@ async function account(browser,w){
 
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true})
- try{if(process.env.ACCOUNT_QA){for(const w of [390,1440])await account(browser,w);return}for(const w of [390,1440,320,768,1024]){const start=Date.now();await test(browser,w);if(w!==1024)await new Promise(r=>setTimeout(r,Math.max(0,24500-(Date.now()-start))))}}finally{await browser.close()}
+ try{if(process.env.ACCOUNT_QA){for(const w of [390,1440])await account(browser,w);return}await measure(browser);for(const w of [390,1440,320,768,1024]){const start=Date.now();await test(browser,w);if(w!==1024)await new Promise(r=>setTimeout(r,Math.max(0,24500-(Date.now()-start))))}}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)})
