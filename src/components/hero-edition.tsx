@@ -49,8 +49,8 @@ function useOpinions(index: number) {
     if (n.workId !== heroId || n.deletedAt || n.origin !== "diary" || n.bookmark.kind !== "chapter" ||
         n.bookmark.index > index) return []
     const note = parseReadingNote(n.text)
-    return note ? [{ ...note, id: n.id, chapter: n.bookmark.index }] : []
-  }).sort((a,b) => a.chapter - b.chapter)
+    return note ? [{ ...note, voice: note.subject ?? note.voice, id: n.id, chapter: n.bookmark.index }] : []
+  }).reverse().sort((a,b) => a.chapter - b.chapter)
 }
 
 function Opinions({ index }: { index: number }) {
@@ -103,7 +103,7 @@ function Reflect({ page, earlier, index, name }: { page: Step; earlier?: Step; i
       <textarea className="ym-disable-keys" rows={3} value={draft} onChange={e => {write(e.target.value); notify("")}}/>
     </label>
     <button disabled={!draft.trim()} onClick={() => {
-      const saved = addNote(heroId, heroMark(index), readingNote(page.question, draft, name ?? "Автор предисловия"), "diary")
+      const saved = addNote(heroId, heroMark(index), readingNote(page.question, draft, undefined, name ?? "Автор предисловия"), "diary")
       notify(saved ? "Сохранено в дневнике" : noteSaveError)
       if (saved) write("")
     }}>Сохранить мысль</button>
@@ -156,7 +156,7 @@ function Atlas({ places, discuss, initial }: { initial?: string; places: Opened[
   if (!active) return <p>Первые места откроются в «Бэле».</p>
   return <>
     <p>Места рассказа и воспоминаний. Расстояния на рисунке условны.</p>
-    <div className={s.map}>
+    <div className={s.map + " " + h.atlas}>
       <img src={art("atlas")} alt="Побережье и горные дороги Кавказа"/>
       {places.map((p,i) => <button key={p.id} style={{left:p.map!.x + "%",top:p.map!.y + "%"}}
         aria-pressed={p === active} aria-label={p.name} onClick={() => select(p.id)}>{i+1}</button>)}
@@ -317,7 +317,7 @@ export function HeroEdition({ work, initialTab }: {work: Work; initialTab?: stri
         move(Number(new FormData(e.currentTarget).get("chapter")))
       }}>
         <ChapterSelect index={index}/>
-        <p>Сцены, портреты и разборы откроются до выбранного места включительно. При возврате назад поздние записи скроются и сохранятся.</p>
+        <p>Сцены, портреты и разборы откроются до выбранного места включительно. Если вернуться назад, более поздние записи останутся в дневнике и снова появятся, когда вы дойдёте до них.</p>
         <div className={s.actions}>
           <button className={s.primary}>Поставить закладку</button>
           <button type="button" onClick={() => go(tab)}>Отмена</button>
@@ -364,7 +364,7 @@ export function HeroEdition({ work, initialTab }: {work: Work; initialTab?: stri
             </div>
           </>}
           {tab === "world" && <>
-            <div className={s.shelves}>
+            <div className={s.shelves + " " + h.shelves}>
               {shelves.map(([key,img,desc]) => <button key={key} onClick={() => go(key)}>
                 <img src={img} alt="" className={key === "cast" ? s.paintedFace : undefined}/>
                 <strong>{tabs[key]}</strong><span>{desc}</span>

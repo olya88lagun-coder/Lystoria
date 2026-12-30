@@ -458,7 +458,7 @@ export function resolveDiscussionTarget(
     }
     const scene = world.confusionNodes.find(node => node.id === target.id && isUnlocked(node.unlockedAt, bookmark))
     if (!scene) return null
-    return { ...target, key: `scene:${scene.id}`, label: scene.title, facts: scene.summary ?? scene.title, prompts: [scene.title, ...(scene.discussionQuestion ? [scene.discussionQuestion] : [])] }
+    return { ...target, key: `scene:${scene.id}`, label: (world.workId === "hero-of-our-time" && scene.shortTitle) || scene.title, facts: scene.summary ?? scene.title, prompts: [scene.title, ...(scene.discussionQuestion ? [scene.discussionQuestion] : [])] }
   }
   const entity = target.kind === "character" ? world.characters.find(c => c.id === target.id) : world.places.find(p => p.id === target.id)
   if (!entity?.name || !isUnlocked(entity.unlockedAt, bookmark)) return null

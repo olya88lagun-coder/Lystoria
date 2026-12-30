@@ -63,7 +63,7 @@ export function HeroPeople({ people, links, initial, onDiscuss }: {
         </div>
       </section> : <p>С таким именем никого нет до выбранной закладки. <button onClick={() => setQuery("")}>Сбросить поиск</button></p>}
     </div>
-    <div className={s.grid}>
+    <div className={s.grid + " " + h.portraits}>
       {visible.map(c => <button key={c.id} aria-pressed={c.id === current?.id} onClick={() => select(c.id)}>
         <img src={mediaUrl(c.portrait!.imageSrc)} alt="" loading="lazy"/><span>{c.name}</span>
       </button>)}

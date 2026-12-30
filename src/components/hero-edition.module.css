@@ -31,6 +31,13 @@
 .book .recall {margin:20px 0;padding:18px 22px;background:#fff9ec;border-left:3px solid #42756e}
 .book .next {margin-top:28px;padding-top:24px;border-top:1px solid var(--rim)}
 .book .next>button {margin:0 8px 10px 0}
+.book .shelves button {align-self:start}
+.book .portraits button[aria-pressed=true] {background:transparent;color:#24544e}
+.book .portraits img {background:#e9dfce}
+.book .portraits button[aria-pressed=true] img {outline:3px solid #42756e;outline-offset:3px}
+.book .portraits button span {padding:3px 0 7px}
+.book :global(.master-discussion-subject) span {color:#e0dccc}
+.book .atlas {margin-inline:auto}
 .anchor {scroll-margin-top:96px}
 .book .bio {display:grid;grid-template-columns:minmax(140px,260px) minmax(0,1fr);gap:clamp(20px,4vw,50px);align-items:start;margin:16px 0 36px}
 .book .bio h2 {margin-top:0}
@@ -48,6 +55,8 @@
   .book .heading h1 {font-size:clamp(40px,12vw,60px)}
   .book .spread,.gallery,.book .bio,.book .tie {grid-template-columns:1fr;gap:14px}
   .book .spread {margin:16px 0}
+  .book .atlas button {min-height:36px;width:36px}
+  .book .shelves strong {font-size:clamp(21px,5.8vw,25px)}
   .book .spread h2 {margin-bottom:6px}
   .book .quote {font-size:22px;margin:14px 0;padding-left:14px}
   .book .tie {gap:0;padding:6px 0 12px}
