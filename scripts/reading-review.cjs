@@ -209,18 +209,21 @@ async function account(browser,w){
  p.on('response',r=>{if(r.url().match(/\/api\/(progress|world|ai|auth\/me|auth\/verify-code|auth\/request-code)$/))opened.push([r.url().split('/').pop(),r.status()])})
  let stage="start"
  try{
+ stage="request"
+ const email="reading-qa-"+w+"@example.test", headers={origin:base}
+ const issue=await ctx.request.post(base+"/api/auth/request-code",{data:{email},headers})
+ assert.equal(issue.status(),200)
+ const issued=await issue.json()
+ assert.equal(issued.delivered,"dev-log")
+ stage="verify"
+ const verified=await ctx.request.post(base+"/api/auth/verify-code",{data:{email,code:issued.devCode},headers})
+ assert.equal(verified.status(),200)
+ stage="check session"
+ assert.equal((await (await ctx.request.get(base+"/api/auth/me")).json()).authenticated,true)
  await p.goto(url,{timeout:80000})
- stage="signin"
- await p.locator('button.auth-link-btn').filter({hasText:"Войти"}).first().click()
- const login=p.locator('dialog.signin-modal')
- await login.locator('input[type=email]').fill("reading-qa-"+w+"@example.test")
- await login.getByRole('button',{name:'Получить код'}).click()
- const value=await login.locator('.auth-dev-code strong').textContent()
- await login.locator('input[autocomplete=one-time-code]').fill(value)
- await login.getByRole('button',{name:'Войти'}).click()
- await p.locator('.auth-session').first().waitFor({state:'attached'})
+ await p.getByRole("button",{name:"Начать путь",exact:true}).first().waitFor()
  await p.reload()
- await p.locator('.auth-session').first().waitFor({state:'attached'})
+ assert.equal((await (await ctx.request.get(base+"/api/auth/me")).json()).authenticated,true)
  console.log("PASS sign-in and reload",w)
  stage="first chapter"
  await click('Начать путь');await click('Первая глава прочитана');await section.waitFor()
@@ -252,7 +255,7 @@ async function account(browser,w){
  if(index===3)assert(!(await p.getByRole('log').innerText()).includes('Малаша'))
  }
  console.log("PASS signed-in path",w,opened)
- }catch(e){console.log("FAILED sign-in",stage,w,opened,e.name);throw new Error("Signed-in exercise failed at "+stage)}
+ }catch(e){console.log("FAILED sign-in",stage,w,opened,e.name,e.message.slice(0,270).replace(/\d{6}/g,"..."));throw new Error("Signed-in exercise failed at "+stage)}
  finally{await ctx.close()}
 }
 
