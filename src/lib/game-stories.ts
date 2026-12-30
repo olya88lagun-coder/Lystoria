@@ -6,6 +6,11 @@ import type { WorkProgress } from "./types"
 // have an additional minimum bookmark (chapter, episode of S1, or minute).
 export const gameStories = [
   {
+    id: "hero-of-our-time", term: "Повествователь", from: 2,
+    clues: ["Всё начинается на горной дороге.", "Один попутчик расспрашивает, другой вспоминает службу в крепости.", "Так мы впервые слышим о Печорине от Максима Максимыча."],
+    prompt: "В чём путешественник мог бы не согласиться с рассказом штабс-капитана?",
+  },
+  {
     id: "war-and-peace", term: "Экспозиция", from: 1,
     clues: [
       "Приветствие приходится на середину разговора.",

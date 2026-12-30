@@ -72,7 +72,7 @@ export async function POST(request: Request) {
     const saved = await loadServerBookmark(identity.sub, body.workId, stage)
     // A first visit can show the free cover without persisting an artificial zero.
     // Never substitute a client-supplied chapter for the server bookmark.
-    const bookmark = saved ?? (body.restore === true && body.workId === "war-and-peace" && isGuestFreeWorld(body.workId)
+    const bookmark = saved ?? (body.restore === true && (body.workId === "war-and-peace" || body.workId === "hero-of-our-time") && isGuestFreeWorld(body.workId)
       ? { kind: "chapter" as const, index: 0, label: "Начало" }
       : null)
     if (!bookmark) {

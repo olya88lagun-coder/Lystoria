@@ -1,5 +1,12 @@
 /** Public, spoiler-free introductions for books using the shared reading workspace. */
 export const bookWorkspaces = {
+  "hero-of-our-time": {
+    chapters: 25, meta: "Роман · 1840 · Две части", heading: "Кто рассказывает о Печорине?",
+    introduction: "В дороге один офицер записывает историю, которую слышит от другого.",
+    lead: "Выберите последнюю прочитанную повесть или дату в дневнике.",
+    pointersHeading: "Следите за сменой голосов",
+    pointers: [["Рассказ", "Кто видел сцену?"], ["Дневник", "Когда сделана запись?"], ["Вывод", "Что остаётся догадкой?"]],
+  },
   "war-and-peace": {
     chapters: 361,
     meta: "Роман-эпопея · 1869 · Четыре тома и эпилог",

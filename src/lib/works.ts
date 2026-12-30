@@ -2,6 +2,12 @@ import type { Work } from "@/lib/types"
 
 export const works: Work[] = [
   {
+    id: "hero-of-our-time", kind: "book", title: "Герой нашего времени", author: "Михаил Лермонтов",
+    year: 1840, country: "Россия", genre: "Роман", hasWorld: true,
+    coverSrc: "/brand/covers/hero-of-our-time.webp", headerSrc: "/places/hero-of-our-time/header.webp",
+    synopsis: "На горной дороге встречаются два офицера. У одного чемодан с путевыми заметками, у другого история о Печорине. Чей рассказ останется с вами?",
+  },
+  {
     id: "anna-karenina", title: "Анна Каренина", kind: "book", author: "Лев Толстой",
     year: 1878, country: "Россия", genre: "Роман", hasWorld: true,
     coverTone: "from-[#26372c] to-[#846246]",

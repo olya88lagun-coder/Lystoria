@@ -55,7 +55,8 @@ export function redactWorldForBookmark(
   bookmark: Bookmark
 ): World {
   const world = scopeAnthologyWorld(source, bookmark)
-  const characters = world.characters.map((c) => {
+  const openedOnly = world.workId === "hero-of-our-time"
+  const characters = world.characters.filter(c => !openedOnly || isUnlocked(c.unlockedAt, bookmark)).map((c) => {
     const visible = redactCharacter(c, bookmark)
     if (world.workId === "harry-potter-book") return potterCharacterAt(visible, bookmark)
     if (world.workId === "jane-eyre") return janeCharacterAt(visible, bookmark)
@@ -65,7 +66,7 @@ export function redactWorldForBookmark(
     characters.filter((c) => c.name).map((c) => c.id)
   )
   const openPlaces = new Set(world.places.filter(p => isUnlocked(p.unlockedAt, bookmark)).map(p => p.id))
-  const anna = world.workId === "anna-karenina"
+  const filterLocations = openedOnly || world.workId === "anna-karenina"
   const previewAtStart = world.workId === "nineteen-eighty-four" && bookmark.kind === "chapter" && bookmark.index === 0
   const isHarryBookOpening = world.workId === "harry-potter-book" && bookmark.kind === "chapter" && bookmark.index === 0
   const openingPreviewCopy: Record<number, { alt: string; description: string }> = isHarryBookOpening ? {
@@ -116,8 +117,8 @@ export function redactWorldForBookmark(
         openIds.has(relation.from) &&
         openIds.has(relation.to)
     ),
-    places: anna ? world.places.filter(p => openPlaces.has(p.id)) : world.places.map(p => redactPlace(p, bookmark)),
-    timeline: (anna ? world.timeline.filter(e => isUnlocked(e.unlockedAt, bookmark)) : world.timeline).map((e) => {
+    places: filterLocations ? world.places.filter(p => openPlaces.has(p.id)) : world.places.map(p => redactPlace(p, bookmark)),
+    timeline: (filterLocations ? world.timeline.filter(e => isUnlocked(e.unlockedAt, bookmark)) : world.timeline).map((e) => {
       const event = redactTimelineEvent(e, bookmark)
       return {
         ...event,

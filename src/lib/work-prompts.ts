@@ -242,6 +242,9 @@ const STONE_FILM_COMPANION_BY_STAGE: {
 ]
 
 export function companionPrompts(work: Work, bookmark: Bookmark): string[] {
+  if (work.id === "hero-of-our-time" && bookmark.kind === "chapter") {
+    return getUnlockedWorld(work.id, bookmark).confusionNodes.slice(-3).reverse().map(scene => scene.title)
+  }
   if (work.id === "war-and-peace" && bookmark.kind === "chapter") {
     const here = getUnlockedWorld(work.id, bookmark)
     const scene = here.confusionNodes.at(-1)

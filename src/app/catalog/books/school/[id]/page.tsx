@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     work,
     title: id === "eugene-onegin"
       ? "Евгений Онегин, глава 1 — разбор первых двух строф · Листория"
-      : `«${work.title}», глава 1 · ${lesson.title} — Листория`,
+      : `«${work.title}», ${id === "hero-of-our-time" ? "предисловие" : "глава 1"} · ${lesson.title} — Листория`,
     description: lesson.question,
   })
 }
@@ -53,7 +53,7 @@ export default async function LessonPage({ params }: Props) {
     <header className="lesson-mast">
       <img src={mediaUrl(work.coverSrc)} alt="" width={104} height={146} />
       <div>
-        <p>{work.author} · Глава 1</p>
+        <p>{work.author} · {id === "hero-of-our-time" ? "Предисловие" : "Глава 1"}</p>
         <h1>{work.title}</h1>
         <Link href={`/catalog/books/authors/${author.id}#history-${id}`}>История создания</Link>
       </div>
@@ -63,13 +63,13 @@ export default async function LessonPage({ params }: Props) {
         <h2 id="lesson-title">{lesson.title}</h2>
         <p>{lesson.question}</p>
       </header>
-      <section className="lesson-lines" aria-label="Отрывки из первой главы">
+      <section className="lesson-lines" aria-label={id === "hero-of-our-time" ? "Отрывки из предисловия" : "Отрывки из первой главы"}>
         {lesson.passages.map(([label, excerpt]) => <figure key={label}>
           <figcaption>{label}</figcaption>
           <blockquote>{excerpt}</blockquote>
         </figure>)}
         <a href={lesson.url} target="_blank" rel="noreferrer">
-          Читать первую главу <ArrowUpRight size={17} aria-hidden />
+          Читать {id === "hero-of-our-time" ? "предисловие" : "первую главу"} <ArrowUpRight size={17} aria-hidden />
           <span className="sr-only">в новой вкладке</span>
         </a>
         <small>{lesson.source}</small>
