@@ -22,7 +22,7 @@ export function WorkCompanion({
   recap?: boolean
 }) {
   const { ready, payload } = useWorkWorld()
-  const subject = resolveDiscussionTarget(payload?.world, bookmark, discussionTarget, payload?.oneginScenes, payload?.crimeFocus)
+  const subject = resolveDiscussionTarget(payload?.world, bookmark, discussionTarget, payload?.oneginScenes, payload?.crimeFocus, payload?.masterFocus)
   if (!ready) {
     return (
       <p className="rounded-[1.4rem] border border-white/10 bg-black/25 px-4 py-3 text-sm text-[#d7cbb6]">

@@ -146,6 +146,7 @@ export function OneginEdition({ work, bookmark, item, route, data, progress, not
     </div>
   </div> : !available || !latestScene || !data ? pending : <BookWorld
     title={work.title} chapter={`Глава ${chapter} из 8`} sceneTitle={latestScene.title}
+    target={{ kind: "scene", id: latestScene.id }}
     portrait={lead?.portrait?.imageSrc} map={data.unlocked.places.at(-1)?.imageSrc}
     mapLabel="Места романа" scene={latestScene.image.src} fallback="/places/eugene-onegin/header-768.webp"
     reading={[

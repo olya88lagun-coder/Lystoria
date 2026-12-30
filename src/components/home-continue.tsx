@@ -6,7 +6,7 @@ import { useStore } from "@/lib/store"
 import { foxWelcome, waitingBook } from "@/lib/fox-welcome"
 import { storyAtmosphere } from "@/lib/story-atmosphere"
 import { FoxVoice } from "./fox-voice"
-import { readerReturn } from "@/lib/reader-return"
+import { lessonReturn, readerReturn } from "@/lib/reader-return"
 import { trackStory } from "@/lib/story-events"
 import { readingProgress } from "@/lib/reading-progress"
 import { mediaUrl } from "@/lib/media-url"
@@ -15,6 +15,7 @@ import { kindName, storyHref } from "@/lib/story-links"
 export function HomeContinue() {
   const { ready, state } = useStore()
   const entry = ready ? readerReturn(state) : undefined
+  const lesson = ready && !entry ? lessonReturn(state) : undefined
   const waiting = entry ? waitingBook(state, Date.now()) : undefined
   const scene = entry && storyAtmosphere(entry.work, entry.progress)
   const voice = entry && scene && foxWelcome(entry.work, state, scene.question, waiting)
@@ -60,6 +61,9 @@ export function HomeContinue() {
           onNavigate={() => document.getElementById("story-search")?.focus()}><Search size={18} aria-hidden />Разобраться в истории</Link>
         <Link href="/catalog/books/school" className="landing-secondary lesson-entry"><GraduationCap size={21} aria-hidden />Подготовиться к уроку</Link>
       </div>
+      {lesson && <Link className="fox-reminder" href={lesson.href} prefetch={false}>
+        <Bookmark size={15} aria-hidden /> <span>К моему ответу по книге «{lesson.title}»</span>
+      </Link>}
       <p className="landing-outside">Чтение и просмотр — вне сайта. <Link href="#example">Пример разговора с лисом</Link></p>
     </div>}
   </div>

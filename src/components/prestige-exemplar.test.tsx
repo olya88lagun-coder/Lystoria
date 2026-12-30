@@ -1,5 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
+import { PrestigeWorld } from "./prestige-world"
 import { PrestigeFilmWorkspace } from "./prestige-film-workspace"
 import { getWork } from "@/lib/works"
 import { buildWorldPayload } from "@/lib/world-payload"
@@ -54,6 +55,16 @@ it("shows prepared explanations and six real questions after full viewing", () =
 it("prefills the legacy bookmark editor from the saved viewing state", () => {
   state.complete = true
   expect(render("bookmark")).toContain('<option value="finished" selected="">')
+})
+
+it("restores the chosen scene in film order after reading its analysis", () => {
+  const world = buildWorldPayload("the-prestige", prestigeCompletedBookmark(),
+    { "the-prestige": { access: "owned", source: "test" } }).world!
+  const html = renderToStaticMarkup(<PrestigeWorld world={world} view="timeline"
+    timeline={{ axis: "film-order", indices: { chronology: 1, "film-order": 2 }, title: "Дневники" }}
+    navigate={vi.fn()} explain={vi.fn()} quiz={vi.fn()} ask={vi.fn()} />)
+  expect(html).toContain("<h2>Дневники</h2>")
+  expect(html).toContain('aria-pressed="true">В фильме')
 })
 
 it("links directly to cast, chronology and ending only after completion", () => {

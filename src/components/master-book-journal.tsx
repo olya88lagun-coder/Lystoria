@@ -9,7 +9,7 @@ import {
 } from "@/lib/master-book-journal"
 import { isUnlocked } from "@/lib/bookmark"
 import { mediaUrl } from "@/lib/media-url"
-import { selectNotes } from "@/lib/notes"
+import { noteSaveError, selectNotes } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Note } from "@/lib/types"
 import { useWorkWorld } from "@/lib/work-world-context"
@@ -117,6 +117,7 @@ function Heroes({ data, bookmark, notes }: Position & { notes: Note[] }) {
   const [picked, setPicked] = useState<string>()
   const [draft, setDraft] = useState("")
   const [writing, setWriting] = useState(false)
+  const [failed, setFailed] = useState(false)
   const selected = cast.find(person => person.id === picked) ?? cast.find(person => person.id === latest) ?? cast[0]
   if (!chapter || !selected) return <section className="moon-heroes" aria-label="Я и герои">
     <h3>Я и герои</h3>
@@ -129,7 +130,7 @@ function Heroes({ data, bookmark, notes }: Position & { notes: Note[] }) {
     <h3>Я и герои</h3>
     <div className="moon-heroes-cast" role="group" aria-label="Герои">
       {cast.map(person => <button key={person.id} type="button" aria-pressed={person.id === selected.id}
-        onClick={() => { setPicked(person.id); setWriting(false); setDraft("") }}>
+        onClick={() => { setPicked(person.id); setWriting(false); setDraft(""); setFailed(false) }}>
         {person.portrait?.imageSrc && <img src={mediaUrl(person.portrait.imageSrc)} alt="" />}
         <span>{person.name}</span>
       </button>)}
@@ -154,13 +155,15 @@ function Heroes({ data, bookmark, notes }: Position & { notes: Note[] }) {
         {writing && <form className="moon-journal-editor" onSubmit={event => {
           event.preventDefault()
           if (!draft.trim() || !ready) return
-          addNote(workId, bookmark, `${heroHeading(selected.name, question)}\n\n${draft.trim()}`)
+          if (!addNote(workId, bookmark, `${heroHeading(selected.name, question)}\n\n${draft.trim()}`, "diary")) return setFailed(true)
+          setFailed(false)
           setDraft("")
           setWriting(false)
         }}>
           <label>{question}
-            <textarea rows={3} value={draft} onChange={event => setDraft(event.target.value)} />
+            <textarea rows={3} value={draft} onChange={event => { setDraft(event.target.value); setFailed(false) }} />
           </label>
+          {failed && <p role="alert">{noteSaveError}</p>}
           <div className="moon-journal-actions">
             <button type="submit" className="moon-action" disabled={!ready || !draft.trim()}>Сохранить запись</button>
             <button type="button" className="moon-link" onClick={() => setWriting(false)}>Закрыть</button>
@@ -286,7 +289,7 @@ export function MoonJournal({ data, tools, bookmark }: Position & { tools: React
     {mode && <form className="moon-journal-editor" onSubmit={event => {
       event.preventDefault()
       if (!draft.trim() || !ready) return
-      addNote(workId, bookmark, journalText(mode, draft))
+      if (!addNote(workId, bookmark, journalText(mode, draft), "diary")) return setNotice(noteSaveError)
       setDrafts({ ...drafts, [key]: "" })
       setWriting(undefined)
       setNotice(mode === "quote" ? "Цитата сохранена." : "Запись сохранена.")

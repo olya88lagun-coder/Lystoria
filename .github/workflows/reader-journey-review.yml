@@ -44,7 +44,7 @@ jobs:
           END
           node node_modules/vitest/vitest.mjs run src/lib/reader-review-fixtures.test.ts --maxWorkers=2
           rm src/lib/reader-review-fixtures.test.ts
-          node node_modules/vitest/vitest.mjs run src/components/school- src/components/home- src/components/master- src/components/onegin- src/components/prestige- src/components/series- src/components/discussion- src/components/note src/lib/reader- src/lib/notes src/lib/story- src/lib/world-payload src/lib/catalog src/lib/discussion- src/lib/personal- src/lib/series-shell src/lib/prestige- src/lib/reading- --maxWorkers=2 > "$RUNNER_TEMP/results" 2>&1 && passed=yes || passed=no
+          node node_modules/vitest/vitest.mjs run src/lib/ai/ src/components/school- src/components/home- src/components/master- src/components/onegin- src/components/prestige- src/components/series- src/components/discussion- src/components/note src/lib/reader- src/lib/notes src/lib/story- src/lib/world-payload src/lib/catalog src/lib/discussion- src/lib/personal- src/lib/series-shell src/lib/prestige- src/lib/reading- --maxWorkers=2 > "$RUNNER_TEMP/results" 2>&1 && passed=yes || passed=no
           cut -c 1-310 "$RUNNER_TEMP/results" | tail -45
           echo "tests=$passed" >> "$GITHUB_ENV"
           npx next build

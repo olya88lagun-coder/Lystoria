@@ -249,6 +249,7 @@ export function SeriesWorkspace({ work, initialTab }: { work: Work; initialTab?:
   function navigate(next: SeriesShellSection, view = worldView, nextMode: Mode = mode) {
     setSection(next)
     const url = new URL(window.location.href)
+    url.hash = ""
     url.searchParams.set(
       "tab",
       next === "about"

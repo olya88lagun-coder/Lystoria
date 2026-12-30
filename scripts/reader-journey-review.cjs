@@ -63,7 +63,7 @@ async function test(browser,width,k){
     const mark=async()=>await page.evaluate(id=>JSON.parse(localStorage.getItem("echo-state-v2"))?.progress?.[id]?.bookmark,id)
     console.log("MARK",k,await mark())
     assert.ok((await mark()).seconds===7800||(await mark()).index===3||(await mark()).episode===3)
-    await snap('path')
+    await wait(100)
     const world=book?'a[data-screen=world]':film?'#prestige-tab-world':'#series-tab-severance-world'
     const records=book?'a[data-screen=diary]':film?'#prestige-tab-records':'#series-tab-severance-records'
     await click(world)
@@ -76,7 +76,7 @@ async function test(browser,width,k){
       const d=q('dialog[open].story-discussion')
       await d.waitFor()
       const backLink=d.locator(".discussion-return button").first()
-      assert.equal((await backLink.innerText()).trim(),{character:"К герою",scene:"К сцене",place:"К месту"}[kind])
+      assert.equal((await backLink.innerText()).trim(),{character:"К герою",scene:k===3?"К серии":"К сцене",place:"К месту"}[kind])
       lastTarget=null
       await d.locator("textarea").last().fill("Что важно в этом эпизоде?")
       await d.locator(".work-ai-send").last().click()
@@ -98,7 +98,7 @@ async function test(browser,width,k){
         await click(world)
         await q('.moon-doors button:visible').nth(j).click()
         await wait()
-        await trace(kind)
+        if(j===1&&await q('.reading-tool .school-map-pin:visible').count()>1)await q('.reading-tool .school-map-pin:visible').nth(1).click()
         const buttons=q('.reading-tool button:visible').filter({hasText:/[Лл]ис|Обсудить/})
         await fox(buttons.first(),kind,j?"esc":"history")
         await click('.reading-return')
@@ -152,7 +152,14 @@ async function test(browser,width,k){
       if(k===1)await click('.moon-journal-actions .moon-action:visible')
       const area=q(k===1?'textarea[rows="4"]:visible':'textarea[aria-label="Новая мысль о произведении"]:visible').first()
       await area.fill(msg)
-      await click(k===1?'form .moon-journal-actions .moon-action:visible':'.diary-save-button:visible')
+      const save=()=>click(k===1?'form .moon-journal-actions .moon-action:visible':'.diary-save-button:visible')
+      await page.evaluate(()=>{window.initialWrite=Storage.prototype.setItem;Storage.prototype.setItem=function(key,v){if(key==="echo-state-v2")throw new DOMException("Full","QuotaExceededError");return window.initialWrite.call(this,key,v)}})
+      await save()
+      await page.getByText("Не удалось сохранить запись.",{exact:false}).first().waitFor()
+      assert.equal(await area.inputValue(),msg)
+      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("echo-state-v2")).notes.length),0)
+      await page.evaluate(()=>{Storage.prototype.setItem=window.initialWrite})
+      await save()
       await page.waitForFunction(msg=>JSON.parse(localStorage.getItem("echo-state-v2")).notes.some(x=>x.text.includes(msg)),msg)
     })
     await check("diary",async()=>{
@@ -168,8 +175,76 @@ async function test(browser,width,k){
     await page.goto(base+"/",{timeout:14000});await wait(500)
     const resume=q('.room-resume .copper-button');console.log('RESUME',k,await resume.getAttribute("href"),await resume.innerText())
     await resume.click();await wait(820)
+    await fits()
+    if(book)await q("#reading-path").waitFor()
+    else if(film)await q(".pf-doors").waitFor()
+    else assert.equal(await q('.case-numbers button').nth(2).getAttribute("aria-pressed"),"true")
+    const now=await mark()
+    assert.ok(book?now.index===3:film?now.seconds===7800:now.episode===3)
     await snap('resume')
     console.log("DONE",k,page.url(),await mark())
   }catch(e){console.log("ERR",k,page.url(),e.stack.slice(0,430));await trace("error");await snap("err");process.exitCode=1}finally{await page.close()}
 }
-;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{for(let k=0;k<4;k++)await test(b,390,k)}finally{await b.close()}})()
+async function extra(browser,width){
+  const height=width===390?844:900
+  const page=await browser.newPage({viewport:{width,height},isMobile:width<768,hasTouch:width<768,reducedMotion:"reduce"})
+  const q=s=>page.locator(s)
+  page.setDefaultTimeout(5300)
+  await page.route("**/api/world", async r=>{await new Promise(ok=>setTimeout(ok,700));await r.continue().catch(()=>{})})
+  await page.route(/https:\/\/([^/]+\.)?yandex\.(ru|com|net)\//,r=>r.abort())
+  const go=async path=>{await page.goto(base+path,{timeout:14500});await page.waitForTimeout(470)}
+  const snap=async n=>{let a=await page.screenshot({type:"jpeg",quality:44,animations:"disabled"});for(let line of a.toString("base64").match(/.{1,3000}/g))console.log("FRAME "+n+"_"+width+" "+line)}
+  try{
+    for(let id of ["eugene-onegin","anna-karenina","crime-and-punishment","dead-souls","master-and-margarita"])try{
+      if(id!=="eugene-onegin")await page.evaluate(id=>{
+        const state=JSON.parse(localStorage.getItem("echo-state-v2"))
+        state.progress[id]={workId:id,status:"in_progress",bookmark:{kind:"chapter",index:3,label:"Глава 3"}}
+        localStorage.setItem("echo-state-v2",JSON.stringify(state))
+      },id)
+      await go('/catalog/books/school/'+id)
+      const msg="Личная запись о начале "+id
+      await q('#lesson-answer').fill(msg)
+      await q('.lesson-actions button').click()
+      await page.getByRole('link',{name:'Открыть ответ'}).waitFor()
+      if(id==="eugene-onegin"){
+        await go("/")
+        assert.ok(!(await q("body").innerText()).includes(msg))
+        await q("a.fox-reminder").filter({hasText:"К моему ответу"}).click()
+      }else await page.getByRole('link',{name:'Открыть ответ'}).click()
+      const note=q('.note-card').filter({hasText:msg}).first()
+      await note.waitFor();await page.waitForTimeout(1450)
+      const rect=await note.evaluate(e=>[e.getBoundingClientRect().top,e.getBoundingClientRect().bottom,e===document.activeElement])
+      console.log('SLOW',id,width,rect)
+      if(id==="anna-karenina"||id==="crime-and-punishment")await snap(id)
+      assert.ok(rect[0]>117&&rect[1]<height-(width===390?65:0),'outside viewport')
+      assert.ok(rect[2],'lost focus')
+      const pos=await page.evaluate(id=>JSON.parse(localStorage.getItem("echo-state-v2")).progress[id]?.bookmark.index||0,id)
+      assert.equal(pos,id==="eugene-onegin"?0:3)
+      await note.getByRole("link",{name:"К вопросу"}).click()
+      await q('#lesson-answer').waitFor()
+    }catch(e){console.log("ISSUE slow",width,id,e.message.slice(0,210));process.exitCode=1}
+    for(let [k,id] of ids.entries()){
+      let kind=k<2?"books":k===2?"films":"series"
+      if(k>1){
+        await go('/work/'+id+'?tab=world')
+        await page.getByText("Нужен доступ к миру",{exact:true}).first().waitFor()
+        assert.equal(await q(".pf-doors,.case-file").count(),0)
+        console.log('GATE',width,id)
+      }
+      for(const filter of ['ready=1','level=world','ready=1&level=world']){
+        await go('/catalog/'+kind+'?'+filter)
+        const tile=q('article').filter({has:q('h3 a[href="/work/'+id+'"]')}).first()
+        assert.equal((await tile.locator('.tile-readiness').innerText()).trim(),'Мир создан')
+        if(filter.includes("&")){
+          await tile.locator('.tile-facts button').click()
+          await tile.locator('dialog[open]').waitFor()
+          const scope=await tile.locator('dialog .sheet-coverage').innerText()
+          console.log("CATALOG",id,width,scope)
+          assert.equal(scope,["Восемь глав · 32 сцены","Две части · 32 главы и эпилог","Вводная часть до просмотра · полный разбор после фильма","Сезоны 1–2 · 19 серий · тест после финала сезона"][k])
+          await page.keyboard.press("Escape")
+        }
+      }
+    }
+  }catch(e){console.log("ISSUE guest",width,page.url(),e.message.slice(0,280));await snap("guest");process.exitCode=1}finally{await page.close()}
+}
+;(async()=>{let b=await chromium.launch({channel:"chrome",headless:true});try{for(let width of [390,1366]){for(let k=0;k<4;k++)await test(b,width,k);await extra(b,width)}}finally{await b.close()}})()

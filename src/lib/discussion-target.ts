@@ -1,3 +1,4 @@
+import { moonChapterLabel, moonSceneId } from "./master-book-chapters"
 import { crimeChapterLabel, crimeSceneId } from "./crime-chapters"
 import { isUnlocked } from "./bookmark"
 import type { Bookmark, ChatMessage, World } from "./types"
@@ -419,6 +420,7 @@ export function resolveDiscussionTarget(
   world: World | null | undefined, bookmark: Bookmark, target?: DiscussionTarget | null,
   scenes?: readonly import("./onegin-scene-types").OneginScene[],
   crimeFocus?: readonly import("./crime-focus-types").CrimeFocus[],
+  masterFocus?: readonly import("./master-book-focus-types").MasterFocus[],
 ): DiscussionSubject | null {
   if (!world || !target) return null
   if (target.kind === "scene") {
@@ -427,6 +429,18 @@ export function resolveDiscussionTarget(
       if (selected) return {
         kind: "scene", id: selected.id, key: `scene:${selected.id}`, label: selected.title,
         facts: `${selected.locator}. «${selected.line}» ${selected.observation}`, prompts: [selected.question],
+      }
+    }
+    if (world.workId === "master-and-margarita" && bookmark.kind === "chapter" && target.id.startsWith("master-chapter-")) {
+      const page = masterFocus?.find(s => moonSceneId(s.chapter) === target.id && s.chapter <= bookmark.index)
+      if (!page) return null
+      // Keep earlier conversations from the chapter's original discussion prompt.
+      const previous = world.confusionNodes.find(node =>
+        node.unlockedAt.kind === "chapter" && node.unlockedAt.index === page.chapter)
+      return {
+        ...target, key: `scene:${previous?.id ?? target.id}`, label: page.title,
+        facts: [moonChapterLabel(page.chapter), page.line && `«${page.line}»`, page.observation].filter(Boolean).join("\n"),
+        prompts: [page.question],
       }
     }
     if (world.workId === "crime-and-punishment" && bookmark.kind === "chapter") {

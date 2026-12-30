@@ -192,7 +192,7 @@ export type Souvenir = keyof typeof souvenirNames
 
 export type Note = {
   souvenir?: { kind: Souvenir; placedAt: string }
-  origin?: "onegin-opening" | "room" | "lesson"
+  origin?: "onegin-opening" | "room" | "lesson" | "diary"
   id: string
   workId: string
   bookmark: Bookmark

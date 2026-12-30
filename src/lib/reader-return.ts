@@ -3,6 +3,8 @@ import { personalShelf, resumeWork } from "./personal-shelf"
 import { readingProgress } from "./reading-progress"
 import { readingScreens, storyHref } from "./story-links"
 import { formatBookmark } from "./bookmark"
+import { noteHref, selectNotes } from "./notes"
+import { getWork } from "./works"
 
 export const closingQuestions: Record<string, string> = {
   "jane-eyre": "В какой момент Джейн стала по-настоящему свободной?",
@@ -29,6 +31,13 @@ export function atLastChapter(work: Work, progress?: WorkProgress) {
 export function discussionHref(work: Work) {
   return `/work/${work.id}?tab=companion` +
     (work.kind === "book" && !readingScreens.has(work.id) ? "#master-panel-discuss" : "")
+}
+
+// A first lesson can leave a note without creating a reading position.
+export function lessonReturn(state: AppState) {
+  const note = selectNotes(state.notes).find(note => note.origin === "lesson" && getWork(note.workId))
+  const work = note && getWork(note.workId)
+  return note && work ? { title: work.title, href: noteHref(note) } : undefined
 }
 
 export function readerReturn(state: AppState) {

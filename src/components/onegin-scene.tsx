@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import { ArrowUpRight, Feather } from "lucide-react"
 import { heroHeading } from "@/lib/onegin-journal"
 import { mediaUrl } from "@/lib/media-url"
+import { noteSaveError } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 import type { OneginScene } from "@/lib/onegin-scene-types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -128,8 +129,8 @@ function VoiceNote({ scene, view, heroName }: {
       <textarea rows={2} value={draft} onChange={event => setDraft(event.target.value)} />
     </label>
     <button type="button" className="onegin-action" disabled={!draft.trim() || !ready} onClick={() => {
-      addNote("eugene-onegin", { kind: "chapter", index: scene.chapter, label: "Глава " + scene.chapter },
-        `${heroHeading(heroName, view.question)}\n\n${draft.trim()}`, "onegin-opening")
+      if (!addNote("eugene-onegin", { kind: "chapter", index: scene.chapter, label: "Глава " + scene.chapter },
+        `${heroHeading(heroName, view.question)}\n\n${draft.trim()}`, "onegin-opening")) return setNotice(noteSaveError)
       setDraft("")
       setNotice("Взгляд сохранён в истории героя.")
     }}>Сохранить этот взгляд</button>

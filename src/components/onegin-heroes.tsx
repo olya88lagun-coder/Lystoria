@@ -4,6 +4,7 @@ import { useState } from "react"
 import { Feather } from "lucide-react"
 import { heroHeading, heroReply } from "@/lib/onegin-journal"
 import { mediaUrl } from "@/lib/media-url"
+import { noteSaveError } from "@/lib/notes"
 import { useStore } from "@/lib/store"
 import type { Bookmark, Note } from "@/lib/types"
 import type { WorldClientPayload } from "@/lib/world-payload-types"
@@ -25,6 +26,7 @@ export function OneginHeroes({ data, bookmark, notes }: {
   const [picked, setPicked] = useState<string>()
   const [draft, setDraft] = useState("")
   const [writing, setWriting] = useState(false)
+  const [failed, setFailed] = useState(false)
   const selected = cast.find(person => person.id === picked) ?? cast[0]
   if (!chapter || !selected) return null
   const story = replies.filter(item => item.person.id === selected.id)
@@ -34,7 +36,7 @@ export function OneginHeroes({ data, bookmark, notes }: {
     <h3>Я и герои</h3>
     <div className="onegin-heroes-cast" role="group" aria-label="Герои">
       {cast.map(person => <button key={person.id} type="button" aria-pressed={person.id === selected.id}
-        onClick={() => { setPicked(person.id); setWriting(false); setDraft("") }}>
+        onClick={() => { setPicked(person.id); setWriting(false); setDraft(""); setFailed(false) }}>
         {person.portrait?.imageSrc && <img src={mediaUrl(person.portrait.imageSrc)} alt="" />}
         <span>{person.name}</span>
       </button>)}
@@ -57,13 +59,15 @@ export function OneginHeroes({ data, bookmark, notes }: {
         {writing && <form onSubmit={event => {
           event.preventDefault()
           if (!draft.trim() || !ready) return
-          addNote("eugene-onegin", bookmark, `${heroHeading(selected.name, question)}\n\n${draft.trim()}`, "onegin-opening")
+          if (!addNote("eugene-onegin", bookmark, `${heroHeading(selected.name, question)}\n\n${draft.trim()}`, "onegin-opening")) return setFailed(true)
+          setFailed(false)
           setDraft("")
           setWriting(false)
         }}>
           <label>{question}
-            <textarea rows={3} value={draft} onChange={event => setDraft(event.target.value)} />
+            <textarea rows={3} value={draft} onChange={event => { setDraft(event.target.value); setFailed(false) }} />
           </label>
+          {failed && <p role="alert">{noteSaveError}</p>}
           <button type="submit" className="onegin-action" disabled={!ready || !draft.trim()}>Сохранить запись</button>
         </form>}
       </div>
